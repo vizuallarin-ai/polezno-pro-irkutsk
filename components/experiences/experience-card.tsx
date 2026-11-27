@@ -70,7 +70,8 @@ export function ExperienceCard({ experience, className }: ExperienceCardProps) {
     experience.isGuidedAvailable || experience.kind === "excursion";
 
   const metaParts: string[] = [];
-  if (experience.duration != null) metaParts.push(formatDuration(experience.duration));
+  if (experience.durationLabel) metaParts.push(experience.durationLabel);
+  else if (experience.duration != null) metaParts.push(formatDuration(experience.duration));
   if (experience.kind === "route" && experience.distance != null) {
     metaParts.push(`${experience.distance} км`);
   }

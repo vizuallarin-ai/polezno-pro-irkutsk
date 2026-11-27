@@ -5,19 +5,19 @@ import { ContactCtaSection } from "@/components/contact/contact-cta-section";
 import { getExperienceCatalog } from "@/lib/experiences";
 
 export const metadata: Metadata = {
-  title: "Маршруты и экскурсии по Иркутску — интерактивная карта",
+  title: "Авторские маршруты и экскурсии по Иркутску",
   description:
-    "Готовые маршруты по Иркутску на карте и авторские экскурсии с гидом. Самостоятельные прогулки, форматы с сопровождением и корпоративные программы.",
+    "Авторские прогулки и экскурсии по Иркутску с Алёной Ямщиковой. Выберите формат и оставьте заявку на подходящую дату.",
   alternates: { canonical: "/map" },
 };
 
 export default async function MapPage() {
-  const { experiences, mapRoutes } = await getExperienceCatalog();
+  const { experiences } = await getExperienceCatalog();
 
   return (
     <>
       <Suspense fallback={null}>
-        <RoutesPageClient experiences={experiences} mapRoutes={mapRoutes} />
+        <RoutesPageClient experiences={experiences} />
       </Suspense>
       <ContactCtaSection variant="route" sourceType="routes" sourceBlock="map-index" />
     </>

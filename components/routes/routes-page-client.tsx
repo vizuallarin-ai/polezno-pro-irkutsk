@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -10,42 +9,23 @@ import {
   type ExperienceFilterId,
   type ExperienceItem,
 } from "@/lib/data/experiences";
-import type { MapRoute } from "@/types/map";
 import { ExperienceFilters } from "@/components/experiences/experience-filters";
 import { ExperienceCard } from "@/components/experiences/experience-card";
 import { RouteIndexCtaBlock } from "@/components/routes/route-cta-block";
-import { PrelaunchState } from "@/components/prelaunch/prelaunch-state";
 import { trackAnalyticsEvent } from "@/lib/analytics-events";
-
-const RouteMap = dynamic(
-  () => import("@/components/routes/route-map").then((m) => m.RouteMap),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="w-full h-full min-h-[320px] lg:min-h-[480px] bg-muted flex items-center justify-center">
-        <p className="text-sm text-muted-foreground animate-pulse">
-          Загрузка карты…
-        </p>
-      </div>
-    ),
-  }
-);
 
 interface RoutesPageClientProps {
   experiences: ExperienceItem[];
-  mapRoutes: MapRoute[];
 }
 
 export function RoutesPageClient({
   experiences,
-  mapRoutes,
 }: RoutesPageClientProps) {
   const searchParams = useSearchParams();
   const filterParam = searchParams.get("filter");
   const [userFilter, setUserFilter] = useState<ExperienceFilterId>("all");
   const activeFilter: ExperienceFilterId =
     filterParam && isExperienceFilterId(filterParam) ? filterParam : userFilter;
-  const [activeRouteId, setActiveRouteId] = useState<string | null>(null);
 
   const isCatalogEmpty = experiences.length === 0;
 
@@ -59,23 +39,6 @@ export function RoutesPageClient({
     [experiences]
   );
 
-  const filteredMapRoutes = useMemo(() => {
-    const routeSlugs = new Set(
-      filteredExperiences
-        .filter((e) => e.kind === "route" && e.hasGeo)
-        .map((e) => e.slug)
-    );
-    return mapRoutes.filter((m) => routeSlugs.has(m.slug));
-  }, [filteredExperiences, mapRoutes]);
-
-  const handleRouteSelect = (mapRoute: MapRoute | null) => {
-    setActiveRouteId(mapRoute?.id ?? null);
-    trackAnalyticsEvent("map_interaction", {
-      sourceBlock: "map-overview",
-      filter: activeFilter,
-    });
-  };
-
   if (isCatalogEmpty) {
     return (
       <>
@@ -85,33 +48,22 @@ export function RoutesPageClient({
               Маршруты по Иркутску
             </h1>
             <p className="type-lead text-muted-foreground max-w-2xl">
-              Авторские прогулки и экскурсии: самостоятельно по карте или с
-              Алёной. Каталог готов к публикации — материалы появляются здесь
-              после редакционной подготовки.
+              Авторские прогулки и экскурсии с Алёной. Каталог пополняется
+              после редакционной подготовки материалов.
             </p>
           </div>
         </section>
 
         <section className="mx-auto max-w-7xl px-6 lg:px-8 py-8 lg:py-12">
-          <div className="flex flex-col lg:grid lg:grid-cols-2 lg:gap-10">
-            <div className="order-1">
-              <PrelaunchState surface="map" />
-            </div>
-            <div className="order-2 mt-8 lg:mt-0">
-              <div className="sticky top-20">
-                <p className="type-eyebrow text-muted-foreground mb-3 hidden lg:block">
-                  Карта города
-                </p>
-                <div
-                  className="h-[min(45vh,300px)] sm:h-[400px] lg:h-[min(70vh,560px)] border border-border overflow-hidden bg-muted flex items-center justify-center"
-                  aria-hidden
-                >
-                  <p className="text-sm text-muted-foreground px-6 text-center">
-                    Карта появится вместе с опубликованными маршрутами
-                  </p>
-                </div>
-              </div>
-            </div>
+          <div className="max-w-3xl border-y border-border py-10 lg:py-14">
+            <p className="type-eyebrow text-muted-foreground mb-3">Каталог</p>
+            <h2 className="type-section-title text-foreground mb-4">
+              Экскурсии готовятся к публикации
+            </h2>
+            <p className="type-body text-muted-foreground">
+              Мы сверяем описания и условия с автором. Пока можно написать
+              Алёне и обсудить прогулку по Иркутску.
+            </p>
           </div>
         </section>
 
@@ -128,15 +80,14 @@ export function RoutesPageClient({
             Маршруты по Иркутску
           </h1>
           <p className="type-lead text-muted-foreground max-w-2xl">
-            Готовые прогулки по Иркутску и авторские экскурсии с Алёной: точки на
-            карте, форматы прохождения и запись на дату.
+            Авторские прогулки и экскурсии с Алёной: выберите формат, узнайте
+            условия и оставьте заявку на удобную дату.
           </p>
           <div className="mt-6">
             <ExperienceFilters
               activeFilter={activeFilter}
               onFilterChange={(id) => {
                 setUserFilter(id);
-                setActiveRouteId(null);
                 trackAnalyticsEvent("map_interaction", {
                   sourceBlock: "map-filters",
                   filter: id,
@@ -148,8 +99,8 @@ export function RoutesPageClient({
       </section>
 
       <section className="mx-auto max-w-7xl px-6 lg:px-8 py-8 lg:py-12">
-        <div className="flex flex-col lg:grid lg:grid-cols-2 lg:gap-10">
-          <div className="order-1 lg:order-1">
+        <div>
+          <div>
             {filteredExperiences.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-16 px-6 border border-dashed border-border text-center">
                 <p className="text-base font-medium text-foreground mb-2">
@@ -168,62 +119,17 @@ export function RoutesPageClient({
                 </button>
               </div>
             ) : (
-              <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+              <div className="grid gap-10 sm:grid-cols-2 xl:grid-cols-3">
                 {filteredExperiences.map((experience) => (
                   <ExperienceCard
                     key={experience.id}
                     experience={experience}
-                    className={
-                      experience.kind === "route" &&
-                      experience.mapRouteId === activeRouteId
-                        ? "ring-2 ring-baikal ring-offset-2"
-                        : undefined
-                    }
                   />
                 ))}
               </div>
             )}
           </div>
 
-          <div className="order-2 lg:order-2 mt-8 lg:mt-0">
-            <div className="sticky top-20">
-              <p className="type-eyebrow text-muted-foreground mb-3 hidden lg:block">
-                Карта маршрутов
-              </p>
-              <div className="h-[min(45vh,300px)] sm:h-[400px] lg:h-[min(70vh,560px)] border border-border overflow-hidden">
-                <RouteMap
-                  mode="overview"
-                  mapRoutes={filteredMapRoutes}
-                  activeRouteId={activeRouteId}
-                  onRouteSelect={handleRouteSelect}
-                />
-              </div>
-              {activeRouteId && (
-                <div className="mt-4 p-4 border border-border bg-muted/30">
-                  {(() => {
-                    const active = filteredExperiences.find(
-                      (e) =>
-                        e.kind === "route" && e.mapRouteId === activeRouteId
-                    );
-                    if (!active) return null;
-                    return (
-                      <>
-                        <p className="text-sm font-medium mb-2">
-                          {active.title}
-                        </p>
-                        <Link
-                          href={active.href}
-                          className="text-sm text-baikal font-medium hover:underline"
-                        >
-                          Открыть маршрут →
-                        </Link>
-                      </>
-                    );
-                  })()}
-                </div>
-              )}
-            </div>
-          </div>
         </div>
       </section>
 

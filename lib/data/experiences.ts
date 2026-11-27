@@ -23,6 +23,7 @@ export interface ExperienceItem {
   cover?: string;
   priceLabel?: string;
   duration?: number;
+  durationLabel?: string;
   distance?: number;
   pointsCount?: number;
   badges: ExperienceBadge[];

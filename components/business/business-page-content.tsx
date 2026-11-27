@@ -114,7 +114,7 @@ export function BusinessPageContent({
               id="directions-heading"
               className="type-section-title text-foreground max-w-xl"
             >
-              Три формата работы
+              Пять направлений работы
             </h2>
           </div>
 
@@ -145,6 +145,9 @@ export function BusinessPageContent({
                     </h3>
                     <p className="text-muted-foreground leading-relaxed max-w-md">
                       {direction.description}
+                    </p>
+                    <p className="type-body-sm text-muted-foreground">
+                      {direction.conditions}
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {direction.tags.map((tag) => (
@@ -322,7 +325,7 @@ export function BusinessPageContent({
                 href="/map?filter=corporate"
                 className="inline-flex items-center gap-2 text-sm font-medium text-foreground group"
               >
-                Все на карте
+                Все маршруты
                 <ArrowRight
                   size={14}
                   className="transition-transform group-hover:translate-x-1"

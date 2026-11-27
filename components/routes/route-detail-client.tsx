@@ -1,7 +1,5 @@
 "use client";
 
-import { useState, useCallback } from "react";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -10,7 +8,7 @@ import {
   MapPin,
   Footprints,
 } from "lucide-react";
-import type { Route, RoutePoint } from "@/lib/data/routes";
+import type { Route } from "@/lib/data/routes";
 import {
   ROUTE_DIFFICULTY_LABELS,
   ROUTE_FORMAT_LABELS,
@@ -26,20 +24,6 @@ import { RouteSalesBlock } from "@/components/routes/route-cta-block";
 import { RouteVisualCard } from "@/components/visual/route-visual-card";
 import { CityImage } from "@/components/visual/city-image";
 import { resolveVisualImage } from "@/lib/visual-assets";
-
-const RouteMap = dynamic(
-  () => import("@/components/routes/route-map").then((m) => m.RouteMap),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="w-full h-[360px] bg-muted flex items-center justify-center">
-        <p className="text-sm text-muted-foreground animate-pulse">
-          Загрузка карты…
-        </p>
-      </div>
-    ),
-  }
-);
 
 function formatDuration(minutes: number): string {
   if (minutes >= 240) return "Полдня";
@@ -90,10 +74,10 @@ function RoutePassageBlock({
       key: "self-guided",
       title: "Самостоятельно",
       text: route.isSelfGuided !== false
-        ? "Откройте точки на карте и двигайтесь в своём темпе — без группы и фиксированного времени."
+        ? "Следуйте по остановкам в своём темпе — без группы и фиксированного времени."
         : "Самостоятельный формат ещё готовится. Пока можно запросить прогулку с Алёной.",
       available: route.isSelfGuided !== false,
-      cta: { label: "Открыть на карте", href: "#route-map", scroll: true },
+      cta: { label: "Список остановок", href: "#route-points", scroll: true },
     },
     {
       key: "guided",
@@ -170,20 +154,8 @@ export function RouteDetailClient({
   const guideHref = relatedExcursionSlug
     ? `/excursions/${relatedExcursionSlug}`
     : "#lead-form";
-  const [activePointId, setActivePointId] = useState<string | null>(null);
-
-  const handlePointSelect = useCallback((point: RoutePoint | null) => {
-    if (!point) {
-      setActivePointId(null);
-      return;
-    }
-    setActivePointId(point.id);
-    const el = document.getElementById(`point-${point.id}`);
-    el?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }, []);
-
-  const scrollToMap = () => {
-    document.getElementById("route-map")?.scrollIntoView({ behavior: "smooth" });
+  const scrollToPoints = () => {
+    document.getElementById("route-points")?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
@@ -297,36 +269,20 @@ export function RouteDetailClient({
             {route.isSelfGuided !== false && (
               <button
                 type="button"
-                onClick={scrollToMap}
+                onClick={scrollToPoints}
                 className="inline-flex h-11 items-center justify-center gap-2 border border-border px-6 text-sm font-medium text-foreground hover:bg-muted transition-colors duration-200"
               >
-                Открыть на карте
+                Список остановок
               </button>
             )}
           </div>
         </div>
       </section>
 
-      <section id="route-map" className="border-b border-border">
+      <section id="route-points" className="border-b border-border">
         <div className="mx-auto max-w-7xl px-6 lg:px-8 py-8 lg:py-12">
-          <h2 className="text-xl font-medium mb-6">Карта маршрута</h2>
-          <div className="grid lg:grid-cols-2 gap-8 lg:gap-12">
-            <div className="h-[min(50vh,320px)] sm:h-[360px] lg:h-[480px] border border-border overflow-hidden order-2 lg:order-1">
-              <RouteMap
-                mode="detail"
-                route={route}
-                activePointId={activePointId}
-                onPointSelect={handlePointSelect}
-              />
-            </div>
-            <div className="order-1 lg:order-2 lg:max-h-[480px] lg:overflow-y-auto">
-              <RoutePointsList
-                points={route.points}
-                activePointId={activePointId}
-                onPointSelect={handlePointSelect}
-              />
-            </div>
-          </div>
+          <h2 className="type-section-title mb-6">Остановки маршрута</h2>
+          <RoutePointsList points={route.points} />
         </div>
       </section>
 

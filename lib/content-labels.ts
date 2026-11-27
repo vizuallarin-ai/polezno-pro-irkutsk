@@ -140,6 +140,8 @@ export const EXCURSION_FORMAT_OPTIONS = [
   { label: "Корпоративная", value: "corporate" },
   { label: "Байкал", value: "baikal" },
   { label: "Ночная", value: "night" },
+  { label: "Автомобильная", value: "automobile" },
+  { label: "Вело", value: "cycling" },
 ] as const satisfies readonly SelectOption[];
 
 export const LEAD_SOURCE_OPTIONS = [

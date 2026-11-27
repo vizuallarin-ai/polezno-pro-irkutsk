@@ -12,6 +12,8 @@ export const EXCURSION_FORMAT_LABELS: Record<string, string> = {
   corporate: "Корпоративная",
   baikal: "Байкал",
   night: "Ночная",
+  automobile: "Автомобильная",
+  cycling: "Вело",
 };
 
 export type ExcursionDoc = {
@@ -24,7 +26,12 @@ export type ExcursionDoc = {
   price?: number | null;
   priceOnRequest?: boolean | null;
   duration?: number | null;
+  durationText?: string | null;
+  pricingDetails?: string | null;
+  ownerTermsConfirmed?: boolean | null;
   groupSize?: string | null;
+  meetingPoint?: string | null;
+  transport?: string | null;
   coverUrl?: string | null;
   cover?: { url?: string; alt?: string } | null;
   includes?: Array<{ item: string }> | null;
@@ -133,7 +140,12 @@ function mapExcursionDoc(doc: Record<string, unknown>): ExcursionDoc {
     price: doc.price != null ? Number(doc.price) : null,
     priceOnRequest: Boolean(doc.priceOnRequest),
     duration: doc.duration != null ? Number(doc.duration) : null,
+    durationText: doc.durationText ? String(doc.durationText) : null,
+    pricingDetails: doc.pricingDetails ? String(doc.pricingDetails) : null,
+    ownerTermsConfirmed: Boolean(doc.ownerTermsConfirmed),
     groupSize: doc.groupSize ? String(doc.groupSize) : null,
+    meetingPoint: doc.meetingPoint ? String(doc.meetingPoint) : null,
+    transport: doc.transport ? String(doc.transport) : null,
     coverUrl: doc.coverUrl ? String(doc.coverUrl) : null,
     cover: doc.cover as ExcursionDoc["cover"],
     includes: doc.includes as ExcursionDoc["includes"],

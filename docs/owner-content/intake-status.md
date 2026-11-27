@@ -1,13 +1,13 @@
 # Owner content intake status
 
-Pack: `none`
+Pack: `irkportal-phase-a-pdf-2026-1`
 Gate: CONTENT.0
 Overall: **OWNER_CONTENT_STILL_BLOCKED**
 Ready for ingest: **NO**
 
 | Entity | Received | Valid | Missing | Owner confirmation | Ready for ingest |
 | ------ | -------: | ----: | ------- | ------------------ | ---------------- |
-| excursion | no | — | all | — | no |
+| excursion | yes | no | bookingRules, cancellationRules, included, notIncluded, heroImage | price, priceRule, publicationApproval, price, priceRule | yes |
 | route | no | — | all | — | no |
 | guide | no | — | all | — | no |
 | review | no | — | all | — | no |

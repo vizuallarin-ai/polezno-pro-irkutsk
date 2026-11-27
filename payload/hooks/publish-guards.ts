@@ -21,6 +21,16 @@ export const excursionPublishGuardBeforeValidate: CollectionBeforeValidateHook =
     if (!doc) return data;
     if (doc.status !== "published") return data;
 
+    if (
+      typeof doc.pricingDetails === "string" &&
+      doc.pricingDetails.trim() &&
+      doc.ownerTermsConfirmed !== true
+    ) {
+      throw new Error(
+        "Нельзя публиковать экскурсию: тарифы и условия из источника должны быть подтверждены Алёной."
+      );
+    }
+
     const result = evaluateExcursionPublish(doc);
     if (result.blockingMessages[0]) {
       throw new Error(result.blockingMessages[0]);

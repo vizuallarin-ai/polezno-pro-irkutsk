@@ -7,6 +7,7 @@ import { CTA } from "@/lib/cta-constants";
  * Contacts live in «Связаться» dropdown (not a peer primary link).
  */
 export const PRIMARY_NAV_LINKS: NavItem[] = [
+  { href: "/passport", label: "Паспорт путешественника" },
   { href: "/map", label: "Маршруты" },
   { href: "/explore", label: "Исследовать" },
   { href: CTA.b2bNav.href, label: CTA.b2bNav.label },

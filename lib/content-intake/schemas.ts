@@ -64,6 +64,7 @@ export const excursionSchema = z.object({
   slug: optionalText,
   shortDescription: optionalText,
   fullDescription: optionalText,
+  pricingDetails: optionalText,
   format: optionalText,
   heroImageOwnerContentId: optionalText,
   galleryOwnerContentIds: z.array(z.string()).optional(),

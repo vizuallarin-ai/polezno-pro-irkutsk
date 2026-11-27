@@ -137,6 +137,39 @@ check("publish guard source present", async () => {
 
   assert.throws(
     () =>
+      mod.excursionPublishGuardBeforeValidate({
+        data: {
+          status: "published",
+          shortDescription: "ok",
+          priceOnRequest: false,
+          price: 1500,
+          duration: 120,
+          pricingDetails: "Исходные тарифные варианты",
+          ownerTermsConfirmed: false,
+        },
+        req: {} as never,
+        operation: "create",
+      } as never),
+    /подтверждены Алёной/i
+  );
+
+  const confirmedPricingOk = mod.excursionPublishGuardBeforeValidate({
+    data: {
+      status: "published",
+      shortDescription: "ok",
+      priceOnRequest: false,
+      price: 1500,
+      duration: 120,
+      pricingDetails: "Подтверждённые тарифные варианты",
+      ownerTermsConfirmed: true,
+    },
+    req: {} as never,
+    operation: "create",
+  } as never);
+  assert.ok(confirmedPricingOk);
+
+  assert.throws(
+    () =>
       mod.routePublishGuardBeforeValidate({
         data: {
           status: "published",

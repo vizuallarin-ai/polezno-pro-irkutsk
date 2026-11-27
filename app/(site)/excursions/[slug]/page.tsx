@@ -61,7 +61,8 @@ export default async function ExcursionDetailPage({ params }: PageProps) {
   const showPrice =
     !excursion.priceOnRequest &&
     excursion.price != null &&
-    excursion.price > 0;
+    excursion.price > 0 &&
+    !excursion.pricingDetails;
   const siteUrl = getSiteUrl();
   const absoluteCover =
     cover && (cover.startsWith("http") ? cover : `${siteUrl}${cover}`);
@@ -99,10 +100,10 @@ export default async function ExcursionDetailPage({ params }: PageProps) {
           <Badge variant="outline">
             {EXCURSION_FORMAT_LABELS[excursion.format] || excursion.format}
           </Badge>
-          {excursion.duration != null && (
+          {(excursion.durationText || excursion.duration != null) && (
             <Badge variant="outline" className="gap-1">
               <Clock size={12} />
-              {formatExcursionDuration(excursion.duration)}
+              {excursion.durationText || formatExcursionDuration(excursion.duration)}
             </Badge>
           )}
         </div>
@@ -134,6 +135,12 @@ export default async function ExcursionDetailPage({ params }: PageProps) {
           </p>
         )}
 
+        {excursion.transport && (
+          <p className="type-body-sm mb-6 text-muted-foreground">
+            Транспорт: {excursion.transport}
+          </p>
+        )}
+
         <dl className="flex flex-wrap gap-6 text-sm mb-10 pb-10 border-b border-border">
           {showPrice ? (
             <div>
@@ -145,7 +152,9 @@ export default async function ExcursionDetailPage({ params }: PageProps) {
           ) : (
             <div>
               <dt className="text-muted-foreground mb-1">Цена</dt>
-              <dd className="font-medium">По запросу</dd>
+              <dd className="font-medium">
+                {excursion.pricingDetails ? "Варианты тарифов ниже" : "По запросу"}
+              </dd>
             </div>
           )}
           {excursion.groupSize && (
@@ -154,7 +163,24 @@ export default async function ExcursionDetailPage({ params }: PageProps) {
               <dd className="font-medium">{excursion.groupSize}</dd>
             </div>
           )}
+          {excursion.meetingPoint && (
+            <div>
+              <dt className="text-muted-foreground mb-1">Начало</dt>
+              <dd className="font-medium">{excursion.meetingPoint}</dd>
+            </div>
+          )}
         </dl>
+
+        {excursion.pricingDetails && (
+          <section className="mb-10 border-y border-border py-6" aria-labelledby="excursion-pricing-heading">
+            <h2 id="excursion-pricing-heading" className="type-ui-label mb-3 text-foreground">
+              Тарифы и условия
+            </h2>
+            <p className="type-body-sm whitespace-pre-line text-muted-foreground">
+              {excursion.pricingDetails}
+            </p>
+          </section>
+        )}
 
         {excursion.includes && excursion.includes.length > 0 && (
           <div className="mb-8">

@@ -28,12 +28,14 @@ export function RoutePointsList({
             {index > 0 && <div className="h-px bg-border mx-5 lg:mx-0" />}
             <button
               type="button"
+              disabled={!onPointSelect}
               id={`point-${point.id}`}
-              onClick={() => onPointSelect?.(point)}
+                onClick={() => onPointSelect?.(point)}
               className={cn(
                 "w-full text-left flex gap-4 p-5 lg:px-0 transition-colors duration-150",
                 isActive ? "bg-muted/80" : "hover:bg-muted/40",
-                onPointSelect && "cursor-pointer"
+                onPointSelect && "cursor-pointer",
+                !onPointSelect && "cursor-default"
               )}
             >
               <span

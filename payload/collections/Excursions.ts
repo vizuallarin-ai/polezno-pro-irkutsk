@@ -57,6 +57,22 @@ export const Excursions: CollectionConfig = {
   },
   fields: [
     {
+      name: "ownerContentId",
+      type: "text",
+      label: "ID исходного материала",
+      unique: true,
+      admin: {
+        position: "sidebar",
+        description: "Стабильная связь с записью owner-content intake.",
+      },
+    },
+    {
+      name: "sourceReference",
+      type: "text",
+      label: "Источник",
+      admin: { position: "sidebar" },
+    },
+    {
       name: "publishChecklist",
       type: "ui",
       admin: {
@@ -110,6 +126,42 @@ export const Excursions: CollectionConfig = {
       name: "fullDescription",
       type: "textarea",
       label: "Полное описание",
+    },
+    {
+      name: "durationText",
+      type: "text",
+      label: "Длительность (как в источнике)",
+      admin: {
+        description: "Используйте для диапазона или составного формата, если одной длительности в минутах недостаточно.",
+      },
+    },
+    {
+      name: "meetingPoint",
+      type: "textarea",
+      label: "Место встречи / начало",
+    },
+    {
+      name: "transport",
+      type: "text",
+      label: "Транспорт",
+    },
+    {
+      name: "pricingDetails",
+      type: "textarea",
+      label: "Варианты тарифа и условия (редакционные данные)",
+      admin: {
+        description: "Хранит исходные тарифные варианты. Не показывается публично; публикация блокируется до подтверждения условий владельцем.",
+      },
+    },
+    {
+      name: "ownerTermsConfirmed",
+      type: "checkbox",
+      label: "Тарифы и условия подтверждены Алёной",
+      defaultValue: false,
+      admin: {
+        position: "sidebar",
+        description: "Отметьте после сверки актуальности тарифов и условий с владельцем.",
+      },
     },
     {
       name: "priceOnRequest",

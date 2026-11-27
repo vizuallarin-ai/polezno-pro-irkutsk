@@ -12,6 +12,7 @@
     "lint": "eslint",
     "seed": "node scripts/seed-cms.mjs",
     "seed:explore": "npx tsx scripts/seed-explore-materials.mjs",
+    "seed:phase-a": "npx tsx scripts/phase-a-seed-excursions.mjs",
     "patch:telegram": "npx tsx scripts/patch-telegram-url.mjs",
     "placeholders": "node scripts/generate-placeholders.mjs",
     "create-admin": "npx tsx scripts/create-admin.mjs",

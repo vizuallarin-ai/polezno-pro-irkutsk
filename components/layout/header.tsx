@@ -453,7 +453,7 @@ export function Header({
             </div>
 
             <nav
-              className="hidden lg:flex items-center gap-6 xl:gap-8"
+              className="hidden xl:flex items-center gap-3 2xl:gap-5"
               aria-label="Основная навигация"
             >
               {primaryLinks.map((link) => (
@@ -471,14 +471,14 @@ export function Header({
 
               <Link
                 href={headerCta.href}
-                className="cta-label cta-primary hidden lg:inline-flex type-button px-5 xl:px-6"
+                className="cta-label cta-primary hidden xl:inline-flex type-button px-5 xl:px-6"
               >
                 {headerCta.label}
               </Link>
 
               <button
                 onClick={() => setIsOpen(!isOpen)}
-                className="lg:hidden flex items-center justify-center w-10 h-10 text-foreground hover:text-muted-foreground transition-colors"
+                className="xl:hidden flex items-center justify-center w-10 h-10 text-foreground hover:text-muted-foreground transition-colors"
                 aria-label={isOpen ? "Закрыть меню" : "Открыть меню"}
                 aria-expanded={isOpen}
               >

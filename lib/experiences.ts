@@ -84,8 +84,8 @@ function excursionFilters(excursion: ExcursionDoc): ExperienceFilterId[] {
 
   if (
     !excursion.priceOnRequest &&
-    excursion.price != null &&
-    excursion.price > 0
+    ((excursion.price != null && excursion.price > 0) ||
+      Boolean(excursion.pricingDetails))
   ) {
     filters.add("paid");
   } else if (!excursion.priceOnRequest && excursion.price === 0) {
@@ -96,6 +96,7 @@ function excursionFilters(excursion: ExcursionDoc): ExperienceFilterId[] {
 }
 
 function excursionPriceLabel(excursion: ExcursionDoc): string | undefined {
+  if (excursion.pricingDetails) return "Тарифы в описании";
   if (excursion.priceOnRequest) return "По запросу";
   if (excursion.price != null && excursion.price > 0) {
     return `от ${excursion.price.toLocaleString("ru-RU")} ₽`;
@@ -129,6 +130,7 @@ export function excursionToExperience(excursion: ExcursionDoc): ExperienceItem {
     cover: excursionCoverUrl(excursion),
     priceLabel: excursionPriceLabel(excursion),
     duration: excursion.duration ?? undefined,
+    durationLabel: excursion.durationText ?? undefined,
     badges: excursionBadges(excursion),
     filters: excursionFilters(excursion),
     hasGeo: false,
