@@ -1,24 +1,24 @@
 #!/usr/bin/env bash
-# Canonical safe runtime reload for IrkPortal PM2 app `polezno`.
+# Canonical safe runtime reload for IrkPortal production PM2 app.
 #
 # Prefer over bare `pm2 restart`:
-#   stop → verify :3000 free (or terminate expected orphan) → start → health/identity
+#   stop → verify :3001 free → start → health/identity
 #
 # Usage (on VPS):
-#   bash /var/www/polezno-current/scripts/runtime-restart-safe.sh
+#   EXPECTED_SHA=<40hex> bash /var/www/polezno/scripts/runtime-restart-safe.sh
 #   EXPECTED_SHA=<40hex> bash scripts/runtime-restart-safe.sh
 #
 # Does NOT switch polezno-current. Does NOT mutate DB/content/env secrets.
 # Emergency SIGKILL only for verified expected orphan after graceful TERM timeout.
 set -euo pipefail
 
-APP_NAME="${PM2_APP_NAME:-polezno}"
-PORT="${PORT:-3000}"
-CURRENT_LINK="${POLEZNO_CURRENT:-/var/www/polezno-current}"
+APP_NAME="${PM2_APP_NAME:-polezno-production}"
+PORT="${PORT:-3001}"
+CURRENT_LINK="${POLEZNO_CURRENT:-/var/www/polezno}"
 HEALTH_URL="${HEALTH_URL:-http://127.0.0.1:${PORT}/api/health}"
 STOP_WAIT_SEC="${STOP_WAIT_SEC:-12}"
 HEALTH_WAIT_SEC="${HEALTH_WAIT_SEC:-40}"
-ECOSYSTEM="${ECOSYSTEM:-$CURRENT_LINK/ecosystem.config.cjs}"
+ECOSYSTEM="${ECOSYSTEM:-$CURRENT_LINK/ecosystem.production.cjs}"
 
 log() { printf '[runtime-restart-safe] %s\n' "$*"; }
 die() { log "FAIL: $*"; exit 1; }
@@ -32,8 +32,8 @@ require_cmd ss
 
 EXPECTED_SHA="${EXPECTED_SHA:-}"
 if [ -z "$EXPECTED_SHA" ]; then
-  if [ -L "$CURRENT_LINK" ] || [ -d "$CURRENT_LINK" ]; then
-    EXPECTED_SHA="$(basename "$(readlink -f "$CURRENT_LINK")")"
+  if [ -f "$CURRENT_LINK/.next/release-identity.json" ]; then
+    EXPECTED_SHA="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["commitSha"])' "$CURRENT_LINK/.next/release-identity.json")"
   fi
 fi
 echo "$EXPECTED_SHA" | grep -Eq '^[0-9a-f]{40}$' || die "EXPECTED_SHA must be 40-char hex (got: ${EXPECTED_SHA:-empty})"
@@ -69,7 +69,7 @@ classify_pid() {
     cmd="$(cmdline_of "$pid")"
     cwd="$(cwd_of "$pid")"
     if echo "$cmd" | grep -Eq 'next-server|next start|dist/bin/next' \
-      && echo "$cwd" | grep -Eq 'polezno-current|polezno-releases'; then
+      && [ "$cwd" = "/var/www/polezno" ]; then
       echo "expected:$pid"
       return 0
     fi

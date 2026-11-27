@@ -34,7 +34,7 @@ const WANT_JSON = process.argv.includes("--json");
 const ON_VPS =
   process.env.OPS_MODE === "remote" ||
   process.env.OPS_MODE === "vps" ||
-  fs.existsSync("/var/www/polezno-current");
+  fs.existsSync("/var/www/polezno");
 
 async function fetchHealth(url) {
   try {
@@ -54,15 +54,9 @@ async function fetchHealth(url) {
 
 function readSymlinkSha() {
   try {
-    const target = fs.readlinkSync("/var/www/polezno-current");
-    return path.basename(target);
+    return JSON.parse(fs.readFileSync("/var/www/polezno/.next/release-identity.json", "utf8")).commitSha;
   } catch {
-    try {
-      const real = fs.realpathSync("/var/www/polezno-current");
-      return path.basename(real);
-    } catch {
-      return null;
-    }
+    return null;
   }
 }
 
@@ -76,8 +70,8 @@ function pm2Facts() {
   } catch {
     return { severity: "CRITICAL", detail: "pm2 json parse failed" };
   }
-  const app = list.find((x) => x.name === "polezno");
-  if (!app) return { severity: "CRITICAL", detail: "polezno app missing" };
+  const app = list.find((x) => x.name === "polezno-production");
+  if (!app) return { severity: "CRITICAL", detail: "polezno-production app missing" };
   const env = app.pm2_env || {};
   const npmWrap = isNpmWrapperPm2App({
     script: env.pm_exec_path || env.script,
@@ -104,10 +98,11 @@ function pm2Facts() {
 function portFacts() {
   if (!ON_VPS) return { severity: "INFO", detail: "skipped (not on VPS)" };
   const ss = spawnSync("ss", ["-ltnp"], { encoding: "utf8" });
+  const portPattern = new RegExp(`:${PRODUCTION_PORT}\\s`);
   const line = (ss.stdout || "")
     .split("\n")
-    .find((l) => l.includes(`:${PRODUCTION_PORT}`) && /LISTEN/.test(l));
-  if (!line) return { severity: "CRITICAL", detail: "nothing listening on :3000" };
+    .find((l) => portPattern.test(l) && /LISTEN/.test(l));
+  if (!line) return { severity: "CRITICAL", detail: `nothing listening on :${PRODUCTION_PORT}` };
   const m = line.match(/pid=(\d+)/);
   return { severity: "PASS", pid: m ? Number(m[1]) : null, line: line.slice(0, 180) };
 }
@@ -168,16 +163,14 @@ function nginxFacts() {
 
 function rollbackFacts() {
   if (!ON_VPS) return { severity: "INFO", detail: "skipped" };
-  const releases = "/var/www/polezno-releases";
-  if (!fs.existsSync(releases)) return { severity: "CRITICAL", detail: "no releases dir" };
-  const dirs = fs.readdirSync(releases).filter((d) => /^[0-9a-f]{40}$/.test(d));
+  const app = "/var/www/polezno";
+  if (!fs.existsSync(app)) return { severity: "CRITICAL", detail: "canonical application directory missing" };
   const current = readSymlinkSha();
-  const others = dirs.filter((d) => d !== current);
   return {
-    severity: others.length >= 1 ? "PASS" : "WARNING",
+    severity: current ? "PASS" : "CRITICAL",
     current,
-    releases: dirs,
-    immediateRollbackCandidates: others.slice(0, 3),
+    applicationDirectory: app,
+    rollback: "rebuild exact source SHA from Git; database backup is independent",
   };
 }
 
@@ -255,7 +248,7 @@ async function main() {
     });
     line("PM2", pm2);
     line("Restart rate", restartRate);
-    line("Port 3000 owner", port);
+    line(`Port ${PRODUCTION_PORT} owner`, port);
     line("nginx", nginx);
     line("Disk", disk);
     line("Backup freshness", backup);

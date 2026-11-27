@@ -1,3 +1,7 @@
+# Deprecated for production
+
+This historical immutable-release procedure must not be used for IrkPortal production. Use [the current single-directory production rollout runbook](./ops/PRODUCTION_ROLLOUT_RUNBOOK.md).
+
 # Production Release Runbook — Полезно про Иркутск
 
 For another engineer to deploy **after owner authorization**.

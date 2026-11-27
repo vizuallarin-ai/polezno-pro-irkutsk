@@ -1,19 +1,32 @@
 import pg from "pg";
+import os from "node:os";
+import nextEnv from "@next/env";
 import { phaseASchemaStatements } from "../payload/migrations/20261127_160900_phase_a_content.ts";
+import { assertProductionTarget } from "../lib/phase-a-production-safety.mjs";
+
+nextEnv.loadEnvConfig(process.cwd());
 
 async function main() {
-  const argv = new Set(process.argv.slice(2));
-  const index = process.argv.indexOf("--expected-database");
-  const expectedDatabase = index >= 0 ? process.argv[index + 1] : undefined;
+  const argv = new Map();
+  for (let index = 2; index < process.argv.length; index += 1) {
+    if (process.argv[index].startsWith("--")) argv.set(process.argv[index], process.argv[index + 1] && !process.argv[index + 1].startsWith("--") ? process.argv[++index] : true);
+  }
+  const expectedDatabase = argv.get("--expected-database");
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString || !expectedDatabase) throw new Error("DATABASE_URL and --expected-database are required.");
   const target = new URL(connectionString);
   const databaseName = target.pathname.slice(1);
-  const local = ["localhost", "127.0.0.1", "::1"].includes(target.hostname);
+  const localHost = ["localhost", "127.0.0.1", "::1"].includes(target.hostname);
+  const rehearsal = localHost && databaseName.startsWith("polezno_editor_phase_a_");
+  const production = databaseName === "polezno_production";
   if (databaseName !== expectedDatabase) throw new Error("DATABASE_URL does not match --expected-database.");
-  if (local && !databaseName.startsWith("polezno_editor_phase_a_")) throw new Error("Local migration is restricted to named Phase A disposable databases.");
-  if (!local && (!argv.has("--allow-production") || !argv.has("--backup-id"))) {
-    throw new Error("Remote migration requires --allow-production and a verified --backup-id.");
+  if (!rehearsal && !production) throw new Error("Migration target must be a named Phase A rehearsal DB or polezno_production.");
+  let backupMetadata = null;
+  if (production) {
+    if (!argv.has("--allow-production")) throw new Error("Production migration requires explicit --allow-production.");
+    backupMetadata = assertProductionTarget({ root: process.cwd(), expectedDatabase, expectedHostname: argv.get("--expected-hostname"), expectedSha: argv.get("--expected-sha"), backupId: argv.get("--backup-id"), databaseName });
+  } else if (!argv.has("--rehearsal")) {
+    throw new Error("Migration rehearsal requires explicit --rehearsal.");
   }
 
   const client = new pg.Client({ connectionString });
@@ -31,8 +44,16 @@ async function main() {
       await client.query("INSERT INTO payload_migrations (name, batch, created_at, updated_at) VALUES ($1, $2, $3, $3)", ["20261127_160900_phase_a_content", batch.rows[0]?.batch ?? 1, now]);
       applied = true;
     }
+    if (production) {
+      for (const table of ["users", "leads", "excursions", "media"]) {
+        const result = await client.query(`SELECT count(*)::bigint AS total FROM ${table}`);
+        if (BigInt(result.rows[0].total) < BigInt(backupMetadata.baselineCounts[table])) {
+          throw new Error(`Production migration found fewer ${table} records than the pre-migration backup baseline; transaction rolled back.`);
+        }
+      }
+    }
     await client.query("COMMIT");
-    console.log(`PHASE_A_MIGRATION_PASS database=${databaseName} applied=${applied} repeatSafe=${!applied} statements=${phaseASchemaStatements.length}`);
+    console.log(`PHASE_A_MIGRATION_PASS database=${databaseName} host=${os.hostname()} applied=${applied} repeatSafe=${!applied} statements=${phaseASchemaStatements.length}`);
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;

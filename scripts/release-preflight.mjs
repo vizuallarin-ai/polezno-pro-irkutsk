@@ -120,12 +120,10 @@ async function main() {
   }
 
   const requiredScripts = [
-    "scripts/immutable-release-deploy.mjs",
-    "scripts/build-release.mjs",
-    "scripts/build-release-isolated.mjs",
-    "scripts/backup-db.sh",
-    "scripts/ops-release-retention.sh",
-    "ecosystem.config.cjs",
+    "scripts/deploy-single-directory.mjs",
+    "scripts/cleanup-single-directory-production.mjs",
+    "scripts/backup-phase-a-predeploy.sh",
+    "ecosystem.production.cjs",
   ];
   for (const rel of requiredScripts) {
     if (!existsSync(path.join(root, rel))) fail(`missing ${rel}`);
@@ -163,15 +161,15 @@ async function main() {
     warn("SITE_URL not set — skipped live health / current SHA probe");
   }
 
-  console.log("\nCURRENT / PREVIOUS / TARGET (operator must confirm on VPS):");
+  console.log("\nCURRENT / TARGET (operator must confirm on VPS):");
   console.log(`  TARGET:   ${expected || head}`);
   console.log(`  CURRENT:  ${liveSha || "NOT VERIFIED (set SITE_URL or read polezno-current on VPS)"}`);
   console.log(
-    "  PREVIOUS: NOT VERIFIED here — resolve readlink -f /var/www/polezno-current and sibling release dirs"
+    "  CURRENT:  verify PM2 cwd /var/www/polezno, port 3001, and /api/health on the VPS"
   );
 
   console.log("\nPreflight PASS — no production mutations.");
-  console.log("Deploy still requires explicit owner authorization + --execute flags.");
+  console.log("Production deployment uses the guarded single-directory runner; immutable release execution is disabled.");
 }
 
 main().catch((err) => {

@@ -287,3 +287,8 @@ Wait for **OWNER CONTENT PACK**:
 - commercial experience parameters  
 
 Before that content deploy: `df -h` (≥3G free preferred) → follow `OPS_1_PRODUCTION_RUNBOOK.md` → after success `KEEP=2 EXECUTE=1 bash scripts/ops-release-retention.sh`.
+# Deprecated for production
+
+This document describes the retired immutable-release retention model. Production cleanup now uses the guarded single-directory procedure in [the current rollout runbook](./ops/PRODUCTION_ROLLOUT_RUNBOOK.md).
+
+\n

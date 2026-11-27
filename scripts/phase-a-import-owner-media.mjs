@@ -1,10 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import nextEnv from "@next/env";
 import { getPayload } from "payload";
 import { OWNER_PHOTO_MANIFEST } from "../lib/owner-photo-manifest.ts";
+import { assertProductionTarget } from "../lib/phase-a-production-safety.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 nextEnv.loadEnvConfig(root);
@@ -27,16 +29,27 @@ async function main() {
   if (!databaseUrl || !sourceDir || !expectedDatabase) throw new Error("DATABASE_URL, PHASE_A_OWNER_PHOTO_DIR, and --expected-database are required.");
   const db = new URL(databaseUrl);
   const dbName = db.pathname.slice(1);
-  const local = ["localhost", "127.0.0.1", "::1"].includes(db.hostname);
+  const localHost = ["localhost", "127.0.0.1", "::1"].includes(db.hostname);
+  const rehearsal = localHost && dbName.startsWith("polezno_editor_phase_a_");
+  const production = dbName === "polezno_production";
   if (dbName !== expectedDatabase) throw new Error("DATABASE_URL does not match --expected-database.");
-  if (local && !dbName.startsWith("polezno_editor_phase_a_")) throw new Error("Local media import is restricted to named Phase A disposable databases.");
-  if (!local && (!args.has("--allow-production") || !args.has("--backup-id"))) throw new Error("Remote media import requires --allow-production and a verified --backup-id.");
+  if (!rehearsal && !production) throw new Error("Target database must be a named Phase A rehearsal database or polezno_production.");
+  let backupId = null;
+  let expectedSha = null;
+  if (production) {
+    const expectedHostname = args.get("--expected-hostname");
+    expectedSha = args.get("--expected-sha");
+    backupId = args.get("--backup-id");
+    if (!args.has("--allow-production")) throw new Error("Production media import requires explicit --allow-production.");
+    assertProductionTarget({ root, expectedDatabase: expectedDatabase, expectedHostname, expectedSha, backupId, databaseName: dbName });
+  } else if (!args.has("--rehearsal")) throw new Error("Media rehearsal requires explicit --rehearsal.");
   for (const [filename] of OWNER_PHOTO_MANIFEST) {
     if (!fs.existsSync(path.join(sourceDir, filename))) throw new Error(`Missing owner photo: ${filename}`);
   }
 
   const { default: config } = await import("../payload.config.ts");
   const checksumManifest = JSON.parse(fs.readFileSync(path.join(root, "docs/owner-content/photo-manifest.json"), "utf8"));
+  if (checksumManifest.rightsConfirmed !== true || checksumManifest.photos.length !== 9) throw new Error("Photo rights or approved photo manifest is incomplete.");
   const checksums = new Map(checksumManifest.photos.map((photo) => [photo.filename, photo.sha256]));
   for (const [filename] of OWNER_PHOTO_MANIFEST) {
     const digest = crypto.createHash("sha256").update(fs.readFileSync(path.join(sourceDir, filename))).digest("hex");
@@ -53,6 +66,9 @@ async function main() {
       const existing = mediaResult.docs[0];
       const storedFile = existing?.filename ? path.join(root, "public", "media", existing.filename) : null;
       const filePresent = Boolean(storedFile && fs.existsSync(storedFile));
+      if (filePresent && Number.isFinite(Number(existing.filesize)) && fs.statSync(storedFile).size !== Number(existing.filesize)) {
+        throw new Error(`Stored owner media size does not match its Payload metadata (${filename}); preserving it and refusing an overwrite.`);
+      }
       const mediaAction = existing ? filePresent ? "reuse" : "restore-missing-file" : "create";
       changes.push({ filename, ownerMediaId: id, mediaAction, photoSlug: id, isHomeHero: filename === "101.jpg" });
       if (!args.has("--import")) {
@@ -74,10 +90,8 @@ async function main() {
           ? await payload.update({ collection: "media", id: existing.id, data, file: { data: bytes, mimetype: "image/jpeg", name: filename, size: bytes.length }, overrideAccess: true })
           : await payload.create({ collection: "media", data, file: { data: bytes, mimetype: "image/jpeg", name: filename, size: bytes.length }, overrideAccess: true });
       } else {
-        media = await payload.update({ collection: "media", id: existing.id, data: {
-          sourceReference: `owner-content-private/фото на сайт/${filename}`,
-          alt, caption: title, visibility: "public",
-        }, overrideAccess: true });
+        // Payload may convert source JPEGs to WebP. Reuse the stable CMS record and
+        // its file without overwriting administrator-managed metadata or content.
       }
       photoMedia.set(filename, media.id);
 
@@ -90,16 +104,15 @@ async function main() {
         sourceName: "Фото предоставлено владелицей сайта", rightsType: "user_permission",
         permissionConfirmed: true, imageAlt: alt, isHomeHero,
       };
-      if (photoResult.docs[0]) await payload.update({ collection: "photos", id: photoResult.docs[0].id, data: photoData, overrideAccess: true });
-      else await payload.create({ collection: "photos", data: photoData, overrideAccess: true });
+      if (!photoResult.docs[0]) await payload.create({ collection: "photos", data: photoData, overrideAccess: true });
     }
 
     const result = await payload.findGlobal({ slug: "site-settings", overrideAccess: true });
     const authorMediaId = photoMedia.get("055.jpg");
-    if (args.has("--import") && authorMediaId && String(result.authorPhoto ?? "") !== String(authorMediaId)) {
+    if (args.has("--import") && authorMediaId && !result.authorPhoto) {
       await payload.updateGlobal({ slug: "site-settings", data: { authorPhoto: authorMediaId }, overrideAccess: true });
     }
-    console.log(JSON.stringify({ mode: args.has("--import") ? "import" : "dry-run", database: dbName, media: changes }, null, 2));
+    console.log(JSON.stringify({ mode: args.has("--import") ? "import" : "dry-run", database: dbName, targetHostname: os.hostname(), targetSha: expectedSha, backupId, media: changes }, null, 2));
   } finally {
     await payload.destroy();
   }

@@ -9,10 +9,8 @@
  *   node scripts/deploy-prod-safe.mjs --preflight
  *
  * There is NO --execute mode in this script. Keep preflight behavior here.
- * Owner-approved atomic release execute path:
- *   scripts/immutable-release-deploy.mjs
- *   (npm run deploy:immutable — dry-run by default; requires --execute …)
- * See docs/immutable-release-deploy.md and docs/phase15-production-readiness-report.md.
+ * Owner-approved production deployment executes the verified source transport
+ * through scripts/deploy-single-directory.mjs. Production release pointers are disabled.
  */
 import { execSync } from "node:child_process";
 import { existsSync, writeFileSync, mkdirSync } from "node:fs";
@@ -68,8 +66,7 @@ function writeRollbackManifest(targetSha) {
     rollbackBuildId: ROLLBACK_BUILD_ID,
     targetSha,
     packageLockDriftPolicy: "preserve — never git checkout -- package-lock.json on production",
-    releaseSwitching:
-      "IMPLEMENTED locally — scripts/immutable-release-deploy.mjs (dry-run default; production execute awaiting owner)",
+    releaseSwitching: "Single directory /var/www/polezno; recovery source is Git, not a retained VPS copy",
   };
   const file = path.join(dir, "rollback-manifest.json");
   writeFileSync(file, JSON.stringify(manifest, null, 2));
@@ -102,9 +99,9 @@ function main() {
   console.log("\nLIMITATIONS:");
   console.log("- This script does NOT perform atomic release switching.");
   console.log(
-    "- Legacy scripts/deploy-prod.mjs is BLOCKED by default (ALLOW_LEGACY_INPLACE_DEPLOY + --confirm-legacy-inplace)."
+    "- Legacy scripts/deploy-prod.mjs and scripts/deploy-beget.sh are disabled."
   );
-  console.log("- Prefer scripts/immutable-release-deploy.mjs for owner-approved execute.");
+  console.log("- Production execute path: scripts/deploy-single-directory.mjs in the verified source transport.");
   console.log("- Do NOT run git checkout/restore on production package-lock.json drift.");
   console.log("\nPreflight complete — no production mutations.");
 }

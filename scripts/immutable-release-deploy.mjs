@@ -28,34 +28,18 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const defaultProjectRoot = path.resolve(__dirname, "..");
 
 function printHelp() {
-  console.log(`Immutable release deploy (Gate 1H)
+  console.log(`Deprecated: immutable release deployment is disabled for production.
 
 Usage:
   node scripts/immutable-release-deploy.mjs
-  node scripts/immutable-release-deploy.mjs --execute --expected-sha <40hex> --backup-id <id>
+  node scripts/immutable-release-deploy.mjs --expected-sha <40hex> --backup-id <id>
 
 Flags:
-  --execute                 Perform mutations (default: dry-run plan only)
-  --expected-sha <sha>      Full 40-char hex commit (required with --execute)
-  --backup-id <id>          Backup identifier (required with --execute)
-  --switch-mode symlink|pointer   Default symlink (prod); pointer for fixtures
-  --health-port <n>         Alternate localhost port for pre-switch health
-  --project-root <path>     Repo root for package.json / git HEAD checks
+  --expected-sha <sha>      Full 40-char hex commit
+  --backup-id <id>          Backup identifier
   --help
 
-Env (roots under DEPLOY_ROOT):
-  DEPLOY_ROOT       default /var/www
-  LEGACY_APP        default polezno
-  RELEASES_DIR      default polezno-releases
-  SHARED_DIR        default polezno-shared
-  CURRENT_SYMLINK   default polezno-current
-  DEPLOY_HEALTH_HOOK  optional path to .mjs health mock (tests)
-
-Safety:
-  - No broad rm -rf
-  - Never mutates legacy checkout package-lock
-  - Mutation ledger written without secrets
-  - Retention cleanup NOT included
+Use scripts/deploy-single-directory.mjs for the guarded production workflow.
 `);
 }
 
@@ -71,6 +55,11 @@ async function main() {
   if (cli.help) {
     printHelp();
     process.exit(0);
+  }
+
+  if (cli.execute) {
+    console.error("Disabled: production now uses owner-approved single-directory deployment. Immutable release execution is not supported.");
+    process.exit(2);
   }
 
   const projectRoot = cli.projectRoot

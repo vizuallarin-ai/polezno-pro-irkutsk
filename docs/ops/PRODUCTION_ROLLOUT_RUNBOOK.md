@@ -1,79 +1,41 @@
-# Production rollout runbook — Полезно про Иркутск
+# Production rollout — single directory
 
-**Gate:** PROD.ROLLOUT (after ADMIN.F GO)  
-**Do not execute from ADMIN.F.** This document is the checklist only.
+Production deployment for IrkPortal uses `/var/www/polezno` as the one persistent application directory. Immutable release directories are disabled for production. The staging process on port 3000 remains separate; do not point production PM2 at staging.
 
-## Identity
+## Fixed production identity
 
 | Item | Value |
 |---|---|
-| Repo | `vizuallarin-ai/polezno-pro-irkutsk` |
-| Feature branch (source) | `phase15-ux-funnel-hardening` |
-| **TARGET_RELEASE_SHA** | `fee5618ad139e6e5c9593bcad552cefeade25089` (frozen; do not chase later docs-only tips) |
-| **DEPLOYED_APPLICATION_SHA (ADMIN.G)** | `fee5618ad139e6e5c9593bcad552cefeade25089` |
-| Application rollback SHA | `b3a51ba8500bb03b5f1124feab567bee3a313824` (pre-ADMIN.B–F production) |
-| Production host | New VPS / `xn--e1aediabqeeaegncqpq.xn--p1ai` |
-| Offsite at ADMIN.G | DEFERRED BY OWNER (on-host risk accepted) |
+| Server | `79.174.91.110` / `cv8301755.novalocal` |
+| Current application directory | `/var/www/polezno` |
+| PM2 | `polezno-production`, user `deploy`, port `3001` |
+| Database | `polezno_production` |
+| Environment | `/var/www/polezno-shared/env/production.env` |
+| Persistent media | `/var/www/polezno-shared/media` |
 
-Never deploy “latest branch”. Deploy the frozen SHA only.
+## Release procedure
 
-## STOP conditions (abort immediately)
+1. Require a clean local worktree and pin the full target SHA. Confirm it contains the approved pack and its manifest.
+2. Check current hostname, PM2/cwd/port, public health, active links, disk space, Nginx port target, systemd and cron references. Do not delete a directory used by PM2, a live symlink, or staging.
+3. Remove only exact obsolete production/rollback directories that are not active and whose SHA is available from Git. Preserve active staging and all shared data.
+4. Create the source transport from the exact commit with `git archive`; compute a SHA-256 checksum and transfer the archive plus checksum over verified SSH. Extract it under `/var/tmp/polezno-source-<sha>` and write `.phase-a-source-sha` containing that exact SHA. Do not include `.git`, local `node_modules`, `.next`, `.env*`, or private owner files.
+5. Transfer the nine owner photos separately to a temporary path outside the app directory and verify `docs/owner-content/photo-manifest.json` checksums.
+6. Set `PHASE_A_DISPOSABLE_BUILD_DATABASE_URL` to the isolated Phase A rehearsal database forwarded to the VPS. Run the deployment runner in dry-run mode first, then `--build-only --execute`, with `--expected-hostname cv8301755.novalocal --expected-sha <full-sha>`. The build never uses production DB. The runner installs with `npm ci`, builds as `deploy` in a temporary same-filesystem directory, and requires build identity to match the transported SHA.
+7. Immediately before the first production data write, run `scripts/backup-phase-a-predeploy.sh` from the transported source with `TARGET_RELEASE_SHA=<full-sha>`. Keep its backup ID for subsequent steps. It uses the existing `backup-db.sh` and `backup-media.sh`, creates metadata, checks SHA-256, and verifies `pg_restore -l` and `tar -tzf`.
+8. With `NODE_ENV=production`, apply `scripts/migrate-phase-a.mjs` with explicit `--allow-production --expected-database polezno_production --expected-hostname cv8301755.novalocal --expected-sha <full-sha> --backup-id <stamp>`. The script loads the shared environment via the staged `.env.production` link.
+9. Run the approved content importer dry-run and then `--apply` with the same target guards. Import photos with `scripts/phase-a-import-owner-media.mjs --import --allow-production` and the exact database/host/SHA/backup flags. Run the publisher dry-run, then `--publish --allow-production --owner-approved` with the same guards. Existing records are preserved; a mismatch in existing approved fields blocks publication.
+10. Use the staged build to apply the additive migration and guarded imports. Run import/publish dry-runs before each explicit apply/publish. Keep the production admin account unchanged.
+11. Run `scripts/deploy-single-directory.mjs --activate --execute ...`. It moves the built tree into `/var/www/polezno`, starts `polezno-production` using `ecosystem.production.cjs`, checks local health/SHA/DB, and retains the previous app only for the live acceptance window. On failure, it restarts the previous verified app.
+12. Verify public HTTPS pages, media URLs, catalog counts, tariff variants, B2B, passport placeholder, admin availability, PM2 process identity, port 3001, restart count, DB and media links. Do not submit production leads or send test notifications.
+13. Only after acceptance, run the exact-path cleanup command `npm run ops:cleanup:production -- --expected-hostname cv8301755.novalocal --expected-sha <full-sha> --execute`; then remove the exact transport archive, source extraction, and photo staging directory. Record before/after disk usage.
 
-- Fresh on-host DB dump missing / size 0 / age critical
-- Fresh media archive missing when `REQUIRE_MEDIA_BACKUP=1`
-- Offsite verification fails while offsite is in the GO criteria
-- Migration rehearsal not PASS for this SHA
-- `npm run build` / release build FAIL for TARGET_RELEASE_SHA
-- `/api/health` pre-deploy SHA unexpected (not current known production)
-- Required secret MISSING (`DATABASE_URL`, `PAYLOAD_SECRET`, `NEXT_PUBLIC_SERVER_URL`, …)
-- Owner content launch depends on CONTENT READY and content is blocked (commercial launch only)
+## Recovery
 
-## PRE-DEPLOY
+The live database migration is additive and is not automatically reversed. During the acceptance window, use `scripts/rollback-single-directory-production.mjs --expected-hostname cv8301755.novalocal --expected-current-sha <target-sha> --previous-sha <previous-sha> --execute` to restore the previous app while preserving the additive schema and new data. After acceptance cleanup, rebuild a recovery SHA from Git rather than keeping an old tree on the VPS. Restore the DB only from the verified backup into production after assessing writes made since the backup; never restore blindly. Shared media is independent and remains in place unless its own integrity check fails.
 
-1. `curl -sS https://xn--e1aediabqeeaegncqpq.xn--p1ai/api/health` → expect `status=ok`, `database=up`, record `commitSha`
-2. Confirm TARGET_RELEASE_SHA is pushed to origin and matches local tag/note
-3. Disk free ≥ critical threshold (see ops disk policy)
-4. `MEDIA_DIR=/var/www/polezno-shared/media BACKUP_DIR=/var/backups/polezno REQUIRE_MEDIA_BACKUP=1 bash /var/www/polezno-shared/ops/scripts/backup-daily-onhost.sh`
-5. Confirm new dump + media archive size > 0
-6. If offsite LIVE: health exit 0 with `offsite.db=HEALTHY` and `offsite.media=HEALTHY`
-7. Confirm `/etc/polezno/offsite.env` mode 600 if used (do not print values)
-8. Confirm PM2 `polezno` online
+## Do not use
 
-## MIGRATION
-
-1. Keep maintenance window short; prefer read-only public site if needed
-2. Re-take DB dump immediately before DDL
-3. Apply `scripts/migrations/admin-f-prod-to-target.sql` with `psql -v ON_ERROR_STOP=1`
-4. On disposable rehearsal twin first if not already proven for this SHA
-5. Controlled Payload schema sync for version tables (`_excursions_v`, `_routes_v`, …) — never invent DDL by hand
-6. Verify:
-   - `enum_users_role` contains `developer`
-   - `enum_leads_status` contains `booked`,`declined` and legacy values
-   - `leads.next_contact_at` / `last_contact_at` / `closed_reason*` exist
-   - `reviews.status` exists
-   - existing `users.role=admin` rows still present
-7. STOP if verification fails → follow rollback runbook (DB restore)
-
-## DEPLOY
-
-1. Materialize immutable release for TARGET_RELEASE_SHA (project deploy script / OPS.1)
-2. Link shared `.env.production` + media path (no secrets in release tree)
-3. Switch symlink / PM2 cwd to new release
-4. `pm2 restart polezno` (or project-safe restart)
-5. Do **not** `db:push` on production start (`push: false` when `NODE_ENV=production`)
-
-## POST-DEPLOY
-
-1. `curl -sS https://xn--e1aediabqeeaegncqpq.xn--p1ai/api/health` → `commitSha=TARGET_RELEASE_SHA`, `database=up`
-2. Public smoke: `/`, `/map`, `/explore`, `/contact`, `/admin`
-3. Admin login (owner) → Главная loads
-4. Leads list loads (no mutation required)
-5. Schema smoke: create is not required; read existing articles/leads
-6. Check PM2 logs for boot errors (no secret printing)
-7. Backup health still PASS/exit 0|2 as configured
-8. GO / rollback decision within the window
-
-## Content / commercial launch
-
-SYSTEM deploy GO ≠ CONTENT READY.  
-If flagship excursion / route / photos / guide profile remain blocked, public commercial launch stays NO-GO even if application SHA is updated.
+- `npm run deploy:immutable` or any immutable release switch.
+- `git pull origin master`, production `db:push`, or the legacy Beget bootstrap script.
+- The staging PM2 process or port 3000 for public production.
+- Wildcard deletion under `/var/www`; cleanup must use verified exact paths.

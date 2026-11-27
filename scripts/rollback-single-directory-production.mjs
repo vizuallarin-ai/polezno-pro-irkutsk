@@ -1,0 +1,91 @@
+#!/usr/bin/env node
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+
+const args = new Map();
+for (let i = 2; i < process.argv.length; i += 1) {
+  if (process.argv[i].startsWith("--")) args.set(process.argv[i], process.argv[i + 1] && !process.argv[i + 1].startsWith("--") ? process.argv[++i] : true);
+}
+const expectedHost = args.get("--expected-hostname");
+const currentSha = args.get("--expected-current-sha");
+const previousSha = args.get("--previous-sha");
+const execute = args.has("--execute");
+const appDir = "/var/www/polezno";
+const pointer = "/var/www/polezno-current-production";
+
+function fail(message) { throw new Error(message); }
+function run(command, commandArgs, options = {}) {
+  const result = spawnSync(command, commandArgs, { encoding: "utf8", stdio: options.stdio || "pipe", cwd: options.cwd || appDir, env: options.env || process.env });
+  if (result.status !== 0) fail(`${command} failed (${result.status ?? result.signal}).`);
+  return result.stdout || "";
+}
+function artifactSha(dir) {
+  const file = path.join(dir, ".next/release-identity.json");
+  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")).commitSha : null;
+}
+function productionEnv() {
+  const output = {};
+  for (const raw of fs.readFileSync("/var/www/polezno-shared/env/production.env", "utf8").split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith("#")) continue;
+    const at = line.indexOf("=");
+    if (at < 1) continue;
+    const key = line.slice(0, at).trim();
+    let value = line.slice(at + 1).trim();
+    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) value = value.slice(1, -1);
+    output[key] = value;
+  }
+  return output;
+}
+function healthMatches(sha) {
+  try {
+    const output = run("curl", ["-fsS", "--max-time", "5", "http://127.0.0.1:3001/api/health"]);
+    const body = JSON.parse(output);
+    return body.commitSha === sha && body.status === "ok" && body.database === "up" && body.app === "up";
+  } catch { return false; }
+}
+
+try {
+  if (os.hostname() !== expectedHost || expectedHost !== "cv8301755.novalocal") fail("Production host identity mismatch.");
+  if (!/^[0-9a-f]{40}$/.test(currentSha || "") || !/^[0-9a-f]{40}$/.test(previousSha || "")) fail("Both full SHA values are required.");
+  if (artifactSha(appDir) !== currentSha) fail("Canonical directory does not match expected current SHA.");
+  let previousDir = null;
+  if (fs.isSymbolicLink(pointer)) {
+    const resolved = fs.realpathSync(pointer);
+    if (artifactSha(resolved) === previousSha) previousDir = resolved;
+  }
+  const heldOldDir = `/var/www/.polezno-old-${previousSha}`;
+  if (!previousDir && fs.existsSync(heldOldDir) && artifactSha(heldOldDir) === previousSha) previousDir = heldOldDir;
+  if (!previousDir) fail("Previous application SHA is not present in the verified acceptance rollback window.");
+  const failedDir = `/var/www/.polezno-failed-${currentSha}`;
+  if (fs.existsSync(failedDir)) fail("A scoped failed-app directory already exists; inspect before rollback.");
+  console.log(JSON.stringify({ mode: execute ? "execute" : "dry-run", host: os.hostname(), from: currentSha, to: previousSha, previousAppPath: previousDir }, null, 2));
+  if (!execute) process.exit(0);
+
+  const runtimeEnv = { ...process.env, ...productionEnv(), NODE_ENV: "production", PORT: "3001" };
+  const pm2 = (pm2Args) => run("runuser", ["-u", "deploy", "--", "pm2", ...pm2Args], { env: runtimeEnv });
+  pm2(["stop", "polezno-production"]);
+  pm2(["delete", "polezno-production"]);
+  fs.renameSync(appDir, failedDir);
+  fs.renameSync(previousDir, appDir);
+  try {
+    pm2(["start", path.join(appDir, "node_modules/next/dist/bin/next"), "--name", "polezno-production", "--cwd", appDir, "--", "start", "--port", "3001"]);
+    if (!healthMatches(previousSha)) throw new Error("Previous SHA failed production health verification.");
+    pm2(["save"]);
+  } catch (rollbackError) {
+    try { pm2(["delete", "polezno-production"]); } catch {}
+    if (fs.existsSync(appDir)) fs.renameSync(appDir, previousDir);
+    fs.renameSync(failedDir, appDir);
+    pm2(["start", path.join(appDir, "node_modules/next/dist/bin/next"), "--name", "polezno-production", "--cwd", appDir, "--", "start", "--port", "3001"]);
+    if (!healthMatches(currentSha)) fail("Both activation and restoration health checks failed; inspect the running production process immediately.");
+    throw rollbackError;
+  }
+  if (fs.isSymbolicLink(pointer)) fs.unlinkSync(pointer);
+  fs.rmSync(failedDir, { recursive: true, force: false });
+  console.log(JSON.stringify({ status: "rollback-pass", currentSha: previousSha, appDir, databaseRestored: false, additiveSchemaPreserved: true }, null, 2));
+} catch (error) {
+  console.error(error instanceof Error ? error.message : "Single-directory rollback failed.");
+  process.exit(1);
+}

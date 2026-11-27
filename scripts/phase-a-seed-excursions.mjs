@@ -5,6 +5,7 @@ import nextEnv from "@next/env";
 import { getPayload } from "payload";
 import { loadOwnerPackFromFile } from "../lib/content-intake/load.ts";
 import { OWNER_PHOTO_MANIFEST } from "../lib/owner-photo-manifest.ts";
+import { mapBusinessServiceToPayload, mapExcursionToPayload } from "../lib/phase-a-content-mapping.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 nextEnv.loadEnvConfig(root);
@@ -82,9 +83,7 @@ async function main() {
       const found = await payload.find({ collection: "business-services", where: { businessServiceId: { equals: direction.id } }, limit: 1 });
       if (found.docs.length) continue;
       await payload.create({ collection: "business-services", data: {
-        businessServiceId: direction.id, slug: direction.slug, number: direction.number, taskType: direction.taskType,
-        status: "draft", title: direction.title, subtitle: direction.subtitle, description: direction.description,
-        conditions: direction.conditions, tagsText: direction.tags.join("\n"), examplesText: direction.examples.join("\n"),
+        ...mapBusinessServiceToPayload(direction),
       } });
     }
 
@@ -108,32 +107,7 @@ async function main() {
 
       await payload.create({
         collection: "excursions",
-        data: {
-          ownerContentId: excursion.ownerContentId,
-          sourceReference: excursion.provenance?.source ?? pack.source ?? undefined,
-          title: excursion.title ?? "",
-          slug: excursion.slug ?? "",
-          status: "draft",
-          format: excursion.format ?? "walking",
-          shortDescription: excursion.shortDescription ?? "",
-          fullDescription: excursion.fullDescription,
-          duration: excursion.durationMinutes,
-          durationText: excursion.durationText,
-          groupSize: excursion.groupSize,
-          meetingPoint: excursion.meetingPoint,
-          transport: excursion.transport,
-          priceOnRequest: excursion.priceOnRequest ?? false,
-          price: excursion.price?.amount,
-          pricingDetails: excursion.pricingDetails,
-          pricingOptions: excursion.pricingOptions,
-          bookingCta: "Записаться на экскурсию",
-          // Owner portraits are editorial assets; do not imply they depict a specific tour.
-          ownerTermsConfirmed: excursion.ownerConfirmed === true && pack.ownerConfirmedAt != null,
-          includes: excursion.included?.map((item) => ({ item })),
-          excludes: excursion.notIncluded?.map((item) => ({ item })),
-          isFeatured: false,
-          showInRoutesPage: true,
-        },
+        data: mapExcursionToPayload(excursion, pack),
       });
       created += 1;
     }

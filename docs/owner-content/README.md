@@ -62,6 +62,8 @@ npm run seed:phase-a
 помечены неподтверждёнными, а публикация блокируется до отметки владельца.
 Этот seed не входит в CONTENT.0 и не записывает данные в production.
 
+Production content ingestion is a separate guarded operation. It requires the exact production hostname/database, built SHA, approved content manifest, explicit authorization flag, and fresh backup ID. It defaults to dry-run; `--apply` creates only missing drafts and never updates an existing document. The separate approved publisher validates source fields and tariff variants before publishing.
+
 ## Переход к CONTENT.1
 
 Разрешён только если:

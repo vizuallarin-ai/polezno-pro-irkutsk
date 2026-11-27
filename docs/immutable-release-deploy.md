@@ -1,3 +1,7 @@
+# Deprecated for production
+
+Immutable release directories are disabled for IrkPortal production. Do not run the historical workflow below. Production uses `/var/www/polezno` and the guarded `scripts/deploy-single-directory.mjs` runner; see [the current production rollout runbook](./ops/PRODUCTION_ROLLOUT_RUNBOOK.md). `scripts/immutable-release-deploy.mjs` refuses execution mode and remains only for historical fixture coverage.
+
 # Immutable release deploy (Gate 1H)
 
 Local implementation of immutable release directories + atomic current switch for IrkPortal (`polezno-pro-irkutsk`).

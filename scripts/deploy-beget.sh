@@ -1,15 +1,7 @@
 #!/usr/bin/env bash
-# =============================================================================
-# Одноразовый (и повторный) bootstrap polezno-pro-irkutsk на Beget VPS (Ubuntu 24.04)
-# Домен: полезнопроиркутск.рф | PostgreSQL локально на VPS (Neon/Supabase не используются)
-#
-# Запуск на сервере (от root или через sudo):
-#   export DEPLOY_DB_PASSWORD='ваш_надёжный_пароль_postgres'
-#   bash scripts/deploy-beget.sh
-#
-# Или скачать только скрипт после clone — обычно запускают из клонированного репо:
-#   cd /var/www/polezno && bash scripts/deploy-beget.sh
-#
+set -euo pipefail
+echo "Disabled: this legacy bootstrap can replace production paths and DB settings. Use the guarded single-directory Phase A deployment runner." >&2
+exit 2
 # Секреты в репозиторий не кладите. DEPLOY_DB_PASSWORD — только в shell-сессии.
 # =============================================================================
 

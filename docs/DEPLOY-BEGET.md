@@ -385,3 +385,8 @@ cd /var/www/polezno && NODE_OPTIONS='--max-old-space-size=1536' npm run build
 
 - Локальная разработка: `README.md`, `.env.example`
 - Деплой на Vercel + Neon (альтернатива): `docs/DEPLOY-ADMIN.md` — **не используется** на Beget-VPS схеме из этого файла.
+# Deprecated for production
+
+The bootstrap procedure in this historical document is disabled and must not be used. IrkPortal production uses `/var/www/polezno` with a guarded single-directory deployment. See [the current production rollout runbook](./ops/PRODUCTION_ROLLOUT_RUNBOOK.md).
+
+\n

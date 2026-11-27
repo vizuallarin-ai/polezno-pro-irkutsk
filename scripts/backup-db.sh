@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Canonical same-host PostgreSQL backup for IrkPortal (VPS).
-# Cron example: 0 3 * * * /var/www/polezno-current/scripts/backup-db.sh
+# Cron example: 0 3 * * * /var/www/polezno/scripts/backup-db.sh
 #
 # Does NOT mutate application data. Does NOT deploy.
 # Offsite copy remains a separate owner step (see docs/offsite-backup.md).

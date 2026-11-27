@@ -1,3 +1,7 @@
+# Deprecated for production
+
+This historical immutable-release runbook must not be used for IrkPortal production. Immutable releases and retention are disabled. Use [the single-directory production rollout runbook](./ops/PRODUCTION_ROLLOUT_RUNBOOK.md).
+
 # OPS.1 — Production Hygiene + Release Retention (IrkPortal / Beget VPS)
 
 Concrete commands for `root@90.156.170.182` (`/var/www`).

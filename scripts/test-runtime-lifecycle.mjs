@@ -165,7 +165,7 @@ async function testForeignListenerAbort() {
   await withServer(port, async () => {
     const cls = classifyPortOwner(
       { pid: 999001, cmdline: "redis-server *:6379", cwd: "/var/lib/redis" },
-      { expectedCwd: "/var/www/polezno-current" }
+      { expectedCwd: "/var/www/polezno" }
     );
     if (cls.action !== "abort" || cls.status !== "foreign") {
       throw new Error(JSON.stringify(cls));
@@ -179,9 +179,9 @@ async function testExpectedOwnerStopStart() {
     {
       pid: 42,
       cmdline: "next-server (v16.2.6)",
-      cwd: "/var/www/polezno-releases/b3a51ba8500bb03b5f1124feab567bee3a313824",
+      cwd: "/var/www/polezno",
     },
-    { expectedCwd: "/var/www/polezno-current" }
+    { expectedCwd: "/var/www/polezno" }
   );
   if (cls.action !== "stop_then_start") throw new Error(JSON.stringify(cls));
   ok("expected next-server → stop_then_start");

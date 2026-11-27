@@ -54,3 +54,8 @@ This runbook prepares the approved Phase A content for a separately authorized r
 - `npm run test:phase-a-migration` is restricted to the named `polezno_editor_phase_a_runner` database created from the previous Payload schema and fixture records.
 - `npm run seed:phase-a` is restricted to localhost disposable databases. It creates drafts and never publishes.
 - Publication and media import have dry-run modes and exact database-name checks; remote write modes require explicit release flags and backup identifiers.
+# Superseded for production
+
+Use [the current single-directory production rollout runbook](./ops/PRODUCTION_ROLLOUT_RUNBOOK.md). Historical commands below are retained as phase evidence and must not be used for a production deployment.
+
+\n
