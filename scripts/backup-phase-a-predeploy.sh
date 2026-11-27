@@ -25,13 +25,14 @@ fi
 BASELINE_COUNTS="$(sudo -u postgres psql -d polezno_production -Atc "SELECT json_build_object('users',(SELECT count(*) FROM users),'leads',(SELECT count(*) FROM leads),'excursions',(SELECT count(*) FROM excursions),'media',(SELECT count(*) FROM media))::text")"
 
 DB_NAME="polezno_production" BACKUP_DIR="$BACKUP_DIR" RETENTION_DAYS=3650 bash scripts/backup-db.sh
-MEDIA_DIR="$MEDIA_DIR" OUT_DIR="$BACKUP_DIR" MEDIA_RETENTION_DAYS=3650 bash scripts/backup-media.sh
 
 STAMP="$(ls -1t "$BACKUP_DIR"/polezno_*.dump | head -n1 | sed -E 's/^.*polezno_([0-9]{8}T[0-9]{6}Z)\.dump$/\1/')"
 if ! [[ "$STAMP" =~ ^[0-9]{8}T[0-9]{6}Z$ ]]; then
   echo "ABORT: could not identify the just-created backup stamp" >&2
   exit 1
 fi
+
+MEDIA_DIR="$MEDIA_DIR" OUT_DIR="$BACKUP_DIR" BACKUP_STAMP="$STAMP" MEDIA_RETENTION_DAYS=3650 bash scripts/backup-media.sh
 
 DB_DUMP="$BACKUP_DIR/polezno_${STAMP}.dump"
 MEDIA_ARCHIVE="$BACKUP_DIR/polezno_media_${STAMP}.tar.gz"

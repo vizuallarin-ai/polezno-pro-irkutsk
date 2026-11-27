@@ -10,7 +10,11 @@ set -euo pipefail
 
 MEDIA_DIR="${MEDIA_DIR:-public/media}"
 OUT_DIR="${OUT_DIR:-/var/backups/polezno}"
-STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
+STAMP="${BACKUP_STAMP:-$(date -u +%Y%m%dT%H%M%SZ)}"
+if ! [[ "$STAMP" =~ ^[0-9]{8}T[0-9]{6}Z$ ]]; then
+  echo "ABORT: BACKUP_STAMP must be a UTC timestamp" >&2
+  exit 1
+fi
 RETENTION_DAYS="${MEDIA_RETENTION_DAYS:-14}"
 
 if [ ! -d "$MEDIA_DIR" ]; then
