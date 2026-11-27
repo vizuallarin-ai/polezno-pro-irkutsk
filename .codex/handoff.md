@@ -2,7 +2,7 @@
 
 ## Статус
 
-`PARTIAL / NOT READY TO RELEASE` — подготовлены воспроизводимая локальная миграция, импорт согласованного контента и релизный runbook. Production, master и push не затрагивались. Commit текущего release-preparation изменения фиксируется отдельно.
+`PARTIAL / NOT READY TO RELEASE` — подготовлены воспроизводимая миграция, импорт согласованного контента и release runbook. Production DB/filesystem, master и remote не изменялись.
 
 ## Реализовано
 
@@ -18,9 +18,10 @@
 
 - `npm run typecheck` — PASS.
 - `npm run lint` — PASS, 0 errors, 14 warnings.
-- `npm run build` — PARTIAL: app compile и TypeScript проходят, затем Next page-data workers запускают интерактивный Payload schema-push prompt. Prompt был прерван без подтверждения; полноценный build не завершился.
-- В `payload.config.ts` schema push закреплён `false`; после этого повторный build всё ещё показал prompt, поэтому требуется выяснить источник/устаревший worker config. Ни одна предлагаемая операция schema push не была подтверждена.
-- Migration runner применён дважды на изолированной БД: первый запуск применил 36 additive SQL statements и ledger entry; повторный запуск no-op. Старые excursion и CRM lead fixture сохранены. Это проверка custom versioned SQL runner, не Payload CLI.
+- `npm run build` — PASS после исправления root cause: production сборка завершилась с 60 статическими страницами без schema prompt.
+- Root cause установлен: `prodMigrations` в config запускал automatic `migrate()` из Payload `connect()` в production worker; мигратор обнаружил `payload_migrations` entry `dev:-1` и запросил подтверждение. Удалён auto-run из app config; миграция выполняется только явной командой.
+- Production code baseline: live `/api/health` подтвердил SHA `ccdc7c306b63243cbfa74d97f82cf249ec6cca40`. `git diff ccdc7c3..2b22865` по Payload schema показал изменения только в Excursions; snapshot и migration parent связаны от этого baseline. Добавлено 16 additive DDL statements для 14 полей и 2 индексов; `IF NOT EXISTS` поддерживает поля, уже добавленные прежним Phase A кодом.
+- Disposable runner (созданный первоначально из 2b schema) сохранил excursion и CRM lead fixture; 36 statements миграции применялись ранее, повторный вызов был no-op. Дополнительные 16 statements проверены в rollback-only PostgreSQL transaction на temp fixtures. Это не полный restore актуальной live DB schema.
 - `npm run test:content-intake` — 13 passed.
 - Browser E2E: CMS редактор и тарифы; preview экскурсии и каталога из 9 черновиков; пять B2B-направлений; отправка формы и запись в disposable CRM с корректным slug/title; публичная `/map` без карты и черновиков; фотографии загружаются.
 - Responsive: 320/390/768/1440 px на главной, `/map`, `/business`, `/passport`; горизонтального overflow и broken images не обнаружено. Passport имеет `noindex, nofollow`.
@@ -29,6 +30,9 @@
 ## Требует подтверждения / препятствует релизу
 
 - Production migration, media import и content publication не выполнялись. Нужны подтверждённые production backup IDs и разрешённое окно выпуска.
+- SSH `ckr-deploy` по доступному ключу тайм-аутится во время banner exchange; актуальные live DB schema, PM2 topology, backup IDs и shared media path независимо проверить нельзя. Public health подтвердил app SHA, но не схему.
+- Админский user создан только в disposable DB, но browser inventory недоступен; авторизованные Payload Admin edit/save/preview/publish не подтверждены.
+- Актуальный production backup/restore и rollback не проверены; доступные локальные архивы датированы 2026-11-07/08 и не подтверждают свежую release backup.
 - Удаление disposable PostgreSQL БД и созданных тестовым seed media-файлов отклонено sandbox safety policy для деструктивных команд; эти локальные артефакты остаются вне Git и не относятся к production.
 - Permanent shared media symlink/storage не был доступен для проверки вне disposable worktree; Browser E2E подтвердил локальные файлы только.
 - Payload Admin authenticated edit-save-preview path не был проверен в браузере. Draft anonymous denial проверен.
@@ -38,4 +42,4 @@
 
 ## Release boundary
 
-Локальный disposable тест содержит published записи после проверки публичного каталога; production content не затронут. На production публикация ни одной записи не выполнялась. Release candidate НЕ готов до устранения build prompt и доказательства постоянного shared media storage и админского edit-preview пути. Production deploy не выполнялся.
+Локальный disposable тест содержит published записи после проверки публичного каталога; production content не затронут. На production публикация ни одной записи не выполнялась. Release candidate НЕ готов до read-only проверки production schema, Admin E2E, shared media, актуального backup/restore/rollback. Production deploy не выполнялся.

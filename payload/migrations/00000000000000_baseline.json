@@ -760,18 +760,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "owner_content_id": {
-          "name": "owner_content_id",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "source_reference": {
-          "name": "source_reference",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
         "title": {
           "name": "title",
           "type": "varchar",
@@ -810,37 +798,6 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
-        },
-        "duration_text": {
-          "name": "duration_text",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "meeting_point": {
-          "name": "meeting_point",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "transport": {
-          "name": "transport",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "pricing_details": {
-          "name": "pricing_details",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "owner_terms_confirmed": {
-          "name": "owner_terms_confirmed",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": false,
-          "default": false
         },
         "price_on_request": {
           "name": "price_on_request",
@@ -939,21 +896,6 @@
         }
       },
       "indexes": {
-        "excursions_owner_content_id_idx": {
-          "name": "excursions_owner_content_id_idx",
-          "columns": [
-            {
-              "expression": "owner_content_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "excursions_slug_idx": {
           "name": "excursions_slug_idx",
           "columns": [
@@ -1415,18 +1357,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "version_owner_content_id": {
-          "name": "version_owner_content_id",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "version_source_reference": {
-          "name": "version_source_reference",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
         "version_title": {
           "name": "version_title",
           "type": "varchar",
@@ -1465,37 +1395,6 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
-        },
-        "version_duration_text": {
-          "name": "version_duration_text",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "version_meeting_point": {
-          "name": "version_meeting_point",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "version_transport": {
-          "name": "version_transport",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "version_pricing_details": {
-          "name": "version_pricing_details",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "version_owner_terms_confirmed": {
-          "name": "version_owner_terms_confirmed",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": false,
-          "default": false
         },
         "version_price_on_request": {
           "name": "version_price_on_request",
@@ -1611,21 +1510,6 @@
           "columns": [
             {
               "expression": "parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "_excursions_v_version_version_owner_content_id_idx": {
-          "name": "_excursions_v_version_version_owner_content_id_idx",
-          "columns": [
-            {
-              "expression": "version_owner_content_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"

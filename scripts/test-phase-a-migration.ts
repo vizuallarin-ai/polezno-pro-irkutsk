@@ -61,6 +61,49 @@ try {
   if (afterExcursion.rows[0]?.count !== "1" || afterLead.rows[0]?.count !== "1") {
     throw new Error("Existing excursion or CRM lead changed during additive migration.");
   }
+
+  // Exercise the ccdc7c3 -> 2b22865 excursion columns against isolated temp
+  // tables. This runs in a transaction that always rolls back and cannot
+  // mutate the rehearsal database's existing public schema.
+  await client.query("BEGIN");
+  try {
+    await client.query("CREATE TEMP TABLE excursions (id serial PRIMARY KEY)");
+    await client.query("CREATE TEMP TABLE _excursions_v (id serial PRIMARY KEY)");
+    await client.query("INSERT INTO excursions DEFAULT VALUES");
+    await client.query("INSERT INTO _excursions_v DEFAULT VALUES");
+    await client.query("SET LOCAL search_path = pg_temp, public");
+    for (const statement of phaseASchemaStatements.slice(0, 16)) {
+      await client.query(statement);
+    }
+    const baselineColumns = await client.query<{ count: number }>(
+      `SELECT count(*)::int AS count
+       FROM information_schema.columns
+       WHERE table_schema LIKE 'pg_temp_%'
+         AND table_name IN ('excursions', '_excursions_v')
+         AND column_name IN (
+           'owner_content_id', 'version_owner_content_id',
+           'source_reference', 'version_source_reference',
+           'duration_text', 'version_duration_text',
+           'meeting_point', 'version_meeting_point', 'transport', 'version_transport',
+           'pricing_details', 'version_pricing_details',
+           'owner_terms_confirmed', 'version_owner_terms_confirmed'
+         )`,
+    );
+    if (baselineColumns.rows[0]?.count !== 14) {
+      throw new Error("Production-code baseline excursion columns are incomplete.");
+    }
+    const fixtures = await client.query<{ excursions: number; versions: number }>(
+      "SELECT (SELECT count(*)::int FROM excursions) AS excursions, (SELECT count(*)::int FROM _excursions_v) AS versions",
+    );
+    if (fixtures.rows[0]?.excursions !== 1 || fixtures.rows[0]?.versions !== 1) {
+      throw new Error("Supplemental migration statements changed existing fixture rows.");
+    }
+    await client.query("ROLLBACK");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  }
+
   console.log(`PHASE_A_MIGRATION_SQL_PASS statements=${phaseASchemaStatements.length} applied=${existing.rowCount === 0} repeatSafe=${existing.rowCount !== 0} oldExcursionPreserved=1 oldLeadPreserved=1 newSchemaObjects=${checks.rowCount}`);
 } finally {
   await client.end();

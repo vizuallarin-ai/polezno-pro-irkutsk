@@ -12,7 +12,7 @@ This runbook prepares the approved Phase A content for a separately authorized r
 
 ## Release sequence
 
-1. Build the immutable release without a media symlink in `public/media`; then link `public/media` to `/var/www/polezno-shared/media` after build.
+1. Build the immutable release against an isolated database with the release schema and approved test/read-only content, without a media symlink in `public/media`. The app Payload config does not auto-run migrations. Then link `public/media` to `/var/www/polezno-shared/media` after build.
 2. Before switching application versions, run the additive migration against the exact database after a verified backup:
 
    ```bash

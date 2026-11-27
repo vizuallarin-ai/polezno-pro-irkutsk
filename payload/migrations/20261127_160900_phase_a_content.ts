@@ -1,6 +1,22 @@
 import { sql, type MigrateUpArgs } from '@payloadcms/db-postgres';
 
 export const phaseASchemaStatements = [
+  'ALTER TABLE "excursions" ADD COLUMN IF NOT EXISTS "owner_content_id" varchar;',
+  'ALTER TABLE "_excursions_v" ADD COLUMN IF NOT EXISTS "version_owner_content_id" varchar;',
+  'ALTER TABLE "excursions" ADD COLUMN IF NOT EXISTS "source_reference" varchar;',
+  'ALTER TABLE "_excursions_v" ADD COLUMN IF NOT EXISTS "version_source_reference" varchar;',
+  'ALTER TABLE "excursions" ADD COLUMN IF NOT EXISTS "duration_text" varchar;',
+  'ALTER TABLE "_excursions_v" ADD COLUMN IF NOT EXISTS "version_duration_text" varchar;',
+  'ALTER TABLE "excursions" ADD COLUMN IF NOT EXISTS "meeting_point" varchar;',
+  'ALTER TABLE "_excursions_v" ADD COLUMN IF NOT EXISTS "version_meeting_point" varchar;',
+  'ALTER TABLE "excursions" ADD COLUMN IF NOT EXISTS "transport" varchar;',
+  'ALTER TABLE "_excursions_v" ADD COLUMN IF NOT EXISTS "version_transport" varchar;',
+  'ALTER TABLE "excursions" ADD COLUMN IF NOT EXISTS "pricing_details" varchar;',
+  'ALTER TABLE "_excursions_v" ADD COLUMN IF NOT EXISTS "version_pricing_details" varchar;',
+  'ALTER TABLE "excursions" ADD COLUMN IF NOT EXISTS "owner_terms_confirmed" boolean DEFAULT false;',
+  'ALTER TABLE "_excursions_v" ADD COLUMN IF NOT EXISTS "version_owner_terms_confirmed" boolean DEFAULT false;',
+  'CREATE UNIQUE INDEX IF NOT EXISTS "excursions_owner_content_id_idx" ON "excursions" USING btree ("owner_content_id");',
+  'CREATE INDEX IF NOT EXISTS "_excursions_v_version_version_owner_content_id_idx" ON "_excursions_v" USING btree ("version_owner_content_id");',
   "CREATE TYPE \"public\".\"enum_excursions_pricing_options_price_unit\" AS ENUM('group', 'person', 'request');",
   "CREATE TYPE \"public\".\"enum__excursions_v_version_pricing_options_price_unit\" AS ENUM('group', 'person', 'request');",
   "CREATE TYPE \"public\".\"enum_business_services_status\" AS ENUM('draft', 'published', 'hidden', 'archived');",

@@ -26,7 +26,6 @@ import { ArPostcards } from "./payload/collections/ArPostcards";
 import { SiteSettings } from "./payload/globals/SiteSettings";
 import { Navigation } from "./payload/globals/Navigation";
 import { DEFAULT_SITE_HOST } from "./lib/site-url";
-import { migrations } from "./payload/migrations";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -96,7 +95,6 @@ export default buildConfig({
   },
   db: postgresAdapter({
     migrationDir: path.resolve(dirname, "payload/migrations"),
-    prodMigrations: migrations,
     pool: {
       connectionString: process.env.DATABASE_URL || "",
       ...(process.env.PHASE15_DB_POOL_MAX
