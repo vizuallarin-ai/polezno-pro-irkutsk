@@ -93,6 +93,7 @@ async function main() {
   const { Makers } = await import("../payload/collections/Makers.ts");
   const { Photos } = await import("../payload/collections/Photos.ts");
   const { Excursions } = await import("../payload/collections/Excursions.ts");
+  const { BusinessServices } = await import("../payload/collections/BusinessServices.ts");
   const { Reviews } = await import("../payload/collections/Reviews.ts");
   const { Partners } = await import("../payload/collections/Partners.ts");
   const { Leads } = await import("../payload/collections/Leads.ts");
@@ -113,6 +114,7 @@ async function main() {
       Media,
       Places,
       Excursions,
+      BusinessServices,
       Makers,
       ArPostcards,
       Products,

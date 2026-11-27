@@ -167,7 +167,35 @@ export async function getPhotoBySlug(slug: string): Promise<PublicPhoto | null> 
 }
 
 export const getFeaturedPhotos = cache(async (limit = 4): Promise<PublicPhoto[]> => {
-  return getPublishedPhotos(undefined, { limit });
+  const payload = await getPayloadSafe();
+  if (!payload) return getPublishedPhotos(undefined, { limit });
+  try {
+    const [heroResult, otherResult] = await Promise.all([
+      payload.find({
+        collection: "photos",
+        where: { and: [PHOTO_PUBLISHED_WHERE, { isHomeHero: { equals: true } }] },
+        sort: "slug",
+        limit: 1,
+        depth: 2,
+      }),
+      payload.find({
+        collection: "photos",
+        where: { and: [PHOTO_PUBLISHED_WHERE, { isHomeHero: { not_equals: true } }] },
+        sort: "-publishedAt",
+        limit,
+        depth: 2,
+      }),
+    ]);
+    const hero = heroResult.docs
+      .map((doc) => photoDocToPublicPhoto(doc as PhotoDoc))
+      .filter(isReadyPhoto);
+    const others = otherResult.docs
+      .map((doc) => photoDocToPublicPhoto(doc as PhotoDoc))
+      .filter(isReadyPhoto);
+    return [...hero, ...others].slice(0, limit);
+  } catch {
+    return getPublishedPhotos(undefined, { limit });
+  }
 });
 
 export async function getSimilarPhotos(

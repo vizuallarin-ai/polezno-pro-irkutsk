@@ -42,6 +42,7 @@ export const Photos: CollectionConfig = {
       "year",
       "street",
       "moderationStatus",
+      "isHomeHero",
       "status",
       "updatedAt",
     ],
@@ -179,6 +180,16 @@ export const Photos: CollectionConfig = {
       relationTo: "media",
       label: "Фото",
       required: true,
+    },
+    {
+      name: "isHomeHero",
+      type: "checkbox",
+      label: "Главное фото главной страницы",
+      defaultValue: false,
+      admin: {
+        position: "sidebar",
+        description: "Используйте для одного согласованного hero-кадра. Он показывается первым на главной.",
+      },
     },
     {
       name: "description",

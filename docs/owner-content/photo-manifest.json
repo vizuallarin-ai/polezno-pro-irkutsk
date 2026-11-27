@@ -1,0 +1,105 @@
+{
+  "source": "owner-content-private/фото на сайт",
+  "rightsConfirmed": true,
+  "photos": [
+    {
+      "filename": "008.jpg",
+      "ownerMediaId": "owner-photo-008",
+      "title": "Иркутская архитектура и прогулка",
+      "alt": "Человек у здания в Иркутске",
+      "bytes": 6267095,
+      "width": 3000,
+      "height": 4509,
+      "sha256": "cf83cf7c8d4d6203ad279d340896e4fa355661eb99df935270b62c220fe468b3",
+      "role": "gallery"
+    },
+    {
+      "filename": "021.jpg",
+      "ownerMediaId": "owner-photo-021",
+      "title": "Макет деревянного дома",
+      "alt": "Макет деревянного дома с резными деталями",
+      "bytes": 106308,
+      "width": 1280,
+      "height": 852,
+      "sha256": "d98b208a1d81368d8dbf12d9e61e1aa31362542a5825ad39455cee4f418ad042",
+      "role": "gallery"
+    },
+    {
+      "filename": "027.jpg",
+      "ownerMediaId": "owner-photo-027",
+      "title": "Алёна у деревянного фасада",
+      "alt": "Алёна Ямщикова у деревянного фасада в Иркутске",
+      "bytes": 126874,
+      "width": 639,
+      "height": 960,
+      "sha256": "70d6700ebed3bbd0ee4f1fbfcecd4eb485f7ab6ca6a2f537ebfcc8b9ea548581",
+      "role": "gallery"
+    },
+    {
+      "filename": "037.jpg",
+      "ownerMediaId": "owner-photo-037",
+      "title": "Алёна в деревянном проёме",
+      "alt": "Алёна Ямщикова в деревянном проёме",
+      "bytes": 9051817,
+      "width": 3000,
+      "height": 4509,
+      "sha256": "7d85dcd9fb2c1c2975278cbf7959056f0d35d1d566bfd8f1c867059cc8f833c7",
+      "role": "gallery"
+    },
+    {
+      "filename": "055.jpg",
+      "ownerMediaId": "owner-photo-055",
+      "title": "Портрет Алёны у деревянной двери",
+      "alt": "Алёна Ямщикова у деревянной двери",
+      "bytes": 9316731,
+      "width": 3000,
+      "height": 4509,
+      "sha256": "4bd9895e89a0eca7d26b62fe9623fa4942643a79fe99e8a5e86ac36e62238780",
+      "role": "author-portrait"
+    },
+    {
+      "filename": "058.jpg",
+      "ownerMediaId": "owner-photo-058",
+      "title": "Портрет Алёны среди зелени",
+      "alt": "Портрет Алёны Ямщиковой среди зелени",
+      "bytes": 75652,
+      "width": 639,
+      "height": 960,
+      "sha256": "d65eb323bdf23573902b62b1129c0f8f27854e5d25fe3288ea66244cd47ebdd0",
+      "role": "gallery"
+    },
+    {
+      "filename": "084.jpg",
+      "ownerMediaId": "owner-photo-084",
+      "title": "Алёна и городской пейзаж",
+      "alt": "Алёна Ямщикова на фоне города",
+      "bytes": 154634,
+      "width": 1280,
+      "height": 852,
+      "sha256": "2a12a743557868ba713e1a8cd1fdd979d57d28e30d91ca42fe1aa6bce9ecc1d1",
+      "role": "gallery"
+    },
+    {
+      "filename": "101.jpg",
+      "ownerMediaId": "owner-photo-101",
+      "title": "Алёна на фоне неба",
+      "alt": "Алёна Ямщикова на фоне неба и города",
+      "bytes": 6287628,
+      "width": 4509,
+      "height": 3000,
+      "sha256": "8d2ef2b3d79942805c51d4462610bf21375e26ade3c32b14c40d89d9d0e70dfa",
+      "role": "home-hero"
+    },
+    {
+      "filename": "112.jpg",
+      "ownerMediaId": "owner-photo-112",
+      "title": "Алёна у Ангары",
+      "alt": "Алёна Ямщикова на набережной у Ангары",
+      "bytes": 51896,
+      "width": 639,
+      "height": 960,
+      "sha256": "a327b113208fbd2b54fb7d4b5a91aae11bf3e26170beb673be69eca0fef74e80",
+      "role": "gallery"
+    }
+  ]
+}

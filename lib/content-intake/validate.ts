@@ -161,7 +161,20 @@ function assessExcursion(pack: OwnerPack, e: OwnerPack["excursions"][number]): E
     );
   } else {
     const n = normalizePriceStructure(e.price);
-    if (n.ambiguous || n.pricingUnit === "unknown" || n.pricingUnit === "ambiguous") {
+    const confirmedStructuredTariffs =
+      e.ownerConfirmed === true &&
+      Array.isArray(e.pricingOptions) &&
+      e.pricingOptions.length > 0 &&
+      e.pricingOptions.every(
+        (option) =>
+          option.priceUnit !== "request" &&
+          (option.priceUnit === "group" || option.priceUnit === "person") &&
+          typeof option.priceAmount === "number"
+      );
+    if (
+      (n.ambiguous || n.pricingUnit === "unknown" || n.pricingUnit === "ambiguous") &&
+      !confirmedStructuredTariffs
+    ) {
       fields.push(field("price", n.amount ?? n.rawOwnerText, "required_for_publish", "AMBIGUOUS", "Цена неоднозначна"));
       fields.push(
         field(
@@ -181,7 +194,7 @@ function assessExcursion(pack: OwnerPack, e: OwnerPack["excursions"][number]): E
           { entityId: e.ownerContentId, field: "price" }
         )
       );
-    } else if (n.amount == null) {
+    } else if (n.amount == null && !confirmedStructuredTariffs) {
       fields.push(field("price", n.rawOwnerText, "required_for_publish", "INVALID"));
       issues.push(
         issue("BLOCKER", "PRICE_INVALID", "excursion", "Нет числовой суммы цены", {
@@ -190,8 +203,8 @@ function assessExcursion(pack: OwnerPack, e: OwnerPack["excursions"][number]): E
         })
       );
     } else {
-      fields.push(field("price", n.amount, "required_for_publish", "PRESENT"));
-      fields.push(field("priceRule", n.pricingUnit, "owner_confirmed", "READY"));
+      fields.push(field("price", n.amount ?? e.pricingOptions?.[0]?.priceAmount, "required_for_publish", "PRESENT"));
+      fields.push(field("priceRule", confirmedStructuredTariffs ? "structured options" : n.pricingUnit, "owner_confirmed", "READY"));
     }
   }
 

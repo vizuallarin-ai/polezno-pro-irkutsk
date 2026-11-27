@@ -63,8 +63,16 @@ export function evaluateExcursionPublish(
   const priceOnRequest = Boolean(doc.priceOnRequest);
   const price = numOrNull(doc.price);
   const duration = numOrNull(doc.duration);
-  const hasPrice = priceOnRequest || (price != null && price > 0);
-  const hasDuration = duration != null && duration > 0;
+  const pricingOptions = Array.isArray(doc.pricingOptions)
+    ? (doc.pricingOptions as Array<Record<string, unknown>>)
+    : [];
+  const hasStructuredPrice = pricingOptions.some((option) =>
+    option.priceUnit === "request" ||
+    (numOrNull(option.priceAmount) != null && Number(option.priceAmount) > 0)
+  );
+  const durationText = typeof doc.durationText === "string" && doc.durationText.trim().length > 0;
+  const hasPrice = priceOnRequest || (price != null && price > 0) || hasStructuredPrice;
+  const hasDuration = (duration != null && duration > 0) || durationText;
 
   const items: PublishChecklistItem[] = [
     { id: "title", label: "Название", ok: title.length > 0 },
@@ -80,7 +88,7 @@ export function evaluateExcursionPublish(
     },
     {
       id: "duration",
-      label: "Длительность (минуты)",
+      label: "Длительность",
       ok: hasDuration,
     },
   ];

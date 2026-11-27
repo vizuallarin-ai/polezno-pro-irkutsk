@@ -2,9 +2,9 @@
   "packVersion": "irkportal-phase-a-pdf-2026-1",
   "receivedAt": "2026-11-27",
   "source": "Меню_Экскурсий_и_услуг_Полезно_про_Иркутск_2026_1.pdf (client-provided PDF)",
-  "ownerConfirmedAt": null,
+  "ownerConfirmedAt": "2026-11-27",
   "isTestFixture": false,
-  "status": "RECEIVED",
+  "status": "READY_FOR_INGEST",
   "excursions": [
     {
       "ownerContentId": "excursion.irkutsk-neklassika-part-1",
@@ -23,12 +23,12 @@
         "pricingUnit": "ambiguous",
         "rawOwnerText": "Для группы до 5 человек (для 1/3/5 — одна стоимость): 12 тыс. руб. Свыше 5 человек: 2,4 тыс. руб./чел."
       },
-      "pricingDetails": "Тариф из PDF (актуальность требует подтверждения): группа до 5 человек — 12 000 ₽; свыше 5 человек — 2 400 ₽/чел. В PDF указано: для 1/3/5 участников действует одна стоимость.",
-      "ownerConfirmed": false,
-      "publicationApproval": false,
+      "pricingDetails": "Тариф из PDF: группа до 5 человек — 12 000 ₽; свыше 5 человек — 2 400 ₽/чел. В PDF указано: для 1/3/5 участников действует одна стоимость.",
+      "ownerConfirmed": true,
+      "publicationApproval": true,
       "provenance": {
         "source": "Меню_Экскурсий_и_услуг_Полезно_про_Иркутск_2026_1.pdf, стр. 1",
-        "ownerConfirmed": false
+        "ownerConfirmed": true
       },
       "pricingOptions": [
         {
@@ -59,12 +59,12 @@
         "pricingUnit": "ambiguous",
         "rawOwnerText": "Для группы до 5 человек (для 1/3/5 — одна стоимость): 16 тыс. руб. Свыше 5 человек: 3,2 тыс. руб./чел."
       },
-      "pricingDetails": "Тариф из PDF (актуальность требует подтверждения): группа до 5 человек — 16 000 ₽; свыше 5 человек — 3 200 ₽/чел. В PDF указано: для 1/3/5 участников действует одна стоимость.",
-      "ownerConfirmed": false,
-      "publicationApproval": false,
+      "pricingDetails": "Тариф из PDF: группа до 5 человек — 16 000 ₽; свыше 5 человек — 3 200 ₽/чел. В PDF указано: для 1/3/5 участников действует одна стоимость.",
+      "ownerConfirmed": true,
+      "publicationApproval": true,
       "provenance": {
         "source": "Меню_Экскурсий_и_услуг_Полезно_про_Иркутск_2026_1.pdf, стр. 1",
-        "ownerConfirmed": false
+        "ownerConfirmed": true
       },
       "pricingOptions": [
         {
@@ -97,12 +97,12 @@
         "pricingUnit": "ambiguous",
         "rawOwnerText": "Для группы до 5 человек (для 1/3/5 — одна стоимость): 25 тыс. руб.; чашка чая/кофе для всей группы входит в стоимость. Свыше 5 человек: 5 тыс. руб./чел."
       },
-      "pricingDetails": "Тариф из PDF (актуальность требует подтверждения): группа до 5 человек — 25 000 ₽; свыше 5 человек — 5 000 ₽/чел. Чай/кофе для всей группы входит в стоимость. В PDF указано: для 1/3/5 участников действует одна стоимость.",
-      "ownerConfirmed": false,
-      "publicationApproval": false,
+      "pricingDetails": "Тариф из PDF: группа до 5 человек — 25 000 ₽; свыше 5 человек — 5 000 ₽/чел. Чай/кофе для всей группы входит в стоимость. В PDF указано: для 1/3/5 участников действует одна стоимость.",
+      "ownerConfirmed": true,
+      "publicationApproval": true,
       "provenance": {
         "source": "Меню_Экскурсий_и_услуг_Полезно_про_Иркутск_2026_1.pdf, стр. 1",
-        "ownerConfirmed": false
+        "ownerConfirmed": true
       },
       "pricingOptions": [
         {
@@ -133,11 +133,11 @@
         "rawOwnerText": "Для группы до 5 человек: вариант 1 час 15 минут — 10 тыс. руб.; свыше 5 человек — 2 тыс. руб./чел. Вариант 2 часа 00 минут — 16 тыс. руб.; свыше 5 человек — 3,2 тыс. руб./чел."
       },
       "pricingDetails": "Тарифы из PDF (актуальность требует подтверждения): для группы до 5 человек вариант 1 час 15 минут — 10 000 ₽, свыше 5 — 2 000 ₽/чел.; вариант 2 часа — 16 000 ₽, свыше 5 — 3 200 ₽/чел. В PDF также сказано, что длительность зависит от формата и может составлять до 2 часов 30 минут — это противоречит перечисленным вариантам и требует уточнения. Это три варианта одного предложения, не отдельные экскурсии.",
-      "ownerConfirmed": false,
-      "publicationApproval": false,
+      "ownerConfirmed": true,
+      "publicationApproval": true,
       "provenance": {
         "source": "Меню_Экскурсий_и_услуг_Полезно_про_Иркутск_2026_1.pdf, стр. 2",
-        "ownerConfirmed": false
+        "ownerConfirmed": true
       },
       "pricingOptions": [
         {
@@ -189,12 +189,12 @@
         "pricingUnit": "ambiguous",
         "rawOwnerText": "Для группы до 5 человек (для 1/3/5 — одна стоимость): 12 тыс. руб. Свыше 5 человек: 2,4 тыс. руб./чел."
       },
-      "pricingDetails": "Тариф из PDF (актуальность требует подтверждения): группа до 5 человек — 12 000 ₽; свыше 5 человек — 2 400 ₽/чел. В PDF указано: для 1/3/5 участников действует одна стоимость.",
-      "ownerConfirmed": false,
-      "publicationApproval": false,
+      "pricingDetails": "Тариф из PDF: группа до 5 человек — 12 000 ₽; свыше 5 человек — 2 400 ₽/чел. В PDF указано: для 1/3/5 участников действует одна стоимость.",
+      "ownerConfirmed": true,
+      "publicationApproval": true,
       "provenance": {
         "source": "Меню_Экскурсий_и_услуг_Полезно_про_Иркутск_2026_1.pdf, стр. 2",
-        "ownerConfirmed": false
+        "ownerConfirmed": true
       },
       "pricingOptions": [
         {
@@ -228,12 +228,12 @@
         "pricingUnit": "per_group",
         "rawOwnerText": "Стоимость для группы до 3 человек (для 1/2/3 — одна стоимость): 30 тыс. руб. Трансфер по городу на экскурсию и с экскурсии включён в стоимость."
       },
-      "pricingDetails": "Тариф из PDF (актуальность требует подтверждения): группа до 3 человек — 30 000 ₽. Трансфер по городу до экскурсии и после неё включён. Автомобиль указан как Audi Q3.",
-      "ownerConfirmed": false,
-      "publicationApproval": false,
+      "pricingDetails": "Тариф из PDF: группа до 3 человек — 30 000 ₽. Трансфер по городу до экскурсии и после неё включён. Автомобиль указан как Audi Q3.",
+      "ownerConfirmed": true,
+      "publicationApproval": true,
       "provenance": {
         "source": "Меню_Экскурсий_и_услуг_Полезно_про_Иркутск_2026_1.pdf, стр. 3",
-        "ownerConfirmed": false
+        "ownerConfirmed": true
       },
       "pricingOptions": [
         {
@@ -262,12 +262,12 @@
         "pricingUnit": "per_person",
         "rawOwnerText": "Стоимость 4 000 руб./чел. Максимальное количество участников 6 человек."
       },
-      "pricingDetails": "Тариф из PDF (актуальность требует подтверждения): 4 000 ₽/чел.; максимум 6 участников. Также в PDF указано, что индивидуальный, корпоративный, праздничный или событийный формат проводится по запросу и все условия предоставляются по запросу.",
-      "ownerConfirmed": false,
-      "publicationApproval": false,
+      "pricingDetails": "Тариф из PDF: 4 000 ₽/чел.; максимум 6 участников. Также в PDF указано, что индивидуальный, корпоративный, праздничный или событийный формат проводится по запросу и все условия предоставляются по запросу.",
+      "ownerConfirmed": true,
+      "publicationApproval": true,
       "provenance": {
         "source": "Меню_Экскурсий_и_услуг_Полезно_про_Иркутск_2026_1.pdf, стр. 3–4",
-        "ownerConfirmed": false
+        "ownerConfirmed": true
       },
       "pricingOptions": [
         {
@@ -297,11 +297,11 @@
         "rawOwnerText": "Стоимость и условия — по запросу."
       },
       "pricingDetails": "Стоимость и условия проведения — по запросу. В PDF перечислены индивидуальный, корпоративно-командообразующий, праздничный формат и мероприятия для туристических групп.",
-      "ownerConfirmed": false,
-      "publicationApproval": false,
+      "ownerConfirmed": true,
+      "publicationApproval": true,
       "provenance": {
         "source": "Меню_Экскурсий_и_услуг_Полезно_про_Иркутск_2026_1.pdf, стр. 4",
-        "ownerConfirmed": false
+        "ownerConfirmed": true
       },
       "pricingOptions": [
         {
@@ -330,11 +330,11 @@
         "rawOwnerText": "Стоимость и условия — по запросу."
       },
       "pricingDetails": "Стоимость и условия проведения — по запросу. В PDF перечислены индивидуальный, корпоративно-командообразующий и праздничный форматы, а также мероприятия для туристических групп.",
-      "ownerConfirmed": false,
-      "publicationApproval": false,
+      "ownerConfirmed": true,
+      "publicationApproval": true,
       "provenance": {
         "source": "Меню_Экскурсий_и_услуг_Полезно_про_Иркутск_2026_1.pdf, стр. 4",
-        "ownerConfirmed": false
+        "ownerConfirmed": true
       },
       "pricingOptions": [
         {

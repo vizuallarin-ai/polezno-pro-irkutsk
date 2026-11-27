@@ -26,6 +26,7 @@ import { ArPostcards } from "./payload/collections/ArPostcards";
 import { SiteSettings } from "./payload/globals/SiteSettings";
 import { Navigation } from "./payload/globals/Navigation";
 import { DEFAULT_SITE_HOST } from "./lib/site-url";
+import { migrations } from "./payload/migrations";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -94,14 +95,17 @@ export default buildConfig({
     outputFile: path.resolve(dirname, "payload-types.ts"),
   },
   db: postgresAdapter({
+    migrationDir: path.resolve(dirname, "payload/migrations"),
+    prodMigrations: migrations,
     pool: {
       connectionString: process.env.DATABASE_URL || "",
       ...(process.env.PHASE15_DB_POOL_MAX
         ? { max: Number(process.env.PHASE15_DB_POOL_MAX) }
         : {}),
     },
-    // Sync schema in dev when collections change (fixes missing payload_locked_documents columns)
-    push: process.env.NODE_ENV !== "production",
+    // Never let app startup or Next page-data workers push schema; local schema
+    // changes use the explicit db:push script and releases use versioned migrations.
+    push: false,
   }),
   upload: {
     limits: {
