@@ -1,4 +1,5 @@
-import { sql, type MigrateUpArgs } from '@payloadcms/db-postgres';
+import { sql } from 'drizzle-orm';
+import type { MigrateUpArgs } from '@payloadcms/db-postgres';
 
 export const phaseASchemaStatements = [
   'ALTER TABLE "excursions" ADD COLUMN IF NOT EXISTS "owner_content_id" varchar;',
