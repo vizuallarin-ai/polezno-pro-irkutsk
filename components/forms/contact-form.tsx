@@ -13,6 +13,8 @@ type ContactFormProps = Pick<
   | "defaultRequestType"
   | "defaultMessage"
   | "routeContext"
+  | "excursionSlug"
+  | "excursionTitle"
   | "materialContext"
   | "productContext"
   | "arPostcardContext"
@@ -36,6 +38,8 @@ export function ContactForm({
   defaultRequestType = "general_contact",
   defaultMessage,
   routeContext,
+  excursionSlug,
+  excursionTitle,
   materialContext,
   productContext,
   arPostcardContext,
@@ -59,6 +63,8 @@ export function ContactForm({
       defaultRequestType={defaultRequestType}
       defaultMessage={defaultMessage}
       routeContext={routeContext}
+      excursionSlug={excursionSlug}
+      excursionTitle={excursionTitle}
       materialContext={materialContext}
       productContext={productContext}
       arPostcardContext={arPostcardContext}

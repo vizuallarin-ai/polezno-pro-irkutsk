@@ -15,6 +15,7 @@ import { Articles } from "./payload/collections/Articles";
 import { Events } from "./payload/collections/Events";
 import { Products } from "./payload/collections/Products";
 import { Excursions } from "./payload/collections/Excursions";
+import { BusinessServices } from "./payload/collections/BusinessServices";
 import { Reviews } from "./payload/collections/Reviews";
 import { Photos } from "./payload/collections/Photos";
 import { Leads } from "./payload/collections/Leads";
@@ -54,6 +55,7 @@ export default buildConfig({
   collections: [
     Leads,
     Excursions,
+    BusinessServices,
     Routes,
     Articles,
     Photos,

@@ -5,6 +5,8 @@ import { ContactForm } from "@/components/forms/contact-form";
 import { MessengerLinks } from "@/components/contact/messenger-links";
 import { CTA } from "@/lib/cta-constants";
 import type { RequestType } from "@/lib/leads-constants";
+import { draftMode } from "next/headers";
+import { getExcursionBySlug } from "@/lib/excursions";
 
 export const metadata: Metadata = {
   title: "Контакты — подобрать прогулку",
@@ -35,7 +37,7 @@ function resolveContactChrome(input: {
   showPeople: boolean;
   showFormat: boolean;
 } {
-  const { intent, productType, slug, articleSlug } = input;
+  const { intent, productType, articleSlug } = input;
 
   if (productType === "excursion" || intent === "excursion") {
     return {
@@ -160,6 +162,11 @@ export default async function ContactPage({
   const slug = first(sp.slug);
   const articleSlug = first(sp.article);
   const sourceBlock = first(sp.sourceBlock) ?? "contact-page";
+  const { isEnabled } = await draftMode();
+  const isExcursionRequest = productType === "excursion" || intent === "excursion";
+  const excursionContext = isExcursionRequest && slug
+    ? await getExcursionBySlug(slug, { draft: isEnabled })
+    : null;
 
   const chrome = resolveContactChrome({
     intent,
@@ -183,8 +190,10 @@ export default async function ContactPage({
         ? { slug, title: slug.replace(/-/g, " ") }
         : undefined;
 
-  const sourceTitle = routeContext?.title
-    ? routeContext.title
+  const sourceTitle = excursionContext?.title
+    ? excursionContext.title
+    : routeContext?.title
+      ? routeContext.title
     : articleSlug
       ? `Статья: ${articleSlug}`
       : slug
@@ -255,6 +264,8 @@ export default async function ContactPage({
               privacyPolicyUrl={settings.leadSettings.privacyPolicyUrl}
               sourceSlug={slug}
               sourceTitle={sourceTitle}
+              excursionSlug={isExcursionRequest ? slug : undefined}
+              excursionTitle={excursionContext?.title}
               sourceBlock={sourceBlock}
               defaultRequestType={chrome.requestType}
               showDate={chrome.showDate}

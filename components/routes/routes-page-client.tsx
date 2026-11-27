@@ -16,10 +16,12 @@ import { trackAnalyticsEvent } from "@/lib/analytics-events";
 
 interface RoutesPageClientProps {
   experiences: ExperienceItem[];
+  isDraftPreview?: boolean;
 }
 
 export function RoutesPageClient({
   experiences,
+  isDraftPreview = false,
 }: RoutesPageClientProps) {
   const searchParams = useSearchParams();
   const filterParam = searchParams.get("filter");
@@ -76,6 +78,7 @@ export function RoutesPageClient({
     <>
       <section className="border-b border-border bg-background">
         <div className="mx-auto max-w-7xl px-6 lg:px-8 py-10 lg:py-14">
+          {isDraftPreview && <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"><span>Предпросмотр чернового каталога. Коммерческие условия ожидают подтверждения владельца.</span><Link href="/api/exit-preview" className="underline underline-offset-4">Выйти</Link></div>}
           <h1 className="type-page-title text-foreground mb-3">
             Маршруты по Иркутску
           </h1>

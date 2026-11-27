@@ -5,8 +5,9 @@ import { BUSINESS_SEO } from "@/lib/business-constants";
 import { getBusinessPageData } from "@/lib/business-data";
 import { getSiteSettings } from "@/lib/site-settings";
 import { getSiteUrl } from "@/lib/site-url";
+import { draftMode } from "next/headers";
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: BUSINESS_SEO.title,
   description: BUSINESS_SEO.description,
   alternates: {
@@ -19,6 +20,11 @@ export const metadata: Metadata = {
   },
 };
 
+export async function generateMetadata(): Promise<Metadata> {
+  const { isEnabled } = await draftMode();
+  return isEnabled ? { ...baseMetadata, robots: { index: false, follow: false } } : baseMetadata;
+}
+
 interface BusinessPageProps {
   searchParams: Promise<{
     taskType?: string;
@@ -27,6 +33,7 @@ interface BusinessPageProps {
     sourceBlock?: string;
     sourceTitle?: string;
     format?: string;
+    previewService?: string;
   }>;
 }
 
@@ -52,8 +59,9 @@ function buildInitialMessage(params: {
 
 export default async function BusinessPage({ searchParams }: BusinessPageProps) {
   const params = await searchParams;
-  const [{ corporateRoutes, businessArticles }, settings] = await Promise.all([
-    getBusinessPageData(),
+  const { isEnabled } = await draftMode();
+  const [{ corporateRoutes, businessArticles, businessDirections }, settings] = await Promise.all([
+    getBusinessPageData({ draft: isEnabled, previewSlug: params.previewService }),
     getSiteSettings(),
   ]);
 
@@ -62,6 +70,8 @@ export default async function BusinessPage({ searchParams }: BusinessPageProps) 
       <BusinessPageContent
         corporateRoutes={corporateRoutes}
         businessArticles={businessArticles}
+        businessDirections={businessDirections}
+        isPreview={isEnabled && Boolean(params.previewService)}
         initialTaskType={params.taskType}
         initialRouteSlug={params.route}
         initialExcursionSlug={params.excursion}

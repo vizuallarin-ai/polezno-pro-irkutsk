@@ -7,6 +7,7 @@ import type { ExploreMaterialView } from "@/lib/explore";
 import {
   BUSINESS_AUDIENCES,
   BUSINESS_DIRECTIONS,
+  type BusinessDirection,
   BUSINESS_FAQ,
   BUSINESS_FORMATS,
   BUSINESS_TASK_EXAMPLES,
@@ -21,6 +22,8 @@ import { cn } from "@/lib/utils";
 interface BusinessPageContentProps {
   corporateRoutes: Route[];
   businessArticles: ExploreMaterialView[];
+  businessDirections?: BusinessDirection[];
+  isPreview?: boolean;
   initialTaskType?: string;
   initialRouteSlug?: string;
   initialExcursionSlug?: string;
@@ -39,6 +42,8 @@ function buildBusinessFormHref(taskType: string, sourceBlock: string) {
 export function BusinessPageContent({
   corporateRoutes,
   businessArticles,
+  businessDirections = BUSINESS_DIRECTIONS,
+  isPreview = false,
   initialTaskType,
   initialRouteSlug,
   initialExcursionSlug,
@@ -50,6 +55,7 @@ export function BusinessPageContent({
 }: BusinessPageContentProps) {
   return (
     <div className="pt-24 min-h-screen">
+      {isPreview && <div className="mx-auto max-w-7xl px-6 lg:px-8"><div className="mt-4 flex justify-between gap-3 border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"><span>Предпросмотр черновика направления — посетителям эта версия не видна.</span><Link href="/api/exit-preview" className="underline underline-offset-4">Выйти</Link></div></div>}
       {/* Hero */}
       <section className="section-pad border-b border-border/70">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
@@ -119,7 +125,7 @@ export function BusinessPageContent({
           </div>
 
           <div className="flex flex-col gap-16 lg:gap-24">
-            {BUSINESS_DIRECTIONS.map((direction, index) => {
+            {businessDirections.map((direction, index) => {
               const Icon = direction.icon;
               const isEven = index % 2 === 0;
               return (

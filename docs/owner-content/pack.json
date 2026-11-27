@@ -18,11 +18,29 @@
       "groupSize": "Общий предел группы в PDF не указан; тариф до 5 человек.",
       "meetingPoint": "Прогулка в районе Сквера Кирова; точная точка встречи в PDF не указана.",
       "priceOnRequest": false,
-      "price": { "currency": "RUB", "pricingUnit": "ambiguous", "rawOwnerText": "Для группы до 5 человек (для 1/3/5 — одна стоимость): 12 тыс. руб. Свыше 5 человек: 2,4 тыс. руб./чел." },
+      "price": {
+        "currency": "RUB",
+        "pricingUnit": "ambiguous",
+        "rawOwnerText": "Для группы до 5 человек (для 1/3/5 — одна стоимость): 12 тыс. руб. Свыше 5 человек: 2,4 тыс. руб./чел."
+      },
       "pricingDetails": "Тариф из PDF (актуальность требует подтверждения): группа до 5 человек — 12 000 ₽; свыше 5 человек — 2 400 ₽/чел. В PDF указано: для 1/3/5 участников действует одна стоимость.",
       "ownerConfirmed": false,
       "publicationApproval": false,
-      "provenance": { "source": "Меню_Экскурсий_и_услуг_Полезно_про_Иркутск_2026_1.pdf, стр. 1", "ownerConfirmed": false }
+      "provenance": {
+        "source": "Меню_Экскурсий_и_услуг_Полезно_про_Иркутск_2026_1.pdf, стр. 1",
+        "ownerConfirmed": false
+      },
+      "pricingOptions": [
+        {
+          "durationText": "1 час 30 минут",
+          "priceAmount": 12000,
+          "priceUnit": "group",
+          "groupSize": "До 5 человек",
+          "additionalPriceAmount": 2400,
+          "additionalAfterParticipants": 5,
+          "conditions": "Для группы до 5 человек одна стоимость; свыше 5 — тариф за каждого участника."
+        }
+      ]
     },
     {
       "ownerContentId": "excursion.irkutsk-neklassika-part-2",
@@ -36,11 +54,29 @@
       "groupSize": "Общий предел группы в PDF не указан; тариф до 5 человек.",
       "meetingPoint": "От Сквера Кирова до памятника Александру III на бульваре Гагарина.",
       "priceOnRequest": false,
-      "price": { "currency": "RUB", "pricingUnit": "ambiguous", "rawOwnerText": "Для группы до 5 человек (для 1/3/5 — одна стоимость): 16 тыс. руб. Свыше 5 человек: 3,2 тыс. руб./чел." },
+      "price": {
+        "currency": "RUB",
+        "pricingUnit": "ambiguous",
+        "rawOwnerText": "Для группы до 5 человек (для 1/3/5 — одна стоимость): 16 тыс. руб. Свыше 5 человек: 3,2 тыс. руб./чел."
+      },
       "pricingDetails": "Тариф из PDF (актуальность требует подтверждения): группа до 5 человек — 16 000 ₽; свыше 5 человек — 3 200 ₽/чел. В PDF указано: для 1/3/5 участников действует одна стоимость.",
       "ownerConfirmed": false,
       "publicationApproval": false,
-      "provenance": { "source": "Меню_Экскурсий_и_услуг_Полезно_про_Иркутск_2026_1.pdf, стр. 1", "ownerConfirmed": false }
+      "provenance": {
+        "source": "Меню_Экскурсий_и_услуг_Полезно_про_Иркутск_2026_1.pdf, стр. 1",
+        "ownerConfirmed": false
+      },
+      "pricingOptions": [
+        {
+          "durationText": "2 часа 00 минут",
+          "priceAmount": 16000,
+          "priceUnit": "group",
+          "groupSize": "До 5 человек",
+          "additionalPriceAmount": 3200,
+          "additionalAfterParticipants": 5,
+          "conditions": "Для группы до 5 человек одна стоимость; свыше 5 — тариф за каждого участника."
+        }
+      ]
     },
     {
       "ownerContentId": "excursion.marsh-brosok",
@@ -52,13 +88,33 @@
       "durationText": "3 часа — 3 часа 30 минут",
       "groupSize": "Общий предел группы в PDF не указан; тариф до 5 человек.",
       "meetingPoint": "Прогулка вокруг Сквера Кирова и до памятника Александру III на бульваре Гагарина.",
-      "included": ["Чашка чая или кофе для всей группы входит в стоимость."],
+      "included": [
+        "Чашка чая или кофе для всей группы входит в стоимость."
+      ],
       "priceOnRequest": false,
-      "price": { "currency": "RUB", "pricingUnit": "ambiguous", "rawOwnerText": "Для группы до 5 человек (для 1/3/5 — одна стоимость): 25 тыс. руб.; чашка чая/кофе для всей группы входит в стоимость. Свыше 5 человек: 5 тыс. руб./чел." },
+      "price": {
+        "currency": "RUB",
+        "pricingUnit": "ambiguous",
+        "rawOwnerText": "Для группы до 5 человек (для 1/3/5 — одна стоимость): 25 тыс. руб.; чашка чая/кофе для всей группы входит в стоимость. Свыше 5 человек: 5 тыс. руб./чел."
+      },
       "pricingDetails": "Тариф из PDF (актуальность требует подтверждения): группа до 5 человек — 25 000 ₽; свыше 5 человек — 5 000 ₽/чел. Чай/кофе для всей группы входит в стоимость. В PDF указано: для 1/3/5 участников действует одна стоимость.",
       "ownerConfirmed": false,
       "publicationApproval": false,
-      "provenance": { "source": "Меню_Экскурсий_и_услуг_Полезно_про_Иркутск_2026_1.pdf, стр. 1", "ownerConfirmed": false }
+      "provenance": {
+        "source": "Меню_Экскурсий_и_услуг_Полезно_про_Иркутск_2026_1.pdf, стр. 1",
+        "ownerConfirmed": false
+      },
+      "pricingOptions": [
+        {
+          "durationText": "3 часа — 3 часа 30 минут",
+          "priceAmount": 25000,
+          "priceUnit": "group",
+          "groupSize": "До 5 человек",
+          "additionalPriceAmount": 5000,
+          "additionalAfterParticipants": 5,
+          "conditions": "Для группы до 5 человек одна стоимость; свыше 5 — тариф за каждого участника. Чай или кофе для всей группы включён."
+        }
+      ]
     },
     {
       "ownerContentId": "excursion.secrets-of-karl-marx",
@@ -71,11 +127,50 @@
       "groupSize": "Общий предел группы в PDF не указан; тарифы указаны для группы до 5 человек.",
       "meetingPoint": "Улица Карла Маркса; конкретная точка встречи зависит от выбранного варианта.",
       "priceOnRequest": false,
-      "price": { "currency": "RUB", "pricingUnit": "ambiguous", "rawOwnerText": "Для группы до 5 человек: вариант 1 час 15 минут — 10 тыс. руб.; свыше 5 человек — 2 тыс. руб./чел. Вариант 2 часа 00 минут — 16 тыс. руб.; свыше 5 человек — 3,2 тыс. руб./чел." },
+      "price": {
+        "currency": "RUB",
+        "pricingUnit": "ambiguous",
+        "rawOwnerText": "Для группы до 5 человек: вариант 1 час 15 минут — 10 тыс. руб.; свыше 5 человек — 2 тыс. руб./чел. Вариант 2 часа 00 минут — 16 тыс. руб.; свыше 5 человек — 3,2 тыс. руб./чел."
+      },
       "pricingDetails": "Тарифы из PDF (актуальность требует подтверждения): для группы до 5 человек вариант 1 час 15 минут — 10 000 ₽, свыше 5 — 2 000 ₽/чел.; вариант 2 часа — 16 000 ₽, свыше 5 — 3 200 ₽/чел. В PDF также сказано, что длительность зависит от формата и может составлять до 2 часов 30 минут — это противоречит перечисленным вариантам и требует уточнения. Это три варианта одного предложения, не отдельные экскурсии.",
       "ownerConfirmed": false,
       "publicationApproval": false,
-      "provenance": { "source": "Меню_Экскурсий_и_услуг_Полезно_про_Иркутск_2026_1.pdf, стр. 2", "ownerConfirmed": false }
+      "provenance": {
+        "source": "Меню_Экскурсий_и_услуг_Полезно_про_Иркутск_2026_1.pdf, стр. 2",
+        "ownerConfirmed": false
+      },
+      "pricingOptions": [
+        {
+          "variantName": "А. Половина улицы от Декабрьских Событий до Сухэ-Батора",
+          "durationText": "1 час 15 минут",
+          "priceAmount": 10000,
+          "priceUnit": "group",
+          "groupSize": "До 5 человек",
+          "additionalPriceAmount": 2000,
+          "additionalAfterParticipants": 5,
+          "conditions": "Для группы до 5 человек одна стоимость; свыше 5 — тариф за каждого участника."
+        },
+        {
+          "variantName": "Б. Половина улицы от бульвара Гагарина до Сухэ-Батора (или наоборот)",
+          "durationText": "1 час 15 минут",
+          "priceAmount": 10000,
+          "priceUnit": "group",
+          "groupSize": "До 5 человек",
+          "additionalPriceAmount": 2000,
+          "additionalAfterParticipants": 5,
+          "conditions": "Для группы до 5 человек одна стоимость; свыше 5 — тариф за каждого участника."
+        },
+        {
+          "variantName": "В. Вся улица целиком",
+          "durationText": "2 часа 00 минут",
+          "priceAmount": 16000,
+          "priceUnit": "group",
+          "groupSize": "До 5 человек",
+          "additionalPriceAmount": 3200,
+          "additionalAfterParticipants": 5,
+          "conditions": "Для группы до 5 человек одна стоимость; свыше 5 — тариф за каждого участника. В общем описании PDF указан диапазон до 2 ч 30 мин — требуется сверка."
+        }
+      ]
     },
     {
       "ownerContentId": "excursion.walk-in-nonirkutsk",
@@ -89,11 +184,29 @@
       "groupSize": "Общий предел группы в PDF не указан; тариф до 5 человек.",
       "meetingPoint": "От Московских ворот до Сквера им. Кирова; точное место встречи в PDF не указано.",
       "priceOnRequest": false,
-      "price": { "currency": "RUB", "pricingUnit": "ambiguous", "rawOwnerText": "Для группы до 5 человек (для 1/3/5 — одна стоимость): 12 тыс. руб. Свыше 5 человек: 2,4 тыс. руб./чел." },
+      "price": {
+        "currency": "RUB",
+        "pricingUnit": "ambiguous",
+        "rawOwnerText": "Для группы до 5 человек (для 1/3/5 — одна стоимость): 12 тыс. руб. Свыше 5 человек: 2,4 тыс. руб./чел."
+      },
       "pricingDetails": "Тариф из PDF (актуальность требует подтверждения): группа до 5 человек — 12 000 ₽; свыше 5 человек — 2 400 ₽/чел. В PDF указано: для 1/3/5 участников действует одна стоимость.",
       "ownerConfirmed": false,
       "publicationApproval": false,
-      "provenance": { "source": "Меню_Экскурсий_и_услуг_Полезно_про_Иркутск_2026_1.pdf, стр. 2", "ownerConfirmed": false }
+      "provenance": {
+        "source": "Меню_Экскурсий_и_услуг_Полезно_про_Иркутск_2026_1.pdf, стр. 2",
+        "ownerConfirmed": false
+      },
+      "pricingOptions": [
+        {
+          "durationText": "1 час 30 минут",
+          "priceAmount": 12000,
+          "priceUnit": "group",
+          "groupSize": "До 5 человек",
+          "additionalPriceAmount": 2400,
+          "additionalAfterParticipants": 5,
+          "conditions": "Для группы до 5 человек одна стоимость; свыше 5 — тариф за каждого участника."
+        }
+      ]
     },
     {
       "ownerContentId": "excursion.everything-at-once-car",
@@ -105,13 +218,32 @@
       "durationText": "3 часа — 3 часа 30 минут",
       "groupSize": "До 3 человек.",
       "transport": "Audi Q3; трансфер по городу до и после экскурсии включён по PDF.",
-      "included": ["Трансфер по городу до экскурсии и после неё."],
+      "included": [
+        "Трансфер по городу до экскурсии и после неё."
+      ],
       "priceOnRequest": false,
-      "price": { "amount": 30000, "currency": "RUB", "pricingUnit": "per_group", "rawOwnerText": "Стоимость для группы до 3 человек (для 1/2/3 — одна стоимость): 30 тыс. руб. Трансфер по городу на экскурсию и с экскурсии включён в стоимость." },
+      "price": {
+        "amount": 30000,
+        "currency": "RUB",
+        "pricingUnit": "per_group",
+        "rawOwnerText": "Стоимость для группы до 3 человек (для 1/2/3 — одна стоимость): 30 тыс. руб. Трансфер по городу на экскурсию и с экскурсии включён в стоимость."
+      },
       "pricingDetails": "Тариф из PDF (актуальность требует подтверждения): группа до 3 человек — 30 000 ₽. Трансфер по городу до экскурсии и после неё включён. Автомобиль указан как Audi Q3.",
       "ownerConfirmed": false,
       "publicationApproval": false,
-      "provenance": { "source": "Меню_Экскурсий_и_услуг_Полезно_про_Иркутск_2026_1.pdf, стр. 3", "ownerConfirmed": false }
+      "provenance": {
+        "source": "Меню_Экскурсий_и_услуг_Полезно_про_Иркутск_2026_1.pdf, стр. 3",
+        "ownerConfirmed": false
+      },
+      "pricingOptions": [
+        {
+          "durationText": "3 часа — 3 часа 30 минут",
+          "priceAmount": 30000,
+          "priceUnit": "group",
+          "groupSize": "До 3 человек",
+          "conditions": "Группа до 3 человек. Трансфер по городу до экскурсии и после неё включён; в PDF указан Audi Q3."
+        }
+      ]
     },
     {
       "ownerContentId": "excursion.path-to-baikal-art",
@@ -124,11 +256,28 @@
       "groupSize": "Максимум 6 человек.",
       "meetingPoint": "От Харлампиевской церкви до мастерской Ареал.",
       "priceOnRequest": false,
-      "price": { "amount": 4000, "currency": "RUB", "pricingUnit": "per_person", "rawOwnerText": "Стоимость 4 000 руб./чел. Максимальное количество участников 6 человек." },
+      "price": {
+        "amount": 4000,
+        "currency": "RUB",
+        "pricingUnit": "per_person",
+        "rawOwnerText": "Стоимость 4 000 руб./чел. Максимальное количество участников 6 человек."
+      },
       "pricingDetails": "Тариф из PDF (актуальность требует подтверждения): 4 000 ₽/чел.; максимум 6 участников. Также в PDF указано, что индивидуальный, корпоративный, праздничный или событийный формат проводится по запросу и все условия предоставляются по запросу.",
       "ownerConfirmed": false,
       "publicationApproval": false,
-      "provenance": { "source": "Меню_Экскурсий_и_услуг_Полезно_про_Иркутск_2026_1.pdf, стр. 3–4", "ownerConfirmed": false }
+      "provenance": {
+        "source": "Меню_Экскурсий_и_услуг_Полезно_про_Иркутск_2026_1.pdf, стр. 3–4",
+        "ownerConfirmed": false
+      },
+      "pricingOptions": [
+        {
+          "durationText": "Экскурсия 1 час 30 минут + мастер-класс 2 часа 30 минут",
+          "priceAmount": 4000,
+          "priceUnit": "person",
+          "groupSize": "Максимум 6 человек",
+          "conditions": "Индивидуальный, корпоративный, праздничный или событийный формат и его условия — по запросу."
+        }
+      ]
     },
     {
       "ownerContentId": "excursion.city-sketches",
@@ -142,11 +291,26 @@
       "groupSize": "В PDF не указан.",
       "meetingPoint": "Центральные улицы города; точка встречи в PDF не указана.",
       "priceOnRequest": true,
-      "price": { "currency": "RUB", "pricingUnit": "custom_quote", "rawOwnerText": "Стоимость и условия — по запросу." },
+      "price": {
+        "currency": "RUB",
+        "pricingUnit": "custom_quote",
+        "rawOwnerText": "Стоимость и условия — по запросу."
+      },
       "pricingDetails": "Стоимость и условия проведения — по запросу. В PDF перечислены индивидуальный, корпоративно-командообразующий, праздничный формат и мероприятия для туристических групп.",
       "ownerConfirmed": false,
       "publicationApproval": false,
-      "provenance": { "source": "Меню_Экскурсий_и_услуг_Полезно_про_Иркутск_2026_1.pdf, стр. 4", "ownerConfirmed": false }
+      "provenance": {
+        "source": "Меню_Экскурсий_и_услуг_Полезно_про_Иркутск_2026_1.pdf, стр. 4",
+        "ownerConfirmed": false
+      },
+      "pricingOptions": [
+        {
+          "durationText": "2 часа",
+          "priceUnit": "request",
+          "groupSize": "В PDF не указан",
+          "conditions": "Стоимость и условия — по запросу; в PDF перечислены индивидуальный, корпоративно-командообразующий, праздничный формат и группы туристов."
+        }
+      ]
     },
     {
       "ownerContentId": "excursion.irkutsk-cycling",
@@ -160,11 +324,26 @@
       "groupSize": "В PDF не указан.",
       "meetingPoint": "Центральные улицы города, преимущественно набережные вдоль Ангары; точная точка встречи не указана.",
       "priceOnRequest": true,
-      "price": { "currency": "RUB", "pricingUnit": "custom_quote", "rawOwnerText": "Стоимость и условия — по запросу." },
+      "price": {
+        "currency": "RUB",
+        "pricingUnit": "custom_quote",
+        "rawOwnerText": "Стоимость и условия — по запросу."
+      },
       "pricingDetails": "Стоимость и условия проведения — по запросу. В PDF перечислены индивидуальный, корпоративно-командообразующий и праздничный форматы, а также мероприятия для туристических групп.",
       "ownerConfirmed": false,
       "publicationApproval": false,
-      "provenance": { "source": "Меню_Экскурсий_и_услуг_Полезно_про_Иркутск_2026_1.pdf, стр. 4", "ownerConfirmed": false }
+      "provenance": {
+        "source": "Меню_Экскурсий_и_услуг_Полезно_про_Иркутск_2026_1.pdf, стр. 4",
+        "ownerConfirmed": false
+      },
+      "pricingOptions": [
+        {
+          "durationText": "2 часа",
+          "priceUnit": "request",
+          "groupSize": "В PDF не указан",
+          "conditions": "Стоимость и условия — по запросу; в PDF перечислены индивидуальный, корпоративно-командообразующий, праздничный формат и группы туристов."
+        }
+      ]
     }
   ],
   "routes": [],

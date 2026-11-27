@@ -57,7 +57,10 @@ const baseLeadFields = {
   telegram: z.string().optional(),
   serviceType: z.string().optional(),
   dates: z.string().optional(),
-  groupSize: z.coerce.number().optional(),
+  groupSize: z.preprocess(
+    (value) => value === "" || (typeof value === "number" && Number.isNaN(value)) ? undefined : value,
+    z.coerce.number().optional()
+  ),
   budget: z.string().optional(),
   ...trackingFields,
 };

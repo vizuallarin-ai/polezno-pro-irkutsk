@@ -38,6 +38,8 @@ export interface LeadFormProps {
   defaultRequestType?: RequestType;
   defaultMessage?: string;
   routeContext?: { id?: string; slug?: string; title?: string };
+  excursionSlug?: string;
+  excursionTitle?: string;
   productContext?: {
     id?: string;
     slug?: string;
@@ -77,6 +79,8 @@ export function LeadForm({
   defaultRequestType = "general_contact",
   defaultMessage = "",
   routeContext,
+  excursionSlug,
+  excursionTitle,
   productContext,
   materialContext,
   photoContext,
@@ -178,6 +182,7 @@ export function LeadForm({
       routeId: routeContext?.id,
       routeSlug: routeContext?.slug,
       routeTitle: routeContext?.title,
+      excursionSlug,
       materialId: materialContext?.id,
       materialSlug: materialContext?.slug,
       productId: productContext?.id,
@@ -190,7 +195,7 @@ export function LeadForm({
       source: sourceType,
     };
 
-    if (values.contact?.includes("@") && !values.email) {
+    if (values.contact && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.contact) && !values.email) {
       payload.email = values.contact;
     }
 
@@ -228,6 +233,7 @@ export function LeadForm({
 
   const contextLabel =
     routeContext?.title ||
+    excursionTitle ||
     productContext?.title ||
     arPostcardContext?.title ||
     materialContext?.title ||

@@ -57,6 +57,22 @@ export const Media: CollectionConfig = {
   },
   fields: [
     {
+      name: "ownerMediaId",
+      type: "text",
+      label: "ID исходного медиа",
+      unique: true,
+      admin: {
+        position: "sidebar",
+        description: "Стабильная связь с owner-content манифестом.",
+      },
+    },
+    {
+      name: "sourceReference",
+      type: "text",
+      label: "Источник файла",
+      admin: { position: "sidebar" },
+    },
+    {
       name: "alt",
       type: "text",
       label: "Alt-текст",

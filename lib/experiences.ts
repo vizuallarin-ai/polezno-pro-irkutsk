@@ -96,6 +96,14 @@ function excursionFilters(excursion: ExcursionDoc): ExperienceFilterId[] {
 }
 
 function excursionPriceLabel(excursion: ExcursionDoc): string | undefined {
+  if (excursion.pricingOptions?.length) {
+    if (excursion.pricingOptions.length > 1) return `${excursion.pricingOptions.length} варианта тарифа`;
+    const option = excursion.pricingOptions[0];
+    if (option.priceUnit === "request" || option.priceAmount == null) return "По запросу";
+    const unit = option.priceUnit === "person" ? "с человека" : option.groupSize ? `/ ${option.groupSize.toLowerCase()}` : "/ группа";
+    const additional = option.additionalPriceAmount != null ? `; свыше ${option.additionalAfterParticipants ?? "лимита"} — ${option.additionalPriceAmount.toLocaleString("ru-RU")} ₽/чел.` : "";
+    return `${option.priceAmount.toLocaleString("ru-RU")} ₽ ${unit}${additional}`;
+  }
   if (excursion.pricingDetails) return "Тарифы в описании";
   if (excursion.priceOnRequest) return "По запросу";
   if (excursion.price != null && excursion.price > 0) {
@@ -146,13 +154,15 @@ export async function getExcursionsForCatalog(): Promise<ExcursionDoc[]> {
   return all.filter((e) => e.showInRoutesPage !== false);
 }
 
-export async function getExperienceCatalog(): Promise<{
+export async function getExperienceCatalog(options: { draft?: boolean } = {}): Promise<{
   experiences: ExperienceItem[];
   mapRoutes: MapRoute[];
   source: "cms" | "demo";
 }> {
   const { routes, mapRoutes, source } = await getRoutesForMap();
-  const excursions = await getExcursionsForCatalog();
+  const excursions = options.draft
+    ? (await getPublishedExcursions({ draft: true })).filter((e) => e.showInRoutesPage !== false)
+    : await getExcursionsForCatalog();
 
   const experiences: ExperienceItem[] = [
     ...routes.map(routeToExperience),

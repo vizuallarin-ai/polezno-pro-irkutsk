@@ -19,12 +19,13 @@ import { ExcursionViewTracker } from "@/components/analytics/view-trackers";
 import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumbSchema, touristTripSchema } from "@/lib/jsonld";
 import { getSiteUrl } from "@/lib/site-url";
+import { draftMode } from "next/headers";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
-export const dynamicParams = false;
+export const dynamicParams = true;
 
 export async function generateStaticParams() {
   const slugs = await getPublishedExcursionSlugs();
@@ -35,10 +36,11 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const excursion = await getExcursionBySlug(slug);
+  const { isEnabled } = await draftMode();
+  const excursion = await getExcursionBySlug(slug, { draft: isEnabled });
   if (!excursion) notFound();
   const site = await getSiteSettings();
-  return buildPageMetadata(
+  const metadata = buildPageMetadata(
     {
       title: excursion.title,
       shortDescription: excursion.shortDescription,
@@ -49,11 +51,13 @@ export async function generateMetadata({
     site,
     { path: `/excursions/${excursion.slug}` }
   );
+  return isEnabled ? { ...metadata, robots: { index: false, follow: false } } : metadata;
 }
 
 export default async function ExcursionDetailPage({ params }: PageProps) {
   const { slug } = await params;
-  const excursion = await getExcursionBySlug(slug);
+  const { isEnabled } = await draftMode();
+  const excursion = await getExcursionBySlug(slug, { draft: isEnabled });
 
   if (!excursion) notFound();
 
@@ -69,6 +73,7 @@ export default async function ExcursionDetailPage({ params }: PageProps) {
 
   return (
     <article className="pt-24">
+      {isEnabled && <div className="mx-auto max-w-3xl px-6 lg:px-8"><div className="mb-4 flex flex-wrap items-center justify-between gap-3 border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"><span>Предпросмотр черновика — посетителям эта версия не видна.</span><Link href="/api/exit-preview" className="underline underline-offset-4">Выйти из предпросмотра</Link></div></div>}
       <JsonLd
         data={[
           touristTripSchema({
@@ -153,7 +158,7 @@ export default async function ExcursionDetailPage({ params }: PageProps) {
             <div>
               <dt className="text-muted-foreground mb-1">Цена</dt>
               <dd className="font-medium">
-                {excursion.pricingDetails ? "Варианты тарифов ниже" : "По запросу"}
+                {excursion.pricingOptions?.length ? "Варианты тарифов ниже" : "По запросу"}
               </dd>
             </div>
           )}
@@ -171,16 +176,20 @@ export default async function ExcursionDetailPage({ params }: PageProps) {
           )}
         </dl>
 
-        {excursion.pricingDetails && (
-          <section className="mb-10 border-y border-border py-6" aria-labelledby="excursion-pricing-heading">
-            <h2 id="excursion-pricing-heading" className="type-ui-label mb-3 text-foreground">
-              Тарифы и условия
-            </h2>
-            <p className="type-body-sm whitespace-pre-line text-muted-foreground">
-              {excursion.pricingDetails}
-            </p>
+        {excursion.pricingOptions && excursion.pricingOptions.length > 0 && (
+          <section className="mb-8 space-y-5" aria-label="Варианты программы и тарифы">
+            {excursion.pricingOptions.map((option, index) => (
+              <article key={`${option.variantName ?? "option"}-${index}`} className="border-b border-border pb-5">
+                {option.variantName && <h2 className="font-medium text-foreground mb-2">{option.variantName}</h2>}
+                <p className="type-body-sm text-foreground">{option.durationText}{option.durationText && option.priceAmount != null ? " · " : ""}{option.priceAmount != null && option.priceUnit !== "request" ? `${option.priceAmount.toLocaleString("ru-RU")} ₽${option.priceUnit === "person" ? " с человека" : option.groupSize ? ` / ${option.groupSize.toLowerCase()}` : " / группа"}` : "Стоимость и условия — по запросу."}</p>
+                {option.additionalPriceAmount != null && <p className="type-body-sm text-muted-foreground mt-1">Свыше {option.additionalAfterParticipants ?? "лимита"} участников — {option.additionalPriceAmount.toLocaleString("ru-RU")} ₽/чел.</p>}
+                {option.groupSize && <p className="type-body-sm text-muted-foreground mt-1">Размер группы: {option.groupSize}</p>}
+                {option.conditions && <p className="type-body-sm text-muted-foreground mt-2 whitespace-pre-line">{option.conditions}</p>}
+              </article>
+            ))}
           </section>
         )}
+
 
         {excursion.includes && excursion.includes.length > 0 && (
           <div className="mb-8">
@@ -216,7 +225,7 @@ export default async function ExcursionDetailPage({ params }: PageProps) {
           href={excursionContactHref(excursion.slug, "excursion")}
           className="inline-flex h-11 items-center justify-center gap-2 bg-foreground text-primary-foreground px-6 text-sm font-medium hover:bg-foreground/90 transition-colors duration-200 mt-8"
         >
-          {CTA.excursionRequest.label}
+          {excursion.bookingCta || CTA.excursionRequest.label}
           <ArrowRight size={14} />
         </Link>
       </div>

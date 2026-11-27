@@ -58,6 +58,17 @@ export const mediaItemSchema = z.object({
     .optional(),
 });
 
+export const pricingOptionSchema = z.object({
+  variantName: optionalText,
+  durationText: optionalText,
+  priceAmount: z.number().nonnegative().optional(),
+  priceUnit: z.enum(["group", "person", "request"]),
+  groupSize: optionalText,
+  additionalPriceAmount: z.number().nonnegative().optional(),
+  additionalAfterParticipants: z.number().int().positive().optional(),
+  conditions: optionalText,
+});
+
 export const excursionSchema = z.object({
   ownerContentId: nonempty,
   title: optionalText,
@@ -65,6 +76,7 @@ export const excursionSchema = z.object({
   shortDescription: optionalText,
   fullDescription: optionalText,
   pricingDetails: optionalText,
+  pricingOptions: z.array(pricingOptionSchema).optional(),
   format: optionalText,
   heroImageOwnerContentId: optionalText,
   galleryOwnerContentIds: z.array(z.string()).optional(),

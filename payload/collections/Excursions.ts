@@ -34,7 +34,11 @@ export const Excursions: CollectionConfig = {
       "Коммерческие экскурсии. Если список пуст — начните с одной флагманской. Черновик можно сохранить неполным; для публикации нужны цена (или «по запросу»), длительность и описание.",
     preview: (doc) => {
       if (doc?.slug) {
-        return `${process.env.NEXT_PUBLIC_SERVER_URL}/excursions/${doc.slug}`;
+        const params = new URLSearchParams({
+          collection: "excursions",
+          slug: String(doc.slug),
+        });
+        return `${process.env.NEXT_PUBLIC_SERVER_URL}/api/preview?${params}`;
       }
       return null;
     },
@@ -148,10 +152,61 @@ export const Excursions: CollectionConfig = {
     {
       name: "pricingDetails",
       type: "textarea",
-      label: "Варианты тарифа и условия (редакционные данные)",
+      label: "Тарифы из источника (текст)",
       admin: {
-        description: "Хранит исходные тарифные варианты. Не показывается публично; публикация блокируется до подтверждения условий владельцем.",
+        description: "Исходная формулировка из PDF для сверки. Структурируйте варианты в таблице ниже. До подтверждения владельца публикация закрыта.",
       },
+    },
+    {
+      name: "pricingOptions",
+      type: "array",
+      label: "Варианты тарифов",
+      admin: {
+        description: "Отдельная строка для каждого формата/варианта. Не сводите групповой и персональный тариф к одной цене.",
+      },
+      fields: [
+        {
+          type: "row",
+          fields: [
+            { name: "variantName", type: "text", label: "Вариант программы", admin: { width: "60%" } },
+            { name: "durationText", type: "text", label: "Длительность", admin: { width: "40%" } },
+          ],
+        },
+        {
+          type: "row",
+          fields: [
+            {
+              name: "priceAmount",
+              type: "number",
+              label: "Стоимость (₽)",
+              min: 0,
+              admin: { width: "33%" },
+            },
+            {
+              name: "priceUnit",
+              type: "select",
+              label: "За что цена",
+              required: true,
+              defaultValue: "group",
+              options: [
+                { label: "За группу", value: "group" },
+                { label: "С человека", value: "person" },
+                { label: "По запросу", value: "request" },
+              ],
+              admin: { width: "33%" },
+            },
+            { name: "groupSize", type: "text", label: "Размер группы", admin: { width: "34%" } },
+          ],
+        },
+        {
+          type: "row",
+          fields: [
+            { name: "additionalPriceAmount", type: "number", label: "Сверх лимита (₽/чел.)", min: 0, admin: { width: "33%" } },
+            { name: "additionalAfterParticipants", type: "number", label: "После участников", min: 1, admin: { width: "33%" } },
+            { name: "conditions", type: "textarea", label: "Условия варианта", admin: { width: "34%" } },
+          ],
+        },
+      ],
     },
     {
       name: "ownerTermsConfirmed",
@@ -197,6 +252,13 @@ export const Excursions: CollectionConfig = {
       type: "text",
       label: "Размер группы",
       admin: { description: "Например: до 12 человек" },
+    },
+    {
+      name: "bookingCta",
+      type: "text",
+      label: "Текст кнопки записи",
+      defaultValue: "Записаться на экскурсию",
+      admin: { description: "Кнопка ведёт в существующую форму контакта с названием и ID экскурсии." },
     },
     {
       name: "includes",

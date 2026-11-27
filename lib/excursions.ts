@@ -28,6 +28,8 @@ export type ExcursionDoc = {
   duration?: number | null;
   durationText?: string | null;
   pricingDetails?: string | null;
+  pricingOptions?: Array<{ variantName?: string | null; durationText?: string | null; priceAmount?: number | null; priceUnit: "group" | "person" | "request"; groupSize?: string | null; additionalPriceAmount?: number | null; additionalAfterParticipants?: number | null; conditions?: string | null }> | null;
+  bookingCta?: string | null;
   ownerTermsConfirmed?: boolean | null;
   groupSize?: string | null;
   meetingPoint?: string | null;
@@ -44,22 +46,22 @@ export type ExcursionDoc = {
   showInRoutesPage?: boolean | null;
 };
 
-export async function getPublishedExcursions(): Promise<ExcursionDoc[]> {
+export async function getPublishedExcursions(options: { draft?: boolean } = {}): Promise<ExcursionDoc[]> {
   if (!process.env.DATABASE_URL) return [];
   try {
     const { getPayloadClient } = await import("@/lib/payload");
     const payload = await getPayloadClient();
     const result = await payload.find({
       collection: "excursions",
-      where: PUBLISHED_STATUS_WHERE,
+      where: options.draft ? { status: { equals: "draft" } } : PUBLISHED_STATUS_WHERE,
+      draft: Boolean(options.draft),
       limit: 50,
       sort: "-updatedAt",
-      depth: 1,
+      depth: 2,
     });
     return result.docs
       .map((doc) => mapExcursionDoc(doc as Record<string, unknown>))
-      .filter((e) =>
-        isPublicPublishedReady({
+      .filter((e) => options.draft || isPublicPublishedReady({
           kind: "excursion",
           status: "published",
           title: e.title,
@@ -67,15 +69,15 @@ export async function getPublishedExcursions(): Promise<ExcursionDoc[]> {
           shortDescription: e.shortDescription,
           altTexts: [e.cover?.alt],
           mediaUrls: [e.cover?.url, e.coverUrl],
-        })
-      );
+        }));
   } catch {
     return [];
   }
 }
 
 export async function getExcursionBySlug(
-  slug: string
+  slug: string,
+  options: { draft?: boolean } = {}
 ): Promise<ExcursionDoc | null> {
   if (!process.env.DATABASE_URL) return null;
   try {
@@ -83,15 +85,17 @@ export async function getExcursionBySlug(
     const payload = await getPayloadClient();
     const result = await payload.find({
       collection: "excursions",
-      where: {
-        and: [{ slug: { equals: slug } }, PUBLISHED_STATUS_WHERE],
-      },
+      where: options.draft
+        ? { slug: { equals: slug } }
+        : { and: [{ slug: { equals: slug } }, PUBLISHED_STATUS_WHERE] },
+      draft: Boolean(options.draft),
       limit: 1,
       depth: 2,
     });
     const doc = result.docs[0];
     if (!doc) return null;
     const mapped = mapExcursionDoc(doc as Record<string, unknown>);
+    if (options.draft) return mapped;
     if (
       !isPublicPublishedReady({
         kind: "excursion",
@@ -142,6 +146,8 @@ function mapExcursionDoc(doc: Record<string, unknown>): ExcursionDoc {
     duration: doc.duration != null ? Number(doc.duration) : null,
     durationText: doc.durationText ? String(doc.durationText) : null,
     pricingDetails: doc.pricingDetails ? String(doc.pricingDetails) : null,
+    pricingOptions: Array.isArray(doc.pricingOptions) ? doc.pricingOptions as ExcursionDoc["pricingOptions"] : null,
+    bookingCta: doc.bookingCta ? String(doc.bookingCta) : null,
     ownerTermsConfirmed: Boolean(doc.ownerTermsConfirmed),
     groupSize: doc.groupSize ? String(doc.groupSize) : null,
     meetingPoint: doc.meetingPoint ? String(doc.meetingPoint) : null,
