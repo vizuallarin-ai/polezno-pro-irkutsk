@@ -1,3 +1,7 @@
+# Production workflow override
+
+Use [the single-directory runbook](./ops/PRODUCTION_ROLLOUT_RUNBOOK.md). All immutable instructions below are historical and disabled. Build before linking public/media to shared storage: Turbopack rejects external symlinks during bundling.
+
 # Phase A release runbook
 
 This runbook prepares the approved Phase A content for a separately authorized release. Nothing here authorizes a production change.

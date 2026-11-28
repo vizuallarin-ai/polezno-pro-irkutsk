@@ -109,12 +109,14 @@ try {
       fs.writeFileSync(path.join(stageDir, ".phase-a-source-sha"), `${expectedSha}\n`);
       fs.mkdirSync(path.join(stageDir, "public"), { recursive: true });
       fs.symlinkSync(path.join(sharedDir, "env", "production.env"), path.join(stageDir, ".env.production"));
-      fs.symlinkSync(path.join(sharedDir, "media"), path.join(stageDir, "public", "media"), "dir");
+
       run("chown", ["-R", "deploy:deploy", stageDir]);
       const buildEnv = { ...process.env, ...prodEnv, DATABASE_URL: buildUrl, GIT_COMMIT_SHA: expectedSha, BUILD_TIMESTAMP: new Date().toISOString(), NODE_ENV: "production", NEXT_PUBLIC_SERVER_URL: prodEnv.NEXT_PUBLIC_SERVER_URL || "https://xn--e1aediabqeeaegncqpq.xn--p1ai" };
       delete buildEnv.PHASE_A_DISPOSABLE_BUILD_DATABASE_URL;
       run("runuser", ["-u", "deploy", "--", "/usr/bin/npm", "ci", "--include=dev", "--no-audit", "--no-fund"], { cwd: stageDir, env: buildEnv });
       run("runuser", ["-u", "deploy", "--", "/usr/bin/npm", "run", "build"], { cwd: stageDir, env: buildEnv });
+      // Turbopack rejects public symlinks outside its build root. Media is runtime storage.
+      fs.symlinkSync(path.join(sharedDir, "media"), path.join(stageDir, "public", "media"), "dir");
       writeReleaseIdentityArtifact({ root: stageDir, commitSha: expectedSha, buildTimestamp: buildEnv.BUILD_TIMESTAMP, worktreeDirty: false });
       const builtIdentity = JSON.parse(fs.readFileSync(path.join(stageDir, ".next", "release-identity.json"), "utf8"));
       if (builtIdentity.commitSha !== expectedSha) fail("Linux build output identity does not match the target SHA.");
