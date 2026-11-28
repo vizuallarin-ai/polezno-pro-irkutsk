@@ -6,6 +6,7 @@ import path from "node:path";
 import nextEnv from "@next/env";
 import { getPayload } from "payload";
 import { assertProductionTarget } from "../lib/phase-a-production-safety.mjs";
+import { buildCityMediaEditorialMetadata } from "../lib/city-media-editorial-metadata.mjs";
 
 const root = process.cwd();
 nextEnv.loadEnvConfig(root);
@@ -53,7 +54,9 @@ try {
     const fileOkay = Boolean(mediaPath && fs.existsSync(mediaPath));
     if (fileOkay && Number.isFinite(Number(existing.filesize)) && fs.statSync(mediaPath).size !== Number(existing.filesize)) throw new Error(`Stored size mismatch for ${photo.id}; refusing overwrite.`);
     const licenseText = photo.licenseText || manifest.license;
-    const caption = `${photo.title} · ${photo.author} · ${licenseText} · ${manifest.modification}`;
+    // Keep visitor-facing captions editorial. Processing provenance stays in the
+    // versioned manifest instead of being rendered as part of the photo credit.
+    const { caption } = buildCityMediaEditorialMetadata(photo, licenseText);
     let mediaAction = existing ? (fileOkay ? "reuse" : "restore-missing-file") : "create";
     if (existing && (existing.sourceReference !== photo.sourcePage || existing.alt !== photo.alt || existing.caption !== caption || existing.visibility !== "public")) {
       conflicts.push(`${photo.id}: existing media metadata differs from the approved importer baseline`);
@@ -83,7 +86,8 @@ try {
       title: photo.title, slug: photo.id, description: photo.title, image: media.id, imageAlt: photo.alt,
       category: photo.category, photoType: "modern", year: photo.year, place: photo.place,
       authorName: photo.author, sourceName: "Wikimedia Commons", sourceUrl: photo.sourcePage,
-      rightsType: photo.rightsType || (photo.license === "Public domain" ? "public_domain" : "licensed"), licenseText: `${licenseText} · ${manifest.modification}`,
+      rightsType: photo.rightsType || (photo.license === "Public domain" ? "public_domain" : "licensed"),
+      licenseText: buildCityMediaEditorialMetadata(photo, licenseText).licenseText,
       permissionConfirmed: true, moderationStatus: "approved", status: "published", isHomeHero: Boolean(photo.homeHero),
     };
     if (!existing) {

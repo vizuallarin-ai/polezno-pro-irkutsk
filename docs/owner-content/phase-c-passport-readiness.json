@@ -1,0 +1,62 @@
+{
+  "version": "phase-c-passport-readiness-v1",
+  "status": "content_partial_owner_inputs_required",
+  "publicRoute": "/passport",
+  "publicRouteState": "development_placeholder_only",
+  "privatePreview": "staff-authenticated /passport-preview",
+  "source": "Phase B product brief supplied by owner; this file is an editorial readiness record, not publishable copy",
+  "confirmedProjectFacts": [
+    "Canonical name: Паспорт путешественника.",
+    "Физический продукт сопровождается цифровым городским путеводителем.",
+    "Предусмотрены взрослая и детская версии; отличия и отдельные правила пока не подтверждены.",
+    "Покупка осуществляется через Алёну; цена, наличие, получение и доставка не указаны.",
+    "Единый реестр партнёров может поддерживать взрослую, детскую или обе версии.",
+    "Изображения штампов не показываются; реальные партнёры и условия не предоставлены."
+  ],
+  "project": {
+    "descriptionStatus": "draft_from_product_brief; owner copy review pending",
+    "rulesStatus": "missing_owner_approved_rules"
+  },
+  "adult": {
+    "descriptionStatus": "outline_only",
+    "confirmedDifferences": [],
+    "rules": [],
+    "attractions": [],
+    "route": null,
+    "relatedArticles": []
+  },
+  "child": {
+    "descriptionStatus": "outline_only",
+    "confirmedDifferences": [],
+    "rules": [],
+    "attractions": [],
+    "route": null,
+    "relatedArticles": []
+  },
+  "partners": {
+    "confirmedCount": 0,
+    "organizations": [],
+    "categoriesAreCmsManaged": true,
+    "stampConditions": [],
+    "benefits": []
+  },
+  "purchase": {
+    "channel": "through Alena",
+    "contactUrl": "/contact",
+    "price": null,
+    "availability": null,
+    "delivery": null
+  },
+  "questionsForOwner": [
+    "Какие подтверждённые отличия и правила действуют для взрослой и детской версии?",
+    "Какие достопримечательности и порядок посещения утверждены для каждой версии; где реально можно получить физический штамп?",
+    "Для каждого подтверждённого партнёра: название, логотип, категория, адрес, версии паспорта, точные условия штампа и (если есть) преимущество с условиями.",
+    "Как связаться с Алёной для покупки; подтверждены ли цена, наличие, способ получения и доставка?"
+  ],
+  "notToPublish": [
+    "sample partners, invented routes or place order",
+    "unconfirmed price, availability, discounts or stamp locations",
+    "demo organizations or test data",
+    "full passport outside authenticated preview"
+  ]
+}

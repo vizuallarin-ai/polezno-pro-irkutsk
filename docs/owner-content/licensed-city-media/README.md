@@ -1,6 +1,6 @@
 # City media coverage for Phase B.1
 
-The manifest is the attribution and provenance source of truth. It lists each Wikimedia Commons source page, author, verified license, optimized asset hash, and intended excursion cover. These are editorial city photographs; cover assignments do not claim that a photographer documented a specific tour.
+The manifest is the attribution and provenance source of truth. It lists each Wikimedia Commons source page, author, verified license, optimized asset hash, technical adaptation, and intended excursion cover. Payload captions and visible license credits contain the human-readable title, creator, and license only. These are editorial city photographs; cover assignments do not claim that a photographer documented a specific tour.
 
 ## Coverage
 

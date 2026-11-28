@@ -43,3 +43,13 @@
 - Приёмка 320/390 px для длинного H1: первый токен целиком на строке, scrollWidth совпадает с viewport. Новые full-page screenshots: `D:\AI_WORKSPACE\Projects\phase-b2-editorial-final-evidence`.
 - `typecheck`, `lint` (0 ошибок, 15 существующих предупреждений), build (69 страниц), typography 4/4 и delete-revalidation unit 1/1 — PASS. Local preview: `http://127.0.0.1:3336`.
 - Полный HTTP article lifecycle draft → publish → edit → unpublish → delete не подтверждён: среда заблокировала запуск локального сценария с временным `REVALIDATE_SECRET`; обход не предпринимался, тестовых lifecycle записей не создавали. Production не изменялся.
+
+## Final operational closeout (2026-11-28)
+
+- Production SHA `54cf82ae484d75c5c89c88b1570252c46b8b6d5d` was checked read-only. Headless live responsive coverage passed for 10 templates × 4 widths; all nine excursion pages and their distinct covers loaded. Public `/passport` remains the placeholder; anonymous preview redirects to Payload login and passport APIs deny access.
+- Repaired city-media importer captions so processing notes remain in the source manifest and never enter public media captions/license text. Targeted test and disposable idempotent import rehearsal passed; production media was not reimported.
+- Created a controlled 8-article Explore draft package and a Passport readiness package. These are not published; authorship/fact approval and missing passport-specific rules, routes, places, partners, and terms remain owner content inputs.
+- Existing production DB/media backup `20261128T103546Z` checksums and archive readability verified; media archive matches shared storage. Scheduled backup timers are present and last runs succeeded.
+- Exact local temporary restore-proof folder removal was rejected by the host tool policy. Do not retry via another deletion mechanism. Owner can remove only `C:\Users\vizua\AppData\Local\Temp\vscode-agent-codex-sandbox-mds7FB\polezno-phase-c1-final-restoreproof` in Explorer; verified full backups remain on VPS.
+- GitHub repo is the confirmed public IrkPortal repo. Branch `task/phase-b1-passport-experience` had no remote ref; after this closeout commit, push normally and verify the remote ref SHA. Do not force-push or merge. Production SHA is in the branch ancestry.
+- No authenticated owner production session was available; production admin mutations were not attempted. Prior disposable Owner CMS E2E remains the evidence for editable relationships.
