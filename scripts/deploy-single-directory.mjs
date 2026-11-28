@@ -138,7 +138,7 @@ try {
       }
       fs.renameSync(stageDir, appDir);
       stagedMoved = true;
-      pm2(["start", path.join(appDir, "ecosystem.production.cjs"), "--only", "polezno-production", "--env", "production"]);
+      pm2(["start", path.join(appDir, "node_modules/next/dist/bin/next"), "--name", "polezno-production", "--cwd", appDir, "--", "start", "--port", "3001"]);
       if (!waitForHealth(expectedSha)) throw new Error("Production health/SHA check failed after single-directory activation.");
       pm2(["save"]);
     } catch (error) {
