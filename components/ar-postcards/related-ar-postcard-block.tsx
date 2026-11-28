@@ -51,7 +51,7 @@ export function RelatedArPostcardBlock({
             </p>
           )}
           <p className="text-xs text-muted-foreground mt-2">
-            Отсканируйте QR на открытке или откройте цифровую версию
+            Отсканируйте QR-код на открытке или откройте цифровую версию
           </p>
         </div>
         <ArrowRight

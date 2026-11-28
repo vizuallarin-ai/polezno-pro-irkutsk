@@ -23,3 +23,14 @@
 - CRM partnership flow exposed a schema mismatch: `enum_leads_task_type` lacked the existing form value `partner_program`. Added the forward-only additive migration `20261128_110000_phase_b_partner_program_enum`; it was applied with a migration ledger row and rerun idempotently on the disposable DB. Partner inquiry then persisted task type, source title, and source block.
 - Both synthetic leads, the Place/Route fixtures, and the temporary settings/version rows were removed; original Passport relationships and notification setting were restored and verified. No outbound notification credentials were configured; notifications were also disabled during submissions.
 - Production was not accessed or modified. The temporary localhost preview process and test harnesses were stopped/removed. Current code checks: `npm run typecheck` PASS; ESLint on the changed migration files PASS.
+
+## Phase B.2 — sitewide editorial & typography
+
+- Worktree: `D:\AI_WORKSPACE\Projects\PoleznoProIrkutsk-phase-b`; branch `task/phase-b1-passport-experience`; baseline `215ae14478f0c10a89653ffc63e06ab71782c5d0`.
+- Unified visible-text typography for Lexical CMS and excursions; improved shared heading/read-measure/spacing rules, excursion detail pricing layout, footer legibility, and concise Russian microcopy. Exact approved tariffs and source text are preserved except removal of obsolete confirmation disclaimers.
+- `docs/owner-content/phase-b2-editorial-patch.json` packages seven guarded CMS `pricingDetails` updates. Tested dry-run → apply → repeated dry-run (`7` updates, then `7` no-ops) on local disposable `polezno_editor_phase_b1_browser`; no production writes.
+- Fixed stale `/explore/irkutsk-history` internal link to the existing `/explore/history` category. Published CMS articles added after build now render on demand while the query remains publication-filtered; article deletions trigger path revalidation.
+- Typography tests 4/4 PASS; article-delete revalidation unit test 1/1 PASS; typecheck PASS; production build PASS (69 pages); lint PASS with 0 errors and 15 pre-existing warnings. Browser smoke covered 11 key routes and 320/390/768/1440 widths; no local runtime errors, no public map widget, anonymous preview ends at Payload login, and draft article remains 404.
+- A clearly temporary synthetic article in the disposable DB rendered correctly with a real city photo, then was deleted. Final build ran after cleanup; the test slug is 404 and the temporary preview user is absent.
+- Preview: `http://127.0.0.1:3336` (local production-mode Next server, `.env.local` points to disposable DB). Full-page evidence is outside Git at `D:\AI_WORKSPACE\Projects\phase-b2-editorial-evidence`.
+- No production deployment, database write, push, or merge. Passport visual direction remains subject to Alёна’s owner review; B.2 editorial implementation does not imply that approval.

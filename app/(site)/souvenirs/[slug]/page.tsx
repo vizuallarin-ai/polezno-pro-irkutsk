@@ -210,7 +210,7 @@ export default async function SouvenirProductPage({ params }: PageProps) {
                 </p>
                 <LexicalContent
                   data={product.story as never}
-                  className="prose prose-sm prose-neutral max-w-none text-foreground"
+                  className="prose-editorial text-foreground"
                 />
               </div>
             )}

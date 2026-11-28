@@ -116,7 +116,7 @@ export function Footer({
               </div>
 
               {instagram && (
-                <p className="text-[10px] leading-relaxed text-primary-foreground/30 mt-4 max-w-md">
+                <p className="text-xs leading-relaxed text-primary-foreground/65 mt-4 max-w-md">
                   {disclaimer}
                 </p>
               )}
@@ -124,7 +124,7 @@ export function Footer({
           </div>
 
           <div>
-            <p className="text-xs uppercase tracking-widest text-primary-foreground/40 mb-5">
+            <p className="text-xs uppercase tracking-widest text-primary-foreground/65 mb-5">
               Навигация
             </p>
             <ul className="flex flex-col gap-3">
@@ -142,7 +142,7 @@ export function Footer({
           </div>
 
           <div>
-            <p className="text-xs uppercase tracking-widest text-primary-foreground/40 mb-5">
+            <p className="text-xs uppercase tracking-widest text-primary-foreground/65 mb-5">
               Ещё
             </p>
             <ul className="flex flex-col gap-3">
@@ -198,13 +198,13 @@ export function Footer({
           <div className="flex items-center gap-6 flex-wrap">
             <Link
               href="/contact"
-              className="text-xs text-primary-foreground/40 hover:text-primary-foreground/70 transition-colors duration-200"
+              className="text-xs text-primary-foreground/65 hover:text-primary-foreground transition-colors duration-200"
             >
               Контакты
             </Link>
             <Link
               href={settings?.leadSettings.privacyPolicyUrl || "/privacy"}
-              className="text-xs text-primary-foreground/40 hover:text-primary-foreground/70 transition-colors duration-200"
+              className="text-xs text-primary-foreground/65 hover:text-primary-foreground transition-colors duration-200"
             >
               Политика данных
             </Link>
@@ -212,14 +212,14 @@ export function Footer({
               href={YANDEX_MAPS_TERMS_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs text-primary-foreground/40 hover:text-primary-foreground/70 transition-colors duration-200"
+              className="text-xs text-primary-foreground/65 hover:text-primary-foreground transition-colors duration-200"
             >
               Яндекс Карты API
             </a>
             {email && (
               <a
                 href={`mailto:${email}`}
-                className="text-xs text-primary-foreground/40 hover:text-primary-foreground/70 transition-colors duration-200"
+                className="text-xs text-primary-foreground/65 hover:text-primary-foreground transition-colors duration-200"
               >
                 {email}
               </a>

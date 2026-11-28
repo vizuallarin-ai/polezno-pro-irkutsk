@@ -19,7 +19,7 @@ import {
   SLUG_FIELD_LABEL,
 } from "../hooks/auto-slug";
 import { createContentDeleteGuard } from "../hooks/delete-guards";
-import { revalidateAfterChange } from "../hooks/revalidate";
+import { revalidateAfterChange, revalidateAfterDelete } from "../hooks/revalidate";
 import { ARTICLE_VERSIONS } from "../versioning";
 import { validateRequiredSlug } from "../validators";
 
@@ -58,6 +58,7 @@ export const Articles: CollectionConfig = {
     beforeChange: [articleStatusSyncBeforeChange],
     beforeDelete: [createContentDeleteGuard()],
     afterChange: [revalidateAfterChange],
+    afterDelete: [revalidateAfterDelete],
   },
   fields: [
     {

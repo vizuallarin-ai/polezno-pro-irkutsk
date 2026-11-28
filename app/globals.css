@@ -402,6 +402,43 @@ body {
   margin-top: 1.2em;
 }
 
+.prose-editorial h2,
+.lexical-content h2 {
+  margin-top: 2em;
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-size: var(--text-section-system);
+  font-weight: 400;
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
+  text-wrap: balance;
+}
+
+.prose-editorial h3,
+.lexical-content h3 {
+  margin-top: 1.6em;
+  color: var(--foreground);
+  font-size: var(--text-h3);
+  font-weight: 600;
+  line-height: var(--leading-heading);
+  text-wrap: balance;
+}
+
+.lexical-content {
+  width: 100%;
+  max-width: var(--measure-prose);
+  color: var(--foreground);
+  font-family: var(--font-body);
+  font-size: var(--text-body-lg);
+  line-height: 1.7;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+
+.lexical-content > * + * {
+  margin-top: 1.2em;
+}
+
 .prose-editorial a {
   color: var(--baikal);
   text-underline-offset: 0.18em;
@@ -413,11 +450,28 @@ body {
 }
 
 .prose-editorial ul,
-.prose-editorial ol {
+.prose-editorial ol,
+.lexical-content ul,
+.lexical-content ol {
   padding-inline-start: 1.25em;
+  list-style-position: outside;
+}
+
+.prose-editorial ul,
+.lexical-content ul {
+  list-style-type: disc;
+}
+
+.prose-editorial ol,
+.lexical-content ol {
+  list-style-type: decimal;
 }
 
 .prose-editorial li + li {
+  margin-top: 0.4em;
+}
+
+.lexical-content li + li {
   margin-top: 0.4em;
 }
 
@@ -428,6 +482,52 @@ body {
   font-style: normal;
   font-size: 1.25rem;
   line-height: 1.4;
+}
+
+.lexical-content a,
+.prose-editorial a {
+  color: var(--baikal);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.lexical-content a:hover,
+.prose-editorial a:hover {
+  color: var(--baikal-light);
+}
+
+.lexical-content blockquote {
+  border-inline-start: 2px solid var(--baikal);
+  padding-inline-start: 1.25rem;
+  color: var(--muted-foreground);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+
+.lexical-content :focus-visible,
+.prose-editorial :focus-visible {
+  outline: 2px solid var(--baikal);
+  outline-offset: 3px;
+}
+
+/* Editorial headings share a wrapping rule without constraining utility labels. */
+#main-content h1,
+#main-content h2,
+#main-content h3 {
+  text-wrap: balance;
+}
+
+#main-content p,
+#main-content li,
+#main-content dd {
+  overflow-wrap: break-word;
+}
+
+figcaption {
+  max-width: 65ch;
+  text-wrap: pretty;
 }
 
 /* Wrapping utilities */

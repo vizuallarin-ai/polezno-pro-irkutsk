@@ -20,7 +20,7 @@ export default function PrivacyPage() {
           Политика обработки персональных данных
         </h1>
 
-        <div className="prose prose-neutral max-w-none text-muted-foreground leading-relaxed space-y-6 text-sm">
+        <div className="prose-editorial text-muted-foreground">
           <p>
             Настоящая политика описывает, как проект «Полезно про Иркутск»
             обрабатывает персональные данные, которые вы добровольно

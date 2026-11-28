@@ -184,7 +184,7 @@ export function ArPostcardPreorderForm({
           rows={3}
           placeholder={
             sourceType === "ar_postcard_question"
-              ? "Не работает QR, хотите оптом…"
+              ? "Не работает QR-код, хотите оптом…"
               : "По желанию"
           }
           {...form.register("message")}

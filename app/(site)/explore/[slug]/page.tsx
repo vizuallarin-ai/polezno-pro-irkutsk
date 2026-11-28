@@ -46,7 +46,8 @@ interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
-export const dynamicParams = false;
+// Published CMS articles added after build are rendered on demand; the query below remains publication-filtered.
+export const dynamicParams = true;
 
 export async function generateStaticParams() {
   return getPublishedExploreStaticParams();

@@ -69,6 +69,7 @@
     "content:intake:plan": "npx tsx scripts/content-intake-plan.ts",
     "content:intake:report": "npx tsx scripts/content-intake-report.ts",
     "typecheck": "tsc --noEmit",
+    "test:typography": "node --import tsx/esm --test tests/russian-typography.test.ts",
     "og:default": "node scripts/generate-og-default.mjs",
     "build:release": "node scripts/build-release.mjs",
     "build:release:isolated": "node scripts/build-release-isolated.mjs",
@@ -80,7 +81,8 @@
     "test:deploy-immutable": "node scripts/test-immutable-release-deploy.mjs",
     "docs:admin-pdf": "node scripts/generate-doc-pdf.mjs docs/admin-guide.md",
     "docs:capabilities-pdf": "node scripts/generate-doc-pdf.mjs docs/site-capabilities.md",
-    "docs:pdf": "npm run docs:admin-pdf && npm run docs:capabilities-pdf"
+    "docs:pdf": "npm run docs:admin-pdf && npm run docs:capabilities-pdf",
+    "test:revalidate": "node --import tsx/esm --test tests/revalidate-after-delete.test.ts"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

@@ -41,25 +41,33 @@ export function SocialProof({ stats, reviews }: SocialProofProps) {
       ).matches;
       if (prefersReduced) return;
 
-      gsap.from(".stat-item", {
-        opacity: 0,
-        y: 30,
-        duration: 0.7,
-        stagger: 0.1,
-        ease: "power3.out",
-        immediateRender: false,
-        scrollTrigger: { trigger: ".stats-row", start: "top 85%" },
-      });
+      const statsRow = sectionRef.current?.querySelector(".stats-row");
+      const statItems = statsRow?.querySelectorAll(".stat-item");
+      if (statsRow && statItems?.length) {
+        gsap.from(statItems, {
+          opacity: 0,
+          y: 30,
+          duration: 0.7,
+          stagger: 0.1,
+          ease: "power3.out",
+          immediateRender: false,
+          scrollTrigger: { trigger: statsRow, start: "top 85%" },
+        });
+      }
 
-      gsap.from(".highlight-item", {
-        opacity: 0,
-        y: 24,
-        duration: 0.7,
-        stagger: 0.1,
-        ease: "power3.out",
-        immediateRender: false,
-        scrollTrigger: { trigger: ".highlights-grid", start: "top 80%" },
-      });
+      const highlightsGrid = sectionRef.current?.querySelector(".highlights-grid");
+      const highlightItems = highlightsGrid?.querySelectorAll(".highlight-item");
+      if (highlightsGrid && highlightItems?.length) {
+        gsap.from(highlightItems, {
+          opacity: 0,
+          y: 24,
+          duration: 0.7,
+          stagger: 0.1,
+          ease: "power3.out",
+          immediateRender: false,
+          scrollTrigger: { trigger: highlightsGrid, start: "top 80%" },
+        });
+      }
     },
     { scope: sectionRef }
   );

@@ -1,4 +1,4 @@
-import type { CollectionAfterChangeHook, GlobalAfterChangeHook } from "payload";
+import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, GlobalAfterChangeHook } from "payload";
 
 async function triggerRevalidate(collection: string, slug?: string) {
   const baseUrl = process.env.NEXT_PUBLIC_SERVER_URL;
@@ -31,4 +31,12 @@ export const revalidateGlobalAfterChange: GlobalAfterChangeHook = ({
   global,
 }) => {
   void triggerRevalidate(global.slug);
+};
+
+/** Revalidate public paths when published CMS content is removed. */
+export const revalidateAfterDelete: CollectionAfterDeleteHook = async ({
+  doc,
+  collection,
+}) => {
+  await triggerRevalidate(collection.slug, doc.slug as string | undefined);
 };

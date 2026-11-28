@@ -3,6 +3,7 @@ import Image from "next/image";
 import { MapPin, ArrowRight } from "lucide-react";
 import type { ExperienceItem } from "@/lib/data/experiences";
 import { cn } from "@/lib/utils";
+import { formatRussianText } from "@/lib/typography/russian";
 import {
   buildContactHref,
   excursionContactHref,
@@ -70,8 +71,8 @@ export function ExperienceCard({ experience, className }: ExperienceCardProps) {
     experience.isGuidedAvailable || experience.kind === "excursion";
 
   const metaParts: string[] = [];
-  if (experience.durationLabel) metaParts.push(experience.durationLabel);
-  else if (experience.duration != null) metaParts.push(formatDuration(experience.duration));
+  if (experience.durationLabel) metaParts.push(formatRussianText(experience.durationLabel));
+  else if (experience.duration != null) metaParts.push(formatRussianText(formatDuration(experience.duration)));
   if (experience.kind === "route" && experience.distance != null) {
     metaParts.push(`${experience.distance} км`);
   }
@@ -105,17 +106,17 @@ export function ExperienceCard({ experience, className }: ExperienceCardProps) {
         <div>
           <p className="type-meta uppercase text-muted-foreground mb-2">
             {experience.kind === "route" ? "Маршрут" : "Экскурсия"}
-            {experience.priceLabel ? ` · ${experience.priceLabel}` : ""}
+            {experience.priceLabel ? ` · ${formatRussianText(experience.priceLabel)}` : ""}
           </p>
           <h2 className="type-editorial text-foreground text-balance group-hover:text-baikal transition-colors duration-200">
             <Link href={experience.href} className="outline-none">
-              {experience.title}
+              {formatRussianText(experience.title)}
             </Link>
           </h2>
         </div>
 
         <p className="type-body-sm text-muted-foreground line-clamp-2 flex-1">
-          {experience.description}
+          {formatRussianText(experience.description)}
         </p>
 
         {(metaParts.length > 0 || formatLine(experience)) && (

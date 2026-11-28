@@ -137,7 +137,7 @@ export default async function MakerDetailPage({ params }: PageProps) {
             <h2 className="text-lg font-medium mb-4">О мастере</h2>
             <LexicalContent
               data={maker.story as never}
-              className="prose prose-neutral max-w-none"
+              className="prose-editorial text-foreground"
             />
           </div>
         )}

@@ -229,7 +229,7 @@ export function RouteSidebar({
             />
             <div>
               <p className="text-xs font-medium text-foreground mb-1">
-                Сканируйте QR на маршруте
+                Сканируйте QR-код маршрута
               </p>
               <p className="text-xs text-muted-foreground leading-relaxed">
                 Откройте карту с точками прямо на месте
