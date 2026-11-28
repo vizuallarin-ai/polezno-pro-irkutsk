@@ -53,3 +53,11 @@
 - Exact local temporary restore-proof folder removal was rejected by the host tool policy. Do not retry via another deletion mechanism. Owner can remove only `C:\Users\vizua\AppData\Local\Temp\vscode-agent-codex-sandbox-mds7FB\polezno-phase-c1-final-restoreproof` in Explorer; verified full backups remain on VPS.
 - GitHub repo is the confirmed public IrkPortal repo. Branch `task/phase-b1-passport-experience` had no remote ref; after this closeout commit, push normally and verify the remote ref SHA. Do not force-push or merge. Production SHA is in the branch ancestry.
 - No authenticated owner production session was available; production admin mutations were not attempted. Prior disposable Owner CMS E2E remains the evidence for editable relationships.
+
+## Photographic art direction correction (2026-11-28)
+
+- Local-only art direction is committed at `97f10cac59976a19e5078dc27c0a3e40f4787e7d` on `task/phase-b1-passport-experience`; production was not changed.
+- The hero and nine excursion covers use page-specific responsive focal positions. Four licensed Commons images were added; original source details, licenses, source/derivative checksums, and reversible mapping are in `docs/owner-content/licensed-city-media/manifest.json` and `art-direction.json`.
+- City media captions no longer include processing notes. The importer and local CAS patch recognize only known generated caption patterns; a dry-run against `polezno_editor_phase_b1_browser` returned zero conflicts after cleanup.
+- Local production-mode preview: `http://localhost:3337`. Screenshots/contact sheet: `D:\AI_WORKSPACE\Projects\PoleznoProIrkutsk-final-closeout-evidence\photo-art-direction-after`. Adult/child passport preview screenshots were captured with a temporary disposable staff account, then the temporary accounts were deleted.
+- `npm run build`, `npm run typecheck`, `npm run lint` (0 errors; existing warnings), responsive Playwright checks, and the targeted city-media metadata test passed. Public `/passport` remains a placeholder; private preview still requires login. No push, merge, or deployment was performed; owner visual approval is pending.
