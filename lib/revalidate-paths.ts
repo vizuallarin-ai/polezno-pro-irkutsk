@@ -3,6 +3,8 @@
  * Keep in sync with frontend consumers.
  */
 
+import { EXPLORE_CATEGORIES } from "./explore-constants";
+
 export type RevalidateRequest = {
   collection?: string;
   slug?: string;
@@ -16,6 +18,9 @@ export function pathsForRevalidate(input: RevalidateRequest): string[] {
     case "articles":
       paths.add("/explore");
       paths.add("/");
+      for (const category of EXPLORE_CATEGORIES) {
+        paths.add(`/explore/${category.slug}`);
+      }
       if (slug) paths.add(`/explore/${slug}`);
       break;
 

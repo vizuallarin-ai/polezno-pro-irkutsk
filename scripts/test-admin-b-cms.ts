@@ -48,6 +48,18 @@ check("next slug candidate", () => {
   assert.equal(nextSlugCandidate("tour", 2), "tour-2");
 });
 
+check("article revalidate includes every explore listing and detail", () => {
+  const paths = pathsForRevalidate({
+    collection: "articles",
+    slug: "test-article",
+  });
+  assert.ok(paths.includes("/explore"));
+  assert.ok(paths.includes("/explore/test-article"));
+  assert.ok(paths.includes("/"));
+  assert.ok(paths.includes("/explore/history"));
+  assert.ok(paths.includes("/explore/architecture"));
+});
+
 check("excursion revalidate includes map + detail", () => {
   const paths = pathsForRevalidate({
     collection: "excursions",
