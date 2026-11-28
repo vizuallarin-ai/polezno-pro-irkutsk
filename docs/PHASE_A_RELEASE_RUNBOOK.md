@@ -59,3 +59,5 @@ This runbook prepares the approved Phase A content for a separately authorized r
 Use [the current single-directory production rollout runbook](./ops/PRODUCTION_ROLLOUT_RUNBOOK.md). Historical commands below are retained as phase evidence and must not be used for a production deployment.
 
 \n
+## Import resume correction (2026-11-28)
+The explicit migration runner now also applies 20261128_090000_phase_a_excursion_formats, committing document and version enum additions before importing automobile/cycling products. Never edit the already-applied migration or use db:push. See [verified diagnosis](./PHASE_A_IMPORT_RESOLUTION.md). Import checks both enums before any content write and preserves existing stable IDs.

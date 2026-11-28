@@ -23,6 +23,7 @@ const allowedReleaseNames = new Set([
 ]);
 
 function fail(message) { throw new Error(message); }
+function isSymbolicLink(target) { return fs.lstatSync(target, { throwIfNoEntry: false })?.isSymbolicLink() ?? false; }
 function run(command, commandArgs, options = {}) {
   const result = spawnSync(command, commandArgs, { encoding: "utf8", stdio: options.stdio || "pipe" });
   if (result.status !== 0) fail(`${command} check failed.`);
@@ -48,12 +49,13 @@ function diskUsed() {
   const info = fs.statfsSync(root);
   return Number(info.blocks - info.bfree) * Number(info.bsize);
 }
-function assertNoActiveReference(target, pm2) {
+function assertNoActiveReference(target, pm2, ignoredPointer = null) {
   if (fs.lstatSync(target).isSymbolicLink()) fail(`Refusing recursive cleanup of symlink ${target}`);
   const abs = path.resolve(target);
   if (pm2.some((proc) => [proc.pm2_env?.pm_cwd, proc.pm2_env?.pm_exec_path].some((value) => path.resolve(String(value || "")) === abs || String(value || "").startsWith(`${abs}${path.sep}`)))) fail(`Target still referenced by PM2: ${target}`);
   for (const pointer of ["/var/www/polezno-current", "/var/www/polezno-current-production"]) {
-    if (fs.isSymbolicLink(pointer) && fs.realpathSync(pointer) === abs) fail(`Target remains a symlink destination: ${target}`);
+    if (pointer === ignoredPointer) continue;
+    if (isSymbolicLink(pointer) && fs.realpathSync(pointer) === abs) fail(`Target remains a symlink destination: ${target}`);
   }
 }
 
@@ -73,12 +75,12 @@ try {
 
   const previousPointer = "/var/www/polezno-current-production";
   const oldTargets = [];
-  if (fs.isSymbolicLink(previousPointer)) {
+  if (isSymbolicLink(previousPointer)) {
     const target = fs.realpathSync(previousPointer);
     if (!target.startsWith(`${releaseRoot}${path.sep}`)) fail("Previous production pointer resolves outside the known release catalog.");
     oldTargets.push(target);
   }
-  const releaseDirs = fs.readdirSync(releaseRoot).filter((name) => allowedReleaseNames.has(name)).map((name) => path.join(releaseRoot, name));
+  const releaseDirs = (fs.existsSync(releaseRoot) ? fs.readdirSync(releaseRoot) : []).filter((name) => allowedReleaseNames.has(name)).map((name) => path.join(releaseRoot, name));
   for (const target of releaseDirs) if (target !== fs.realpathSync(app)) oldTargets.push(target);
   for (const name of fs.readdirSync(root)) {
     if (/^\.polezno-old-[0-9a-f]{40}$/.test(name)) oldTargets.push(path.join(root, name));
@@ -90,7 +92,16 @@ try {
   console.log(JSON.stringify({ mode: execute ? "execute" : "dry-run", sha: expectedSha, app, health: healthBody.status, pm2: { status: production[0].pm2_env.status, pid: production[0].pid, restarts: production[0].pm2_env.restart_time, port: 3001 }, candidates: targetSizes, diskUsedBefore: beforeBytes }, null, 2));
   if (!execute) process.exit(0);
 
-  if (fs.isSymbolicLink(previousPointer)) fs.unlinkSync(previousPointer);
+  // Validate the complete deletion set before removing the obsolete pointer or any files.
+  for (const target of candidates) {
+    assertNoActiveReference(target, pm2, previousPointer);
+    if (target.startsWith(`${releaseRoot}${path.sep}`)) {
+      if (!allowedReleaseNames.has(path.basename(target))) fail(`Release cleanup allowlist refused ${target}`);
+    } else if (!/^\/var\/www\/\.polezno-old-[0-9a-f]{40}$/.test(target)) {
+      fail(`Temporary cleanup allowlist refused ${target}`);
+    }
+  }
+  if (isSymbolicLink(previousPointer)) fs.unlinkSync(previousPointer);
   for (const target of candidates) {
     assertNoActiveReference(target, pm2);
     if (target.startsWith(`${releaseRoot}${path.sep}`)) {
@@ -103,7 +114,7 @@ try {
   run("runuser", ["-u", "deploy", "--", "npm", "cache", "clean", "--force"]);
   run("npm", ["cache", "clean", "--force"]);
   const afterBytes = diskUsed();
-  console.log(JSON.stringify({ status: "cleanup-pass", removed: targetSizes.map((item) => item.path), removedBytesByScan: targetSizes.reduce((sum, item) => sum + item.bytes, 0), diskUsedBefore: beforeBytes, diskUsedAfter: afterBytes, reclaimedBytes: beforeBytes - afterBytes, stagingPointerPreserved: fs.isSymbolicLink("/var/www/polezno-current"), sharedEnvPreserved: fs.existsSync("/var/www/polezno-shared/env/production.env"), mediaPreserved: fs.existsSync("/var/www/polezno-shared/media") }, null, 2));
+  console.log(JSON.stringify({ status: "cleanup-pass", removed: targetSizes.map((item) => item.path), removedBytesByScan: targetSizes.reduce((sum, item) => sum + item.bytes, 0), diskUsedBefore: beforeBytes, diskUsedAfter: afterBytes, reclaimedBytes: beforeBytes - afterBytes, stagingPointerPreserved: isSymbolicLink("/var/www/polezno-current"), sharedEnvPreserved: fs.existsSync("/var/www/polezno-shared/env/production.env"), mediaPreserved: fs.existsSync("/var/www/polezno-shared/media") }, null, 2));
 } catch (error) {
   console.error(error instanceof Error ? error.message : "Production cleanup failed.");
   process.exit(1);

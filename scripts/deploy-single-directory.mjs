@@ -22,6 +22,7 @@ const appDir = "/var/www/polezno";
 const sharedDir = "/var/www/polezno-shared";
 
 function fail(message) { throw new Error(message); }
+function isSymbolicLink(target) { return fs.lstatSync(target, { throwIfNoEntry: false })?.isSymbolicLink() ?? false; }
 function run(command, commandArgs, options = {}) {
   const result = spawnSync(command, commandArgs, { cwd: options.cwd || root, env: options.env || process.env, encoding: "utf8", stdio: options.stdio || "inherit" });
   if (result.status !== 0) fail(`${command} failed (${result.status ?? result.signal}).`);
@@ -85,7 +86,7 @@ try {
   const currentAppSha = currentAppPath && fs.existsSync(path.join(currentAppPath, ".next", "release-identity.json"))
     ? JSON.parse(fs.readFileSync(path.join(currentAppPath, ".next", "release-identity.json"), "utf8")).commitSha
     : null;
-  if (!buildOnly && !activate) fail("Choose exactly one mode: --build-only or --activate.");
+  if (buildOnly === activate) fail("Choose exactly one mode: --build-only or --activate.");
   console.log(JSON.stringify({ mode: execute ? (buildOnly ? "build-only" : "activate") : "dry-run", host: os.hostname(), targetSha: expectedSha, currentAppSha, appDir, dbName: "polezno_production", buildDatabase: parsedBuild?.pathname.slice(1) || null, backupId: backupId || null, freeBytes }, null, 2));
   if (!execute) process.exit(0);
 
@@ -121,30 +122,37 @@ try {
       process.exit(0);
     }
 
-    const pm2 = (pm2Args) => run("runuser", ["-u", "deploy", "--", "pm2", ...pm2Args], { cwd: appDir, env: { ...process.env, ...prodEnv, NODE_ENV: "production", PORT: "3001" } });
+    const pm2 = (pm2Args) => run("runuser", ["-u", "deploy", "--", "pm2", ...pm2Args], { cwd: "/var/www", env: { ...process.env, ...prodEnv, NODE_ENV: "production", PORT: "3001" } });
     const rollbackPath = fs.existsSync(appDir) ? oldDir : currentAppPath;
     if (fs.existsSync(appDir) && !currentAppSha) fail("/var/www/polezno exists but has no readable previous build identity; refusing replacement.");
-    pm2(["stop", "polezno-production"]);
-    pm2(["delete", "polezno-production"]);
-    if (fs.existsSync(appDir)) fs.renameSync(appDir, oldDir);
+    let previousMoved = false;
+    let stagedMoved = false;
     try {
+      pm2(["stop", "polezno-production"]);
+      pm2(["delete", "polezno-production"]);
+      if (fs.existsSync(appDir)) {
+        fs.renameSync(appDir, oldDir);
+        previousMoved = true;
+      }
       fs.renameSync(stageDir, appDir);
+      stagedMoved = true;
       pm2(["start", path.join(appDir, "ecosystem.production.cjs"), "--only", "polezno-production", "--env", "production"]);
       if (!waitForHealth(expectedSha)) throw new Error("Production health/SHA check failed after single-directory activation.");
       pm2(["save"]);
     } catch (error) {
       try { pm2(["delete", "polezno-production"]); } catch {}
-      if (fs.existsSync(appDir)) fs.renameSync(appDir, stageDir);
+      if (stagedMoved) fs.renameSync(appDir, stageDir);
       if (rollbackPath) {
         const fallbackDir = rollbackPath === oldDir ? appDir : rollbackPath;
-        if (rollbackPath === oldDir) fs.renameSync(oldDir, appDir);
+        if (previousMoved) fs.renameSync(oldDir, appDir);
         pm2(["start", path.join(fallbackDir, "node_modules/next/dist/bin/next"), "--name", "polezno-production", "--cwd", fallbackDir, "--", "start", "--port", "3001"]);
         if (!currentAppSha || !waitForHealth(currentAppSha)) fail("Application rollback could not be confirmed healthy; keep old app path and inspect immediately.");
+        pm2(["save"]);
       }
       throw error;
     }
 
-    console.log(JSON.stringify({ status: "switched-awaiting-live-acceptance", sha: expectedSha, appDir, previousAppPath: currentAppPath, previousAppRetainedForAcceptance: fs.existsSync(oldDir) || currentAppPath !== appDir, cleanupRequiredAfterAcceptance: true, productionPointerRetainedUntilAcceptance: fs.isSymbolicLink(currentPointer) }, null, 2));
+    console.log(JSON.stringify({ status: "switched-awaiting-live-acceptance", sha: expectedSha, appDir, previousAppPath: currentAppPath, previousAppRetainedForAcceptance: fs.existsSync(oldDir) || currentAppPath !== appDir, cleanupRequiredAfterAcceptance: true, productionPointerRetainedUntilAcceptance: isSymbolicLink(currentPointer) }, null, 2));
   } catch (error) {
     if (fs.existsSync(stageDir)) fs.rmSync(stageDir, { recursive: true, force: true });
     throw error;
