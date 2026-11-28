@@ -26,6 +26,8 @@
     "db:push": "npx tsx scripts/push-db-schema.mjs",
     "test:phase-a-migration": "npx tsx scripts/test-phase-a-migration.ts",
     "db:migrate:phase-a": "npx tsx scripts/migrate-phase-a.mjs",
+    "db:migrate:phase-b": "node --import tsx/esm scripts/migrate-phase-b.mjs",
+    "media:phase-b:city:dry-run": "node --import tsx/esm scripts/import-phase-b-city-media.mjs",
     "db:migrate:articles-phase7": "npx tsx scripts/migrate-articles-phase7.mjs",
     "db:migrate:routes-geometry": "npx tsx scripts/migrate-routes-geometry-phase6-5.mjs",
     "seed:photos": "npx tsx scripts/seed-photos-phase8.mjs",

@@ -3,18 +3,28 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import nextEnv from "@next/env";
 import { getPayload } from "payload";
+import os from "node:os";
+import { assertProductionTarget } from "../lib/phase-a-production-safety.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 nextEnv.loadEnvConfig(root);
 const apply = process.argv.includes("--apply");
+const args = new Map();
+for (let i = 2; i < process.argv.length; i += 1) {
+  if (process.argv[i].startsWith("--")) args.set(process.argv[i], process.argv[i + 1] && !process.argv[i + 1].startsWith("--") ? process.argv[++i] : true);
+}
 const patchPath = path.join(root, "docs/owner-content/phase-b2-editorial-patch.json");
 const patch = JSON.parse(fs.readFileSync(patchPath, "utf8"));
 const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl) throw new Error("DATABASE_URL is required.");
 const target = new URL(databaseUrl);
-const database = target.pathname.slice(1);
-if (!["localhost", "127.0.0.1", "::1"].includes(target.hostname) || !(database.startsWith("polezno_editor_phase_a_") || database.startsWith("polezno_editor_phase_b1_"))) {
-  throw new Error("Editorial patch rehearsal is restricted to a local Phase A/B.1 disposable database.");
+const database = decodeURIComponent(target.pathname.slice(1));
+const rehearsal = ["localhost", "127.0.0.1", "::1", "[::1]"].includes(target.hostname) && (database.startsWith("polezno_editor_phase_a_") || database.startsWith("polezno_editor_phase_b1_")) && args.has("--rehearsal");
+const production = database === "polezno_production" && args.has("--allow-production");
+if (database !== args.get("--expected-database") || (!rehearsal && !production)) throw new Error("Editorial patch requires an explicit named disposable rehearsal or guarded production target.");
+if (production) {
+  if (!apply || !args.has("--owner-approved") || process.env.NODE_ENV !== "production" || os.hostname() !== "cv8301755.novalocal") throw new Error("Production editorial patch requires production runtime, --owner-approved, and explicit --apply.");
+  assertProductionTarget({ root, expectedDatabase: database, expectedHostname: args.get("--expected-hostname"), expectedSha: args.get("--expected-sha"), backupId: args.get("--backup-id"), databaseName: database });
 }
 if (patch.patchVersion !== 2 || patch.changes.length !== 22) throw new Error("Unexpected editorial patch manifest.");
 const allowedFields = {
@@ -26,6 +36,7 @@ const { default: config } = await import("../payload.config.ts");
 const payload = await getPayload({ config });
 try {
   const plan = [];
+  const conflicts = [];
   for (const change of patch.changes) {
     const collection = change.collection || "excursions";
     const stableField = change.stableField || "ownerContentId";
@@ -60,23 +71,38 @@ try {
     } else if (doc[change.field] === change.before) {
       plan.push({ collection, id: isGlobal ? "site-settings" : doc.id, stableId, field: change.field, state: "will-update" });
     } else {
-      throw new Error(`Conflict at ${stableId}.${change.field}; current value differs from both before and after. No records were changed.`);
+      conflicts.push({ stableId, field: change.field, state: "conflict-preserved" });
+      plan.push({ collection, id: isGlobal ? "site-settings" : doc.id, stableId, field: change.field, state: "conflict-preserved" });
     }
   }
-  console.log(JSON.stringify({ mode: apply ? "apply" : "dry-run", database, updates: plan.filter((item) => item.state === "will-update").length, unchanged: plan.filter((item) => item.state === "already-applied").length, records: plan }, null, 2));
+  console.log(JSON.stringify({ mode: apply ? "apply" : "dry-run", database, host: os.hostname(), targetSha: args.get("--expected-sha") || null, backupId: args.get("--backup-id") || null, updates: plan.filter((item) => item.state === "will-update").length, unchanged: plan.filter((item) => item.state === "already-applied").length, conflicts, records: plan }, null, 2));
   if (apply) {
     for (const item of plan.filter((entry) => entry.state === "will-update")) {
       const change = patch.changes.find((entry) => (entry.stableId || entry.ownerContentId) === item.stableId && entry.field === item.field && (entry.collection || "excursions") === item.collection);
       if (!change) throw new Error(`Patch entry disappeared for ${item.stableId}.${item.field}.`);
+      let current;
+      if (item.collection === "site-settings") {
+        current = await payload.findGlobal({ slug: "site-settings", depth: 0, overrideAccess: true });
+      } else {
+        const stableField = change.stableField || (item.collection === "excursions" ? "ownerContentId" : "businessServiceId");
+        const matches = await payload.find({ collection: item.collection, where: { [stableField]: { equals: item.stableId } }, limit: 2, depth: 0, overrideAccess: true });
+        if (matches.docs.length !== 1 || matches.docs[0].id !== item.id) throw new Error(`Record identity changed for ${item.stableId}; stopping before overwrite.`);
+        current = matches.docs[0];
+      }
+      if (current[change.field] !== change.before) {
+        conflicts.push({ stableId: item.stableId, field: change.field, state: current[change.field] === change.after ? "already-applied-concurrent" : "concurrent-conflict-preserved" });
+        continue;
+      }
       if (item.collection === "site-settings") {
         await payload.updateGlobal({ slug: "site-settings", data: { [change.field]: change.after }, overrideAccess: true });
       } else {
         await payload.update({ collection: item.collection, id: item.id, data: { [change.field]: change.after }, overrideAccess: true });
       }
     }
-    console.log(`EDITORIAL_PATCH_APPLIED updates=${plan.filter((item) => item.state === "will-update").length}`);
+    console.log(`EDITORIAL_PATCH_APPLIED updates=${plan.filter((item) => item.state === "will-update").length - conflicts.filter((item) => item.state === "concurrent-conflict-preserved").length} conflicts=${conflicts.length}`);
   }
+  if (conflicts.length) process.exitCode = 2;
 } finally {
   await payload.destroy();
 }
-process.exit(0);
+process.exit(process.exitCode || 0);

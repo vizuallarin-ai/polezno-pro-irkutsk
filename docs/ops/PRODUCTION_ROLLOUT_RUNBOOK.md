@@ -33,6 +33,14 @@ Production deployment for IrkPortal uses `/var/www/polezno` as the one persisten
 
 The live database migration is additive and is not automatically reversed. During the acceptance window, use `scripts/rollback-single-directory-production.mjs --expected-hostname cv8301755.novalocal --expected-current-sha <target-sha> --previous-sha <previous-sha> --execute` to restore the previous app while preserving the additive schema and new data. After acceptance cleanup, rebuild a recovery SHA from Git rather than keeping an old tree on the VPS. Restore the DB only from the verified backup into production after assessing writes made since the backup; never restore blindly. Shared media is independent and remains in place unless its own integrity check fails.
 
+## Phase B release additions
+
+- The B.1 article preview remains private; only the `/passport` placeholder is public. Never seed the owner preview fixtures in production.
+- Rehearse both registered migrations on a fresh disposable restore. Use `node --import tsx/esm scripts/migrate-phase-b.mjs --rehearsal --expected-database <local-polezno_editor_phase_b1-name>` with `DATABASE_URL` for dry-run, then add `--apply`. Repeat the command and verify the migration ledger is a no-op.
+- Import Commons city photos with `scripts/import-phase-b-city-media.mjs` (default dry-run); production apply requires `--allow-production --owner-approved --apply` and the same hostname/SHA/backup ID used by the migration. It imports only manifest-listed media/photos, assigns only missing/known owner-portrait excursion covers, and never creates passport fixtures.
+- Apply `scripts/apply-phase-b2-editorial-patch.mjs` first as dry-run, then with `--allow-production --owner-approved --apply` and the same release guards. It updates only allowlisted fields still equal to their approved `before` value; administrator edits are preserved and reported as conflicts.
+- The protected production operations require `NODE_ENV=production`, the verified app identity artifact, `cv8301755.novalocal`, `polezno_production`, and a fresh checksummed backup. They do not use `db:push`.
+
 ## Do not use
 
 - `npm run deploy:immutable` or any immutable release switch.
