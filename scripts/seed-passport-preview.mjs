@@ -38,7 +38,7 @@ try {
       ownerMediaId: photo.id,
       sourceReference: photo.sourcePage,
       alt: photo.alt,
-      caption: `${photo.title} · ${photo.author} · CC BY 4.0 · оптимизировано для сайта (ресайз, WebP)`,
+      caption: `${photo.title} · ${photo.author} · ${photo.licenseText || manifest.license} · оптимизировано для сайта (ресайз, WebP)`,
       visibility: "public",
     };
     if (!media) media = await payload.create({ collection: "media", data: mediaData, file: { data: bytes, mimetype: "image/webp", name: photo.filename, size: bytes.length }, overrideAccess: true });
@@ -62,8 +62,8 @@ try {
       authorName: photo.author,
       sourceName: "Wikimedia Commons",
       sourceUrl: photo.sourcePage,
-      rightsType: "licensed",
-      licenseText: "CC BY 4.0 — Creative Commons Attribution 4.0 International · оптимизировано для сайта (ресайз, WebP)",
+      rightsType: photo.rightsType || "licensed",
+      licenseText: `${photo.licenseText || manifest.license} · оптимизировано для сайта (ресайз, WebP)`,
       permissionConfirmed: true,
       moderationStatus: "approved",
       status: "published",
@@ -75,6 +75,16 @@ try {
     } else if (entry.category === "people" && entry.isHomeHero === true) {
       await payload.update({ collection: "photos", id: entry.id, data: { isHomeHero: false }, overrideAccess: true });
     }
+  }
+
+  // Fill missing city covers or correct the known author-portrait misuse in this disposable preview.
+  for (const assignment of manifest.excursionCovers || []) {
+    const excursion = await findOne("excursions", { slug: { equals: assignment.slug } });
+    const media = cityMedia.get(assignment.photoId);
+    const currentCover = typeof excursion?.cover === "object" && excursion.cover ? excursion.cover : null;
+    const portraitCover = currentCover?.ownerMediaId?.startsWith("owner-photo-") || /owner-photo-(?:008|021|027|037|055|058|084|101|112)/i.test(String(excursion?.coverUrl || ""));
+    if (!excursion || !media || (excursion.cover && !portraitCover) || (excursion.coverUrl && !portraitCover)) continue;
+    await payload.update({ collection: "excursions", id: excursion.id, data: { cover: media.id }, overrideAccess: true });
   }
 
   const ownerPortrait = await findOne("media", { ownerMediaId: { equals: "owner-photo-101" } });

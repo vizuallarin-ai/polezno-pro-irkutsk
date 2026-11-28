@@ -17,6 +17,7 @@ import { SouvenirsCtaLink } from "@/components/souvenirs/related-souvenirs-block
 import { RelatedArPostcardBlock } from "@/components/ar-postcards/related-ar-postcard-block";
 import type { PublicArPostcard } from "@/types/ar-postcards";
 import { buildContactHref } from "@/lib/cta-constants";
+import { getPhotoLicenseHref } from "@/lib/photo-license";
 
 interface PhotoDetailClientProps {
   photo: PublicPhoto;
@@ -84,10 +85,10 @@ export function PhotoDetailClient({ photo, similar, arPostcard }: PhotoDetailCli
             <Meta label="Права" value={PHOTO_RIGHTS_LABELS[photo.rightsType] ?? "—"} />
           </dl>
 
-          {(photo.sourceUrl || (photo.rightsType === "licensed" && photo.licenseText)) && (
+          {(photo.sourceUrl || photo.licenseText) && (
             <p className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
               {photo.sourceUrl && <a href={photo.sourceUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2">Страница оригинала на Wikimedia Commons</a>}
-              {photo.rightsType === "licensed" && photo.licenseText && (photo.licenseText.includes("CC BY 4.0") ? <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="license noreferrer" className="underline underline-offset-2">{photo.licenseText}</a> : <span>{photo.licenseText}</span>)}
+              {photo.licenseText && (getPhotoLicenseHref(photo.licenseText) ? <a href={getPhotoLicenseHref(photo.licenseText)} target="_blank" rel="license noreferrer" className="underline underline-offset-2">{photo.licenseText}</a> : <span>{photo.licenseText}</span>)}
             </p>
           )}
 

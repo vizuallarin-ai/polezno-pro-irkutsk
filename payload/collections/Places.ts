@@ -1,25 +1,25 @@
 import type { CollectionConfig } from "payload";
 import {
   canAccessSystemCollections,
-  developerOnlyRead,
-  developerPanelAccess,
+  ownerOrDeveloperRead,
+  ownerOrDeveloperPanelAccess,
 } from "../access";
 import { ADMIN_GROUP } from "../admin-groups";
 
 export const Places: CollectionConfig = {
   slug: "places",
-  labels: { singular: "Место (system)", plural: "Места (system)" },
+  labels: { singular: "Место", plural: "Места и достопримечательности" },
   admin: {
     useAsTitle: "title",
     defaultColumns: ["title", "category", "isLocalGem", "updatedAt"],
     group: ADMIN_GROUP.SYSTEM,
     hidden: true,
     description:
-      "Orphan / не используется публичным сайтом. Скрыто из ежедневной работы владельца. Данные сохранены.",
+      "Существующие места используются в связанных материалах. Владелец может выбирать их на страницах Паспорта путешественника; создание и изменение мест остаётся за разработчиком.",
   },
   access: {
-    admin: developerPanelAccess,
-    read: developerOnlyRead,
+    admin: ownerOrDeveloperPanelAccess,
+    read: ownerOrDeveloperRead,
     create: canAccessSystemCollections,
     update: canAccessSystemCollections,
     delete: canAccessSystemCollections,

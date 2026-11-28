@@ -38,12 +38,16 @@ interface BusinessPageProps {
 }
 
 function buildInitialMessage(params: {
+  taskType?: string;
   route?: string;
   excursion?: string;
   sourceTitle?: string;
   format?: string;
 }): string | undefined {
   const parts: string[] = [];
+  if (params.taskType === "partner_program") {
+    parts.push("Интересует участие в проекте «Паспорт путешественника»");
+  }
   if (params.sourceTitle) {
     parts.push(`Интересует: ${params.sourceTitle}`);
   } else if (params.excursion) {
@@ -77,6 +81,7 @@ export default async function BusinessPage({ searchParams }: BusinessPageProps) 
         initialExcursionSlug={params.excursion}
         initialSourceBlock={params.sourceBlock || "hero"}
         initialMessage={buildInitialMessage(params)}
+        initialSourceTitle={params.sourceTitle || (params.taskType === "partner_program" ? "Паспорт путешественника — партнёрство" : undefined)}
         fallbackTelegram={settings.contact.telegram}
         fallbackMax={settings.contact.max}
         fallbackEmail={settings.contact.email}

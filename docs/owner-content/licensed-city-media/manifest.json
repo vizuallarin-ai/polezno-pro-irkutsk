@@ -2,7 +2,7 @@
   "source": "Wikimedia Commons",
   "license": "CC BY 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-  "modification": "Downloaded Wikimedia Commons 1920px derivative; EXIF orientation applied; resized within 1920x1280 and encoded as WebP quality 83. Attribution and license are retained in the manifest and Payload photo records.",
+  "modification": "Downloaded verified Wikimedia Commons derivatives; EXIF orientation applied; resized within 1920x1280 and encoded as WebP quality 83. Attribution and license are retained in the manifest and Payload photo records.",
   "photos": [
     {
       "id": "commons-irkutsk-angara-embankment",
@@ -45,6 +45,149 @@
       "sourceImage": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Irkutsk%2C_Karl_Marx_Street%2C_Russia.jpg/1920px-Irkutsk%2C_Karl_Marx_Street%2C_Russia.jpg",
       "sha256": "d000314a215625f974d486e5a7be25a74c65c8541ed2acae5f035da4ac172309",
       "homeHero": false
+    },
+    {
+      "id": "commons-irkutsk-130-quarter",
+      "filename": "irkutsk-130-quarter.webp",
+      "title": "Историческая застройка 130-го квартала Иркутска",
+      "alt": "Деревянные дома исторического 130-го квартала в Иркутске",
+      "category": "wooden",
+      "place": "130-й квартал, Иркутск",
+      "year": 2016,
+      "author": "Putnik.m54",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:130-%D0%B9_%D0%BA%D0%B2%D0%B0%D1%80%D1%82%D0%B0%D0%BB.jpg",
+      "sourceImage": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/130-%D0%B9_%D0%BA%D0%B2%D0%B0%D1%80%D1%82%D0%B0%D0%BB.jpg/1920px-130-%D0%B9_%D0%BA%D0%B2%D0%B0%D1%80%D1%82%D0%B0%D0%BB.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "licenseText": "CC BY-SA 4.0 — Creative Commons Attribution-Share Alike 4.0 International",
+      "rightsType": "licensed",
+      "sha256": "88831f73b3bebd176c74dcadf41df060768e25b2fc714560fd1e6e99ad23e0dc",
+      "homeHero": false
+    },
+    {
+      "id": "commons-irkutsk-epiphany-cathedral",
+      "filename": "irkutsk-epiphany-cathedral.webp",
+      "title": "Богоявленский собор в Иркутске",
+      "alt": "Архитектура Богоявленского собора в Иркутске",
+      "category": "modern-irkutsk",
+      "place": "Богоявленский собор, Иркутск",
+      "year": 2008,
+      "author": "Honza Soukup",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Church_of_the_Epiphany,_Irkutsk.jpg",
+      "sourceImage": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Church_of_the_Epiphany%2C_Irkutsk.jpg/1920px-Church_of_the_Epiphany%2C_Irkutsk.jpg",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "licenseText": "CC BY 2.0 — Creative Commons Attribution 2.0 Generic",
+      "rightsType": "licensed",
+      "sha256": "bc436acf247494ab4f9971cfa26445ee3712cff223ed829bffe2d8b1026471df",
+      "homeHero": false
+    },
+    {
+      "id": "commons-irkutsk-railway-station",
+      "filename": "irkutsk-railway-station.webp",
+      "title": "Железнодорожный вокзал Иркутска",
+      "alt": "Исторический фасад железнодорожного вокзала Иркутска",
+      "category": "modern-irkutsk",
+      "place": "Железнодорожный вокзал, Иркутск",
+      "year": 2006,
+      "author": "InvictaHOG~commonswiki",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Irkutsk_station.jpg",
+      "sourceImage": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Irkutsk_station.jpg/1920px-Irkutsk_station.jpg",
+      "license": "Public domain",
+      "licenseUrl": "",
+      "licenseText": "Общественное достояние (Public domain)",
+      "rightsType": "public_domain",
+      "sha256": "a02328c902d8c01fcd7ab4f937e7410e5e9eb73d168a1e04ee6f12f4c0cf5f7f",
+      "homeHero": false
+    },
+    {
+      "id": "commons-irkutsk-kirov-park",
+      "filename": "irkutsk-kirov-park.webp",
+      "title": "Фонтан в парке имени Кирова в Иркутске",
+      "alt": "Фонтан и прогулочная зона в парке имени Кирова в Иркутске",
+      "category": "modern-irkutsk",
+      "place": "Парк имени Кирова, Иркутск",
+      "author": "Vyacheslav Argenberg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Irkutsk,_Fountain_in_Kirov%27s_Park,_Russia.jpg",
+      "sourceImage": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Irkutsk%2C_Fountain_in_Kirov%27s_Park%2C_Russia.jpg/1920px-Irkutsk%2C_Fountain_in_Kirov%27s_Park%2C_Russia.jpg",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "licenseText": "CC BY 4.0 — Creative Commons Attribution 4.0 International",
+      "rightsType": "licensed",
+      "sha256": "7cb58bf2a8524d8b77531589446b5d701b63b506e2b1d51a68d7c6b4fd864460",
+      "homeHero": false
+    },
+    {
+      "id": "commons-irkutsk-lenin-street",
+      "filename": "irkutsk-lenin-street.webp",
+      "title": "Улица Ленина в Иркутске",
+      "alt": "Городская застройка улицы Ленина в Иркутске",
+      "category": "streets",
+      "place": "Улица Ленина, Иркутск",
+      "author": "Vyacheslav Argenberg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Irkutsk,_Lenin_Street,_Gorky_Street,_Russia.jpg",
+      "sourceImage": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Irkutsk%2C_Lenin_Street%2C_Gorky_Street%2C_Russia.jpg/1920px-Irkutsk%2C_Lenin_Street%2C_Gorky_Street%2C_Russia.jpg",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "licenseText": "CC BY 4.0 — Creative Commons Attribution 4.0 International",
+      "rightsType": "licensed",
+      "sha256": "04eb4c8dc6ad42854a81153d4ce5c9ecbe13d7f896fcf4f1379c95cd104abe9f",
+      "homeHero": false
+    },
+    {
+      "id": "commons-irkutsk-lower-embankment",
+      "filename": "irkutsk-lower-embankment.webp",
+      "title": "Нижняя набережная Иркутска",
+      "alt": "Прогулочная Нижняя набережная и виды на исторический центр Иркутска",
+      "category": "modern-irkutsk",
+      "place": "Нижняя набережная, Иркутск",
+      "author": "Vyacheslav Argenberg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Irkutsk,_Lower_Embankment,_Russia.jpg",
+      "sourceImage": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Irkutsk%2C_Lower_Embankment%2C_Russia.jpg/1920px-Irkutsk%2C_Lower_Embankment%2C_Russia.jpg",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "licenseText": "CC BY 4.0 — Creative Commons Attribution 4.0 International",
+      "rightsType": "licensed",
+      "sha256": "07c502dd0309c12f0652ff71207f631bb4f21dfb3b6d4e305d392c06a67615ef",
+      "homeHero": false
+    }
+  ],
+  "excursionCovers": [
+    {
+      "slug": "irkutskaya-neklassika-chast-1",
+      "photoId": "commons-irkutsk-wooden-windows"
+    },
+    {
+      "slug": "irkutskaya-neklassika-chast-2",
+      "photoId": "commons-irkutsk-130-quarter"
+    },
+    {
+      "slug": "marsh-brosok",
+      "photoId": "commons-irkutsk-lenin-street"
+    },
+    {
+      "slug": "sekrety-karla-marksa-ot-sada-da-sada",
+      "photoId": "commons-irkutsk-karl-marx-street"
+    },
+    {
+      "slug": "progulka-po-neirkutsku",
+      "photoId": "commons-irkutsk-epiphany-cathedral"
+    },
+    {
+      "slug": "vse-i-srazu-avtomobilnaya-ekskursiya",
+      "photoId": "commons-irkutsk-lower-embankment"
+    },
+    {
+      "slug": "put-k-bajkalu-art-ekskursiya",
+      "photoId": "commons-irkutsk-angara-embankment"
+    },
+    {
+      "slug": "sketchi-goroda-i",
+      "photoId": "commons-irkutsk-railway-station"
+    },
+    {
+      "slug": "veloekskursiya-po-irkutsku",
+      "photoId": "commons-irkutsk-kirov-park"
     }
   ]
 }

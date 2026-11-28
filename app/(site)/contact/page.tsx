@@ -27,6 +27,7 @@ function resolveContactChrome(input: {
   productType?: string;
   slug?: string;
   articleSlug?: string;
+  passportVersion?: string;
 }): {
   eyebrow: string;
   title: string;
@@ -37,7 +38,21 @@ function resolveContactChrome(input: {
   showPeople: boolean;
   showFormat: boolean;
 } {
-  const { intent, productType, articleSlug } = input;
+  const { intent, productType, articleSlug, passportVersion } = input;
+
+  if (intent === "passport") {
+    const versionLabel = passportVersion === "child" ? "детском" : "взрослом";
+    return {
+      eyebrow: "Паспорт путешественника",
+      title: "Узнать о приобретении паспорта",
+      description: `Оставьте контакт и расскажите, что хотите узнать о ${versionLabel} паспорте путешественника. Алёна ответит лично; цены и наличие уточняются у неё.`,
+      requestType: "product_question",
+      submitLabel: "Спросить о паспорте",
+      showDate: false,
+      showPeople: false,
+      showFormat: false,
+    };
+  }
 
   if (productType === "excursion" || intent === "excursion") {
     return {
@@ -161,6 +176,7 @@ export default async function ContactPage({
   const productType = first(sp.productType);
   const slug = first(sp.slug);
   const articleSlug = first(sp.article);
+  const passportVersion = first(sp.passport);
   const sourceBlock = first(sp.sourceBlock) ?? "contact-page";
   const { isEnabled } = await draftMode();
   const isExcursionRequest = productType === "excursion" || intent === "excursion";
@@ -173,6 +189,7 @@ export default async function ContactPage({
     productType,
     slug,
     articleSlug,
+    passportVersion,
   });
 
   const isRouteLike =
@@ -190,7 +207,9 @@ export default async function ContactPage({
         ? { slug, title: slug.replace(/-/g, " ") }
         : undefined;
 
-  const sourceTitle = excursionContext?.title
+  const sourceTitle = intent === "passport"
+    ? `Паспорт путешественника — ${passportVersion === "child" ? "детская" : "взрослая"} версия`
+    : excursionContext?.title
     ? excursionContext.title
     : routeContext?.title
       ? routeContext.title
@@ -268,6 +287,7 @@ export default async function ContactPage({
               excursionTitle={excursionContext?.title}
               sourceBlock={sourceBlock}
               defaultRequestType={chrome.requestType}
+              defaultMessage={intent === "passport" ? `Хочу узнать о ${passportVersion === "child" ? "детском" : "взрослом"} паспорте путешественника: цена, наличие и как приобрести.` : undefined}
               showDate={chrome.showDate}
               showPeopleCount={chrome.showPeople}
               showFormat={chrome.showFormat}

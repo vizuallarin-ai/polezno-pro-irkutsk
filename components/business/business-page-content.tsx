@@ -29,6 +29,7 @@ interface BusinessPageContentProps {
   initialExcursionSlug?: string;
   initialSourceBlock?: string;
   initialMessage?: string;
+  initialSourceTitle?: string;
   fallbackTelegram?: string | null;
   fallbackMax?: string | null;
   fallbackEmail?: string | null;
@@ -49,6 +50,7 @@ export function BusinessPageContent({
   initialExcursionSlug,
   initialSourceBlock,
   initialMessage,
+  initialSourceTitle,
   fallbackTelegram,
   fallbackMax,
   fallbackEmail,
@@ -378,6 +380,7 @@ export function BusinessPageContent({
               initialExcursionSlug={initialExcursionSlug}
               initialSourceBlock={initialSourceBlock}
               initialMessage={initialMessage}
+              initialSourceTitle={initialSourceTitle}
               fallbackTelegram={fallbackTelegram}
               fallbackMax={fallbackMax}
               fallbackEmail={fallbackEmail}

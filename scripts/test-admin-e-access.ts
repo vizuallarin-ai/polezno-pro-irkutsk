@@ -9,6 +9,7 @@ import {
   canManageContent,
   canManageLeads,
   canManageUsers,
+  canAccessSystemCollections,
   contentDeleteAccess,
   isContentEditor,
   isDeveloper,
@@ -18,6 +19,8 @@ import {
   leadsDeleteAccess,
   makerReadAccess,
   mediaDeleteAccess,
+  ownerOrDeveloperRead,
+  ownerOrDeveloperPanelAccess,
 } from "../payload/access";
 import { articleStatusSyncBeforeChange } from "../payload/hooks/article-status-sync";
 import {
@@ -73,6 +76,20 @@ async function main() {
     assert.equal(leadsDeleteAccess(developer), true);
     assert.equal(mediaDeleteAccess(editor), false);
     assert.equal(contentDeleteAccess(editor), true);
+  });
+
+  await check("owner may read/select existing places without mutation privileges", () => {
+    const owner = { req: { user: { role: "admin" } } } as never;
+    const editor = { req: { user: { role: "editor" } } } as never;
+    const developer = { req: { user: { role: "developer" } } } as never;
+    const anon = { req: { user: null } } as never;
+    assert.equal(ownerOrDeveloperRead(owner), true);
+    assert.equal(ownerOrDeveloperPanelAccess(owner), true);
+    assert.equal(ownerOrDeveloperRead(developer), true);
+    assert.equal(ownerOrDeveloperRead(editor), false);
+    assert.equal(ownerOrDeveloperRead(anon), false);
+    assert.equal(canAccessSystemCollections(owner), false);
+    assert.equal(canAccessSystemCollections(developer), true);
   });
 
   await check("maker public read matches placement gate", () => {

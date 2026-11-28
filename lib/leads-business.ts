@@ -7,6 +7,7 @@ export const BUSINESS_TASK_TYPE_OPTIONS = [
   { label: "Приём делегации / гостей", value: "delegation" },
   { label: "Корпоративное мероприятие", value: "corporate_event" },
   { label: "Программа по маршруту с сайта", value: "route_program" },
+  { label: "Партнёрство в Паспорте путешественника", value: "partner_program" },
   { label: "Консультация по проекту", value: "consulting" },
   { label: "Другое", value: "other" },
 ] as const;

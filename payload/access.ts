@@ -91,6 +91,10 @@ export const staffOnlyRead: Access = ({ req: { user } }) =>
 export const developerOnlyRead: Access = ({ req: { user } }) =>
   isDeveloperRole(roleOf(user as User));
 
+/** Existing places can be selected by the owner in content relationships; mutation remains developer-only. */
+export const ownerOrDeveloperRead: Access = ({ req: { user } }) =>
+  isOwnerRole(roleOf(user as User)) || isDeveloperRole(roleOf(user as User));
+
 export const reviewReadAccess: Access = ({ req: { user } }) => {
   if (isStaff({ req: { user } } as Args)) return true;
   return { status: { equals: "published" } };

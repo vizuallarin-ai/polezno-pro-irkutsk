@@ -10,6 +10,7 @@ import { ContactCtaSection } from "@/components/contact/contact-cta-section";
 import { PhotosPreviewSection } from "@/components/sections/photos-preview";
 import { SouvenirsPreviewSection } from "@/components/sections/souvenirs-preview";
 import { getSiteSettings } from "@/lib/site-settings";
+import { getPhotoLicenseHref } from "@/lib/photo-license";
 import { getFeaturedPhotos } from "@/lib/photos";
 import { getFeaturedPublicReviews } from "@/lib/public-reviews";
 import { hasPublicExperiences } from "@/lib/experiences";
@@ -98,7 +99,7 @@ export default async function HomePage() {
         credit={heroPhoto?.authorName}
         creditHref={heroPhoto?.sourceUrl}
         licenseText={heroPhoto?.rightsType === "licensed" ? heroPhoto.licenseText : undefined}
-        licenseHref={heroPhoto?.rightsType === "licensed" && heroPhoto.licenseText?.includes("CC BY 4.0") ? "https://creativecommons.org/licenses/by/4.0/" : undefined}
+        licenseHref={heroPhoto?.rightsType === "licensed" ? getPhotoLicenseHref(heroPhoto.licenseText) : undefined}
         year={heroPhoto ? formatPhotoYearLabel(heroPhoto) : undefined}
         place={heroPhoto ? formatPhotoPlaceLabel(heroPhoto) : undefined}
         ctas={heroCtas}

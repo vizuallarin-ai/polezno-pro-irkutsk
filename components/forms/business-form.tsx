@@ -26,6 +26,7 @@ export interface BusinessFormProps {
   initialExcursionSlug?: string;
   initialSourceBlock?: string;
   initialMessage?: string;
+  initialSourceTitle?: string;
   id?: string;
   fallbackTelegram?: string | null;
   fallbackMax?: string | null;
@@ -38,6 +39,7 @@ export function BusinessForm({
   initialExcursionSlug,
   initialSourceBlock = "form",
   initialMessage = "",
+  initialSourceTitle,
   id = "business-form",
   fallbackTelegram,
   fallbackMax,
@@ -91,7 +93,7 @@ export function BusinessForm({
           ...data,
           source: "business",
           sourceType: "business",
-          sourceTitle: "Для бизнеса",
+          sourceTitle: initialSourceTitle || "Для бизнеса",
           sourceBlock: initialSourceBlock,
           requestType: "business_request",
           ...(initialRouteSlug && { routeSlug: initialRouteSlug }),

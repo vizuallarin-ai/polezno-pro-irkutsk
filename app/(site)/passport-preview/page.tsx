@@ -36,9 +36,13 @@ export default async function PassportPreviewPage({ searchParams }: { searchPara
     const heroMedia = mediaRecord(doc.heroImage);
     const captionParts = text(heroMedia?.caption).split(" · ");
     return { title: text(doc.title), summary: text(doc.summary), description: text(doc.description), rules: text(doc.rules), hero: text(heroMedia?.url), heroAlt: text(heroMedia?.alt), heroAuthor: captionParts[1] || "", heroSourceUrl: text(heroMedia?.sourceReference), heroLicenseText: captionParts.slice(2).join(" · "), purchaseText: text(doc.purchaseText), purchaseUrl: text(doc.purchaseUrl),
-      routes: records(doc.routes).map((item) => ({ title: text(item.title), slug: text(item.slug), description: text(item.shortDescription) })),
-      places: records(doc.places).map((item) => ({ id: String(item.id), title: text(item.title), slug: text(item.slug), address: text(item.address) })),
-      articles: records(doc.articles).map((item) => ({ title: text(item.title), slug: text(item.slug), excerpt: text(item.excerpt), placeIds: Array.isArray(item.relatedPlaces) ? item.relatedPlaces.map((place) => typeof place === "object" && place ? String((place as RecordData).id) : String(place)) : [], image: media(item.coverImage) || text(item.coverUrl) })) };
+      routes: records(doc.routes).map((item) => ({ title: text(item.title), slug: text(item.slug), description: text(item.shortDescription), image: media(item.cover) || text(item.coverUrl), published: item.status === "published" })),
+      places: records(doc.places).map((item) => {
+        const photo = records(item.photos)[0];
+        const image = mediaRecord(photo?.image);
+        return { id: String(item.id), title: text(item.title), slug: text(item.slug), address: text(item.address), image: text(image?.url), imageAlt: text(image?.alt) || `Фотография: ${text(item.title)}` };
+      }),
+      articles: records(doc.articles).map((item) => { const cover = mediaRecord(item.coverImage); return { id: String(item.id), title: text(item.title), slug: text(item.slug), excerpt: text(item.excerpt), placeIds: Array.isArray(item.relatedPlaces) ? item.relatedPlaces.map((place) => typeof place === "object" && place ? String((place as RecordData).id) : String(place)) : [], image: text(cover?.url) || text(item.coverUrl), imageAlt: text(cover?.alt) || text(item.title), published: item._status === "published" && item.status === "published" }; }) };
   };
   const data: PassportData = {
     project: page("project"), adult: page("adult"), child: page("child"), hero: defaultHero, heroAlt: photo ? text(photo.imageAlt) : "Городская фотография Иркутска", heroAuthor: defaultCredit.author, heroSourceUrl: defaultCredit.sourceUrl, heroLicenseText: defaultCredit.licenseText,
