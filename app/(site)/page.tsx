@@ -96,6 +96,9 @@ export default async function HomePage() {
         imageAlt={heroPhoto?.imageAlt || "Иркутск — вид города"}
         caption={heroPhoto?.title}
         credit={heroPhoto?.authorName}
+        creditHref={heroPhoto?.sourceUrl}
+        licenseText={heroPhoto?.rightsType === "licensed" ? heroPhoto.licenseText : undefined}
+        licenseHref={heroPhoto?.rightsType === "licensed" && heroPhoto.licenseText?.includes("CC BY 4.0") ? "https://creativecommons.org/licenses/by/4.0/" : undefined}
         year={heroPhoto ? formatPhotoYearLabel(heroPhoto) : undefined}
         place={heroPhoto ? formatPhotoPlaceLabel(heroPhoto) : undefined}
         ctas={heroCtas}

@@ -1,33 +1,102 @@
-/** Local-only owner preview fixture. Never run against production. */
+/** Idempotent local-only fixture; refuses every non-local/non-disposable database. */
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import crypto from "node:crypto";
-import { getPayload } from "payload";
 import nextEnv from "@next/env";
+import { getPayload } from "payload";
+
 nextEnv.loadEnvConfig(process.cwd());
-const url = new URL(process.env.DATABASE_URL || "");
-if (!["127.0.0.1", "localhost", "::1"].includes(url.hostname) || !url.pathname.slice(1).startsWith("polezno_editor_phase_b1_") || !process.argv.includes("--disposable")) throw new Error("Only explicitly named local Phase B.1 disposable databases are permitted.");
+const databaseUrl = new URL(process.env.DATABASE_URL || "");
+const databaseName = decodeURIComponent(databaseUrl.pathname.slice(1));
+if (!["127.0.0.1", "localhost", "::1", "[::1]"].includes(databaseUrl.hostname) || !/^polezno_editor_phase_b1_[a-z0-9_]+$/.test(databaseName) || !process.argv.includes("--disposable")) {
+  throw new Error("Only explicitly named local Phase B.1 disposable databases are permitted.");
+}
 const email = process.env.PREVIEW_ADMIN_EMAIL;
 const password = process.env.PREVIEW_ADMIN_PASSWORD;
-const photo = process.env.PREVIEW_OWNER_PHOTO;
-if (!email?.endsWith("@example.test") || !password || password.length < 16 || !photo) throw new Error("Set PREVIEW_ADMIN_EMAIL (@example.test), PREVIEW_ADMIN_PASSWORD (16+ chars), and PREVIEW_OWNER_PHOTO (101.jpg).");
-const bytes = fs.readFileSync(photo);
-const manifest = JSON.parse(fs.readFileSync("docs/owner-content/photo-manifest.json", "utf8"));
-const expected = manifest.photos.find((p) => p.filename === "101.jpg")?.sha256;
-if (crypto.createHash("sha256").update(bytes).digest("hex") !== expected) throw new Error("Owner photo checksum mismatch.");
+if (!email?.endsWith("@example.test") || !password || password.length < 16) throw new Error("Set PREVIEW_ADMIN_EMAIL (@example.test) and PREVIEW_ADMIN_PASSWORD (16+ chars).");
+
+const contentRoot = path.resolve("docs/owner-content/licensed-city-media");
+const manifest = JSON.parse(fs.readFileSync(path.join(contentRoot, "manifest.json"), "utf8"));
 const payload = await getPayload({ config: (await import("../payload.config.ts")).default });
+const findOne = async (collection, where) => {
+  const result = await payload.find({ collection, where, limit: 2, overrideAccess: true, depth: 1 });
+  if (result.docs.length > 1) throw new Error(`Duplicate local preview record in ${collection}.`);
+  return result.docs[0];
+};
+
 try {
   const users = await payload.find({ collection: "users", where: { email: { equals: email } }, limit: 1, overrideAccess: true });
   if (!users.docs.length) await payload.create({ collection: "users", data: { email, password, role: "admin" }, overrideAccess: true, context: { bypassDeleteGuards: true } });
-  let hero = (await payload.find({ collection: "media", where: { ownerMediaId: { equals: "owner-photo-101" } }, limit: 1, overrideAccess: true })).docs[0];
-  if (!hero) hero = await payload.create({ collection: "media", data: { alt: "Алёна Ямщикова на фоне неба и города", ownerMediaId: "owner-photo-101", visibility: "public" }, file: { data: bytes, mimetype: "image/jpeg", name: "101.jpg", size: bytes.length }, overrideAccess: true });
-  else if (hero.filename === "101.jpg") { fs.mkdirSync("public/media", { recursive: true }); const target = path.resolve("public/media/101.jpg"); if (!fs.existsSync(target)) fs.copyFileSync(photo, target); }
-  const pages = await payload.find({ collection: "passport-pages", where: { key: { equals: "project" } }, limit: 1, overrideAccess: true });
-  if (!pages.docs.length) await payload.create({ collection: "passport-pages", data: { key: "project", title: "Паспорт путешественника", summary: "Физический паспорт и городской путеводитель для тех, кто хочет открыть Иркутск внимательнее.", heroImage: hero.id, status: "draft" }, draft: true, overrideAccess: true });
-  for (const [name, slug] of [["Отели", "hotels"], ["Рестораны и кафе", "cafes"], ["Сувенирные лавки", "souvenirs"], ["Музеи", "museums"], ["Галереи", "galleries"], ["Магазины", "shops"]]) {
-    const existing = await payload.find({ collection: "passport-categories", where: { slug: { equals: slug } }, limit: 1, overrideAccess: true });
-    if (!existing.docs.length) await payload.create({ collection: "passport-categories", data: { name, slug, status: "draft" }, draft: true, overrideAccess: true });
+
+  const cityMedia = new Map();
+  for (const photo of manifest.photos) {
+    const filePath = path.join(contentRoot, photo.filename);
+    const bytes = fs.readFileSync(filePath);
+    if (crypto.createHash("sha256").update(bytes).digest("hex") !== photo.sha256) throw new Error(`City photo checksum mismatch: ${photo.filename}`);
+    let media = await findOne("media", { ownerMediaId: { equals: photo.id } });
+    const mediaData = {
+      ownerMediaId: photo.id,
+      sourceReference: photo.sourcePage,
+      alt: photo.alt,
+      caption: `${photo.title} · ${photo.author} · CC BY 4.0 · оптимизировано для сайта (ресайз, WebP)`,
+      visibility: "public",
+    };
+    if (!media) media = await payload.create({ collection: "media", data: mediaData, file: { data: bytes, mimetype: "image/webp", name: photo.filename, size: bytes.length }, overrideAccess: true });
+    else if (media.caption === `${photo.title} · ${photo.author} · CC BY 4.0`) {
+      // Refresh only the script's unchanged baseline metadata; preserve owner edits.
+      media = await payload.update({ collection: "media", id: media.id, data: mediaData, overrideAccess: true });
+    }
+    cityMedia.set(photo.id, media);
+
+    let entry = await findOne("photos", { slug: { equals: photo.id } });
+    const photoData = {
+      title: photo.title,
+      slug: photo.id,
+      description: photo.title,
+      image: media.id,
+      imageAlt: photo.alt,
+      category: photo.category,
+      photoType: "modern",
+      year: photo.year,
+      place: photo.place,
+      authorName: photo.author,
+      sourceName: "Wikimedia Commons",
+      sourceUrl: photo.sourcePage,
+      rightsType: "licensed",
+      licenseText: "CC BY 4.0 — Creative Commons Attribution 4.0 International · оптимизировано для сайта (ресайз, WebP)",
+      permissionConfirmed: true,
+      moderationStatus: "approved",
+      status: "published",
+      isHomeHero: photo.homeHero,
+    };
+    if (!entry) entry = await payload.create({ collection: "photos", data: photoData, overrideAccess: true });
+    else if (entry.licenseText === "CC BY 4.0 — Creative Commons Attribution 4.0 International") {
+      await payload.update({ collection: "photos", id: entry.id, data: { licenseText: photoData.licenseText }, overrideAccess: true });
+    } else if (entry.category === "people" && entry.isHomeHero === true) {
+      await payload.update({ collection: "photos", id: entry.id, data: { isHomeHero: false }, overrideAccess: true });
+    }
   }
-  console.log("DISPOSABLE_PASSPORT_PREVIEW_READY");
-} finally { await payload.destroy(); }
+
+  const ownerPortrait = await findOne("media", { ownerMediaId: { equals: "owner-photo-101" } });
+  if (ownerPortrait) {
+    const portraitPhoto = await findOne("photos", { slug: { equals: "owner-photo-101" } });
+    if (portraitPhoto?.isHomeHero === true) await payload.update({ collection: "photos", id: portraitPhoto.id, data: { isHomeHero: false }, overrideAccess: true });
+  }
+
+  const projectHero = cityMedia.get("commons-irkutsk-angara-embankment");
+  const project = await findOne("passport-pages", { key: { equals: "project" } });
+  if (!project) {
+    await payload.create({ collection: "passport-pages", data: { key: "project", title: "Паспорт путешественника", summary: "Физический паспорт и городской путеводитель для тех, кто хочет открыть Иркутск внимательнее.", heroImage: projectHero.id, status: "draft" }, draft: true, overrideAccess: true });
+  } else {
+    const currentHero = typeof project.heroImage === "object" && project.heroImage ? project.heroImage : null;
+    if (currentHero?.ownerMediaId?.startsWith("owner-photo-")) await payload.update({ collection: "passport-pages", id: project.id, data: { heroImage: projectHero.id }, draft: true, overrideAccess: true });
+  }
+
+  for (const [name, slug] of [["Отели", "hotels"], ["Рестораны и кафе", "cafes"], ["Сувенирные лавки", "souvenirs"], ["Музеи", "museums"], ["Галереи", "galleries"], ["Магазины", "shops"]]) {
+    if (!await findOne("passport-categories", { slug: { equals: slug } })) await payload.create({ collection: "passport-categories", data: { name, slug, status: "draft" }, draft: true, overrideAccess: true });
+  }
+  console.log(`DISPOSABLE_PASSPORT_PREVIEW_READY database=${databaseName} licensedCityPhotos=${manifest.photos.length}`);
+} finally {
+  await payload.destroy();
+}
 process.exit(0);

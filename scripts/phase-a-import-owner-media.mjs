@@ -30,10 +30,10 @@ async function main() {
   const db = new URL(databaseUrl);
   const dbName = db.pathname.slice(1);
   const localHost = ["localhost", "127.0.0.1", "::1"].includes(db.hostname);
-  const rehearsal = localHost && dbName.startsWith("polezno_editor_phase_a_");
+  const rehearsal = localHost && /^polezno_editor_phase_(?:a_|b1_)[a-z0-9_]+$/.test(dbName);
   const production = dbName === "polezno_production";
   if (dbName !== expectedDatabase) throw new Error("DATABASE_URL does not match --expected-database.");
-  if (!rehearsal && !production) throw new Error("Target database must be a named Phase A rehearsal database or polezno_production.");
+  if (!rehearsal && !production) throw new Error("Target database must be a named Phase A/Phase B.1 rehearsal database or polezno_production.");
   let backupId = null;
   let expectedSha = null;
   if (production) {
@@ -70,7 +70,7 @@ async function main() {
         throw new Error(`Stored owner media size does not match its Payload metadata (${filename}); preserving it and refusing an overwrite.`);
       }
       const mediaAction = existing ? filePresent ? "reuse" : "restore-missing-file" : "create";
-      changes.push({ filename, ownerMediaId: id, mediaAction, photoSlug: id, isHomeHero: filename === "101.jpg" });
+      changes.push({ filename, ownerMediaId: id, mediaAction, photoSlug: id, isHomeHero: false });
       if (!args.has("--import")) {
         if (existing) photoMedia.set(filename, existing.id);
         continue;
@@ -97,14 +97,17 @@ async function main() {
 
       const photoResult = await payload.find({ collection: "photos", where: { slug: { equals: id } }, limit: 2, overrideAccess: true });
       if (photoResult.docs.length > 1) throw new Error(`Duplicate owner photo entry ${id}; refusing to select one implicitly.`);
-      const isHomeHero = filename === "101.jpg";
       const photoData = {
         title, slug: id, status: "published", moderationStatus: "approved", image: media.id,
         description: title, category, photoType: "modern", place: "Иркутск",
         sourceName: "Фото предоставлено владелицей сайта", rightsType: "user_permission",
-        permissionConfirmed: true, imageAlt: alt, isHomeHero,
+        permissionConfirmed: true, imageAlt: alt, isHomeHero: false,
       };
       if (!photoResult.docs[0]) await payload.create({ collection: "photos", data: photoData, overrideAccess: true });
+      else if (photoResult.docs[0].isHomeHero === true) {
+        // Owner-provided portraits remain author assets and must not be selected as city heroes.
+        await payload.update({ collection: "photos", id: photoResult.docs[0].id, data: { isHomeHero: false }, overrideAccess: true });
+      }
     }
 
     const result = await payload.findGlobal({ slug: "site-settings", overrideAccess: true });

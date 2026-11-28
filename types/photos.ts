@@ -48,6 +48,7 @@ export interface PublicPhoto {
   authorName?: string;
   sourceName?: string;
   sourceUrl?: string;
+  isHomeHero?: boolean;
   rightsType: PhotoRightsType;
   licenseText?: string;
   imageUrl: string;

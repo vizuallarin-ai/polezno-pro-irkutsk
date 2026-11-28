@@ -23,6 +23,7 @@ export type PhotoDoc = {
   authorName?: string;
   sourceName?: string;
   sourceUrl?: string;
+  isHomeHero?: boolean;
   rightsType?: PhotoRightsType;
   licenseText?: string;
   imageAlt?: string;
@@ -122,6 +123,7 @@ export function photoDocToPublicPhoto(doc: PhotoDoc): PublicPhoto {
     authorName: doc.authorName,
     sourceName: doc.sourceName,
     sourceUrl: doc.sourceUrl,
+    isHomeHero: doc.isHomeHero,
     rightsType: doc.rightsType ?? "own_photo",
     licenseText: doc.licenseText,
     imageUrl: media.url ?? "/images/map-preview.svg",

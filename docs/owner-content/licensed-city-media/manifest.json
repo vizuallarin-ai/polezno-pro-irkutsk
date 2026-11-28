@@ -1,0 +1,50 @@
+{
+  "source": "Wikimedia Commons",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "modification": "Downloaded Wikimedia Commons 1920px derivative; EXIF orientation applied; resized within 1920x1280 and encoded as WebP quality 83. Attribution and license are retained in the manifest and Payload photo records.",
+  "photos": [
+    {
+      "id": "commons-irkutsk-angara-embankment",
+      "filename": "irkutsk-angara-embankment.webp",
+      "title": "Набережная Ангары в Иркутске",
+      "alt": "Набережная Ангары: береговая прогулочная зона и река в Иркутске",
+      "category": "modern-irkutsk",
+      "place": "Иркутск",
+      "year": 2015,
+      "author": "Vyacheslav Argenberg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Irkutsk,_Angara_River_Embankment,_Russia.jpg",
+      "sourceImage": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Irkutsk%2C_Angara_River_Embankment%2C_Russia.jpg/1920px-Irkutsk%2C_Angara_River_Embankment%2C_Russia.jpg",
+      "sha256": "ad977fddb4579eec6bcaa62656c6be30680c02c4c26e2fc4de56d49f8d91a80e",
+      "homeHero": true
+    },
+    {
+      "id": "commons-irkutsk-wooden-windows",
+      "filename": "irkutsk-wooden-windows.webp",
+      "title": "Резные окна деревянного дома в Иркутске",
+      "alt": "Резные оконные наличники на деревянном доме в Иркутске",
+      "category": "wooden",
+      "place": "Иркутск",
+      "year": 2015,
+      "author": "Vyacheslav Argenberg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Irkutsk,_Wooden_house,_Wooden_windows,_Russia.jpg",
+      "sourceImage": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Irkutsk%2C_Wooden_house%2C_Wooden_windows%2C_Russia.jpg/1920px-Irkutsk%2C_Wooden_house%2C_Wooden_windows%2C_Russia.jpg",
+      "sha256": "c6683717de0066c2d3cbf1bad9f962aa5ca8fc63ca5f135b8b13f65a83839ee4",
+      "homeHero": false
+    },
+    {
+      "id": "commons-irkutsk-karl-marx-street",
+      "filename": "irkutsk-karl-marx-street.webp",
+      "title": "Улица Карла Маркса в Иркутске",
+      "alt": "Городская улица Карла Маркса с исторической застройкой в Иркутске",
+      "category": "streets",
+      "place": "Улица Карла Маркса, Иркутск",
+      "year": 2015,
+      "author": "Vyacheslav Argenberg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Irkutsk,_Karl_Marx_Street,_Russia.jpg",
+      "sourceImage": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Irkutsk%2C_Karl_Marx_Street%2C_Russia.jpg/1920px-Irkutsk%2C_Karl_Marx_Street%2C_Russia.jpg",
+      "sha256": "d000314a215625f974d486e5a7be25a74c65c8541ed2acae5f035da4ac172309",
+      "homeHero": false
+    }
+  ]
+}

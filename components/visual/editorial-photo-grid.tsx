@@ -50,6 +50,7 @@ export function EditorialPhotoGrid({
             year={photo.year ?? photo.period}
             place={photo.place ?? photo.street}
             credit={photo.authorName}
+            sourceLabel={photo.rightsType === "licensed" ? photo.licenseText : undefined}
           />
         </Link>
       ))}

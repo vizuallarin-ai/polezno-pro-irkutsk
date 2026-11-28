@@ -26,6 +26,9 @@ export type CityImageProps = {
   alt: string;
   caption?: string;
   credit?: string;
+  creditHref?: string;
+  licenseText?: string;
+  licenseHref?: string;
   sourceLabel?: string;
   year?: string | number;
   place?: string;
@@ -58,6 +61,9 @@ export function CityImage({
   alt,
   caption,
   credit,
+  creditHref,
+  licenseText,
+  licenseHref,
   sourceLabel,
   year,
   place,
@@ -76,7 +82,7 @@ export function CityImage({
 }: CityImageProps) {
   const hasImage = Boolean(src);
   const metaLine = formatMetaLine(year, place);
-  const hasCaptionBlock = Boolean(caption || credit || sourceLabel || metaLine);
+  const hasCaptionBlock = Boolean(caption || credit || sourceLabel || licenseText || metaLine);
 
   return (
     <figure
@@ -145,7 +151,7 @@ export function CityImage({
               {metaLine}
             </p>
           )}
-          {(credit || sourceLabel) && (
+          {(credit || sourceLabel || licenseText) && (
             <p
               className={cn(
                 "text-[11px]",
@@ -154,7 +160,9 @@ export function CityImage({
                   : "text-muted-foreground/80"
               )}
             >
-              {[credit, sourceLabel].filter(Boolean).join(" · ")}
+              {credit && (creditHref ? <a href={creditHref} target="_blank" rel="noreferrer" className="underline underline-offset-2">{credit}</a> : credit)}
+              {sourceLabel && <>{credit ? " · " : ""}{sourceLabel}</>}
+              {licenseText && <>{credit || sourceLabel ? " · " : ""}{licenseHref ? <a href={licenseHref} target="_blank" rel="license noreferrer" className="underline underline-offset-2">{licenseText}</a> : licenseText}</>}
             </p>
           )}
         </figcaption>

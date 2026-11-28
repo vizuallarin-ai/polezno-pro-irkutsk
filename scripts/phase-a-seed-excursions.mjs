@@ -60,7 +60,7 @@ async function main() {
         photoMedia.set(filename, media.id);
         const photoSlug = id;
         const photoExisting = await payload.find({ collection: "photos", where: { slug: { equals: photoSlug } }, limit: 1 });
-        const isHomeHero = filename === "101.jpg";
+        const isHomeHero = false;
         if (!photoExisting.docs[0]) await payload.create({ collection: "photos", data: {
           title, slug: photoSlug, status: "published", moderationStatus: "approved", image: media.id,
           description: title, category, photoType: "modern", place: "Иркутск", sourceName: "Фото предоставлено владелицей сайта",

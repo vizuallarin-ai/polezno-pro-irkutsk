@@ -168,19 +168,19 @@ export async function getPhotoBySlug(slug: string): Promise<PublicPhoto | null> 
 
 export const getFeaturedPhotos = cache(async (limit = 4): Promise<PublicPhoto[]> => {
   const payload = await getPayloadSafe();
-  if (!payload) return getPublishedPhotos(undefined, { limit });
+  if (!payload) return (await getPublishedPhotos(undefined, { limit: limit + 12 })).filter((photo) => photo.category !== "people").slice(0, limit);
   try {
     const [heroResult, otherResult] = await Promise.all([
       payload.find({
         collection: "photos",
-        where: { and: [PHOTO_PUBLISHED_WHERE, { isHomeHero: { equals: true } }] },
+        where: { and: [PHOTO_PUBLISHED_WHERE, { isHomeHero: { equals: true } }, { category: { not_equals: "people" } }] },
         sort: "slug",
         limit: 1,
         depth: 2,
       }),
       payload.find({
         collection: "photos",
-        where: { and: [PHOTO_PUBLISHED_WHERE, { isHomeHero: { not_equals: true } }] },
+        where: { and: [PHOTO_PUBLISHED_WHERE, { isHomeHero: { not_equals: true } }, { category: { not_equals: "people" } }] },
         sort: "-publishedAt",
         limit,
         depth: 2,
@@ -188,13 +188,13 @@ export const getFeaturedPhotos = cache(async (limit = 4): Promise<PublicPhoto[]>
     ]);
     const hero = heroResult.docs
       .map((doc) => photoDocToPublicPhoto(doc as PhotoDoc))
-      .filter(isReadyPhoto);
+      .filter((photo) => photo.category !== "people" && isReadyPhoto(photo));
     const others = otherResult.docs
       .map((doc) => photoDocToPublicPhoto(doc as PhotoDoc))
-      .filter(isReadyPhoto);
+      .filter((photo) => photo.category !== "people" && isReadyPhoto(photo));
     return [...hero, ...others].slice(0, limit);
   } catch {
-    return getPublishedPhotos(undefined, { limit });
+    return (await getPublishedPhotos(undefined, { limit: limit + 12 })).filter((photo) => photo.category !== "people").slice(0, limit);
   }
 });
 

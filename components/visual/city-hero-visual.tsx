@@ -22,6 +22,9 @@ export type CityHeroVisualProps = {
   imageAlt?: string;
   caption?: string;
   credit?: string;
+  creditHref?: string;
+  licenseText?: string;
+  licenseHref?: string;
   year?: string | number;
   place?: string;
   className?: string;
@@ -54,6 +57,9 @@ export function CityHeroVisual({
   imageAlt = "Иркутск — вид города",
   caption,
   credit,
+  creditHref,
+  licenseText,
+  licenseHref,
   year,
   place,
   className,
@@ -78,6 +84,9 @@ export function CityHeroVisual({
           overlay
           caption={caption}
           credit={credit}
+          creditHref={creditHref}
+          licenseText={licenseText}
+          licenseHref={licenseHref}
           year={year}
           place={place}
           captionClassName="px-6 pb-4 lg:px-8 lg:pb-6"

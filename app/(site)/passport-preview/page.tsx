@@ -12,7 +12,8 @@ export const metadata: Metadata = { title: "Паспорт путешестве�
 type RecordData = Record<string, unknown>;
 const records = (value: unknown): RecordData[] => Array.isArray(value) ? value.filter((x): x is RecordData => !!x && typeof x === "object") : [];
 const text = (value: unknown): string => typeof value === "string" ? value : "";
-const media = (value: unknown): string => value && typeof value === "object" ? text((value as RecordData).url) : "";
+const mediaRecord = (value: unknown): RecordData | null => value && typeof value === "object" ? value as RecordData : null;
+const media = (value: unknown): string => text(mediaRecord(value)?.url);
 
 export default async function PassportPreviewPage({ searchParams }: { searchParams: Promise<{ version?: string }> }) {
   const payload = await getPayloadClient();
@@ -24,20 +25,23 @@ export default async function PassportPreviewPage({ searchParams }: { searchPara
     payload.find({ collection: "passport-pages", ...options }),
     payload.find({ collection: "partners", ...options }),
     payload.find({ collection: "passport-categories", ...options }),
-    payload.find({ collection: "photos", where: { isHomeHero: { equals: true } }, limit: 1, depth: 1, overrideAccess: false, user }),
+    payload.find({ collection: "photos", where: { and: [{ isHomeHero: { equals: true } }, { category: { not_equals: "people" } }] }, limit: 1, depth: 1, overrideAccess: false, user }),
   ]);
   const pageDocs = records(pages.docs);
   const photo = records(photos.docs)[0];
   const defaultHero = photo ? media(photo.image) : "";
+  const defaultCredit = photo ? { author: text(photo.authorName), sourceUrl: text(photo.sourceUrl), licenseText: text(photo.licenseText).replace(" — Creative Commons Attribution 4.0 International", "") } : { author: "", sourceUrl: "", licenseText: "" };
   const page = (key: string) => {
     const doc = pageDocs.find((x) => x.key === key) || {};
-    return { title: text(doc.title), summary: text(doc.summary), description: text(doc.description), rules: text(doc.rules), hero: media(doc.heroImage), purchaseText: text(doc.purchaseText), purchaseUrl: text(doc.purchaseUrl),
+    const heroMedia = mediaRecord(doc.heroImage);
+    const captionParts = text(heroMedia?.caption).split(" · ");
+    return { title: text(doc.title), summary: text(doc.summary), description: text(doc.description), rules: text(doc.rules), hero: text(heroMedia?.url), heroAlt: text(heroMedia?.alt), heroAuthor: captionParts[1] || "", heroSourceUrl: text(heroMedia?.sourceReference), heroLicenseText: captionParts.slice(2).join(" · "), purchaseText: text(doc.purchaseText), purchaseUrl: text(doc.purchaseUrl),
       routes: records(doc.routes).map((item) => ({ title: text(item.title), slug: text(item.slug), description: text(item.shortDescription) })),
       places: records(doc.places).map((item) => ({ id: String(item.id), title: text(item.title), slug: text(item.slug), address: text(item.address) })),
       articles: records(doc.articles).map((item) => ({ title: text(item.title), slug: text(item.slug), excerpt: text(item.excerpt), placeIds: Array.isArray(item.relatedPlaces) ? item.relatedPlaces.map((place) => typeof place === "object" && place ? String((place as RecordData).id) : String(place)) : [], image: media(item.coverImage) || text(item.coverUrl) })) };
   };
   const data: PassportData = {
-    project: page("project"), adult: page("adult"), child: page("child"), hero: defaultHero,
+    project: page("project"), adult: page("adult"), child: page("child"), hero: defaultHero, heroAlt: photo ? text(photo.imageAlt) : "Городская фотография Иркутска", heroAuthor: defaultCredit.author, heroSourceUrl: defaultCredit.sourceUrl, heroLicenseText: defaultCredit.licenseText,
     categories: records(categories.docs).map((x) => ({ id: String(x.id), name: text(x.name) })),
     partners: records(partners.docs).map((x) => ({ id: String(x.id), name: text(x.name), status: text(x.status), categoryId: typeof x.category === "object" && x.category ? String((x.category as RecordData).id) : String(x.category || ""), categoryName: typeof x.category === "object" && x.category ? text((x.category as RecordData).name) : "", description: text(x.description), address: text(x.address), adult: x.adult === true, child: x.child === true, stampConditions: text(x.stampConditions), benefits: text(x.benefits), benefitConditions: text(x.benefitConditions), url: text(x.url), logo: media(x.logo) })),
   };
