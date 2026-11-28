@@ -23,7 +23,8 @@ const rehearsal = ["localhost", "127.0.0.1", "::1", "[::1]"].includes(target.hos
 const production = database === "polezno_production" && args.has("--allow-production");
 if (database !== args.get("--expected-database") || (!rehearsal && !production)) throw new Error("Editorial patch requires an explicit named disposable rehearsal or guarded production target.");
 if (production) {
-  if (!apply || !args.has("--owner-approved") || process.env.NODE_ENV !== "production" || os.hostname() !== "cv8301755.novalocal") throw new Error("Production editorial patch requires production runtime, --owner-approved, and explicit --apply.");
+  if (!args.has("--owner-approved") || process.env.NODE_ENV !== "production" || os.hostname() !== "cv8301755.novalocal") throw new Error("Production editorial patch operation requires production runtime and --owner-approved.");
+  if (apply && !args.has("--allow-production")) throw new Error("Production editorial patch apply requires explicit --allow-production.");
   assertProductionTarget({ root, expectedDatabase: database, expectedHostname: args.get("--expected-hostname"), expectedSha: args.get("--expected-sha"), backupId: args.get("--backup-id"), databaseName: database });
 }
 if (patch.patchVersion !== 2 || patch.changes.length !== 22) throw new Error("Unexpected editorial patch manifest.");
