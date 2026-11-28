@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import nextEnv from "@next/env";
 import { getPayload } from "payload";
+import { buildCityMediaEditorialMetadata, isLegacyGeneratedCityMediaCaption } from "../lib/city-media-editorial-metadata.mjs";
 
 nextEnv.loadEnvConfig(process.cwd());
 const databaseUrl = new URL(process.env.DATABASE_URL || "");
@@ -30,6 +31,8 @@ try {
 
   const cityMedia = new Map();
   for (const photo of manifest.photos) {
+    const editorialMetadata = buildCityMediaEditorialMetadata(photo, photo.licenseText || manifest.license);
+    const licenseText = editorialMetadata.licenseText;
     const filePath = path.join(contentRoot, photo.filename);
     const bytes = fs.readFileSync(filePath);
     if (crypto.createHash("sha256").update(bytes).digest("hex") !== photo.sha256) throw new Error(`City photo checksum mismatch: ${photo.filename}`);
@@ -38,11 +41,11 @@ try {
       ownerMediaId: photo.id,
       sourceReference: photo.sourcePage,
       alt: photo.alt,
-      caption: `${photo.title} · ${photo.author} · ${photo.licenseText || manifest.license} · оптимизировано для сайта (ресайз, WebP)`,
+      caption: editorialMetadata.caption,
       visibility: "public",
     };
     if (!media) media = await payload.create({ collection: "media", data: mediaData, file: { data: bytes, mimetype: "image/webp", name: photo.filename, size: bytes.length }, overrideAccess: true });
-    else if (media.caption === `${photo.title} · ${photo.author} · CC BY 4.0`) {
+    else if (isLegacyGeneratedCityMediaCaption(photo, media.caption, manifest.license)) {
       // Refresh only the script's unchanged baseline metadata; preserve owner edits.
       media = await payload.update({ collection: "media", id: media.id, data: mediaData, overrideAccess: true });
     }
@@ -63,14 +66,14 @@ try {
       sourceName: "Wikimedia Commons",
       sourceUrl: photo.sourcePage,
       rightsType: photo.rightsType || "licensed",
-      licenseText: `${photo.licenseText || manifest.license} · оптимизировано для сайта (ресайз, WebP)`,
+      licenseText,
       permissionConfirmed: true,
       moderationStatus: "approved",
       status: "published",
       isHomeHero: photo.homeHero,
     };
     if (!entry) entry = await payload.create({ collection: "photos", data: photoData, overrideAccess: true });
-    else if (entry.licenseText === "CC BY 4.0 — Creative Commons Attribution 4.0 International") {
+    else if (entry.licenseText === "CC BY 4.0 — Creative Commons Attribution 4.0 International" || entry.licenseText === `${licenseText} · оптимизировано для сайта (ресайз, WebP)`) {
       await payload.update({ collection: "photos", id: entry.id, data: { licenseText: photoData.licenseText }, overrideAccess: true });
     } else if (entry.category === "people" && entry.isHomeHero === true) {
       await payload.update({ collection: "photos", id: entry.id, data: { isHomeHero: false }, overrideAccess: true });

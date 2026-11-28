@@ -4,6 +4,7 @@ import { MapPin, ArrowRight } from "lucide-react";
 import type { ExperienceItem } from "@/lib/data/experiences";
 import { cn } from "@/lib/utils";
 import { formatRussianText } from "@/lib/typography/russian";
+import { getExcursionCoverPosition, imagePositionStyle } from "@/lib/image-art-direction";
 import {
   buildContactHref,
   excursionContactHref,
@@ -92,7 +93,8 @@ export function ExperienceCard({ experience, className }: ExperienceCardProps) {
             src={experience.cover}
             alt=""
             fill
-            className="object-cover"
+            className="object-cover image-art-crop"
+            style={imagePositionStyle(getExcursionCoverPosition(experience.slug))}
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           />
         ) : (

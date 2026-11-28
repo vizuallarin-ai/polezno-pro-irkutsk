@@ -2,7 +2,7 @@
   "source": "Wikimedia Commons",
   "license": "CC BY 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-  "modification": "Downloaded verified Wikimedia Commons derivatives; EXIF orientation applied; resized within 1920x1280 and encoded as WebP quality 83. Attribution and license are retained in the manifest and Payload photo records.",
+  "modification": "Verified source images are retained outside the repository. EXIF orientation is applied, derivatives are resized within 1920x1280 and encoded as WebP; subtle per-image color adjustments are documented on each affected entry. Attribution and license are retained in this manifest and Payload photo records.",
   "photos": [
     {
       "id": "commons-irkutsk-angara-embankment",
@@ -16,7 +16,7 @@
       "sourcePage": "https://commons.wikimedia.org/wiki/File:Irkutsk,_Angara_River_Embankment,_Russia.jpg",
       "sourceImage": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Irkutsk%2C_Angara_River_Embankment%2C_Russia.jpg/1920px-Irkutsk%2C_Angara_River_Embankment%2C_Russia.jpg",
       "sha256": "ad977fddb4579eec6bcaa62656c6be30680c02c4c26e2fc4de56d49f8d91a80e",
-      "homeHero": true
+      "homeHero": false
     },
     {
       "id": "commons-irkutsk-wooden-windows",
@@ -149,13 +149,132 @@
       "licenseText": "CC BY 4.0 — Creative Commons Attribution 4.0 International",
       "rightsType": "licensed",
       "sha256": "07c502dd0309c12f0652ff71207f631bb4f21dfb3b6d4e305d392c06a67615ef",
+      "homeHero": true
+    },
+    {
+      "id": "commons-irkutsk-karl-marx-panorama-2025",
+      "filename": "irkutsk-karl-marx-panorama-2025.webp",
+      "title": "Улица Карла Маркса: перспектива исторических фасадов",
+      "alt": "Длинная перспектива улицы Карла Маркса с фасадами центральной застройки",
+      "description": "Исторические фасады и перспектива улицы Карла Маркса в центре Иркутска.",
+      "category": "streets",
+      "place": "Улица Карла Маркса, Иркутск",
+      "street": "ул. Карла Маркса",
+      "year": 2025,
+      "author": "Vyacheslav Bukharov",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Karla_Marksa_Street_in_Irkutsk_(September_2025)_-_0_1.jpg",
+      "sourceImage": "https://upload.wikimedia.org/wikipedia/commons/5/5b/Karla_Marksa_Street_in_Irkutsk_%28September_2025%29_-_0_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "sourceSha256": "d777f178a35169df780b0ffc637c6076066f28bfb79eb26f8aea1c35d8062a45",
+      "sha256": "8601de63cee85804e0f43eecfa2791e57a7696de7ebc330c3fab901ec44b11ea",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "licenseText": "CC BY-SA 4.0 — Creative Commons Attribution-Share Alike 4.0 International",
+      "rightsType": "licensed",
+      "modification": "EXIF orientation applied; mild saturation and brightness adjustment; resized to 1920x934 and encoded as WebP quality 84. Adaptation is shared under CC BY-SA 4.0.",
+      "processing": {
+        "width": 1920,
+        "height": 1280,
+        "quality": 84,
+        "saturation": 0.93,
+        "brightness": 1.015,
+        "smartSubsample": true
+      },
+      "homeHero": false
+    },
+    {
+      "id": "commons-irkutsk-uritsky-street-2025",
+      "filename": "irkutsk-uritsky-street-2025.webp",
+      "title": "Пешеходная улица Урицкого",
+      "alt": "Перспектива пешеходной улицы Урицкого с историческими фасадами",
+      "description": "Пешеходная улица Урицкого с исторической застройкой по обеим сторонам.",
+      "category": "streets",
+      "place": "Улица Урицкого, Иркутск",
+      "street": "ул. Урицкого",
+      "year": 2025,
+      "author": "Vyacheslav Bukharov",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Uritsky_Street_in_Irkutsk_(September_2025)_-_0.jpg",
+      "sourceImage": "https://upload.wikimedia.org/wikipedia/commons/5/5e/Uritsky_Street_in_Irkutsk_%28September_2025%29_-_0.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "sourceSha256": "99dd62a5fc42530f4c503e22375a3b96ac4d06a417523f975e2e50c970fbe7b9",
+      "sha256": "f330d7ca22b1fc136e9dbc2d11be7ad1075d9489199d169f281bd86bb3c88b87",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "licenseText": "CC BY-SA 4.0 — Creative Commons Attribution-Share Alike 4.0 International",
+      "rightsType": "licensed",
+      "modification": "EXIF orientation applied; mild saturation and brightness adjustment; resized to 1920x947 and encoded as WebP quality 84. Adaptation is shared under CC BY-SA 4.0.",
+      "processing": {
+        "width": 1920,
+        "height": 1280,
+        "quality": 84,
+        "saturation": 0.94,
+        "brightness": 1.01,
+        "smartSubsample": true
+      },
+      "homeHero": false
+    },
+    {
+      "id": "commons-irkutsk-karl-marx-11",
+      "filename": "irkutsk-karl-marx-11.webp",
+      "title": "Фасад здания на улице Карла Маркса, 11",
+      "alt": "Архитектурный фасад здания на улице Карла Маркса, 11 в Иркутске",
+      "description": "Фасад здания книжного магазина и типографии на улице Карла Маркса, 11.",
+      "category": "streets",
+      "place": "Улица Карла Маркса, 11, Иркутск",
+      "street": "ул. Карла Маркса, 11",
+      "year": 2025,
+      "author": "Mascha-ta",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:%D0%A4%D0%B0%D1%81%D0%B0%D0%B4_%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D1%8F,_%D1%83%D0%BB_%D0%9A%D0%B0%D1%80%D0%BB%D0%B0_%D0%9C%D0%B0%D1%80%D0%BA%D1%81%D0%B0_11.jpg",
+      "sourceImage": "https://upload.wikimedia.org/wikipedia/commons/9/96/%D0%A4%D0%B0%D1%81%D0%B0%D0%B4_%D0%B7%D0%B4%D0%B0%D0%BD%D0%B8%D1%8F%2C_%D1%83%D0%BB_%D0%9A%D0%B0%D1%80%D0%BB%D0%B0_%D0%9C%D0%B0%D1%80%D0%BA%D1%81%D0%B0_11.jpg",
+      "sourceSha256": "5e6ae5b14970777cc902a0bf46a906b170a7515355831d73b1db191cae157c95",
+      "sha256": "6f2b75e30ab57dacd2f65b1bb6e51dd6d512b5095c9dd8e5a97ed1d184862f84",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "licenseText": "CC BY-SA 4.0 — Creative Commons Attribution-Share Alike 4.0 International",
+      "rightsType": "licensed",
+      "modification": "EXIF orientation applied; mild saturation reduction and brightness lift; resized to 1920x1280 and encoded as WebP quality 84. Adaptation is shared under CC BY-SA 4.0.",
+      "processing": {
+        "width": 1920,
+        "height": 1280,
+        "quality": 84,
+        "saturation": 0.94,
+        "brightness": 1.02,
+        "smartSubsample": true
+      },
+      "homeHero": false
+    },
+    {
+      "id": "commons-irkutsk-speransky-square",
+      "filename": "irkutsk-speransky-square.webp",
+      "title": "Площадь Сперанского и Дом Советов",
+      "alt": "Панорама площади Сперанского с Домом Советов в историческом центре Иркутска",
+      "description": "Площадь Сперанского и Дом Советов в историческом центре Иркутска.",
+      "category": "modern-irkutsk",
+      "place": "Площадь Сперанского, Иркутск",
+      "year": 2015,
+      "author": "Vyacheslav Argenberg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Irkutsk,_Speransky_Square,_House_of_Soviets,_Russia.jpg",
+      "sourceImage": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Irkutsk%2C_Speransky_Square%2C_House_of_Soviets%2C_Russia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "sourceSha256": "f8cf1597e3aeb5eb69af184397e27bb610f11f9e3d41fd4ceccbea59b25fd8dc",
+      "sha256": "ab4587374b35b1b82f00a10475822901c3ec5239339be25826e75ad72c767440",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "licenseText": "CC BY 4.0 — Creative Commons Attribution 4.0 International",
+      "rightsType": "licensed",
+      "modification": "EXIF orientation applied; mild saturation and brightness adjustment; resized to 1920x1276 and encoded as WebP quality 84. Attribution and changes are recorded with the derivative.",
+      "processing": {
+        "width": 1920,
+        "height": 1280,
+        "quality": 84,
+        "saturation": 0.94,
+        "brightness": 1.01,
+        "smartSubsample": true
+      },
       "homeHero": false
     }
   ],
   "excursionCovers": [
     {
       "slug": "irkutskaya-neklassika-chast-1",
-      "photoId": "commons-irkutsk-wooden-windows"
+      "photoId": "commons-irkutsk-epiphany-cathedral"
     },
     {
       "slug": "irkutskaya-neklassika-chast-2",
@@ -163,31 +282,31 @@
     },
     {
       "slug": "marsh-brosok",
-      "photoId": "commons-irkutsk-lenin-street"
+      "photoId": "commons-irkutsk-uritsky-street-2025"
     },
     {
       "slug": "sekrety-karla-marksa-ot-sada-da-sada",
-      "photoId": "commons-irkutsk-karl-marx-street"
+      "photoId": "commons-irkutsk-karl-marx-panorama-2025"
     },
     {
       "slug": "progulka-po-neirkutsku",
-      "photoId": "commons-irkutsk-epiphany-cathedral"
+      "photoId": "commons-irkutsk-wooden-windows"
     },
     {
       "slug": "vse-i-srazu-avtomobilnaya-ekskursiya",
-      "photoId": "commons-irkutsk-lower-embankment"
+      "photoId": "commons-irkutsk-speransky-square"
     },
     {
       "slug": "put-k-bajkalu-art-ekskursiya",
-      "photoId": "commons-irkutsk-angara-embankment"
+      "photoId": "commons-irkutsk-kirov-park"
     },
     {
       "slug": "sketchi-goroda-i",
-      "photoId": "commons-irkutsk-railway-station"
+      "photoId": "commons-irkutsk-karl-marx-11"
     },
     {
       "slug": "veloekskursiya-po-irkutsku",
-      "photoId": "commons-irkutsk-kirov-park"
+      "photoId": "commons-irkutsk-angara-embankment"
     }
   ]
 }

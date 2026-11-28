@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { cn } from "@/lib/utils";
+import { imagePositionStyle, type ResponsiveImagePosition } from "@/lib/image-art-direction";
 import { CityImagePlaceholder } from "./city-image-placeholder";
 
 export type CityImageAspectRatio =
@@ -44,6 +45,7 @@ export type CityImageProps = {
   fill?: boolean;
   width?: number;
   height?: number;
+  objectPosition?: ResponsiveImagePosition;
 };
 
 function formatMetaLine(
@@ -79,6 +81,7 @@ export function CityImage({
   fill = true,
   width,
   height,
+  objectPosition,
 }: CityImageProps) {
   const hasImage = Boolean(src);
   const metaLine = formatMetaLine(year, place);
@@ -105,8 +108,10 @@ export function CityImage({
           className={cn(
             "object-cover",
             fill && "absolute inset-0 h-full w-full",
+            objectPosition && "image-art-crop",
             imageClassName
           )}
+          style={imagePositionStyle(objectPosition)}
         />
       ) : showPlaceholder ? (
         <CityImagePlaceholder place={place} />

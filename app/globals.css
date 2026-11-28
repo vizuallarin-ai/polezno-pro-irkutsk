@@ -1,5 +1,17 @@
 @import "tailwindcss";
 
+@layer utilities {
+  .image-art-crop {
+    object-position: var(--image-position-mobile, 50% 50%);
+  }
+
+  @media (min-width: 768px) {
+    .image-art-crop {
+      object-position: var(--image-position-desktop, 50% 50%);
+    }
+  }
+}
+
 /* ─── Design Tokens ─────────────────────────────────────────────── */
 :root {
   /* Neutrals — calm paper / ink (premium hospitality, not marketplace white) */

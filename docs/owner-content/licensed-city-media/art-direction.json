@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "target": "local-disposable-preview",
+  "hero": {
+    "previousPhotoId": "commons-irkutsk-angara-embankment",
+    "photoId": "commons-irkutsk-lower-embankment",
+    "desktopCrop": "52% 54%",
+    "mobileCrop": "58% 54%",
+    "rationale": "The diagonal promenade leads toward the historic center and creates more depth than the previous empty riverfront frame.",
+    "focalPoint": {
+      "x": 52,
+      "y": 54
+    }
+  },
+  "excursionCovers": [
+    {
+      "slug": "irkutskaya-neklassika-chast-1",
+      "previousPhotoId": "commons-irkutsk-wooden-windows",
+      "photoId": "commons-irkutsk-epiphany-cathedral",
+      "desktopCrop": "52% 49%",
+      "mobileCrop": "52% 49%",
+      "rationale": "A recognizable historic-core landmark; replaces a detail image better suited to the wooden architecture tour.",
+      "focalPoint": {
+        "x": 52,
+        "y": 49
+      }
+    },
+    {
+      "slug": "irkutskaya-neklassika-chast-2",
+      "previousPhotoId": "commons-irkutsk-130-quarter",
+      "photoId": "commons-irkutsk-130-quarter",
+      "desktopCrop": "52% 50%",
+      "mobileCrop": "54% 50%",
+      "rationale": "Keep the wooden-house streetscape for the architecture-focused program.",
+      "focalPoint": {
+        "x": 52,
+        "y": 50
+      }
+    },
+    {
+      "slug": "marsh-brosok",
+      "previousPhotoId": "commons-irkutsk-lenin-street",
+      "photoId": "commons-irkutsk-uritsky-street-2025",
+      "desktopCrop": "56% 52%",
+      "mobileCrop": "62% 52%",
+      "rationale": "The pedestrian street's long perspective conveys the scale of a city walk without asserting a specific route trace.",
+      "focalPoint": {
+        "x": 56,
+        "y": 52
+      }
+    },
+    {
+      "slug": "sekrety-karla-marksa-ot-sada-da-sada",
+      "previousPhotoId": "commons-irkutsk-karl-marx-street",
+      "photoId": "commons-irkutsk-karl-marx-panorama-2025",
+      "desktopCrop": "58% 51%",
+      "mobileCrop": "61% 51%",
+      "rationale": "A recent, verified view of the exact named street with a clear architectural perspective.",
+      "focalPoint": {
+        "x": 58,
+        "y": 51
+      }
+    },
+    {
+      "slug": "progulka-po-neirkutsku",
+      "previousPhotoId": "commons-irkutsk-epiphany-cathedral",
+      "photoId": "commons-irkutsk-wooden-windows",
+      "desktopCrop": "50% 48%",
+      "mobileCrop": "50% 48%",
+      "rationale": "Carved wooden window detail directly supports the tour's focus on less-obvious wooden architecture.",
+      "focalPoint": {
+        "x": 50,
+        "y": 48
+      }
+    },
+    {
+      "slug": "vse-i-srazu-avtomobilnaya-ekskursiya",
+      "previousPhotoId": "commons-irkutsk-lower-embankment",
+      "photoId": "commons-irkutsk-speransky-square",
+      "desktopCrop": "50% 65%",
+      "mobileCrop": "52% 67%",
+      "rationale": "A city-center panorama with several distinct architectural forms supports the broad city overview.",
+      "focalPoint": {
+        "x": 50,
+        "y": 65
+      }
+    },
+    {
+      "slug": "put-k-bajkalu-art-ekskursiya",
+      "previousPhotoId": "commons-irkutsk-angara-embankment",
+      "photoId": "commons-irkutsk-kirov-park",
+      "desktopCrop": "50% 48%",
+      "mobileCrop": "50% 52%",
+      "rationale": "Represents only the confirmed city-walking component; it does not depict the silver activity or claim a route stop.",
+      "focalPoint": {
+        "x": 50,
+        "y": 48
+      }
+    },
+    {
+      "slug": "sketchi-goroda-i",
+      "previousPhotoId": "commons-irkutsk-railway-station",
+      "photoId": "commons-irkutsk-karl-marx-11",
+      "desktopCrop": "38% 52%",
+      "mobileCrop": "34% 52%",
+      "rationale": "A documented heritage facade with visible architectural detail suitable for sketching.",
+      "focalPoint": {
+        "x": 38,
+        "y": 52
+      }
+    },
+    {
+      "slug": "veloekskursiya-po-irkutsku",
+      "previousPhotoId": "commons-irkutsk-kirov-park",
+      "photoId": "commons-irkutsk-angara-embankment",
+      "desktopCrop": "49% 61%",
+      "mobileCrop": "54% 60%",
+      "rationale": "The actual Angara riverfront promenade fits the confirmed waterfront cycling theme; no bicycle/event is implied.",
+      "focalPoint": {
+        "x": 49,
+        "y": 61
+      }
+    }
+  ]
+}

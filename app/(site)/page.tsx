@@ -20,6 +20,7 @@ import { BRAND } from "@/lib/brand-constants";
 import { CTA, assistWalkHref } from "@/lib/cta-constants";
 import { absoluteTitle } from "@/lib/seo/title";
 import { canonicalAlternate } from "@/lib/seo/canonical";
+import { getPhotoArtPosition } from "@/lib/image-art-direction";
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
@@ -95,6 +96,7 @@ export default async function HomePage() {
         subtitle={settings.heroSubtitle || BRAND.heroSubtitle}
         imageSrc={heroPhoto?.imageUrl || CURATED_FALLBACKS.hero}
         imageAlt={heroPhoto?.imageAlt || "Иркутск — вид города"}
+        imageObjectPosition={getPhotoArtPosition(heroPhoto?.slug)}
         caption={heroPhoto?.title}
         credit={heroPhoto?.authorName}
         creditHref={heroPhoto?.sourceUrl}

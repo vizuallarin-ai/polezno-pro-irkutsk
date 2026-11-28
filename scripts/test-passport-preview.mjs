@@ -54,13 +54,13 @@ try {
   assert.match(await homeHero.getAttribute("alt"), /Набережная Ангары/);
   assert.ok(await page.locator('a[href*="commons.wikimedia.org/wiki/File"]').count());
   assert.ok(await page.locator('a[href*="creativecommons.org/licenses/by/4.0"]').count());
-  assert.ok(await page.getByText(/оптимизировано для сайта \(ресайз, WebP\)/).count());
+  assert.equal(await page.getByText(/оптимизировано для сайта \(ресайз, WebP\)/).count(), 0);
   assert.deepEqual(await waitForImages(page), [], "Home page contains images that failed to load.");
   if (screenshotDir) await captureFullPage(page, "phase-b1-home-city-hero.png");
   await page.goto(`${base}/explore/photos/commons-irkutsk-wooden-windows`, { waitUntil: "domcontentloaded" });
   assert.ok(await page.locator('a[href*="commons.wikimedia.org/wiki/File"]').count());
   assert.ok(await page.locator('a[href*="creativecommons.org/licenses/by/4.0"]').count());
-  assert.ok(await page.getByText(/оптимизировано для сайта \(ресайз, WebP\)/).count());
+  assert.equal(await page.getByText(/оптимизировано для сайта \(ресайз, WebP\)/).count(), 0);
   const excursionSlugs = [
     "irkutskaya-neklassika-chast-1", "irkutskaya-neklassika-chast-2", "marsh-brosok",
     "sekrety-karla-marksa-ot-sada-da-sada", "progulka-po-neirkutsku",

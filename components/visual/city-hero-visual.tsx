@@ -6,6 +6,7 @@ import { CityImage } from "./city-image";
 import { cn } from "@/lib/utils";
 import { CITY_HISTORY_HREF } from "@/lib/brand-constants";
 import { trackAnalyticsEvent } from "@/lib/analytics-events";
+import type { ResponsiveImagePosition } from "@/lib/image-art-direction";
 
 export type HeroCta = {
   label: string;
@@ -20,6 +21,7 @@ export type CityHeroVisualProps = {
   ctas?: HeroCta[];
   imageSrc?: string;
   imageAlt?: string;
+  imageObjectPosition?: ResponsiveImagePosition;
   caption?: string;
   credit?: string;
   creditHref?: string;
@@ -55,6 +57,7 @@ export function CityHeroVisual({
   ctas = [],
   imageSrc = "/images/explore-history.svg",
   imageAlt = "Иркутск — вид города",
+  imageObjectPosition,
   caption,
   credit,
   creditHref,
@@ -79,6 +82,7 @@ export function CityHeroVisual({
           aspectRatio="auto"
           className="h-full w-full"
           imageClassName="opacity-80 scale-105"
+          objectPosition={imageObjectPosition}
           sizes="100vw"
           priority
           overlay

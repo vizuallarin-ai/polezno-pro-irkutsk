@@ -21,6 +21,7 @@ import { breadcrumbSchema, touristTripSchema } from "@/lib/jsonld";
 import { getSiteUrl } from "@/lib/site-url";
 import { draftMode } from "next/headers";
 import { formatRussianText } from "@/lib/typography/russian";
+import { getExcursionCoverPosition, imagePositionStyle } from "@/lib/image-art-direction";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -124,7 +125,8 @@ export default async function ExcursionDetailPage({ params }: PageProps) {
               src={cover}
               alt={excursion.title}
               fill
-              className="object-cover"
+              className="object-cover image-art-crop"
+              style={imagePositionStyle(getExcursionCoverPosition(excursion.slug))}
               sizes="(max-width: 768px) 100vw, 768px"
               priority
             />

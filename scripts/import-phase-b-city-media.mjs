@@ -6,7 +6,7 @@ import path from "node:path";
 import nextEnv from "@next/env";
 import { getPayload } from "payload";
 import { assertProductionTarget } from "../lib/phase-a-production-safety.mjs";
-import { buildCityMediaEditorialMetadata } from "../lib/city-media-editorial-metadata.mjs";
+import { buildCityMediaEditorialMetadata, isLegacyGeneratedCityMediaCaption } from "../lib/city-media-editorial-metadata.mjs";
 
 const root = process.cwd();
 nextEnv.loadEnvConfig(root);
@@ -15,7 +15,8 @@ for (let i = 2; i < process.argv.length; i += 1) if (process.argv[i].startsWith(
 const apply = args.has("--apply");
 const sourceDir = path.join(root, "docs/owner-content/licensed-city-media");
 const manifest = JSON.parse(fs.readFileSync(path.join(sourceDir, "manifest.json"), "utf8"));
-if (manifest.photos.length !== 9 || manifest.excursionCovers.length !== 9 || new Set(manifest.photos.map((item) => item.id)).size !== 9 || new Set(manifest.excursionCovers.map((item) => item.slug)).size !== 9 || manifest.photos.filter((item) => item.homeHero).length !== 1) throw new Error("Approved city-media manifest shape is invalid.");
+const photoIds = new Set(manifest.photos.map((item) => item.id));
+if (manifest.photos.length < 9 || manifest.excursionCovers.length !== 9 || photoIds.size !== manifest.photos.length || new Set(manifest.excursionCovers.map((item) => item.slug)).size !== 9 || manifest.photos.filter((item) => item.homeHero).length !== 1 || manifest.excursionCovers.some((item) => !photoIds.has(item.photoId))) throw new Error("Approved city-media manifest shape is invalid.");
 const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl) throw new Error("DATABASE_URL is required.");
 const target = new URL(databaseUrl);
@@ -58,7 +59,11 @@ try {
     // versioned manifest instead of being rendered as part of the photo credit.
     const { caption } = buildCityMediaEditorialMetadata(photo, licenseText);
     let mediaAction = existing ? (fileOkay ? "reuse" : "restore-missing-file") : "create";
-    if (existing && (existing.sourceReference !== photo.sourcePage || existing.alt !== photo.alt || existing.caption !== caption || existing.visibility !== "public")) {
+    const legacyGeneratedCaption = Boolean(existing && isLegacyGeneratedCityMediaCaption(photo, existing.caption, manifest.license));
+    const otherMetadataDiffers = existing && (existing.sourceReference !== photo.sourcePage || existing.alt !== photo.alt || existing.visibility !== "public");
+    if (existing && legacyGeneratedCaption && !otherMetadataDiffers) {
+      mediaAction = "clean-generated-caption";
+    } else if (existing && (otherMetadataDiffers || existing.caption !== caption)) {
       conflicts.push(`${photo.id}: existing media metadata differs from the approved importer baseline`);
       mediaAction = "preserve-conflict";
     }
@@ -74,6 +79,9 @@ try {
         ? await payload.update({ collection: "media", id: media.id, data, file: { data: bytes, mimetype: "image/webp", name: photo.filename, size: bytes.length }, overrideAccess: true })
         : await payload.create({ collection: "media", data, file: { data: bytes, mimetype: "image/webp", name: photo.filename, size: bytes.length }, overrideAccess: true });
       mediaByOwnerId.set(photo.id, media);
+    } else if (mediaAction === "clean-generated-caption") {
+      media = await payload.update({ collection: "media", id: media.id, data: { ownerMediaId: photo.id, sourceReference: photo.sourcePage, alt: photo.alt, caption, visibility: "public" }, overrideAccess: true });
+      mediaByOwnerId.set(photo.id, media);
     }
   }
 
@@ -83,7 +91,7 @@ try {
     const licenseText = photo.licenseText || manifest.license;
     const existing = await findUnique("photos", { slug: { equals: photo.id } }, `photo slug ${photo.id}`);
     const values = {
-      title: photo.title, slug: photo.id, description: photo.title, image: media.id, imageAlt: photo.alt,
+      title: photo.title, slug: photo.id, description: photo.description || photo.title, image: media.id, imageAlt: photo.alt,
       category: photo.category, photoType: "modern", year: photo.year, place: photo.place,
       authorName: photo.author, sourceName: "Wikimedia Commons", sourceUrl: photo.sourcePage,
       rightsType: photo.rightsType || (photo.license === "Public domain" ? "public_domain" : "licensed"),
