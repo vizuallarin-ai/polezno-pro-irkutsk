@@ -198,6 +198,16 @@ body {
   text-wrap: balance;
 }
 
+.type-page-title.type-excursion-title {
+  font-size: clamp(1.375rem, 7.2vw, 1.75rem);
+}
+
+@media (min-width: 640px) {
+  .type-page-title.type-excursion-title {
+    font-size: var(--text-page-title);
+  }
+}
+
 .type-page-title {
   font-family: var(--font-display);
   font-size: var(--text-page-title);

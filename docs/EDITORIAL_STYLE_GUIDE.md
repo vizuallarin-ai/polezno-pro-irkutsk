@@ -45,6 +45,6 @@
 
 ## Пакет CMS-правок
 
-- `docs/owner-content/phase-b2-editorial-patch.json` содержит семь точных замен `pricingDetails` по стабильным `ownerContentId` и slug. Все суммы и условия совпадают с подтверждённым пакетом; снимается только устаревшая пометка о необходимости подтверждения.
+- `docs/owner-content/phase-b2-editorial-patch.json` содержит 22 точные замены по стабильным `ownerContentId`, `businessServiceId` и slug, а также фиксированным полям глобального `site-settings`. Семь записей сохраняют прежние исправления устаревших пометок в тарифах; новые правки исправляют только редакционные формулировки и не меняют суммы, длительности или условия.
 - Пакет хранит ожидаемые `before` и `after`. Rehearsal runner по умолчанию выполняет dry-run, применяет только точное совпадение `before`, пропускает уже применённое значение и прекращает работу при конфликте.
-- `scripts/apply-phase-b2-editorial-patch.mjs` намеренно ограничен localhost-БД с именем `polezno_editor_phase_a_*` или `polezno_editor_phase_b1_*`; он использовался только для проверки disposable-копии и не является production-командой.
+- `scripts/apply-phase-b2-editorial-patch.mjs` намеренно ограничен localhost-БД с именем `polezno_editor_phase_a_*` или `polezno_editor_phase_b1_*`; он использовался только для проверки disposable-копии; он допускает только перечисленные коллекции и поля, требует точного совпадения текущего значения с `before` или `after` и не является production-командой.

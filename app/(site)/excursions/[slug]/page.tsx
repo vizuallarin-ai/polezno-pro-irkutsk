@@ -114,7 +114,7 @@ export default async function ExcursionDetailPage({ params }: PageProps) {
           )}
         </div>
 
-        <h1 className="type-page-title max-w-[18ch] text-foreground mb-5">
+        <h1 className="type-page-title type-excursion-title max-w-[22ch] text-foreground mb-5">
           {formatRussianText(excursion.title)}
         </h1>
 

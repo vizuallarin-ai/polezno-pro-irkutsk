@@ -34,3 +34,12 @@
 - A clearly temporary synthetic article in the disposable DB rendered correctly with a real city photo, then was deleted. Final build ran after cleanup; the test slug is 404 and the temporary preview user is absent.
 - Preview: `http://127.0.0.1:3336` (local production-mode Next server, `.env.local` points to disposable DB). Full-page evidence is outside Git at `D:\AI_WORKSPACE\Projects\phase-b2-editorial-evidence`.
 - No production deployment, database write, push, or merge. Passport visual direction remains subject to Alёна’s owner review; B.2 editorial implementation does not imply that approval.
+
+## Дополнение — финальное покрытие B.2 (2026-11-28)
+
+- Источники CMS сверены на disposable БД: 9 экскурсий, 5 B2B-услуг, 18 фотозаписей; публичный production API сейчас отдаёт 0 статей, а доступный snapshot содержит 8 article slugs без тел. Полные исходники статей доступны в fallback/seed; содержимое закрытого паспорта не раскрывается публично. Локально представлены 2 паспортные записи (проект и взрослая тестовая страница), детская запись отсутствует.
+- Guarded patch v2 содержит 22 изменения по стабильным IDs: 7 существующих правок тарифных дисклеймеров, 8 редакционных изменений экскурсий, 5 B2B-описаний и 2 глобальные строки. На disposable DB применено 15 изменений; повторный dry-run: 0 updates / 22 unchanged. Суммы и условия не менялись.
+- Исправлены устаревшие обещания о карте и отдельные стилистические/временные несогласованности в восьми статических article source copies. Исправлено узкое мобильное разбиение H1 «ИркутскаяНеКлассика» в шаблоне экскурсии.
+- Приёмка 320/390 px для длинного H1: первый токен целиком на строке, scrollWidth совпадает с viewport. Новые full-page screenshots: `D:\AI_WORKSPACE\Projects\phase-b2-editorial-final-evidence`.
+- `typecheck`, `lint` (0 ошибок, 15 существующих предупреждений), build (69 страниц), typography 4/4 и delete-revalidation unit 1/1 — PASS. Local preview: `http://127.0.0.1:3336`.
+- Полный HTTP article lifecycle draft → publish → edit → unpublish → delete не подтверждён: среда заблокировала запуск локального сценария с временным `REVALIDATE_SECRET`; обход не предпринимался, тестовых lifecycle записей не создавали. Production не изменялся.
