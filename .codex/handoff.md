@@ -1,17 +1,9 @@
-# Phase A deployment handoff — 2026-11-28
+# Phase B.1 — закрытый предпросмотр паспорта
 
-## Current work
-
-Owner authorized production release and final single-directory deployment. Do not use immutable releases; preserve active staging, production DB, admin, shared media/env and backups. No push/merge/Phase B.
-
-## Root cause and verification
-
-See [import resolution](../docs/PHASE_A_IMPORT_RESOLUTION.md). Missing PostgreSQL enum values caused the sixth product INSERT to fail (22P02), leaving old CLI alive after reporting its error. Separate additive enum migration and bounded CLI diagnostics implemented. Linux-local clone resume/publication/repeat/guard checks pass.
-
-## Release mechanics
-
-Use [Phase A runbook](../docs/PHASE_A_RELEASE_RUNBOOK.md). Canonical app /var/www/polezno; deploy user; polezno-production; port 3001. Shared /var/www/polezno-shared/media and env/production.env. Build only on isolated production-derived content with no synthetic fixtures. Fresh verified backup immediately before production writes. Clean old production copy only after live acceptance; active staging is separate.
-
-## Evidence boundary
-
-This source commit precedes final live activation. Latest prior live SHA ccdc7c306b63243cbfa74d97f82cf249ec6cca40. Current production partial data: 5 drafts, 9 media, 0 B2B, 1 admin. Fresh backup 20261128T012146Z restored successfully into Linux disposable DB. Final operational report must establish actual deployed SHA/counts/health and cleanup; do not infer deployment from this handoff.
+- Основа: Phase A `e0975f7fdf8202893b121f1268eaabba2ceac16e`; production в рамках B.1 не изменялся.
+- Публичный `/passport` остаётся заглушкой. `/passport-preview` доступен только после серверной проверки Payload staff; API паспортных данных закрыты для анонимов.
+- В интерфейсе есть явно обозначенные демонстрационные организации. Реальных партнёров и порядок маршрута не подтверждали; демонстрационные записи не импортируются в production.
+- Новые поля и коллекции требуют миграции; локальная процедура описана в [инструкции](../docs/PASSPORT_DISPOSABLE_MIGRATION.md). Она намеренно не предназначена для production.
+- Как открыть локальный интерфейс: [предпросмотр](../docs/PASSPORT_PREVIEW.md). Настоящие фотографии и тестовая база в Git не хранятся.
+- Коллекция Places исторически доступна только разработчику. Связывание уже доступных материалов проверено, но самостоятельное назначение Places владельцем требует отдельного решения по существующим правам.
+- Immutable production releases не возвращать. Phase B.2 и публичную публикацию паспорта не начинать без отдельного задания.

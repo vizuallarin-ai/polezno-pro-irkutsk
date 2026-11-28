@@ -22,6 +22,8 @@ import { Leads } from "./payload/collections/Leads";
 import { Guides } from "./payload/collections/Guides";
 import { Makers } from "./payload/collections/Makers";
 import { Partners } from "./payload/collections/Partners";
+import { PassportCategories } from "./payload/collections/PassportCategories";
+import { PassportPages } from "./payload/collections/PassportPages";
 import { ArPostcards } from "./payload/collections/ArPostcards";
 import { SiteSettings } from "./payload/globals/SiteSettings";
 import { Navigation } from "./payload/globals/Navigation";
@@ -69,6 +71,8 @@ export default buildConfig({
     Users,
     Places,
     Partners,
+    PassportCategories,
+    PassportPages,
   ],
   globals: [SiteSettings, Navigation],
   editor: lexicalEditor(),
@@ -91,6 +95,8 @@ export default buildConfig({
     disable: true,
   },
   typescript: {
+    // This repository excludes generated Payload types; generate explicitly when needed.
+    autoGenerate: false,
     outputFile: path.resolve(dirname, "payload-types.ts"),
   },
   db: postgresAdapter({
