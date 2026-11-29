@@ -1,0 +1,3 @@
+scripts/backup-phase-a-predeploy.sh text eol=lf
+scripts/backup-db.sh text eol=lf
+scripts/backup-media.sh text eol=lf
