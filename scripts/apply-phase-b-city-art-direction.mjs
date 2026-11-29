@@ -12,12 +12,21 @@ for (let i = 2; i < process.argv.length; i += 1) {
   if (process.argv[i].startsWith("--")) args.set(process.argv[i], process.argv[i + 1] && !process.argv[i + 1].startsWith("--") ? process.argv[++i] : true);
 }
 const databaseUrl = process.env.DATABASE_URL;
-if (!databaseUrl || !args.has("--allow-production") || !args.has("--owner-approved") || process.env.NODE_ENV !== "production" || os.hostname() !== "cv8301755.novalocal") {
-  throw new Error("Production art direction requires the verified production runtime and explicit owner-approved flags.");
-}
+if (!databaseUrl) throw new Error("DATABASE_URL is required.");
 const database = decodeURIComponent(new URL(databaseUrl).pathname.slice(1));
-if (database !== "polezno_production" || database !== args.get("--expected-database")) throw new Error("Refusing art-direction target: production database identity mismatch.");
-assertProductionTarget({ root, expectedDatabase: database, expectedHostname: args.get("--expected-hostname"), expectedSha: args.get("--expected-sha"), backupId: args.get("--backup-id"), databaseName: database });
+const targetHost = new URL(databaseUrl).hostname;
+const rehearsal = args.has("--rehearsal");
+if (rehearsal) {
+  if (!/^polezno_editor_phase_b1_[a-z0-9_]+$/.test(database) || !["localhost", "127.0.0.1", "::1", "[::1]"].includes(targetHost) || database === "polezno_production") {
+    throw new Error("Art direction rehearsal is restricted to a named loopback disposable database.");
+  }
+} else {
+  if (!args.has("--allow-production") || !args.has("--owner-approved") || process.env.NODE_ENV !== "production" || os.hostname() !== "cv8301755.novalocal") {
+    throw new Error("Production art direction requires the verified production runtime and explicit owner-approved flags.");
+  }
+  if (database !== "polezno_production" || database !== args.get("--expected-database")) throw new Error("Refusing art-direction target: production database identity mismatch.");
+  assertProductionTarget({ root, expectedDatabase: database, expectedHostname: args.get("--expected-hostname"), expectedSha: args.get("--expected-sha"), backupId: args.get("--backup-id"), databaseName: database });
+}
 
 const apply = args.has("--apply");
 const direction = (await import("../docs/owner-content/licensed-city-media/art-direction.json", { with: { type: "json" } })).default;
@@ -112,7 +121,7 @@ try {
       await payload.update({ collection, id: change.id, data: { [field]: change.value }, overrideAccess: true });
     }
   }
-  console.log(JSON.stringify({ mode: apply ? "apply" : "dry-run", database, host: os.hostname(), targetSha: args.get("--expected-sha"), backupId: args.get("--backup-id"), plan, updatedCovers: apply ? coverChanges.length : 0, updatedHero: apply && heroAction === "update", cleanedKnownGeneratedMetadata: apply ? metadataChanges.length : 0 }, null, 2));
+  console.log(JSON.stringify({ mode: rehearsal ? "rehearsal" : apply ? "apply" : "dry-run", database, databaseHost: targetHost, machine: os.hostname(), targetSha: args.get("--expected-sha") || null, backupId: args.get("--backup-id") || null, plan, updatedCovers: apply ? coverChanges.length : 0, updatedHero: apply && heroAction === "update", cleanedKnownGeneratedMetadata: apply ? metadataChanges.length : 0 }, null, 2));
 } finally {
   await payload.destroy();
 }

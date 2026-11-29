@@ -76,7 +76,7 @@ try {
   if (buildOnly) {
     if (!buildUrl) fail("PHASE_A_DISPOSABLE_BUILD_DATABASE_URL is required; production DB is forbidden during build.");
     parsedBuild = new URL(buildUrl);
-    if (!["localhost", "127.0.0.1", "::1"].includes(parsedBuild.hostname) || !/^polezno_editor_phase_a_/.test(parsedBuild.pathname.slice(1))) fail("Build DB must be an isolated Phase A rehearsal database on localhost.");
+    if (!["localhost", "127.0.0.1", "::1"].includes(parsedBuild.hostname) || !/^polezno_editor_phase_(?:a|b1)_/.test(parsedBuild.pathname.slice(1))) fail("Build DB must be a named Phase A/B.1 disposable rehearsal database on localhost.");
   }
   const stat = fs.statfsSync("/var/www");
   const freeBytes = Number(stat.bavail) * Number(stat.bsize);
