@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "payload generate:types && next build",
     "start": "next start",
     "lint": "eslint",
     "seed": "node scripts/seed-cms.mjs",
@@ -73,7 +73,7 @@
     "content:intake:validate": "npx tsx scripts/content-intake-validate.ts",
     "content:intake:plan": "npx tsx scripts/content-intake-plan.ts",
     "content:intake:report": "npx tsx scripts/content-intake-report.ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "payload generate:types && tsc --noEmit",
     "test:typography": "node --import tsx/esm --test tests/russian-typography.test.ts",
     "og:default": "node scripts/generate-og-default.mjs",
     "build:release": "node scripts/build-release.mjs",
