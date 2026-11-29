@@ -44,7 +44,7 @@ export function RoutesPageClient({
   if (isCatalogEmpty) {
     return (
       <>
-        <section className="border-b border-border bg-background">
+        <section className="border-b border-border bg-background pt-24 lg:pt-28">
           <div className="mx-auto max-w-7xl px-6 lg:px-8 py-10 lg:py-14">
             <h1 className="type-page-title text-foreground mb-3">
               Маршруты по Иркутску
@@ -76,7 +76,7 @@ export function RoutesPageClient({
 
   return (
     <>
-      <section className="border-b border-border bg-background">
+      <section className="border-b border-border bg-background pt-24 lg:pt-28">
         <div className="mx-auto max-w-7xl px-6 lg:px-8 py-10 lg:py-14">
           {isDraftPreview && <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"><span>Предпросмотр чернового каталога. Коммерческие условия ожидают подтверждения владельца.</span><Link href="/api/exit-preview" className="underline underline-offset-4">Выйти</Link></div>}
           <h1 className="type-page-title text-foreground mb-3">

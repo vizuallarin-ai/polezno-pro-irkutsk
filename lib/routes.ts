@@ -7,6 +7,7 @@ import {
 } from "@/lib/content-readiness";
 import {
   payloadRouteToRoute,
+  payloadRouteToRouteDocument,
   isPublishedRoute,
 } from "@/lib/payload-route-adapter";
 import { routeToMapRoute } from "@/lib/route-adapters";
@@ -61,7 +62,7 @@ async function cmsHasAnyRoutes(): Promise<boolean> {
   }
 }
 
-function isReadyRouteDoc(doc: Record<string, unknown>): boolean {
+function isReadyRouteDoc(doc: object): boolean {
   return (
     isPublishedRoute(doc) &&
     isPublicPublishedReady(commercialInputFromDoc("route", doc))
@@ -82,12 +83,8 @@ async function fetchPublishedCmsRoutes(): Promise<Route[]> {
     });
 
     return result.docs
-      .filter((doc) =>
-        isReadyRouteDoc(doc as Record<string, unknown>)
-      )
-      .map((doc) =>
-        payloadRouteToRoute(doc as Parameters<typeof payloadRouteToRoute>[0])
-      );
+      .filter(isReadyRouteDoc)
+      .map((doc) => payloadRouteToRoute(payloadRouteToRouteDocument(doc)));
   } catch {
     return [];
   }
@@ -140,15 +137,10 @@ export async function getRoutePageData(slug: string): Promise<{
           depth: 2,
         });
 
-        const doc = result.docs[0] as
-          | (Parameters<typeof payloadRouteToRoute>[0] & {
-              status?: string;
-              title?: string;
-              slug?: string;
-            })
-          | undefined;
+        const resultDoc = result.docs[0];
+        const doc = resultDoc ? payloadRouteToRouteDocument(resultDoc) : undefined;
 
-        if (!doc || !isReadyRouteDoc(doc as Record<string, unknown>)) {
+        if (!doc || !isReadyRouteDoc(doc)) {
           const published = await fetchPublishedCmsRoutes();
           return {
             route: null,

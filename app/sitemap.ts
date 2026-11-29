@@ -33,7 +33,7 @@ function eligibleDoc(
     | "photo"
     | "ar_postcard"
   >,
-  doc: Record<string, unknown>
+  doc: object
 ): boolean {
   return isSitemapEligible(commercialInputFromDoc(kind, doc));
 }
@@ -157,33 +157,33 @@ async function getCmsSitemap(): Promise<CmsSitemapResult> {
     ]);
 
     const articleDocs = articles.docs.filter((a) =>
-      eligibleDoc("article", a as Record<string, unknown>)
+      eligibleDoc("article", a)
     );
     const eventDocs = events.docs.filter((e) =>
-      eligibleDoc("event", e as Record<string, unknown>)
+      eligibleDoc("event", e)
     );
     const productDocs = products.docs.filter((p) =>
-      eligibleDoc("product", p as Record<string, unknown>)
+      eligibleDoc("product", p)
     );
     const makerDocs = makersRes.docs.filter((m) =>
-      eligibleDoc("maker", m as Record<string, unknown>)
+      eligibleDoc("maker", m)
     );
     const routeDocs = routesRes.docs.filter((r) =>
-      eligibleDoc("route", r as Record<string, unknown>)
+      eligibleDoc("route", r)
     );
     const excursionDocs = excursionsRes.docs.filter((e) =>
-      eligibleDoc("excursion", e as Record<string, unknown>)
+      eligibleDoc("excursion", e)
     );
     const photoDocs = photosRes.docs.filter((p) => {
-      if (!eligibleDoc("photo", p as Record<string, unknown>)) return false;
-      const raw = p as Record<string, unknown>;
+      if (!eligibleDoc("photo", p)) return false;
+      const raw = p;
       const description =
         typeof raw.description === "string" ? raw.description.trim() : "";
       // Thin image-only photo pages stay out of the sitemap.
       return description.length > 0;
     });
     const arDocs = arPostcardsRes.docs.filter((p) =>
-      eligibleDoc("ar_postcard", p as Record<string, unknown>)
+      eligibleDoc("ar_postcard", p)
     );
 
     const urls: SitemapEntry[] = [

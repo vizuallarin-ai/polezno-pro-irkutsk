@@ -3,6 +3,7 @@ import {
   type ArPostcardEffectType,
 } from "@/lib/ar-postcard-constants";
 import type { ArPostcardRelation, PublicArPostcard } from "@/types/ar-postcards";
+import { toUnknownRecord } from "@/lib/unknown-record";
 
 function mediaUrl(
   media: { url?: string; alt?: string } | null | undefined
@@ -19,7 +20,7 @@ function mapRelation(
   imageField = "image"
 ): ArPostcardRelation | null {
   if (!doc || typeof doc !== "object" || !("slug" in doc)) return null;
-  const d = doc as Record<string, unknown>;
+  const d = toUnknownRecord(doc);
   const image =
     imageField === "coverImage"
       ? mediaUrl(d.coverImage as { url?: string })
@@ -53,7 +54,8 @@ function resolveAudioUrl(doc: Record<string, unknown>): string | null {
   return media.url;
 }
 
-export function mapArPostcardDoc(doc: Record<string, unknown>): PublicArPostcard {
+export function mapArPostcardDoc(input: object): PublicArPostcard {
+  const doc = toUnknownRecord(input);
   const cover = mediaUrl(doc.coverImage as { url?: string });
   const postcard = mediaUrl(doc.postcardImage as { url?: string });
   const poster = mediaUrl(doc.animationPosterImage as { url?: string });

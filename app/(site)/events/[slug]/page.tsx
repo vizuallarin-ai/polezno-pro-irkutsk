@@ -37,7 +37,7 @@ async function getEvent(slug: string) {
     if (!doc) return null;
     if (
       !isPublicPublishedReady(
-        commercialInputFromDoc("event", doc as Record<string, unknown>)
+        commercialInputFromDoc("event", doc)
       )
     ) {
       return null;
@@ -63,7 +63,7 @@ export async function generateStaticParams() {
     return result.docs
       .filter((doc) =>
         isPublicPublishedReady(
-          commercialInputFromDoc("event", doc as Record<string, unknown>)
+          commercialInputFromDoc("event", doc)
         )
       )
       .map((doc) => ({ slug: String(doc.slug) }));

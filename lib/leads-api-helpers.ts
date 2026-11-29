@@ -1,4 +1,7 @@
-import type { CompactLeadInput } from "@/lib/leads-schema";
+import {
+  preferredContactMethodSchema,
+  type CompactLeadInput,
+} from "@/lib/leads-schema";
 import { sanitizeLeadText } from "@/lib/lead-spam";
 import {
   requestTypeFromLegacy,
@@ -6,6 +9,22 @@ import {
   type RequestType,
 } from "@/lib/leads-constants";
 import { omitCrmInternalFields } from "@/lib/leads/crm";
+import type { Lead } from "@/payload-types";
+
+const leadServiceTypes = [
+  "individual_tour", "corporate", "excursion", "consulting", "general",
+] as const satisfies readonly NonNullable<Lead["serviceType"]>[];
+const leadBudgets = [
+  "budget_10k", "budget_30k", "budget_100k", "budget_100k_plus",
+  "budget_50k", "budget_150k", "budget_500k", "budget_500k_plus",
+  "budget_undecided",
+] as const satisfies readonly NonNullable<Lead["budget"]>[];
+
+function enumValue<T extends string>(values: readonly T[], value: unknown): T | undefined {
+  return typeof value === "string" && values.some((candidate) => candidate === value)
+    ? (value as T)
+    : undefined;
+}
 
 export function buildTrackingFields(
   body: Record<string, unknown>,
@@ -98,7 +117,7 @@ export function deriveTelegramFromContact(
 
 export function buildUnifiedLeadData(
   data: CompactLeadInput & { consentAccepted?: boolean },
-  source: string,
+  source: Lead["source"],
   referer: string | null
 ) {
   // Defence in depth: ignore any CRM-only keys if a client smuggles them in.
@@ -143,21 +162,17 @@ export function buildUnifiedLeadData(
     email,
     phone,
     telegram,
-    preferredContactMethod:
-      typeof safe.preferredContactMethod === "string"
-        ? safe.preferredContactMethod
-        : undefined,
+    preferredContactMethod: preferredContactMethodSchema.safeParse(
+      safe.preferredContactMethod
+    ).data,
     message,
-    serviceType:
-      typeof safe.serviceType === "string" ? safe.serviceType : "general",
+    serviceType: enumValue(leadServiceTypes, safe.serviceType) ?? "general",
     dates: sanitizeLeadText(
       typeof safe.dates === "string" ? safe.dates : undefined
     ),
     groupSize:
       typeof safe.groupSize === "number" ? safe.groupSize : undefined,
-    budget: sanitizeLeadText(
-      typeof safe.budget === "string" ? safe.budget : undefined
-    ),
+    budget: enumValue(leadBudgets, safe.budget),
     // Always force intake status — never from client body.
     status: "new" as const,
     source,

@@ -3,9 +3,10 @@ import { HONEYPOT_FIELD, FORM_STARTED_FIELD } from "@/lib/lead-spam";
 import { PREFERRED_CONTACT_OPTIONS } from "@/lib/leads-constants";
 
 const preferredValues = PREFERRED_CONTACT_OPTIONS.map((o) => o.value) as [
-  string,
-  ...string[],
+  (typeof PREFERRED_CONTACT_OPTIONS)[number]["value"],
+  ...(typeof PREFERRED_CONTACT_OPTIONS)[number]["value"][],
 ];
+export const preferredContactMethodSchema = z.enum(preferredValues);
 
 const trackingFields = {
   sourceType: z.string().optional(),
@@ -50,7 +51,7 @@ const trackingFields = {
 const baseLeadFields = {
   name: z.string().min(2, "Введите имя").max(200),
   contact: z.string().min(3, "Укажите контакт для связи").max(200),
-  preferredContactMethod: z.enum(preferredValues).optional(),
+  preferredContactMethod: preferredContactMethodSchema.optional(),
   message: z.string().max(5000).optional(),
   email: z.string().email("Введите корректный email").optional().or(z.literal("")),
   phone: z.string().optional(),

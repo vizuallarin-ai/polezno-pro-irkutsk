@@ -4,6 +4,7 @@ import {
   PRODUCT_STOCK_LABELS,
   PRODUCT_TYPE_LABELS,
 } from "@/lib/content-labels";
+import { toUnknownRecord } from "@/lib/unknown-record";
 
 export type SouvenirProduct = {
   id: string;
@@ -115,7 +116,8 @@ function mapRelationList(items: unknown): Array<{ slug: string; title: string }>
     .filter((item) => item.slug && item.title);
 }
 
-export function mapProductDoc(doc: Record<string, unknown>): SouvenirProduct {
+export function mapProductDoc(input: object): SouvenirProduct {
+  const doc = toUnknownRecord(input);
   const galleryRaw = doc.gallery as
     | Array<{ image?: { url?: string; alt?: string } }>
     | undefined;

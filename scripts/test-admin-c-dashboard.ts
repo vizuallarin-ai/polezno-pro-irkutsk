@@ -282,4 +282,12 @@ check("full ready snapshot has empty attention except optional", () => {
   assert.equal(attention.length, 0);
 });
 
+check("owner-facing readiness text contains no internal gate name", () => {
+  const snap = emptySnapshot();
+  const readiness = buildOwnerLaunchReadiness(snap);
+  const review = readiness.criteria.find((criterion) => criterion.id === "reviews");
+  assert.ok(review);
+  assert.doesNotMatch(review.detail, /CONTENT\.1|GATE|ADMIN\.[A-Z]/);
+});
+
 console.log(`\nadmin-c: ${passed} passed`);

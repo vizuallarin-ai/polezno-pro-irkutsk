@@ -6,6 +6,7 @@ import {
 } from "@/lib/route-geometry/service";
 import { normalizeLineString } from "@/lib/route-geometry/coordinates";
 import type { RouteGeometryFields, RoutePointInput } from "@/lib/route-geometry/types";
+import { toUnknownRecord } from "@/lib/unknown-record";
 
 type MediaRef = { url?: string; alt?: string } | string | null | undefined;
 
@@ -213,6 +214,138 @@ export function payloadRouteToRoute(doc: RouteDoc): Route {
   };
 }
 
-export function isPublishedRoute(doc: { status?: string }): boolean {
-  return doc.status === "published";
+export function payloadRouteToRouteDocument(input: object): RouteDoc {
+  const raw = toUnknownRecord(input);
+  const stringValue = (value: unknown): string | undefined =>
+    typeof value === "string" ? value : undefined;
+  const numberValue = (value: unknown): number | undefined =>
+    typeof value === "number" && Number.isFinite(value) ? value : undefined;
+  const booleanValue = (value: unknown): boolean | undefined =>
+    typeof value === "boolean" ? value : undefined;
+  const categories: readonly RouteCategory[] = [
+    "architecture", "gastronomy", "history", "decembrists", "wooden", "hidden", "soviet", "night",
+  ];
+  const formats: readonly RouteFormat[] = ["walking", "gastro", "author", "baikal"];
+  const difficulties: readonly RouteDifficulty[] = ["easy", "medium", "hard"];
+  const routeTypes = ["free", "paid"] as const;
+  const parseMedia = (value: unknown): MediaRef => {
+    if (typeof value === "string") return value;
+    if (!value || typeof value !== "object") return undefined;
+    const media = toUnknownRecord(value);
+    return {
+      url: stringValue(media.url),
+      alt: stringValue(media.alt),
+    };
+  };
+  const geometryValue = raw.routeGeometry;
+  let routeGeometry: RouteGeometryFields | null | undefined;
+  if (geometryValue && typeof geometryValue === "object") {
+    const geometry = toUnknownRecord(geometryValue);
+    const sources: readonly RouteGeometryFields["activeSource"][] = [
+      "manual", "yandex_api", "fallback", "none", null,
+    ];
+    const statuses: readonly RouteGeometryFields["status"][] = [
+      "draft", "active", "needs_review", "error", "archived", null,
+    ];
+    const activeSource = stringValue(geometry.activeSource);
+    const status = stringValue(geometry.status);
+    routeGeometry = {
+      activeSource: sources.find((value) => value === activeSource) ?? null,
+      status: statuses.find((value) => value === status) ?? null,
+      showRouteLine: booleanValue(geometry.showRouteLine),
+      routeLineColor: stringValue(geometry.routeLineColor),
+      manualGeometry: normalizeLineString(geometry.manualGeometry),
+      apiGeometry: normalizeLineString(geometry.apiGeometry),
+      fallbackGeometry: normalizeLineString(geometry.fallbackGeometry),
+      distanceMeters: numberValue(geometry.distanceMeters),
+      durationMinutesMin: numberValue(geometry.durationMinutesMin),
+      durationMinutesMax: numberValue(geometry.durationMinutesMax),
+      provider: stringValue(geometry.provider),
+      providerRequestHash: stringValue(geometry.providerRequestHash),
+      providerRawResponse: geometry.providerRawResponse,
+      pointsFingerprint: stringValue(geometry.pointsFingerprint),
+      geometryUpdatedAt: stringValue(geometry.geometryUpdatedAt),
+      geometryReviewedAt: stringValue(geometry.geometryReviewedAt),
+      lastError: stringValue(geometry.lastError),
+    };
+  }
+  const rawPoints = Array.isArray(raw.routePoints) ? raw.routePoints : [];
+  const routePoints: RoutePointDoc[] = rawPoints.flatMap((value) => {
+    if (!value || typeof value !== "object") return [];
+    const point = toUnknownRecord(value);
+    const lat = numberValue(point.lat);
+    const lng = numberValue(point.lng);
+    if (lat === undefined || lng === undefined) return [];
+    return [{
+      id: stringValue(point.id),
+      title: stringValue(point.title),
+      lat,
+      lng,
+      description: stringValue(point.description),
+      whatToNotice: stringValue(point.whatToNotice),
+      timeOnSite: stringValue(point.timeOnSite),
+      image: parseMedia(point.image),
+      order: numberValue(point.order),
+      published: booleanValue(point.published),
+    }];
+  });
+  const rawSeo = raw.seo && typeof raw.seo === "object" ? toUnknownRecord(raw.seo) : {};
+  const category = categories.find((value) => value === raw.category);
+  const format = formats.find((value) => value === raw.format);
+  const difficulty = difficulties.find((value) => value === raw.difficulty);
+  const routeType = routeTypes.find((value) => value === raw.type);
+  const tags: NonNullable<RouteDoc["tags"]> = [];
+  if (Array.isArray(raw.tags)) {
+    for (const value of raw.tags as unknown[]) {
+      if (typeof value === "string") tags.push(value);
+      else if (value && typeof value === "object") {
+        const tag = stringValue(toUnknownRecord(value).tag);
+        if (tag) tags.push({ tag });
+      }
+    }
+  }
+  return {
+    id: String(raw.id ?? ""),
+    slug: stringValue(raw.slug) ?? "",
+    title: stringValue(raw.title) ?? "",
+    description: stringValue(raw.description),
+    fullDescription: stringValue(raw.fullDescription),
+    category,
+    type: routeType,
+    format,
+    price: numberValue(raw.price),
+    duration: numberValue(raw.duration),
+    distance: numberValue(raw.distance),
+    difficulty,
+    tags: tags.length ? tags : undefined,
+    cover: parseMedia(raw.cover),
+    coverUrl: stringValue(raw.coverUrl),
+    pointsCount: numberValue(raw.pointsCount),
+    routePoints,
+    geoLine: (() => {
+      const line = normalizeLineString(raw.geoLine);
+      if (!line) return undefined;
+      const coordinates: [number, number][] = line.coordinates.flatMap((point) =>
+        point.length >= 2 ? [[point[0], point[1]]] : []
+      );
+      return { type: "LineString", coordinates };
+    })(),
+    routeGeometry,
+    seo: {
+      title: stringValue(rawSeo.title),
+      description: stringValue(rawSeo.description),
+    },
+    status: stringValue(raw.status),
+    isSelfGuided: booleanValue(raw.isSelfGuided),
+    isGuidedAvailable: booleanValue(raw.isGuidedAvailable),
+    isCorporateAvailable: booleanValue(raw.isCorporateAvailable),
+    priceLabel: stringValue(raw.priceLabel),
+    bookingCta: stringValue(raw.bookingCta),
+    bookingDescription: stringValue(raw.bookingDescription),
+    experienceType: stringValue(raw.experienceType),
+  };
+}
+
+export function isPublishedRoute(doc: object): boolean {
+  return toUnknownRecord(doc).status === "published";
 }

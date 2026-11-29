@@ -3,6 +3,7 @@ import {
   commercialInputFromDoc,
   isPublicPublishedReady,
 } from "@/lib/content-readiness";
+import { toUnknownRecord } from "@/lib/unknown-record";
 
 export const EXCURSION_FORMAT_LABELS: Record<string, string> = {
   walking: "Пешая",
@@ -60,7 +61,7 @@ export async function getPublishedExcursions(options: { draft?: boolean } = {}):
       depth: 2,
     });
     return result.docs
-      .map((doc) => mapExcursionDoc(doc as Record<string, unknown>))
+      .map((doc) => mapExcursionDoc(doc))
       .filter((e) => options.draft || isPublicPublishedReady({
           kind: "excursion",
           status: "published",
@@ -94,7 +95,7 @@ export async function getExcursionBySlug(
     });
     const doc = result.docs[0];
     if (!doc) return null;
-    const mapped = mapExcursionDoc(doc as Record<string, unknown>);
+    const mapped = mapExcursionDoc(doc);
     if (options.draft) return mapped;
     if (
       !isPublicPublishedReady({
@@ -121,7 +122,8 @@ export async function getPublishedExcursionSlugs(): Promise<string[]> {
   return list.map((e) => e.slug);
 }
 
-function mapExcursionDoc(doc: Record<string, unknown>): ExcursionDoc {
+function mapExcursionDoc(input: object): ExcursionDoc {
+  const doc = toUnknownRecord(input);
   const relatedRoutes = Array.isArray(doc.relatedRoutes)
     ? doc.relatedRoutes
         .filter((r) => r && typeof r === "object" && "slug" in r)
@@ -191,7 +193,7 @@ export async function getExcursionForRoute(
     });
     const doc = result.docs[0];
     if (!doc) return null;
-    if (!isPublicPublishedReady(commercialInputFromDoc("excursion", doc as Record<string, unknown>))) {
+    if (!isPublicPublishedReady(commercialInputFromDoc("excursion", doc))) {
       return null;
     }
     return {

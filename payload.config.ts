@@ -120,5 +120,15 @@ export default buildConfig({
   i18n: {
     fallbackLanguage: "ru",
     supportedLanguages: { en, ru },
+    translations: {
+      ru: {
+        ...ru.translations,
+        general: {
+          ...ru.translations.general,
+          email: "Электронная почта",
+          emailAddress: "Электронная почта",
+        },
+      },
+    },
   },
 });

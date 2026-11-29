@@ -43,7 +43,7 @@ export async function getPublishedArPostcards(
     });
 
     return result.docs
-      .map((doc) => mapArPostcardDoc(doc as Record<string, unknown>))
+      .map((doc) => mapArPostcardDoc(doc))
       .filter(isReadyAr);
   } catch {
     return [];
@@ -71,7 +71,7 @@ export async function getFeaturedArPostcards(
     });
 
     const docs = result.docs
-      .map((doc) => mapArPostcardDoc(doc as Record<string, unknown>))
+      .map((doc) => mapArPostcardDoc(doc))
       .filter(isReadyAr);
     if (docs.length >= 2) return docs;
     const all = await getPublishedArPostcards(limit);
@@ -99,7 +99,7 @@ export async function getArPostcardBySlug(
 
     const doc = result.docs[0];
     if (!doc) return null;
-    const mapped = mapArPostcardDoc(doc as Record<string, unknown>);
+    const mapped = mapArPostcardDoc(doc);
     return isReadyAr(mapped) ? mapped : null;
   } catch {
     return null;
@@ -132,7 +132,7 @@ export async function getArPostcardForProduct(
 
     const doc = result.docs[0];
     if (!doc) return null;
-    const mapped = mapArPostcardDoc(doc as Record<string, unknown>);
+    const mapped = mapArPostcardDoc(doc);
     return isReadyAr(mapped) ? mapped : null;
   } catch {
     return null;
@@ -160,7 +160,7 @@ export async function getArPostcardForPhoto(
 
     const doc = result.docs[0];
     if (!doc) return null;
-    const mapped = mapArPostcardDoc(doc as Record<string, unknown>);
+    const mapped = mapArPostcardDoc(doc);
     return isReadyAr(mapped) ? mapped : null;
   } catch {
     return null;
@@ -197,9 +197,9 @@ export async function getArPostcardByProductRelation(
         });
         if (
           doc &&
-          isCmsDocPublicReady("ar_postcard", doc as Record<string, unknown>)
+          isCmsDocPublicReady("ar_postcard", doc)
         ) {
-          const mapped = mapArPostcardDoc(doc as Record<string, unknown>);
+          const mapped = mapArPostcardDoc(doc);
           return isReadyAr(mapped) ? mapped : null;
         }
       } catch {

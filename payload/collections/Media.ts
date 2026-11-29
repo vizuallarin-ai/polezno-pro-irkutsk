@@ -17,7 +17,7 @@ export const Media: CollectionConfig = {
   slug: "media",
   labels: {
     singular: "Файл",
-    plural: "Медиа",
+    plural: "Медиатека",
   },
   upload: {
     staticDir: path.resolve(dirname, "../../public/media"),
@@ -40,10 +40,10 @@ export const Media: CollectionConfig = {
     ],
   },
   admin: {
-    group: ADMIN_GROUP.SYSTEM,
+    group: ADMIN_GROUP.CONTENT,
     useAsTitle: "filename",
     description:
-      "Файлы загрузок. Обычно добавляются через поля обложки. Жёсткое удаление файлов — только разработчик (чтобы не сломать ссылки).",
+      "Общие файлы сайта: обложки, фотографии и документы. Здесь выбирают и загружают изображения для материалов; удаление используемого файла защищено от случайного разрыва ссылок.",
   },
   access: {
     admin: adminPanelAccess,

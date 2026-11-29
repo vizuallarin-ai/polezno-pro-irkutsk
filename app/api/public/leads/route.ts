@@ -8,7 +8,10 @@ import {
 } from "@/lib/souvenir-constants";
 import { arPostcardPreorderLeadSchema } from "@/lib/ar-postcard-constants";
 import { LEAD_SOURCE_OPTIONS } from "@/payload/constants";
-import { compactLeadSchema } from "@/lib/leads-schema";
+import {
+  compactLeadSchema,
+  preferredContactMethodSchema,
+} from "@/lib/leads-schema";
 import {
   buildConsentFields,
   buildTrackingFields,
@@ -26,8 +29,35 @@ import {
 } from "@/lib/lead-spam";
 import { resolveLeadPriority } from "@/lib/leads-constants";
 import { getSiteSettings } from "@/lib/site-settings";
+import type { Lead } from "@/payload-types";
 
-const SOURCE_VALUES = new Set(LEAD_SOURCE_OPTIONS.map((o) => o.value));
+type LeadSource = NonNullable<Lead["source"]>;
+type LeadBudget = NonNullable<Lead["budget"]>;
+type LeadServiceType = NonNullable<Lead["serviceType"]>;
+type LeadTaskType = NonNullable<Lead["taskType"]>;
+type LeadBusinessFormat = NonNullable<Lead["businessFormat"]>;
+
+const leadBudgets = [
+  "budget_10k", "budget_30k", "budget_100k", "budget_100k_plus",
+  "budget_50k", "budget_150k", "budget_500k", "budget_500k_plus",
+  "budget_undecided",
+] as const satisfies readonly LeadBudget[];
+const leadServiceTypes = [
+  "individual_tour", "corporate", "excursion", "consulting", "general",
+] as const satisfies readonly LeadServiceType[];
+const leadTaskTypes = [
+  "city_program", "tour_support", "staff_training", "delegation",
+  "corporate_event", "route_program", "partner_program", "consulting", "other",
+] as const satisfies readonly LeadTaskType[];
+const leadBusinessFormats = [
+  "full_service", "guided_program", "audit_brief", "training", "online", "undecided",
+] as const satisfies readonly LeadBusinessFormat[];
+
+function enumValue<T extends string>(values: readonly T[], value: unknown): T | undefined {
+  return typeof value === "string" && values.some((candidate) => candidate === value)
+    ? (value as T)
+    : undefined;
+}
 
 const generalLeadSchema = z.object({
   name: z.string().min(2),
@@ -54,9 +84,10 @@ const generalLeadSchema = z.object({
   consentVersion: z.string().optional(),
 });
 
-function normalizeSource(referer: string | null, bodySource?: unknown): string {
-  if (typeof bodySource === "string" && SOURCE_VALUES.has(bodySource as never)) {
-    return bodySource;
+function normalizeSource(referer: string | null, bodySource?: unknown): LeadSource {
+  if (typeof bodySource === "string") {
+    const knownSource = LEAD_SOURCE_OPTIONS.find((option) => option.value === bodySource);
+    if (knownSource) return knownSource.value;
   }
   if (!referer) return "direct";
   if (referer.includes("/business")) return "business";
@@ -126,11 +157,21 @@ async function notifyLead(lead: { id: unknown; createdAt?: unknown }, sourceType
   }
 }
 
-function withTracking(
-  data: Record<string, unknown>,
+function withTracking<T extends Record<string, unknown>>(
+  data: T,
   body: Record<string, unknown>,
   referer: string | null
-) {
+): Omit<T, "source" | "serviceType" | "budget" | "preferredContactMethod" | "status" | "taskType" | "businessFormat"> & {
+  source: LeadSource;
+  serviceType: LeadServiceType;
+  budget: LeadBudget | undefined;
+  preferredContactMethod: NonNullable<Lead["preferredContactMethod"]> | undefined;
+  status: "new";
+  taskType: LeadTaskType | undefined;
+  businessFormat: LeadBusinessFormat | undefined;
+  sourceType?: string;
+  [key: string]: unknown;
+} {
   const tracking = buildTrackingFields(body, referer);
   const consent = buildConsentFields(body);
   const requestType = resolveRequestType(body);
@@ -140,7 +181,22 @@ function withTracking(
     quantity: body.quantity as number | undefined,
     message: sanitizeLeadText(body.message, 5000),
   });
-  return { ...data, ...tracking, ...consent, requestType, priority };
+  return {
+    ...data,
+    ...tracking,
+    ...consent,
+    source: normalizeSource(referer, data.source),
+    serviceType: enumValue(leadServiceTypes, data.serviceType) ?? "general",
+    budget: enumValue(leadBudgets, data.budget),
+    preferredContactMethod: preferredContactMethodSchema.safeParse(
+      data.preferredContactMethod ?? body.preferredContactMethod
+    ).data,
+    status: "new",
+    taskType: enumValue(leadTaskTypes, data.taskType),
+    businessFormat: enumValue(leadBusinessFormats, data.businessFormat),
+    requestType,
+    priority,
+  };
 }
 
 export async function POST(request: NextRequest) {
@@ -382,7 +438,10 @@ export async function POST(request: NextRequest) {
         data: leadData,
       });
 
-      await notifyLead(lead, leadData.sourceType || leadData.requestType || source);
+      await notifyLead(
+        lead,
+        leadData.sourceType || leadData.requestType || source || undefined
+      );
 
       return NextResponse.json({ ok: true, id: lead.id });
     }

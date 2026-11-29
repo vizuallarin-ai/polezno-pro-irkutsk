@@ -5,6 +5,7 @@
  */
 
 import { DEMO_SITEMAP_MARKERS } from "@/lib/sitemap-contract";
+import { toUnknownRecord } from "@/lib/unknown-record";
 
 export type ContentReadiness =
   | "published-ready"
@@ -330,9 +331,10 @@ function asOptionalString(value: unknown): string | null {
 /** Build the canonical readiness input from a CMS document (own media only). */
 export function commercialInputFromDoc(
   kind: CommercialKind,
-  doc: Record<string, unknown>,
+  input: object,
   extras: Partial<CommercialRecordInput> = {}
 ): CommercialRecordInput {
+  const doc = toUnknownRecord(input);
   const media = extractOwnMediaSignals(doc);
   return {
     kind,
@@ -359,7 +361,7 @@ export function commercialInputFromDoc(
 
 export function isCmsDocPublicReady(
   kind: CommercialKind,
-  doc: Record<string, unknown>
+  doc: object
 ): boolean {
   return isPublicPublishedReady(commercialInputFromDoc(kind, doc));
 }

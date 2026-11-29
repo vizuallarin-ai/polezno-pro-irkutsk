@@ -54,7 +54,7 @@ export function createContentDeleteGuard(opts?: {
     });
 
     if (mode === "guide") {
-      if (doc?.isActive === true) {
+      if (doc && "isActive" in doc && doc.isActive === true) {
         throw new Error(
           "Сначала снимите «Активен» у профиля гида, затем удаляйте. Либо попросите разработчика."
         );
@@ -62,7 +62,9 @@ export function createContentDeleteGuard(opts?: {
       return;
     }
 
-    const status = String(doc?.[statusField] ?? "");
+    const status = doc
+      ? String(Object.fromEntries(Object.entries(doc))[statusField] ?? "")
+      : "";
     if (status === "published") {
       throw new Error(
         "Нельзя удалить опубликованный материал. Сначала переведите в «В архиве» или «Скрыт»."

@@ -238,7 +238,7 @@ export function buildOwnerLaunchReadiness(
       state: reviewsOk ? "ok" : "fail",
       detail: reviewsOk
         ? `Опубликовано: ${input.reviews.publishedReady}`
-        : "Нужен хотя бы один реальный отзыв (или осознанный отказ — CONTENT.1)",
+        : "Добавьте отзыв только с разрешения автора; если отзывов пока нет, этот блок можно оставить пустым",
       href: reviewsOk
         ? adminCollectionPath("reviews")
         : adminCreatePath("reviews"),

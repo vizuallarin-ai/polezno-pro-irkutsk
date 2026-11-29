@@ -16,6 +16,7 @@ import {
 } from "@/lib/route-geometry/service";
 import { RouteGeometryError } from "@/lib/route-geometry/types";
 import type { RouteGeometryFields, RoutePointInput } from "@/lib/route-geometry/types";
+import type { Route as PayloadRoute } from "@/payload-types";
 
 const actionSchema = z.object({
   action: z.enum([
@@ -31,28 +32,108 @@ const actionSchema = z.object({
 });
 
 type RouteDocShape = {
-  id: string | number;
+  id: number;
   slug?: string;
   distance?: number;
   duration?: number;
   routePoints?: RoutePointInput[];
-  routeGeometry?: RouteGeometryFields | null;
+  routeGeometry?: RouteGeometryFields;
   geoLine?: LineString;
 };
+
+type JsonLineString = {
+  [key: string]: unknown;
+  type: "LineString";
+  coordinates: [number, number][];
+};
+type PayloadJson = null | boolean | number | string | PayloadJson[] | { [key: string]: PayloadJson };
+
+function toPayloadJson(value: unknown): PayloadJson | undefined {
+  if (value === null || typeof value === "string" || typeof value === "boolean" || typeof value === "number") return value;
+  if (Array.isArray(value)) return value.flatMap((item) => {
+    const normalized = toPayloadJson(item);
+    return normalized === undefined ? [] : [normalized];
+  });
+  if (typeof value === "object") {
+    const normalized: Record<string, PayloadJson> = {};
+    for (const [key, item] of Object.entries(value)) {
+      const child = toPayloadJson(item);
+      if (child !== undefined) normalized[key] = child;
+    }
+    return normalized;
+  }
+  return undefined;
+}
+
+function toJsonLineString(line: LineString | null | undefined): JsonLineString | null | undefined {
+  if (!line) return line;
+  return {
+    type: "LineString",
+    coordinates: line.coordinates.map(([lng, lat]) => [lng, lat]),
+  };
+}
+
+function toPayloadGeometry(geometry: RouteGeometryFields) {
+  return {
+    ...geometry,
+    manualGeometry: toJsonLineString(geometry.manualGeometry),
+    apiGeometry: toJsonLineString(geometry.apiGeometry),
+    fallbackGeometry: toJsonLineString(geometry.fallbackGeometry),
+    providerRawResponse: toPayloadJson(geometry.providerRawResponse) ?? null,
+  };
+}
+
+function fromPayloadRoute(route: PayloadRoute): RouteDocShape {
+  const geometry = route.routeGeometry;
+  const routePoints = (route.routePoints ?? []).map((point) => ({
+    lat: point.lat,
+    lng: point.lng,
+    title: point.title,
+    description: point.description ?? undefined,
+    whatToNotice: point.whatToNotice ?? undefined,
+    timeOnSite: point.timeOnSite ?? undefined,
+    order: point.order ?? undefined,
+    published: point.published ?? undefined,
+  }));
+  return {
+    id: route.id,
+    slug: route.slug ?? undefined,
+    distance: route.distance ?? undefined,
+    duration: route.duration ?? undefined,
+    routePoints,
+    routeGeometry: geometry
+      ? {
+          ...geometry,
+          manualGeometry: normalizeLineString(geometry.manualGeometry),
+          apiGeometry: normalizeLineString(geometry.apiGeometry),
+          fallbackGeometry: normalizeLineString(geometry.fallbackGeometry),
+        }
+      : undefined,
+    geoLine: normalizeLineString(route.geoLine) ?? undefined,
+  };
+}
 
 function toRoutePoints(doc: RouteDocShape): RoutePointInput[] {
   return getOrderedRoutePoints(doc.routePoints);
 }
 
 async function saveRouteGeometry(
-  routeId: string,
+  routeId: number,
   patch: Partial<RouteDocShape>
 ) {
   const payload = await getPayloadClient();
+  const { routeGeometry, geoLine, ...otherPatch } = patch;
+  const data = {
+    ...otherPatch,
+    ...(geoLine ? { geoLine: toJsonLineString(geoLine) } : {}),
+    ...(routeGeometry
+      ? { routeGeometry: toPayloadGeometry(routeGeometry) }
+      : {}),
+  };
   const updated = await payload.update({
     collection: "routes",
     id: routeId,
-    data: patch,
+    data,
     depth: 0,
   });
 
@@ -88,6 +169,10 @@ export async function POST(
   if (!auth.user) return auth.unauthorizedResponse;
 
   const { routeId } = await context.params;
+  const numericRouteId = Number(routeId);
+  if (!Number.isSafeInteger(numericRouteId) || numericRouteId <= 0) {
+    return Response.json({ ok: false, error: "Маршрут не найден." }, { status: 404 });
+  }
 
   let body: z.infer<typeof actionSchema>;
   try {
@@ -102,11 +187,11 @@ export async function POST(
   const payload = await getPayloadClient();
   let doc: RouteDocShape;
   try {
-    doc = (await payload.findByID({
+    doc = fromPayloadRoute(await payload.findByID({
       collection: "routes",
-      id: routeId,
+      id: numericRouteId,
       depth: 0,
-    })) as RouteDocShape;
+    }));
   } catch {
     return Response.json(
       { ok: false, error: "Маршрут не найден." },
@@ -151,7 +236,7 @@ export async function POST(
         routePoints: points,
       });
 
-      const saved = await saveRouteGeometry(routeId, {
+      const saved = await saveRouteGeometry(numericRouteId, {
         routeGeometry: rg,
         geoLine:
           publicGeo.geometry ?? buildFallbackGeometry(points) ?? undefined,
@@ -165,7 +250,7 @@ export async function POST(
         ok: true,
         message: "Маршрут построен через API и сохранён. Проверьте линию и активируйте.",
         cached: false,
-        ...publicPayload(saved as RouteDocShape),
+        ...publicPayload(fromPayloadRoute(saved)),
       });
     }
 
@@ -184,7 +269,7 @@ export async function POST(
         routePoints: points,
       });
 
-      const saved = await saveRouteGeometry(routeId, {
+      const saved = await saveRouteGeometry(numericRouteId, {
         routeGeometry: rg,
         geoLine: publicGeo.geometry ?? geometry,
       });
@@ -192,7 +277,7 @@ export async function POST(
       return Response.json({
         ok: true,
         message: "Ручная линия сохранена.",
-        ...publicPayload(saved as RouteDocShape),
+        ...publicPayload(fromPayloadRoute(saved)),
       });
     }
 
@@ -227,7 +312,7 @@ export async function POST(
       routePoints: points,
     });
 
-    const saved = await saveRouteGeometry(routeId, {
+    const saved = await saveRouteGeometry(numericRouteId, {
       routeGeometry: rg,
       geoLine:
         publicGeo.geometry ?? buildFallbackGeometry(points) ?? undefined,
@@ -240,12 +325,12 @@ export async function POST(
     return Response.json({
       ok: true,
       message: "Геометрия маршрута обновлена.",
-      ...publicPayload(saved as RouteDocShape),
+      ...publicPayload(fromPayloadRoute(saved)),
     });
   } catch (error) {
     if (error instanceof RouteGeometryError) {
       rg = { ...rg, status: "error", lastError: error.message };
-      await saveRouteGeometry(routeId, { routeGeometry: rg }).catch(() => undefined);
+      await saveRouteGeometry(numericRouteId, { routeGeometry: rg }).catch(() => undefined);
       return Response.json({ ok: false, error: error.message, code: error.code }, {
         status: 400,
       });
@@ -266,14 +351,18 @@ export async function GET(
   if (!auth.user) return auth.unauthorizedResponse;
 
   const { routeId } = await context.params;
+  const numericRouteId = Number(routeId);
+  if (!Number.isSafeInteger(numericRouteId) || numericRouteId <= 0) {
+    return Response.json({ ok: false, error: "Маршрут не найден." }, { status: 404 });
+  }
   const payload = await getPayloadClient();
 
   try {
-    const doc = (await payload.findByID({
+    const doc = fromPayloadRoute(await payload.findByID({
       collection: "routes",
-      id: routeId,
+      id: numericRouteId,
       depth: 0,
-    })) as RouteDocShape;
+    }));
 
     const points = toRoutePoints(doc);
     const rg = syncRouteGeometryFields({

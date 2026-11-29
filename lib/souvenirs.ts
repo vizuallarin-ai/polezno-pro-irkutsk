@@ -53,7 +53,7 @@ export async function getPublishedProducts(limit = 100): Promise<SouvenirProduct
       depth: 2,
     });
     return result.docs
-      .map((doc) => mapProductDoc(doc as Record<string, unknown>))
+      .map((doc) => mapProductDoc(doc))
       .filter(isReadyProduct);
   } catch {
     return [];
@@ -74,7 +74,7 @@ export async function getFeaturedProducts(limit = 4): Promise<SouvenirProduct[]>
     depth: 1,
   });
   const docs = result.docs
-    .map((doc) => mapProductDoc(doc as Record<string, unknown>))
+    .map((doc) => mapProductDoc(doc))
     .filter(isReadyProduct);
   if (docs.length >= 2) return docs;
   const all = await getPublishedProducts(limit);
@@ -95,7 +95,7 @@ export async function getProductBySlug(slug: string): Promise<SouvenirProduct | 
   });
   const doc = result.docs[0];
   if (!doc) return null;
-  const mapped = mapProductDoc(doc as Record<string, unknown>);
+  const mapped = mapProductDoc(doc);
   return isReadyProduct(mapped) ? mapped : null;
 }
 
@@ -151,7 +151,7 @@ export async function getProductsByMaker(makerId: string): Promise<SouvenirProdu
     depth: 1,
   });
   return result.docs
-    .map((doc) => mapProductDoc(doc as Record<string, unknown>))
+    .map((doc) => mapProductDoc(doc))
     .filter(isReadyProduct);
 }
 
@@ -189,7 +189,7 @@ export async function getProductsForRoute(
     depth: 1,
   });
   return result.docs
-    .map((doc) => mapProductDoc(doc as Record<string, unknown>))
+    .map((doc) => mapProductDoc(doc))
     .filter(isReadyProduct);
 }
 
@@ -227,7 +227,7 @@ export async function getProductsForArticle(
     depth: 1,
   });
   return result.docs
-    .map((doc) => mapProductDoc(doc as Record<string, unknown>))
+    .map((doc) => mapProductDoc(doc))
     .filter(isReadyProduct);
 }
 
@@ -243,7 +243,7 @@ export async function getPublishedProductSlugs(): Promise<string[]> {
       depth: 1,
     });
     return result.docs
-      .filter((doc) => isCmsDocPublicReady("product", doc as Record<string, unknown>))
+      .filter((doc) => isCmsDocPublicReady("product", doc))
       .map((doc) => String(doc.slug));
   } catch {
     return [];
@@ -262,7 +262,7 @@ export async function getPublishedMakerSlugs(): Promise<string[]> {
       depth: 1,
     });
     return result.docs
-      .filter((doc) => isCmsDocPublicReady("maker", doc as Record<string, unknown>))
+      .filter((doc) => isCmsDocPublicReady("maker", doc))
       .map((doc) => String(doc.slug));
   } catch {
     return [];
