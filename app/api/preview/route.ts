@@ -9,18 +9,26 @@ const COLLECTIONS = {
   "business-services": { slug: "business-services", path: (slug: string) => `/business?previewService=${encodeURIComponent(slug)}` },
 } as const;
 
+const PRIVATE_NO_STORE = { "Cache-Control": "private, no-store, max-age=0" };
+
 export async function GET(request: NextRequest) {
   const collection = request.nextUrl.searchParams.get("collection");
   const slug = request.nextUrl.searchParams.get("slug")?.trim();
   if (!collection || !(collection in COLLECTIONS) || !slug || slug.length > 160) {
-    return NextResponse.json({ error: "Некорректный адрес предпросмотра." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Некорректный адрес предпросмотра." },
+      { status: 400, headers: PRIVATE_NO_STORE },
+    );
   }
 
   const payload = await getPayloadClient();
   const auth = await payload.auth({ headers: request.headers });
   const user = auth.user as UserWithRole | null;
   if (!user || !roleOf(user)) {
-    return NextResponse.json({ error: "Войдите в Payload Admin для предпросмотра." }, { status: 401 });
+    return NextResponse.json(
+      { error: "Войдите в Payload Admin для предпросмотра." },
+      { status: 401, headers: PRIVATE_NO_STORE },
+    );
   }
 
   const target = COLLECTIONS[collection as keyof typeof COLLECTIONS];
@@ -32,7 +40,12 @@ export async function GET(request: NextRequest) {
     overrideAccess: false,
     user,
   });
-  if (!result.docs[0]) return NextResponse.json({ error: "Материал не найден или недоступен." }, { status: 404 });
+  if (!result.docs[0]) {
+    return NextResponse.json(
+      { error: "Материал не найден или недоступен." },
+      { status: 404, headers: PRIVATE_NO_STORE },
+    );
+  }
 
   const preview = await draftMode();
   preview.enable();
@@ -40,5 +53,7 @@ export async function GET(request: NextRequest) {
   const destination = collection === "excursions" && view === "catalog"
     ? "/map?previewCatalog=excursions"
     : target.path(slug);
-  return NextResponse.redirect(new URL(destination, request.url));
+  const response = NextResponse.redirect(new URL(destination, request.url));
+  response.headers.set("Cache-Control", PRIVATE_NO_STORE["Cache-Control"]);
+  return response;
 }

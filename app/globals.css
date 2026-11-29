@@ -461,6 +461,38 @@ body {
   margin-top: 1.2em;
 }
 
+.lexical-content .editorial-inline-photo {
+  max-width: 100%;
+  margin-block: clamp(1.75rem, 4vw, 3rem);
+}
+
+.lexical-content .editorial-inline-photo picture,
+.lexical-content .editorial-inline-photo img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+}
+
+.lexical-content .editorial-inline-photo img {
+  height: auto;
+  object-fit: contain;
+}
+
+.lexical-content .editorial-inline-photo figcaption {
+  display: grid;
+  gap: 0.3rem;
+  margin-top: 0.65rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.lexical-content .editorial-inline-photo__source {
+  width: fit-content;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 .prose-editorial a {
   color: var(--baikal);
   text-underline-offset: 0.18em;

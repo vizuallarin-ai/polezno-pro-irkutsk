@@ -1,5 +1,5 @@
 import type { CollectionConfig } from "payload";
-import { lexicalEditor } from "@payloadcms/richtext-lexical";
+import { lexicalEditor, UploadFeature } from "@payloadcms/richtext-lexical";
 import {
   adminPanelAccess,
   contentCrud,
@@ -38,7 +38,7 @@ export const Articles: CollectionConfig = {
       "Статьи раздела /explore. Канонический контроль — «Статус публикации». На сайте видны только со статусом «Опубликован» (Payload _status синхронизируется автоматически).",
     preview: (doc) => {
       if (doc?.slug) {
-        return `${process.env.NEXT_PUBLIC_SERVER_URL}/api/preview?collection=articles&slug=${encodeURIComponent(String(doc.slug))}`;
+        return `/api/preview?collection=articles&slug=${encodeURIComponent(String(doc.slug))}`;
       }
       return null;
     },
@@ -230,7 +230,35 @@ export const Articles: CollectionConfig = {
       type: "richText",
       label: "Содержание",
       editor: lexicalEditor({
-        features: ({ defaultFeatures }) => [...defaultFeatures],
+        features: ({ defaultFeatures }) => [
+          ...defaultFeatures.filter((feature) => feature.key !== "upload"),
+          UploadFeature({
+            collections: {
+              media: {
+                fields: [
+                  {
+                    name: "caption",
+                    type: "text",
+                    label: "Подпись к фотографии",
+                    admin: {
+                      description:
+                        "Если оставить пустым, будет использована подпись из медиатеки.",
+                    },
+                  },
+                  {
+                    name: "credit",
+                    type: "textarea",
+                    label: "Авторство и лицензия",
+                    admin: {
+                      description:
+                        "Укажите автора и лицензию, если они нужны для этого изображения.",
+                    },
+                  },
+                ],
+              },
+            },
+          }),
+        ],
       }),
     },
     {

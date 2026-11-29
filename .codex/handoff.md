@@ -61,3 +61,13 @@
 - City media captions no longer include processing notes. The importer and local CAS patch recognize only known generated caption patterns; a dry-run against `polezno_editor_phase_b1_browser` returned zero conflicts after cleanup.
 - Local production-mode preview: `http://localhost:3337`. Screenshots/contact sheet: `D:\AI_WORKSPACE\Projects\PoleznoProIrkutsk-final-closeout-evidence\photo-art-direction-after`. Adult/child passport preview screenshots were captured with a temporary disposable staff account, then the temporary accounts were deleted.
 - `npm run build`, `npm run typecheck`, `npm run lint` (0 errors; existing warnings), responsive Playwright checks, and the targeted city-media metadata test passed. Public `/passport` remains a placeholder; private preview still requires login. No push, merge, or deployment was performed; owner visual approval is pending.
+
+## Редакционная система статей (2026-11-29)
+
+- В коллекции `Articles` включена штатная загрузка и выбор `Media` внутри Lexical через `UploadFeature`; подпись и авторство относятся к конкретному изображению. Публичный рендер выводит подпись, авторство и безопасную ссылку на источник, скрытые медиа не отображает.
+- Исправлен дефект PostgreSQL: enum статусов версии статьи не содержал `hidden` и `archived`. Добавлена аддитивная forward-only миграция `20261129_150000_article_version_status_enum`; значения проверены и повторное применение SQL прошло без изменений.
+- В disposable DB через CMS проверен сценарий статьи: создание, загрузка и выбор изображения, подпись/авторство, заголовок, цитата, публикация, редактирование, снятие с публикации, revalidation без пересборки и удаление временной статьи. Временные пользователь и медиа удалены; три редакционных материала остались черновиками.
+- Предпросмотр проверяет Payload-сессию и роль на каждом запросе. Все ответы `/api/preview` имеют `private, no-store`; анонимный запрос вернул `401`. Страница Explore отдельно проверяет авторизацию при включённом draft mode.
+- Локальная среда восстановлена для базы `polezno_editor_phase_b1_browser` на `http://localhost:3336`. Первопричины: отсутствующая роль PostgreSQL из локальной конфигурации, устаревший порт revalidation и блокировка dev HMR для cross-origin `127.0.0.1`. Секрет revalidation в Git не сохранять.
+- Typecheck, targeted ESLint, `test:revalidate` (1/1) и production build (73 страницы) прошли. Главная просмотрена; скриншот вне репозитория: `C:\Users\vizua\AppData\Local\Temp\irkportal-editorial-home.png`.
+- Дополнительный одноразовый browser E2E для защищённых скриншотов черновиков был отклонён средой исполнения; не обходить отказ. Скриншоты UI-редактора и авторизованного preview трёх материалов не подтверждены. Production не изменён, реальные статьи не опубликованы.
