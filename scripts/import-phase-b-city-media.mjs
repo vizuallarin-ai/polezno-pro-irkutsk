@@ -81,7 +81,7 @@ try {
   }
 
   for (const photo of manifest.photos) {
-    const media = mediaByOwnerId.get(photo.id);
+    const media = await findUnique("media", { ownerMediaId: { equals: photo.id } }, `media ownerMediaId ${photo.id}`);
     if (!media || conflicts.some((entry) => entry.startsWith(`${photo.id}:`))) continue;
     const licenseText = photo.licenseText || manifest.license;
     const existing = await findUnique("photos", { slug: { equals: photo.id } }, `photo slug ${photo.id}`);
