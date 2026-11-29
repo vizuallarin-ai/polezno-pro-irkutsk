@@ -1,0 +1,90 @@
+import { getPayloadClient } from "@/lib/payload";
+import type { PassportData } from "@/components/passport/passport-experience";
+
+type Row = Record<string, unknown>;
+const rows = (value: unknown): Row[] => Array.isArray(value) ? value.filter((item): item is Row => Boolean(item) && typeof item === "object") : [];
+const text = (value: unknown): string => typeof value === "string" ? value : "";
+const object = (value: unknown): Row | null => value && typeof value === "object" ? value as Row : null;
+const id = (value: unknown): string => {
+  const row = object(value);
+  return String(row?.id ?? value ?? "");
+};
+const publicMedia = (value: unknown): Row | null => {
+  const media = object(value);
+  return media?.visibility === "public" && text(media.url) ? media : null;
+};
+const mediaUrl = (value: unknown): string => text(publicMedia(value)?.url);
+const imageAlt = (media: Row | null, fallback: string): string => text(media?.alt) || fallback;
+
+/** Public server-side selection. The caller never exposes unpublished or private related records. */
+export async function getPublishedPassportData(): Promise<PassportData | null> {
+  const payload = await getPayloadClient();
+  const [pagesResult, partnersResult, categoriesResult, heroResult] = await Promise.all([
+    payload.find({ collection: "passport-pages", where: { status: { equals: "published" } }, draft: false, depth: 3, limit: 10, overrideAccess: true }),
+    payload.find({ collection: "partners", where: { status: { equals: "published" } }, draft: false, depth: 2, limit: 100, overrideAccess: true }),
+    payload.find({ collection: "passport-categories", where: { status: { equals: "published" } }, draft: false, depth: 0, limit: 100, overrideAccess: true }),
+    payload.find({ collection: "photos", where: { and: [{ isHomeHero: { equals: true } }, { status: { equals: "published" } }, { permissionConfirmed: { equals: true } }, { moderationStatus: { equals: "approved" } }, { category: { not_equals: "people" } }] }, draft: false, depth: 2, limit: 1, overrideAccess: true }),
+  ]);
+  const pages = rows(pagesResult.docs).filter((page) => page.status === "published");
+  const project = pages.find((page) => page.key === "project");
+  const adult = pages.find((page) => page.key === "adult");
+  const child = pages.find((page) => page.key === "child");
+  if (!project || !adult || !child) return null;
+
+  const defaultPhoto = rows(heroResult.docs)[0] || null;
+  const defaultPhotoMedia = publicMedia(defaultPhoto?.image);
+  const projectHeroMedia = publicMedia(project.heroImage) || defaultPhotoMedia;
+  const captionParts = text(projectHeroMedia?.caption).split(" · ");
+
+  const toPage = (page: Row) => {
+    const heroMedia = publicMedia(page.heroImage);
+    const creditParts = text(heroMedia?.caption).split(" · ");
+    const routes = rows(page.routes).filter((route) => route.status === "published" && route._status === "published").map((route) => ({
+      title: text(route.title), slug: text(route.slug), description: text(route.description),
+      image: mediaUrl(route.cover) || mediaUrl(route.coverUrl), published: true,
+    }));
+    const places = rows(page.places).map((place) => {
+      const photo = rows(place.photos)[0];
+      const placeMedia = publicMedia(photo?.image);
+      return {
+        id: String(place.id), title: text(place.title), slug: text(place.slug), address: text(place.address),
+        image: mediaUrl(placeMedia), imageAlt: imageAlt(placeMedia, `Фотография: ${text(place.title)}`),
+      };
+    });
+    const articles = rows(page.articles).filter((article) => article.status === "published" && article._status === "published").map((article) => {
+      const cover = publicMedia(article.coverImage);
+      const relatedPlaces = rows(article.relatedPlaces).map((place) => String(place.id));
+      return {
+        id: String(article.id), title: text(article.title), slug: text(article.slug), excerpt: text(article.excerpt),
+        placeIds: relatedPlaces, image: mediaUrl(cover), imageAlt: imageAlt(cover, text(article.title)), published: true,
+      };
+    });
+    return {
+      title: text(page.title), summary: text(page.summary), description: text(page.description), rules: text(page.rules),
+      hero: mediaUrl(heroMedia), heroAlt: imageAlt(heroMedia, "Городская фотография Иркутска"),
+      heroAuthor: creditParts[1] || "", heroSourceUrl: text(heroMedia?.sourceReference), heroLicenseText: creditParts.slice(2).join(" · "),
+      purchaseText: text(page.purchaseText), purchaseUrl: text(page.purchaseUrl), routes, places, articles,
+    };
+  };
+
+  const categoryMap = new Map(rows(categoriesResult.docs).map((category) => [String(category.id), text(category.name)]));
+  const partners = rows(partnersResult.docs).filter((partner) => partner.status === "published").map((partner) => {
+    const category = object(partner.category);
+    const logo = publicMedia(partner.logo);
+    return {
+      id: String(partner.id), name: text(partner.name), status: "published",
+      categoryId: id(category || partner.category), categoryName: text(category?.name) || categoryMap.get(id(partner.category)) || "",
+      description: text(partner.description), address: text(partner.address), adult: partner.adult === true, child: partner.child === true,
+      stampConditions: text(partner.stampConditions), benefits: text(partner.benefits), benefitConditions: text(partner.benefitConditions),
+      url: text(partner.url), logo: mediaUrl(logo),
+    };
+  });
+
+  const hero = mediaUrl(projectHeroMedia);
+  return {
+    project: toPage(project), adult: toPage(adult), child: toPage(child),
+    hero, heroAlt: imageAlt(projectHeroMedia, "Городская фотография Иркутска"),
+    heroAuthor: captionParts[1] || "", heroSourceUrl: text(projectHeroMedia?.sourceReference), heroLicenseText: captionParts.slice(2).join(" · "),
+    partners, categories: rows(categoriesResult.docs).filter((category) => category.status === "published").map((category) => ({ id: String(category.id), name: text(category.name) })),
+  };
+}

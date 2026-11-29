@@ -36,7 +36,7 @@ export default async function PassportPreviewPage({ searchParams }: { searchPara
     const heroMedia = mediaRecord(doc.heroImage);
     const captionParts = text(heroMedia?.caption).split(" · ");
     return { title: text(doc.title), summary: text(doc.summary), description: text(doc.description), rules: text(doc.rules), hero: text(heroMedia?.url), heroAlt: text(heroMedia?.alt), heroAuthor: captionParts[1] || "", heroSourceUrl: text(heroMedia?.sourceReference), heroLicenseText: captionParts.slice(2).join(" · "), purchaseText: text(doc.purchaseText), purchaseUrl: text(doc.purchaseUrl),
-      routes: records(doc.routes).map((item) => ({ title: text(item.title), slug: text(item.slug), description: text(item.shortDescription), image: media(item.cover) || text(item.coverUrl), published: item.status === "published" })),
+      routes: records(doc.routes).map((item) => ({ title: text(item.title), slug: text(item.slug), description: text(item.description), image: media(item.cover) || text(item.coverUrl), published: item.status === "published" })),
       places: records(doc.places).map((item) => {
         const photo = records(item.photos)[0];
         const image = mediaRecord(photo?.image);

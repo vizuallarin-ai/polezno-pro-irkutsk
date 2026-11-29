@@ -33,6 +33,21 @@ export type CityHeroVisualProps = {
 };
 
 function renderTitle(title: string) {
+  if (title.trim().replace(/\s+/g, " ") === "Иркутск без штампов") {
+    return (
+      <>
+        <span className="block">
+          <Link
+            href={CITY_HISTORY_HREF}
+            className="underline-offset-4 hover:underline"
+          >
+            Иркутск
+          </Link>
+        </span>
+        <span className="block">без штампов</span>
+      </>
+    );
+  }
   if (!title.includes("Иркутск")) return title;
   const [before, ...rest] = title.split("Иркутск");
   const after = rest.join("Иркутск");
