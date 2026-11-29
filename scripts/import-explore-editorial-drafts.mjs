@@ -3,6 +3,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import nextEnv from "@next/env";
 import { getPayload } from "payload";
+import os from "node:os";
+import { assertProductionTarget } from "../lib/phase-a-production-safety.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 nextEnv.loadEnvConfig(root);
@@ -11,25 +13,52 @@ const { default: config } = await import("../payload.config.ts");
 const targetArg = process.argv.find((arg) => arg.startsWith("--target-db="));
 const requestedTarget = targetArg?.slice("--target-db=".length);
 const apply = process.argv.includes("--apply");
+const args = new Map();
+for (let index = 2; index < process.argv.length; index += 1) {
+  if (process.argv[index].startsWith("--")) args.set(process.argv[index], process.argv[index + 1] && !process.argv[index + 1].startsWith("--") ? process.argv[++index] : true);
+}
 const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl) throw new Error("DATABASE_URL is required.");
 
 const parsedDatabaseUrl = new URL(databaseUrl);
 const databaseName = decodeURIComponent(parsedDatabaseUrl.pathname.replace(/^\//, ""));
 const localHosts = new Set(["localhost", "127.0.0.1", "::1"]);
-if (!localHosts.has(parsedDatabaseUrl.hostname)) {
-  throw new Error("Refusing to connect: editorial draft import is local-only.");
-}
-if (!/^polezno_editor_[a-z0-9_]+$/i.test(databaseName)) {
-  throw new Error("Refusing to connect: database name must start with polezno_editor_.");
-}
 if (!requestedTarget || requestedTarget !== databaseName) {
-  throw new Error("Pass --target-db=<exact local disposable database name> to confirm target.");
+  throw new Error("Pass --target-db=<exact database name> to confirm target.");
+}
+const localTarget = localHosts.has(parsedDatabaseUrl.hostname) && /^polezno_editor_[a-z0-9_]+$/i.test(databaseName);
+const productionTarget = databaseName === "polezno_production" && args.has("--allow-production");
+if (productionTarget) {
+  assertProductionTarget({
+    root,
+    expectedDatabase: requestedTarget,
+    expectedHostname: args.get("--expected-hostname"),
+    expectedSha: args.get("--expected-sha"),
+    backupId: args.get("--backup-id"),
+    databaseName,
+  });
+  if (process.env.NODE_ENV !== "production" || os.hostname() !== "cv8301755.novalocal") {
+    throw new Error("Production release environment guard failed.");
+  }
+}
+if (!localTarget && !productionTarget) {
+  throw new Error("Refusing target: use a named local disposable database or all explicit production release guards.");
+}
+if (databaseName === "polezno_production" && !args.has("--allow-production")) {
+  throw new Error("Production target requires explicit --allow-production.");
 }
 const manifestPath = path.join(root, "docs/owner-content/explore-editorial-release-01/manifest.json");
 const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
 if (manifest.status !== "local_drafts_owner_review_required") {
   throw new Error("Editorial package status is not eligible for local draft import.");
+}
+const allowedSlugs = new Set([
+  "ulitsa-karla-marksa-istoriya",
+  "derevyannyi-irkutsk-nalichniki",
+  "mauritanskii-zamok-irkutsk-muzei",
+]);
+if (manifest.articles.length !== allowedSlugs.size || manifest.articles.some((article) => !allowedSlugs.has(article.slug))) {
+  throw new Error("Editorial package must contain exactly the three release-approved article slugs.");
 }
 
 function textNode(text) {
@@ -262,7 +291,7 @@ for (const article of manifest.articles) {
   if (apply && !passed) throw new Error(`Draft readback verification failed for ${article.slug}.`);
 }
 console.log(JSON.stringify({
-  mode: apply ? "apply-local-drafts" : "dry-run",
+  mode: `${apply ? "apply" : "dry-run"}-${productionTarget ? "production" : "local-drafts"}`,
   target: { host: parsedDatabaseUrl.hostname, database: databaseName },
   package: manifest.version,
   plans,

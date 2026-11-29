@@ -5,6 +5,7 @@ EXPECTED_HOSTNAME="${EXPECTED_HOSTNAME:-cv8301755.novalocal}"
 TARGET_RELEASE_SHA="${TARGET_RELEASE_SHA:?Set TARGET_RELEASE_SHA to the exact release SHA}"
 BACKUP_DIR="${BACKUP_DIR:-/var/backups/polezno}"
 MEDIA_DIR="${MEDIA_DIR:-/var/www/polezno-shared/media}"
+PRODUCTION_ENV_FILE="${PRODUCTION_ENV_FILE:-/var/www/polezno-shared/env/production.env}"
 
 if [[ "$(hostname)" != "$EXPECTED_HOSTNAME" ]]; then
   echo "ABORT: production host identity mismatch" >&2
@@ -15,6 +16,35 @@ if ! [[ "$TARGET_RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
   exit 1
 fi
 
+# Run as the deployment account without requiring sudo access to the postgres
+# OS user. Read the shared URL in-process; never print it or pass it in argv.
+if [[ -z "${DATABASE_URL:-}" ]]; then
+  if [[ ! -r "$PRODUCTION_ENV_FILE" ]]; then
+    echo "ABORT: shared production environment is unavailable for database backup" >&2
+    exit 1
+  fi
+  DATABASE_URL="$(PRODUCTION_ENV_FILE="$PRODUCTION_ENV_FILE" node -e '
+    const fs = require("node:fs");
+    const file = fs.readFileSync(process.env.PRODUCTION_ENV_FILE, "utf8");
+    for (const raw of file.split(/\r?\n/)) {
+      const line = raw.trim();
+      if (!line || line.startsWith("#")) continue;
+      const at = line.indexOf("=");
+      if (at < 1 || line.slice(0, at).trim() !== "DATABASE_URL") continue;
+      let value = line.slice(at + 1).trim();
+      if ((value.startsWith("\"") && value.endsWith("\"")) || (value.startsWith("\x27") && value.endsWith("\x27"))) value = value.slice(1, -1);
+      process.stdout.write(value);
+      break;
+    }
+  ')"
+  export DATABASE_URL
+fi
+URL_DB="$(DATABASE_URL="$DATABASE_URL" node -e 'const u=new URL(process.env.DATABASE_URL);process.stdout.write(decodeURIComponent(u.pathname.slice(1)))')"
+if [[ "$URL_DB" != "polezno_production" ]]; then
+  echo "ABORT: database backup target identity mismatch" >&2
+  exit 1
+fi
+
 HEALTH="$(curl -fsS --max-time 10 http://127.0.0.1:3001/api/health)"
 PREVIOUS_SHA="$(printf '%s' "$HEALTH" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const h=JSON.parse(s);if(h.project!=="irkportal"||h.status!=="ok"||h.database!=="up"||h.app!=="up")process.exit(1);process.stdout.write(h.commitSha)})')"
 if ! [[ "$PREVIOUS_SHA" =~ ^[0-9a-f]{40}$ ]]; then
@@ -22,7 +52,8 @@ if ! [[ "$PREVIOUS_SHA" =~ ^[0-9a-f]{40}$ ]]; then
   exit 1
 fi
 
-BASELINE_COUNTS="$(sudo -u postgres psql -d polezno_production -Atc "SELECT json_build_object('users',(SELECT count(*) FROM users),'leads',(SELECT count(*) FROM leads),'excursions',(SELECT count(*) FROM excursions),'media',(SELECT count(*) FROM media))::text")"
+BASELINE_QUERY="SELECT json_build_object('users',(SELECT count(*) FROM users),'leads',(SELECT count(*) FROM leads),'excursions',(SELECT count(*) FROM excursions),'media',(SELECT count(*) FROM media))::text"
+BASELINE_COUNTS="$(PGDATABASE="$DATABASE_URL" psql -Atc "$BASELINE_QUERY")"
 
 DB_NAME="polezno_production" BACKUP_DIR="$BACKUP_DIR" RETENTION_DAYS=3650 bash scripts/backup-db.sh
 

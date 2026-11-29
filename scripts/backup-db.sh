@@ -15,7 +15,16 @@ mkdir -p "$BACKUP_DIR"
 chmod 750 "$BACKUP_DIR" 2>/dev/null || true
 OUT="${BACKUP_DIR}/polezno_${STAMP}.dump"
 
-sudo -u postgres pg_dump -Fc "$DB_NAME" > "$OUT"
+if [[ -n "${DATABASE_URL:-}" ]]; then
+  URL_DB="$(node -e 'const u=new URL(process.env.DATABASE_URL);process.stdout.write(decodeURIComponent(u.pathname.slice(1)))')"
+  if [[ "$URL_DB" != "$DB_NAME" ]]; then
+    echo "ABORT: DATABASE_URL does not match DB_NAME" >&2
+    exit 1
+  fi
+  PGDATABASE="$DATABASE_URL" pg_dump -Fc --file="$OUT"
+else
+  sudo -u postgres pg_dump -Fc "$DB_NAME" > "$OUT"
+fi
 test -s "$OUT"
 chmod 640 "$OUT" 2>/dev/null || true
 
