@@ -383,14 +383,15 @@ export function buildAttentionItems(
 
   const draftCount =
     input.excursions.drafts + input.routes.drafts + input.articles.drafts;
-  if (draftCount > 0 && input.recentDrafts.length > 0) {
+  const mostRecentDraft = input.recentDrafts[0];
+  if (draftCount > 0 && mostRecentDraft) {
     items.push({
       id: "drafts-open",
       severity: "medium",
       title: `Черновики: ${draftCount}`,
       detail: "Есть начатые материалы — можно продолжить",
-      href: adminCollectionWhereEquals("excursions", "status", "draft"),
-      cta: "Смотреть черновики",
+      href: adminEditPath(mostRecentDraft.collection, mostRecentDraft.id),
+      cta: "Продолжить черновик",
     });
   }
 

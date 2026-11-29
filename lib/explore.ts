@@ -73,10 +73,10 @@ async function getPayloadSafe() {
 function coverFromDoc(doc: {
   coverImage?: { url?: string } | null;
   coverUrl?: string | null;
-}): string {
+}): string | null {
   if (doc.coverImage?.url) return String(doc.coverImage.url);
   if (doc.coverUrl) return String(doc.coverUrl);
-  return "/images/placeholder.svg";
+  return null;
 }
 
 function isReadyCmsArticle(doc: CmsArticleDoc): boolean {

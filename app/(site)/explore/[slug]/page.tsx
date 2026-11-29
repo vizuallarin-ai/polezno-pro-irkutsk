@@ -177,7 +177,7 @@ export default async function ExploreSlugPage({ params }: PageProps) {
     title: String(article.title),
     description: String(article.excerpt || ""),
     url: `${BASE_URL}/explore/${article.slug}`,
-    imageUrl: article.coverUrl,
+      imageUrl: article.coverUrl || undefined,
     publishedAt: article.publishedAt,
     updatedAt: article.updatedAt,
     authorName: article.authorName || undefined,

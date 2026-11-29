@@ -121,6 +121,27 @@ check("overdue leads outrank new leads in attention", () => {
   assert.ok(attention.some((a) => a.id === "leads-new"));
 });
 
+check("draft attention opens the newest draft across its actual collection", () => {
+  const snap = emptySnapshot();
+  snap.articles.drafts = 3;
+  snap.recentDrafts = [
+    {
+      id: 12,
+      collection: "articles",
+      title: "Материал",
+      updatedAt: "2026-11-29T00:00:00.000Z",
+    },
+  ];
+
+  const readiness = buildOwnerLaunchReadiness(snap);
+  const draftItem = buildAttentionItems(snap, readiness).find(
+    (item) => item.id === "drafts-open"
+  );
+
+  assert.equal(draftItem?.href, "/admin/collections/articles/12");
+  assert.equal(draftItem?.cta, "Продолжить черновик");
+});
+
 check("placeholder guide warning", () => {
   assert.equal(
     isGuidePlaceholderProfile({ name: "Имя гида", slug: "Slug" }),

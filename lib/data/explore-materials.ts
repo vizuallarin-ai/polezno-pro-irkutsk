@@ -16,7 +16,7 @@ export type ExploreMaterial = {
   excerpt: string;
   category: ExploreCategorySlug | string;
   content: SerializedEditorState;
-  coverUrl: string;
+  coverUrl: string | null;
   readTime?: number;
   isFeatured?: boolean;
   isHiddenGem?: boolean;
