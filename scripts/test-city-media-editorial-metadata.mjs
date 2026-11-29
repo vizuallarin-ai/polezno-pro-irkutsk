@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { getPhotoArtifactAttribution } from "../lib/photo-artifact-attribution.ts";
-import { buildCityMediaEditorialMetadata, isLegacyGeneratedCityMediaCaption } from "../lib/city-media-editorial-metadata.mjs";
+import { buildCityMediaEditorialMetadata, isLegacyGeneratedCityMediaCaption, isLegacyGeneratedCityPhotoLicense } from "../lib/city-media-editorial-metadata.mjs";
 import { readFile } from "node:fs/promises";
 const photo = { title: "Фасад", author: "Автор" };
 for (const [source, expected] of [
@@ -22,6 +22,9 @@ assert.equal(isLegacyGeneratedCityMediaCaption(legacyPhoto, "Набережна�
 assert.equal(isLegacyGeneratedCityMediaCaption(legacyPhoto, "Набережная · Автор · CC BY 4.0 — Creative Commons Attribution 4.0 International", "CC BY 4.0"), false);
 assert.equal(isLegacyGeneratedCityMediaCaption(legacyPhoto, "Подпись, изменённая владельцем", "CC BY 4.0"), false);
 console.log("legacy caption guard: PASS");
+assert.equal(isLegacyGeneratedCityPhotoLicense(legacyPhoto, "CC BY 4.0 — Creative Commons Attribution 4.0 International · Downloaded verified Wikimedia Commons derivatives; EXIF orientation applied; resized within 1920x1280 and encoded as WebP quality 83. Attribution and license are retained in the manifest and Payload photo records.", "CC BY 4.0"), true);
+assert.equal(isLegacyGeneratedCityPhotoLicense(legacyPhoto, "CC BY 4.0 — Creative Commons Attribution 4.0 International · custom owner note", "CC BY 4.0"), false);
+console.log("legacy photo-license guard: PASS");
 
 const cityManifest = JSON.parse(await readFile(new URL("../docs/owner-content/licensed-city-media/manifest.json", import.meta.url), "utf8"));
 const shareAlikePhotos = cityManifest.photos.filter((entry) => entry.license === "CC BY-SA 4.0" && entry.id !== "commons-irkutsk-130-quarter");

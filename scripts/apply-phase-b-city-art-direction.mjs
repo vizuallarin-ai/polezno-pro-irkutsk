@@ -3,7 +3,7 @@ import os from "node:os";
 import nextEnv from "@next/env";
 import { getPayload } from "payload";
 import { assertProductionTarget } from "../lib/phase-a-production-safety.mjs";
-import { buildCityMediaEditorialMetadata, isLegacyGeneratedCityMediaCaption } from "../lib/city-media-editorial-metadata.mjs";
+import { buildCityMediaEditorialMetadata, isLegacyGeneratedCityMediaCaption, isLegacyGeneratedCityPhotoLicense } from "../lib/city-media-editorial-metadata.mjs";
 
 const root = process.cwd();
 nextEnv.loadEnvConfig(root);
@@ -97,7 +97,7 @@ try {
     if (!photoRecord) continue;
     const expectedLicense = buildCityMediaEditorialMetadata(cityPhoto, cityPhoto.licenseText || manifest.license).licenseText;
     const currentLicense = typeof photoRecord.licenseText === "string" ? photoRecord.licenseText : "";
-    if (currentLicense === `${expectedLicense} · оптимизировано для сайта (ресайз, WebP)`) {
+    if (isLegacyGeneratedCityPhotoLicense(cityPhoto, currentLicense, manifest.license)) {
       metadataChanges.push({ kind: "photo-license", id: photoRecord.id, photoId: cityPhoto.id, value: expectedLicense });
       plan.push({ kind: "photo-license", photoId: cityPhoto.id, action: "remove-known-generated-processing-suffix" });
     } else plan.push({ kind: "photo-license", photoId: cityPhoto.id, action: currentLicense === expectedLicense ? "already-clean" : "preserve-custom-value" });
