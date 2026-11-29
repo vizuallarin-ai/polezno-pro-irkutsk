@@ -125,3 +125,4 @@ try {
 } finally {
   await payload.destroy();
 }
+process.exit(process.exitCode || 0);
