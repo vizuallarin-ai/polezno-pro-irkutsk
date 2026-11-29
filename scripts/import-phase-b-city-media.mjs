@@ -39,7 +39,6 @@ for (const photo of manifest.photos) {
 const { default: config } = await import("../payload.config.ts");
 const payload = await getPayload({ config });
 const plan = [];
-const mediaByOwnerId = new Map();
 const conflicts = [];
 const findUnique = async (collection, where, label) => {
   const result = await payload.find({ collection, where, limit: 2, depth: 1, overrideAccess: true });
@@ -68,8 +67,6 @@ try {
       mediaAction = "preserve-conflict";
     }
     plan.push({ kind: "media", id: photo.id, action: mediaAction });
-    if (existing) mediaByOwnerId.set(photo.id, existing);
-    else if (!apply) mediaByOwnerId.set(photo.id, { id: `planned:${photo.id}` });
     if (!apply || mediaAction === "preserve-conflict") continue;
     let media = existing;
     if (!media || !fileOkay) {
@@ -78,10 +75,8 @@ try {
       media = media
         ? await payload.update({ collection: "media", id: media.id, data, file: { data: bytes, mimetype: "image/webp", name: photo.filename, size: bytes.length }, overrideAccess: true })
         : await payload.create({ collection: "media", data, file: { data: bytes, mimetype: "image/webp", name: photo.filename, size: bytes.length }, overrideAccess: true });
-      mediaByOwnerId.set(photo.id, media);
     } else if (mediaAction === "clean-generated-caption") {
       media = await payload.update({ collection: "media", id: media.id, data: { ownerMediaId: photo.id, sourceReference: photo.sourcePage, alt: photo.alt, caption, visibility: "public" }, overrideAccess: true });
-      mediaByOwnerId.set(photo.id, media);
     }
   }
 
@@ -109,32 +104,6 @@ try {
     }
   }
 
-  for (const assignment of manifest.excursionCovers) {
-    const media = mediaByOwnerId.get(assignment.photoId);
-    const excursion = await findUnique("excursions", { slug: { equals: assignment.slug } }, `excursion slug ${assignment.slug}`);
-    if (!excursion || !media) throw new Error(`Approved cover target missing: ${assignment.slug} / ${assignment.photoId}.`);
-    const current = excursion.cover;
-    const currentOwnerId = typeof current === "object" && current ? current.ownerMediaId : null;
-    const isOwnerPortrait = typeof currentOwnerId === "string" && /^owner-photo-(008|021|027|037|055|058|084|101|112)$/.test(currentOwnerId);
-    const isEmpty = !current && !excursion.coverUrl;
-    const action = isEmpty || isOwnerPortrait ? "assign" : (typeof current === "object" && current?.id === media.id ? "already-assigned" : "preserve-existing-cover");
-    const mediaConflict = conflicts.some((entry) => entry.startsWith(`${assignment.photoId}:`));
-    const safeAction = mediaConflict && action === "assign" ? "preserve-media-conflict" : action;
-    plan.push({ kind: "cover", slug: assignment.slug, photoId: assignment.photoId, action: safeAction });
-    if (apply && safeAction === "assign") await payload.update({ collection: "excursions", id: excursion.id, data: { cover: media.id, ...(excursion.coverUrl && isOwnerPortrait ? { coverUrl: "" } : {}) }, overrideAccess: true });
-  }
-
-  const hero = manifest.photos.find((photo) => photo.homeHero);
-  const heroCandidates = await payload.find({ collection: "photos", where: { isHomeHero: { equals: true } }, limit: 50, depth: 1, overrideAccess: true });
-  const heroState = heroCandidates.docs.map((doc) => ({ id: doc.id, slug: doc.slug, ownerMediaId: typeof doc.image === "object" && doc.image ? doc.image.ownerMediaId : null }));
-  const safeHeroes = heroState.filter((item) => item.ownerMediaId && /^owner-photo-(008|021|027|037|055|058|084|101|112)$/.test(item.ownerMediaId));
-  const conflictingHero = heroState.filter((item) => !safeHeroes.some((safe) => safe.id === item.id) && item.ownerMediaId !== hero.id);
-  if (conflictingHero.length) conflicts.push("Existing non-owner city hero selection differs; preserved.");
-  else if (apply) {
-    for (const item of safeHeroes) await payload.update({ collection: "photos", id: item.id, data: { isHomeHero: false }, overrideAccess: true });
-    const heroPhoto = await findUnique("photos", { slug: { equals: hero.id } }, `hero photo ${hero.id}`);
-    if (heroPhoto && heroPhoto.isHomeHero !== true) await payload.update({ collection: "photos", id: heroPhoto.id, data: { isHomeHero: true }, overrideAccess: true });
-  }
   console.log(JSON.stringify({ mode: apply ? "apply" : "dry-run", database, targetHost: os.hostname(), targetSha: args.get("--expected-sha") || null, backupId: args.get("--backup-id") || null, plan, conflicts }, null, 2));
   if (conflicts.length) process.exitCode = 2;
 } finally { await payload.destroy(); }

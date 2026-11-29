@@ -18,6 +18,7 @@ console.log("city media editorial metadata: PASS");
 const legacyPhoto = { title: "Набережная", author: "Автор" };
 assert.equal(isLegacyGeneratedCityMediaCaption(legacyPhoto, "Набережная · Автор · CC BY 4.0", "CC BY 4.0"), true);
 assert.equal(isLegacyGeneratedCityMediaCaption(legacyPhoto, "Набережная · Автор · CC BY 4.0 — Creative Commons Attribution 4.0 International · оптимизировано для сайта (ресайз, WebP)", "CC BY 4.0"), true);
+assert.equal(isLegacyGeneratedCityMediaCaption(legacyPhoto, "Набережная · Автор · CC BY 4.0 — Creative Commons Attribution 4.0 International · Downloaded verified Wikimedia Commons derivatives; EXIF orientation applied; resized within 1920x1280 and encoded as WebP quality 83. Attribution and license are retained in the manifest and Payload photo records.", "CC BY 4.0"), true);
 assert.equal(isLegacyGeneratedCityMediaCaption(legacyPhoto, "Набережная · Автор · CC BY 4.0 — Creative Commons Attribution 4.0 International", "CC BY 4.0"), false);
 assert.equal(isLegacyGeneratedCityMediaCaption(legacyPhoto, "Подпись, изменённая владельцем", "CC BY 4.0"), false);
 console.log("legacy caption guard: PASS");
