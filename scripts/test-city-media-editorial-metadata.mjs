@@ -29,7 +29,7 @@ console.log("legacy photo-license guard: PASS");
 
 const cityManifest = JSON.parse(await readFile(new URL("../docs/owner-content/licensed-city-media/manifest.json", import.meta.url), "utf8"));
 const shareAlikePhotos = cityManifest.photos.filter((entry) => entry.license === "CC BY-SA 4.0" && entry.id !== "commons-irkutsk-130-quarter");
-assert.equal(shareAlikePhotos.length, 3);
+assert.equal(shareAlikePhotos.length, 4);
 for (const entry of shareAlikePhotos) {
   assert.ok(entry.modification, `${entry.id} must publish its modification note`);
   assert.match(entry.modification, /CC BY-SA 4\.0/, `${entry.id} must identify the compatible adaptation license`);
@@ -37,5 +37,7 @@ for (const entry of shareAlikePhotos) {
 }
 assert.equal(getPhotoArtifactAttribution("commons-irkutsk-karl-marx-panorama-2025")?.sourceTitle, "Karla Marksa Street in Irkutsk (September 2025) - 0 1.jpg");
 assert.match(getPhotoArtifactAttribution("commons-irkutsk-karl-marx-panorama-2025")?.modificationNote || "", /CC BY-SA 4\.0/);
+assert.equal(getPhotoArtifactAttribution("commons-irkutsk-mauritanian-castle-museum")?.sourceTitle, "Иркутский областной краеведческий музей, угол. 16 января 2013.JPG");
+assert.match(getPhotoArtifactAttribution("commons-irkutsk-mauritanian-castle-museum")?.modificationNote || "", /CC BY-SA 4\.0/);
 assert.equal(getPhotoArtifactAttribution("owner-photo-101"), undefined);
 console.log("CC BY-SA visitor attribution source metadata: PASS");

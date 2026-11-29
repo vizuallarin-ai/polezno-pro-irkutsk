@@ -33,6 +33,8 @@ import {
   getSimilarExploreMaterials,
 } from "@/lib/explore";
 import { getExcursionBySlug } from "@/lib/excursions";
+import { getPhotoByMediaId } from "@/lib/photos";
+import { getPhotoLicenseHref } from "@/lib/photo-license";
 import { hasPublicExperiences } from "@/lib/experiences";
 import { articleSchema, breadcrumbSchema } from "@/lib/jsonld";
 import { buildPageMetadata } from "@/lib/seo-metadata";
@@ -162,7 +164,7 @@ export default async function ExploreSlugPage({ params }: PageProps) {
   const article = await getPageMaterial(slug);
   if (!article) notFound();
 
-  const [similar, relatedSouvenirs, catalogReady, relatedExcursion] =
+  const [similar, relatedSouvenirs, catalogReady, relatedExcursion, coverPhoto] =
     await Promise.all([
       getSimilarExploreMaterials(slug, article.category, 3),
       getProductsForArticle(slug),
@@ -170,6 +172,7 @@ export default async function ExploreSlugPage({ params }: PageProps) {
       article.relatedExcursionSlug
         ? getExcursionBySlug(article.relatedExcursionSlug)
         : Promise.resolve(null),
+      article.coverMediaId ? getPhotoByMediaId(article.coverMediaId) : Promise.resolve(null),
     ]);
 
   const BASE_URL = getSiteUrl();
@@ -248,14 +251,18 @@ export default async function ExploreSlugPage({ params }: PageProps) {
         {article.coverUrl && (
           <CityImage
             src={article.coverUrl}
-            alt={String(article.title)}
+            alt={coverPhoto?.imageAlt || String(article.title)}
             aspectRatio="video"
             sizes="(max-width: 768px) 100vw, 800px"
             priority
             className="mb-12 border border-border city-card"
             rounded
-            caption={article.excerpt ? String(article.excerpt) : undefined}
-            credit={article.authorName ? String(article.authorName) : undefined}
+            caption={coverPhoto?.title || (article.excerpt ? String(article.excerpt) : undefined)}
+            credit={coverPhoto?.authorName}
+            creditHref={coverPhoto?.sourceUrl}
+            sourceLabel={coverPhoto?.sourceName}
+            licenseText={coverPhoto?.rightsType === "licensed" ? coverPhoto.licenseText : undefined}
+            licenseHref={coverPhoto?.rightsType === "licensed" ? getPhotoLicenseHref(coverPhoto.licenseText) : undefined}
           />
         )}
 

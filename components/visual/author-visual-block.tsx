@@ -27,7 +27,7 @@ export function AuthorVisualBlock({
 
   return (
     <section
-      className="section-pad-lg surface-recessed"
+      className="section-pad surface-recessed"
       aria-labelledby="author-heading"
     >
       <div className="mx-auto max-w-7xl px-6 lg:px-8">

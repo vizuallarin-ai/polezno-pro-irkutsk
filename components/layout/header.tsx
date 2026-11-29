@@ -385,7 +385,6 @@ export function Header({
 }: HeaderProps) {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
 
   const headerCta = useMemo(
     () => resolveContextualCta(pathname, ctaLabel, ctaHref),
@@ -395,12 +394,6 @@ export function Header({
   const descriptor =
     projectDescriptor?.trim() ||
     "Авторский навигатор по Иркутску от Алёны Ямщиковой";
-
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 40);
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
 
   useEffect(() => {
     if (isOpen) {
@@ -420,10 +413,7 @@ export function Header({
     <>
       <header
         className={cn(
-          "fixed top-0 left-0 right-0 z-40 transition-all duration-300",
-          scrolled
-            ? "bg-background/80 backdrop-blur-md border-b border-border/40"
-            : "bg-transparent"
+          "fixed top-0 left-0 right-0 z-40 border-b border-border/40 bg-background/80 backdrop-blur-md transition-all duration-300"
         )}
       >
         <div className="mx-auto max-w-7xl px-6 lg:px-8">

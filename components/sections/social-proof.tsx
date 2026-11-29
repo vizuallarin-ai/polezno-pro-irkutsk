@@ -82,7 +82,7 @@ export function SocialProof({ stats, reviews }: SocialProofProps) {
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <h2
           id="social-proof-heading"
-          className="type-eyebrow text-muted-foreground mb-12 lg:mb-14"
+          className="type-section-title text-foreground mb-8 lg:mb-10"
         >
           {hasReviews ? "Отзывы гостей" : "Как устроен подход"}
         </h2>
@@ -127,11 +127,11 @@ export function SocialProof({ stats, reviews }: SocialProofProps) {
           </div>
         ) : (
           <div>
-            <ul className="highlights-grid grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-6 max-w-3xl">
+            <ul className="highlights-grid grid grid-cols-1 md:grid-cols-2 gap-x-12 lg:gap-x-20 gap-y-8">
               {APPROACH_HIGHLIGHTS.map((item) => (
                 <li
                   key={item}
-                  className="highlight-item flex items-start gap-4 type-body-sm text-muted-foreground text-pretty"
+                  className="highlight-item flex items-start gap-4 type-body text-muted-foreground text-pretty"
                 >
                   <span className="text-baikal mt-1 select-none" aria-hidden>
                     —

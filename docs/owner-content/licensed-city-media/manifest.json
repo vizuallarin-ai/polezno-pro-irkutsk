@@ -273,6 +273,35 @@
         "smartSubsample": true
       },
       "homeHero": false
+    },
+    {
+      "id": "commons-irkutsk-mauritanian-castle-museum",
+      "filename": "irkutsk-mauritanian-castle-museum.webp",
+      "title": "Иркутский областной краеведческий музей (Мавританский замок)",
+      "alt": "Угловой фасад Иркутского областного краеведческого музея — Мавританского замка, Иркутск",
+      "description": "Угловой фасад здания Иркутского областного краеведческого музея на улице Карла Маркса.",
+      "category": "streets",
+      "place": "Улица Карла Маркса, 2, Иркутск",
+      "street": "ул. Карла Маркса",
+      "year": 2013,
+      "author": "UncleMartin",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Иркутский_областной_краеведческий_музей,_угол._16_января_2013.JPG",
+      "sourceTitle": "Иркутский областной краеведческий музей, угол. 16 января 2013.JPG",
+      "sourceImage": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Иркутский_областной_краеведческий_музей,_угол._16_января_2013.JPG",
+      "sourceSha256": "f38b04c6ee24f82413573d95d0f754118f4c22616a6a67b764d2b2b6bca889cd",
+      "sha256": "362d8872bbdeb78ced0e3e1a7dd4ebd3290298377919c0c3fa425f91be9cebe7",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "licenseText": "CC BY-SA 4.0 — Creative Commons Attribution-Share Alike 4.0 International",
+      "rightsType": "licensed",
+      "modification": "EXIF orientation applied; resized within 1920x1280 and encoded as WebP quality 84. Adaptation is shared under CC BY-SA 4.0.",
+      "processing": {
+        "width": 1920,
+        "height": 1280,
+        "quality": 84,
+        "smartSubsample": true
+      },
+      "homeHero": false
     }
   ],
   "excursionCovers": [

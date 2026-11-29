@@ -17,6 +17,7 @@ import type { UserWithRole } from "@/payload/roles";
 
 export type ExploreMaterialView = ExploreMaterial & {
   source: "cms" | "demo";
+  coverMediaId?: string | null;
   updatedAt?: string;
   relatedRoute?: {
     slug: string;
@@ -36,8 +37,9 @@ type CmsArticleDoc = {
   excerpt?: string | null;
   category: string;
   content?: unknown;
-  coverImage?: { url?: string; alt?: string } | null;
+  coverImage?: { id?: number | string; url?: string; alt?: string } | null;
   coverUrl?: string | null;
+  coverMediaId?: string | null;
   readTime?: number | null;
   isHiddenGem?: boolean | null;
   isFeatured?: boolean | null;
@@ -113,6 +115,7 @@ function mapCmsDoc(doc: CmsArticleDoc, allowDraft = false): ExploreMaterialView 
     category: String(doc.category),
     content: (doc.content || null) as ExploreMaterial["content"],
     coverUrl: coverFromDoc(doc),
+    coverMediaId: doc.coverImage?.id != null ? String(doc.coverImage.id) : null,
     readTime: doc.readTime != null ? Number(doc.readTime) : undefined,
     isFeatured: Boolean(doc.isFeatured),
     isHiddenGem: Boolean(doc.isHiddenGem),

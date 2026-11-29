@@ -11,7 +11,7 @@ import { PhotosPreviewSection } from "@/components/sections/photos-preview";
 import { SouvenirsPreviewSection } from "@/components/sections/souvenirs-preview";
 import { getSiteSettings } from "@/lib/site-settings";
 import { getPhotoLicenseHref } from "@/lib/photo-license";
-import { getFeaturedPhotos } from "@/lib/photos";
+import { getFeaturedPhotos, getHomeHeroPhoto } from "@/lib/photos";
 import { getFeaturedPublicReviews } from "@/lib/public-reviews";
 import { hasPublicExperiences } from "@/lib/experiences";
 import { CURATED_FALLBACKS } from "@/lib/visual-assets";
@@ -51,17 +51,16 @@ async function getHomeStats(): Promise<Stat[] | undefined> {
 }
 
 export default async function HomePage() {
-  const [settings, stats, reviews, featuredPhotos, catalogReady] =
+  const [settings, stats, reviews, heroPhoto, previewPhotos, catalogReady] =
     await Promise.all([
       getSiteSettings(),
       getHomeStats(),
       getFeaturedPublicReviews(3),
+      getHomeHeroPhoto(),
       getFeaturedPhotos(4),
       hasPublicExperiences(),
     ]);
 
-  const heroPhoto = featuredPhotos[0];
-  const previewPhotos = featuredPhotos;
   const heroCtas = catalogReady
     ? [
         {

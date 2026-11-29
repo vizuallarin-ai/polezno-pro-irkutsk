@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import crypto from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import nextEnv from "@next/env";
@@ -140,6 +141,18 @@ function comparableNodes(nodes = []) {
   }));
 }
 
+function stableValue(value) {
+  if (Array.isArray(value)) return value.map(stableValue);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.keys(value).sort().map((key) => [key, stableValue(value[key])]));
+  }
+  return value;
+}
+
+function contentSha256(nodes = []) {
+  return crypto.createHash("sha256").update(JSON.stringify(stableValue(nodes))).digest("hex");
+}
+
 const payload = await getPayload({ config });
 const plans = [];
 for (const article of manifest.articles) {
@@ -159,7 +172,11 @@ for (const article of manifest.articles) {
   const sourceMarker = `Редакционный материал. Фактчекинг: ${article.sourceIds.join(", ")}. См. docs/owner-content/explore-editorial-release-01/manifest.json.`;
   const previousBody = markdown.split(/^## Читать дальше\s*$/m)[0];
   const expectedPreviousContent = markdownToLexical(previousBody);
-  const expectedContent = markdownToLexical(markdown);
+  const existingContentSha256 = contentSha256(existingDoc?.content?.root?.children ?? []);
+  const existingCoverMediaOwnerId =
+    existingDoc?.coverImage && typeof existingDoc.coverImage === "object"
+      ? existingDoc.coverImage.ownerMediaId ?? null
+      : null;
   const wasUneditedGeneratedDraft = Boolean(
     existingDoc && existingDoc.status === "draft" &&
     existingDoc.title === article.title && existingDoc.excerpt === article.excerpt &&
@@ -169,15 +186,17 @@ for (const article of manifest.articles) {
     JSON.stringify(comparableNodes(existingDoc.content?.root?.children)) ===
       JSON.stringify(comparableNodes(expectedPreviousContent.root.children))
   );
-  const isExactPackageDraft = Boolean(
-    existingDoc && existingDoc.status === "draft" &&
+  const isUnchangedDraftForCoverAttachment = Boolean(
+    existingDoc && existingDoc.status === "draft" && existingDoc._status === "draft" &&
     existingDoc.title === article.title && existingDoc.excerpt === article.excerpt &&
+    existingDoc.category === article.category && existingDoc.materialType === article.materialType &&
     existingDoc.source === sourceMarker &&
-    existingDoc.coverUrl === (article.cover?.url || null) &&
+    (existingDoc.coverUrl ?? null) === (article.cover?.expectedPreviousUrl ?? null) &&
+    existingCoverMediaOwnerId === (article.cover?.expectedPreviousMediaOwnerId ?? null) &&
+    existingContentSha256 === article.cover?.expectedPreviousContentSha256 &&
+    !existingDoc.coverImage &&
     existingDoc.seo?.title === article.seo.title &&
-    existingDoc.seo?.description === article.seo.description &&
-    JSON.stringify(comparableNodes(existingDoc.content?.root?.children)) ===
-      JSON.stringify(comparableNodes(expectedContent.root.children))
+    existingDoc.seo?.description === article.seo.description
   );
   let matchingMediaId;
   if (article.cover?.ownerMediaId) {
@@ -197,19 +216,29 @@ for (const article of manifest.articles) {
     action: existingDoc
       ? wasUneditedGeneratedDraft
         ? "update_own_unchanged_draft_with_source_links"
-        : isExactPackageDraft && !existingDoc.coverImage &&
-          existingDoc.coverUrl !== (article.cover?.url || null) && matchingMediaId
-          ? "attach_existing_media_to_exact_unchanged_draft"
+        : isUnchangedDraftForCoverAttachment && matchingMediaId
+          ? "attach_existing_media_to_unchanged_draft_cover_only"
           : "preserve_existing"
       : apply ? "create_draft" : "would_create_draft",
     existingStatus: existingDoc?.status ?? null,
+    ...(article.cover?.ownerMediaId
+      ? {
+          coverAttachmentChecks: {
+            draft: existingDoc?.status === "draft" && existingDoc?._status === "draft",
+            contentMatches: existingContentSha256 === article.cover?.expectedPreviousContentSha256,
+            expectedCoverIsEmpty: !existingDoc?.coverImage &&
+              existingCoverMediaOwnerId === (article.cover?.expectedPreviousMediaOwnerId ?? null) &&
+              (existingDoc?.coverUrl ?? null) === (article.cover?.expectedPreviousUrl ?? null),
+            mediaFoundExactlyOnce: Boolean(matchingMediaId),
+          },
+        }
+      : {}),
   };
   plans.push(plan);
   if (!apply) continue;
   if (
     existingDoc && !wasUneditedGeneratedDraft &&
-    !(isExactPackageDraft && !existingDoc.coverImage &&
-      existingDoc.coverUrl !== (article.cover?.url || null) && matchingMediaId)
+    !(isUnchangedDraftForCoverAttachment && matchingMediaId)
   ) continue;
 
   if (existingDoc && wasUneditedGeneratedDraft) {
@@ -222,10 +251,7 @@ for (const article of manifest.articles) {
     });
     continue;
   }
-  if (
-    existingDoc && isExactPackageDraft && !existingDoc.coverImage &&
-    existingDoc.coverUrl !== (article.cover?.url || null) && matchingMediaId
-  ) {
+  if (existingDoc && isUnchangedDraftForCoverAttachment && matchingMediaId) {
     await payload.update({
       collection: "articles",
       id: existingDoc.id,
@@ -282,12 +308,19 @@ for (const article of manifest.articles) {
     overrideAccess: true,
   });
   const doc = result.docs[0];
+  const coverMediaOwnerId =
+    doc?.coverImage && typeof doc.coverImage === "object"
+      ? doc.coverImage.ownerMediaId
+      : null;
+  const coverMatches = !article.cover?.ownerMediaId ||
+    coverMediaOwnerId === article.cover.ownerMediaId;
   const passed = Boolean(
     doc && doc.status === "draft" && doc._status === "draft" &&
     doc.title === article.title && doc.seo?.title === article.seo.title &&
-    Array.isArray(doc.content?.root?.children) && doc.content.root.children.length > 0
+    Array.isArray(doc.content?.root?.children) && doc.content.root.children.length > 0 &&
+    coverMatches
   );
-  verification.push({ slug: article.slug, exists: Boolean(doc), status: doc?.status ?? null, richTextNodes: doc?.content?.root?.children?.length ?? 0, pass: passed });
+  verification.push({ slug: article.slug, exists: Boolean(doc), status: doc?.status ?? null, richTextNodes: doc?.content?.root?.children?.length ?? 0, coverMediaOwnerId, coverMatches, pass: passed });
   if (apply && !passed) throw new Error(`Draft readback verification failed for ${article.slug}.`);
 }
 console.log(JSON.stringify({
@@ -300,3 +333,4 @@ console.log(JSON.stringify({
   publicationPerformed: false,
 }, null, 2));
 await payload.destroy();
+process.exit(0);

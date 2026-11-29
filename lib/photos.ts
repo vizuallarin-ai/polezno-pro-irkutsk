@@ -166,35 +166,59 @@ export async function getPhotoBySlug(slug: string): Promise<PublicPhoto | null> 
   }
 }
 
+export const getHomeHeroPhoto = cache(async (): Promise<PublicPhoto | null> => {
+  const payload = await getPayloadSafe();
+  if (!payload) return allowDemoFallback() ? DEMO_PHOTOS[0] ?? null : null;
+  try {
+    const result = await payload.find({
+      collection: "photos",
+      where: { and: [PHOTO_PUBLISHED_WHERE, { isHomeHero: { equals: true } }, { category: { not_equals: "people" } }] },
+      sort: "slug",
+      limit: 1,
+      depth: 2,
+    });
+    const hero = result.docs.map((doc) => photoDocToPublicPhoto(doc as PhotoDoc)).find(isReadyPhoto);
+    return hero ?? (allowDemoFallback() ? DEMO_PHOTOS[0] ?? null : null);
+  } catch {
+    return allowDemoFallback() ? DEMO_PHOTOS[0] ?? null : null;
+  }
+});
+
 export const getFeaturedPhotos = cache(async (limit = 4): Promise<PublicPhoto[]> => {
   const payload = await getPayloadSafe();
   if (!payload) return (await getPublishedPhotos(undefined, { limit: limit + 12 })).filter((photo) => photo.category !== "people").slice(0, limit);
   try {
-    const [heroResult, otherResult] = await Promise.all([
-      payload.find({
-        collection: "photos",
-        where: { and: [PHOTO_PUBLISHED_WHERE, { isHomeHero: { equals: true } }, { category: { not_equals: "people" } }] },
-        sort: "slug",
-        limit: 1,
-        depth: 2,
-      }),
-      payload.find({
-        collection: "photos",
-        where: { and: [PHOTO_PUBLISHED_WHERE, { isHomeHero: { not_equals: true } }, { category: { not_equals: "people" } }] },
-        sort: "-publishedAt",
-        limit,
-        depth: 2,
-      }),
-    ]);
-    const hero = heroResult.docs
+    const result = await payload.find({
+      collection: "photos",
+      where: { and: [PHOTO_PUBLISHED_WHERE, { isHomeHero: { not_equals: true } }, { category: { not_equals: "people" } }] },
+      sort: "-publishedAt",
+      limit,
+      depth: 2,
+    });
+    return result.docs
       .map((doc) => photoDocToPublicPhoto(doc as PhotoDoc))
       .filter((photo) => photo.category !== "people" && isReadyPhoto(photo));
-    const others = otherResult.docs
-      .map((doc) => photoDocToPublicPhoto(doc as PhotoDoc))
-      .filter((photo) => photo.category !== "people" && isReadyPhoto(photo));
-    return [...hero, ...others].slice(0, limit);
   } catch {
     return (await getPublishedPhotos(undefined, { limit: limit + 12 })).filter((photo) => photo.category !== "people").slice(0, limit);
+  }
+});
+
+export const getPhotoByMediaId = cache(async (mediaId: string): Promise<PublicPhoto | null> => {
+  const payload = await getPayloadSafe();
+  if (!payload || !mediaId) return null;
+  const numericId = Number(mediaId);
+  try {
+    const result = await payload.find({
+      collection: "photos",
+      where: { and: [PHOTO_PUBLISHED_WHERE, { image: { equals: Number.isInteger(numericId) ? numericId : mediaId } }] },
+      limit: 2,
+      depth: 2,
+    });
+    if (result.docs.length !== 1) return null;
+    const photo = photoDocToPublicPhoto(result.docs[0] as PhotoDoc);
+    return isReadyPhoto(photo) ? photo : null;
+  } catch {
+    return null;
   }
 });
 

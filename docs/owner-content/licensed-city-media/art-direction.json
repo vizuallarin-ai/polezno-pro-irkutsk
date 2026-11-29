@@ -2,14 +2,14 @@
   "version": 1,
   "target": "local-disposable-preview",
   "hero": {
-    "previousPhotoId": "commons-irkutsk-angara-embankment",
-    "photoId": "commons-irkutsk-lower-embankment",
-    "desktopCrop": "52% 54%",
-    "mobileCrop": "58% 54%",
-    "rationale": "The diagonal promenade leads toward the historic center and creates more depth than the previous empty riverfront frame.",
+    "previousPhotoId": "commons-irkutsk-lower-embankment",
+    "photoId": "commons-irkutsk-uritsky-street-2025",
+    "desktopCrop": "52% 50%",
+    "mobileCrop": "54% 50%",
+    "rationale": "A verified high-resolution view of Irkutsk's historic pedestrian street combines architectural heritage, human scale and a clear urban perspective.",
     "focalPoint": {
       "x": 52,
-      "y": 54
+      "y": 50
     }
   },
   "excursionCovers": [

@@ -112,12 +112,14 @@ interface PrelaunchStateProps {
   surface: PrelaunchSurface;
   className?: string;
   compact?: boolean;
+  headingLevel?: "h2" | "h3";
 }
 
 export function PrelaunchState({
   surface,
   className,
   compact = false,
+  headingLevel = "h2",
 }: PrelaunchStateProps) {
   const copy = COPY[surface];
   const assistHref = assistWalkHref(`prelaunch-${surface}`);
@@ -164,9 +166,15 @@ export function PrelaunchState({
       <div className="mb-4 text-muted-foreground">
         <IconFor surface={surface} />
       </div>
-      <h2 className="type-h2 text-foreground mb-3 max-w-xl text-balance">
-        {copy.title}
-      </h2>
+      {headingLevel === "h3" ? (
+        <h3 className="type-h3 text-foreground mb-3 max-w-xl text-balance">
+          {copy.title}
+        </h3>
+      ) : (
+        <h2 className="type-h2 text-foreground mb-3 max-w-xl text-balance">
+          {copy.title}
+        </h2>
+      )}
       <p className="type-body-sm text-muted-foreground max-w-lg mb-6">
         {copy.body}
       </p>

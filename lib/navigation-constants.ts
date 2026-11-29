@@ -9,7 +9,7 @@ import { CTA } from "@/lib/cta-constants";
 export const PRIMARY_NAV_LINKS: NavItem[] = [
   { href: "/passport", label: "Паспорт путешественника" },
   { href: "/map", label: "Маршруты" },
-  { href: "/explore", label: "Исследовать" },
+  { href: "/explore", label: "Статьи" },
   { href: CTA.b2bNav.href, label: CTA.b2bNav.label },
   { href: "/about", label: "О проекте" },
 ];

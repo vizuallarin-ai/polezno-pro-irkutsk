@@ -20,7 +20,7 @@ export async function PhotosPreviewSection({
             <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-3">
               Фотоархив
             </p>
-            <h2 className="text-2xl lg:text-3xl font-medium tracking-tight mb-3">
+            <h2 className="type-section-title text-foreground mb-3">
               Фото Иркутска
             </h2>
             <p className="text-muted-foreground max-w-xl leading-relaxed">

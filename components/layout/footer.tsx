@@ -9,7 +9,7 @@ import { CITY_HISTORY_HREF } from "@/lib/brand-constants";
 const footerNav = {
   main: [
     { href: "/map", label: "Маршруты" },
-    { href: "/explore", label: "Исследовать" },
+    { href: "/explore", label: "Статьи" },
     { href: "/business", label: "Для бизнеса" },
     { href: "/about", label: "О проекте" },
     { href: "/contact?intent=walk&sourceBlock=footer#lead-form", label: "Подобрать мне прогулку" },

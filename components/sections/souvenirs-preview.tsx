@@ -15,7 +15,7 @@ export async function SouvenirsPreviewSection() {
             <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-3">
               Сувениры
             </p>
-            <h2 className="text-2xl lg:text-3xl font-medium tracking-tight mb-3">
+            <h2 className="type-section-title text-foreground mb-3">
               Вещи и открытки с Иркутском
             </h2>
             <p className="text-muted-foreground max-w-xl leading-relaxed">
@@ -38,7 +38,7 @@ export async function SouvenirsPreviewSection() {
             ))}
           </div>
         ) : (
-          <PrelaunchState surface="souvenirs" compact />
+          <PrelaunchState surface="souvenirs" compact headingLevel="h3" />
         )}
       </div>
     </section>

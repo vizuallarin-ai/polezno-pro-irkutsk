@@ -148,15 +148,18 @@
       "searchIntent": "информационный, узнать назначение и историю известного здания",
       "relatedExcursionSlug": "sekrety-karla-marksa-ot-sada-da-sada",
       "ctaText": "Посмотреть прогулку по улице Карла Маркса",
-      "cover": {
-        "ownerMediaId": null,
-        "url": null,
-        "alt": null
-      },
+    "cover": {
+      "ownerMediaId": "commons-irkutsk-mauritanian-castle-museum",
+      "expectedPreviousUrl": null,
+      "expectedPreviousMediaOwnerId": null,
+      "expectedPreviousContentSha256": "1cd4a9798ebcffc29d7dbaab9592a5da8c5de9da88d3d41bd5c70e6969e66618",
+      "url": null,
+      "alt": "Угловой фасад Иркутского областного краеведческого музея — Мавританского замка, Иркутск"
+    },
       "sourceIds": ["iokm-mauritanian-castle"],
       "editorialStatus": "draft_for_owner_review",
       "passportUse": "Подходит как справка о конкретной достопримечательности; Place relation не добавлялась, так как фактическая запись Place не подтверждена в этой изолированной CMS.",
-      "photoNote": "В существующем пакете нет подтверждённого кадра самого здания Мавританского замка. Обложка оставлена пустой, чтобы не выдать другой объект улицы за этот музей."
+    "photoNote": "Обложка — подтверждённая фотография самого здания музея; производная WebP и сведения CC BY-SA 4.0 находятся в licensed-city-media manifest."
     }
   ],
   "crosslinkMap": [
