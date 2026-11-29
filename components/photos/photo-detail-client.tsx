@@ -23,9 +23,10 @@ interface PhotoDetailClientProps {
   photo: PublicPhoto;
   similar: PublicPhoto[];
   arPostcard?: PublicArPostcard | null;
+  artifactAttribution?: { sourceTitle?: string; modificationNote?: string };
 }
 
-export function PhotoDetailClient({ photo, similar, arPostcard }: PhotoDetailClientProps) {
+export function PhotoDetailClient({ photo, similar, arPostcard, artifactAttribution }: PhotoDetailClientProps) {
   const relatedRoute = photo.relatedRoutes[0];
 
   return (
@@ -87,10 +88,17 @@ export function PhotoDetailClient({ photo, similar, arPostcard }: PhotoDetailCli
 
           {(photo.sourceUrl || photo.licenseText) && (
             <p className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
-              {photo.sourceUrl && <a href={photo.sourceUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2">Страница оригинала на Wikimedia Commons</a>}
+              {photo.sourceUrl && <a href={photo.sourceUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2">{artifactAttribution?.sourceTitle ? `Исходное изображение: ${artifactAttribution.sourceTitle}` : "Страница оригинала на Wikimedia Commons"}</a>}
               {photo.licenseText && (getPhotoLicenseHref(photo.licenseText) ? <a href={getPhotoLicenseHref(photo.licenseText)} target="_blank" rel="license noreferrer" className="underline underline-offset-2">{photo.licenseText}</a> : <span>{photo.licenseText}</span>)}
             </p>
           )}
+
+          {artifactAttribution?.modificationNote ? (
+            <section className="mt-5 max-w-3xl border-l-2 border-border pl-4 text-sm text-muted-foreground" aria-label="Сведения об адаптации фотографии">
+              <h2 className="mb-1 font-medium text-foreground">Об изменениях</h2>
+              <p className="leading-relaxed">{artifactAttribution.modificationNote}</p>
+            </section>
+          ) : null}
 
           {photo.description ? (
             <div className="mt-8 max-w-3xl">

@@ -6,6 +6,7 @@ import { getPhotoBySlug, getPublishedPhotoSlugs, getSimilarPhotos } from "@/lib/
 import { getArPostcardForPhoto } from "@/lib/ar-postcards";
 import { ContactCtaSection } from "@/components/contact/contact-cta-section";
 import { PhotoDetailClient } from "@/components/photos/photo-detail-client";
+import { getPhotoArtifactAttribution } from "@/lib/photo-artifact-attribution";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -57,7 +58,12 @@ export default async function PhotoDetailPage({ params }: PageProps) {
 
   return (
     <>
-      <PhotoDetailClient photo={photo} similar={similar} arPostcard={arPostcard} />
+      <PhotoDetailClient
+        photo={photo}
+        similar={similar}
+        arPostcard={arPostcard}
+        artifactAttribution={getPhotoArtifactAttribution(photo.slug)}
+      />
       <ContactCtaSection
         variant="photo_detail"
         sourceType="photo"

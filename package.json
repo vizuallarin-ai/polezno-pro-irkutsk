@@ -28,6 +28,8 @@
     "db:migrate:phase-a": "npx tsx scripts/migrate-phase-a.mjs",
     "db:migrate:phase-b": "node --import tsx/esm scripts/migrate-phase-b.mjs",
     "media:phase-b:city:dry-run": "node --import tsx/esm scripts/import-phase-b-city-media.mjs",
+    "media:phase-b:art-direction": "node --import tsx/esm scripts/apply-phase-b-city-art-direction.mjs",
+    "test:city-media-metadata": "node --import tsx/esm scripts/test-city-media-editorial-metadata.mjs",
     "db:migrate:articles-phase7": "npx tsx scripts/migrate-articles-phase7.mjs",
     "db:migrate:routes-geometry": "npx tsx scripts/migrate-routes-geometry-phase6-5.mjs",
     "seed:photos": "npx tsx scripts/seed-photos-phase8.mjs",
