@@ -44,6 +44,26 @@ if [[ "$URL_DB" != "polezno_production" ]]; then
   echo "ABORT: database backup target identity mismatch" >&2
   exit 1
 fi
+PGPASSFILE="$(mktemp /tmp/irkportal-backup-pgpass.XXXXXX)"
+chmod 600 "$PGPASSFILE"
+trap 'rm -f "$PGPASSFILE"' EXIT
+DATABASE_URL="$DATABASE_URL" PGPASSFILE="$PGPASSFILE" node -e '
+  const fs = require("node:fs");
+  const url = new URL(process.env.DATABASE_URL);
+  const escape = (value) => decodeURIComponent(value).replaceAll("\\", "\\\\").replaceAll(":", "\\:");
+  const host = url.hostname;
+  const port = url.port || "5432";
+  const database = escape(url.pathname.slice(1));
+  const user = escape(url.username);
+  const password = escape(url.password);
+  fs.writeFileSync(process.env.PGPASSFILE, `${host}:${port}:${database}:${user}:${password}\n`, { mode: 0o600 });
+'
+PGHOST="$(DATABASE_URL="$DATABASE_URL" node -e 'process.stdout.write(new URL(process.env.DATABASE_URL).hostname)')"
+PGPORT="$(DATABASE_URL="$DATABASE_URL" node -e 'process.stdout.write(new URL(process.env.DATABASE_URL).port || "5432")')"
+PGDATABASE="$URL_DB"
+PGUSER="$(DATABASE_URL="$DATABASE_URL" node -e 'process.stdout.write(decodeURIComponent(new URL(process.env.DATABASE_URL).username))')"
+PGSSLMODE="$(DATABASE_URL="$DATABASE_URL" node -e 'process.stdout.write(new URL(process.env.DATABASE_URL).searchParams.get("sslmode") || "prefer")')"
+export PGHOST PGPORT PGDATABASE PGUSER PGSSLMODE PGPASSFILE
 
 HEALTH="$(curl -fsS --max-time 10 http://127.0.0.1:3001/api/health)"
 PREVIOUS_SHA="$(printf '%s' "$HEALTH" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const h=JSON.parse(s);if(h.project!=="irkportal"||h.status!=="ok"||h.database!=="up"||h.app!=="up")process.exit(1);process.stdout.write(h.commitSha)})')"
@@ -53,7 +73,7 @@ if ! [[ "$PREVIOUS_SHA" =~ ^[0-9a-f]{40}$ ]]; then
 fi
 
 BASELINE_QUERY="SELECT json_build_object('users',(SELECT count(*) FROM users),'leads',(SELECT count(*) FROM leads),'excursions',(SELECT count(*) FROM excursions),'media',(SELECT count(*) FROM media))::text"
-BASELINE_COUNTS="$(PGDATABASE="$DATABASE_URL" psql -Atc "$BASELINE_QUERY")"
+BASELINE_COUNTS="$(psql -Atc "$BASELINE_QUERY")"
 
 DB_NAME="polezno_production" BACKUP_DIR="$BACKUP_DIR" RETENTION_DAYS=3650 bash scripts/backup-db.sh
 

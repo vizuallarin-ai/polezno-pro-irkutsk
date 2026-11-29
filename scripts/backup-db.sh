@@ -21,7 +21,11 @@ if [[ -n "${DATABASE_URL:-}" ]]; then
     echo "ABORT: DATABASE_URL does not match DB_NAME" >&2
     exit 1
   fi
-  PGDATABASE="$DATABASE_URL" pg_dump -Fc --file="$OUT"
+  if [[ -z "${PGPASSFILE:-}" || ! -r "$PGPASSFILE" || -z "${PGHOST:-}" || -z "${PGUSER:-}" ]]; then
+    echo "ABORT: protected PostgreSQL connection parameters are not prepared" >&2
+    exit 1
+  fi
+  pg_dump -Fc --file="$OUT"
 else
   sudo -u postgres pg_dump -Fc "$DB_NAME" > "$OUT"
 fi
