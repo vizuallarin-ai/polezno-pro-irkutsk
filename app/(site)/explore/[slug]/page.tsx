@@ -41,6 +41,10 @@ import { getSiteUrl } from "@/lib/site-url";
 import { getProductsForArticle } from "@/lib/souvenirs";
 import { ContactCtaSection } from "@/components/contact/contact-cta-section";
 import { BRAND } from "@/lib/brand-constants";
+import { draftMode, headers } from "next/headers";
+import { getPayloadClient } from "@/lib/payload";
+import { roleOf, type UserWithRole } from "@/payload/roles";
+import { getExploreMaterialForStaffPreview } from "@/lib/explore";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -48,6 +52,17 @@ interface PageProps {
 
 // Published CMS articles added after build are rendered on demand; the query below remains publication-filtered.
 export const dynamicParams = true;
+
+async function getPageMaterial(slug: string) {
+  const draft = await draftMode();
+  if (!draft.isEnabled) return getExploreMaterial(slug);
+
+  const payload = await getPayloadClient();
+  const auth = await payload.auth({ headers: await headers() });
+  const user = auth.user as UserWithRole | null;
+  if (!user || !roleOf(user)) return null;
+  return getExploreMaterialForStaffPreview(slug, user);
+}
 
 export async function generateStaticParams() {
   return getPublishedExploreStaticParams();
@@ -72,11 +87,13 @@ export async function generateMetadata({
     };
   }
 
-  const article = await getExploreMaterial(slug);
+  const article = await getPageMaterial(slug);
   if (!article) notFound();
 
+  const draft = await draftMode();
+
   const site = await getSiteSettings();
-  return buildPageMetadata(
+  const metadata = buildPageMetadata(
     {
       title: article.seoTitle || String(article.title),
       excerpt: String(article.excerpt || ""),
@@ -90,6 +107,8 @@ export async function generateMetadata({
     site,
     { path: `/explore/${article.slug}`, ogType: "article" }
   );
+  if (draft.isEnabled) metadata.robots = { index: false, follow: false };
+  return metadata;
 }
 
 export default async function ExploreSlugPage({ params }: PageProps) {
@@ -140,7 +159,7 @@ export default async function ExploreSlugPage({ params }: PageProps) {
     );
   }
 
-  const article = await getExploreMaterial(slug);
+  const article = await getPageMaterial(slug);
   if (!article) notFound();
 
   const [similar, relatedSouvenirs, catalogReady, relatedExcursion] =
@@ -242,12 +261,16 @@ export default async function ExploreSlugPage({ params }: PageProps) {
 
         <p className="text-sm text-muted-foreground mb-8">
           Автор:{" "}
-          <Link
-            href="/about"
-            className="underline underline-offset-4 hover:text-foreground transition-colors"
-          >
-            {String(article.authorName || BRAND.authorName)}
-          </Link>
+          {article.authorName && String(article.authorName) !== BRAND.authorName ? (
+            String(article.authorName)
+          ) : (
+            <Link
+              href="/about"
+              className="underline underline-offset-4 hover:text-foreground transition-colors"
+            >
+              {String(article.authorName || BRAND.authorName)}
+            </Link>
+          )}
         </p>
 
         <LexicalContent

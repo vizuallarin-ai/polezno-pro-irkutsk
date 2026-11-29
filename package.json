@@ -13,6 +13,7 @@
     "lint": "eslint",
     "seed": "node scripts/seed-cms.mjs",
     "seed:explore": "npx tsx scripts/seed-explore-materials.mjs",
+    "content:explore:drafts": "node --import tsx/esm scripts/import-explore-editorial-drafts.mjs",
     "seed:phase-a": "npx tsx scripts/phase-a-seed-excursions.mjs",
     "content:phase-a:import": "node --import tsx/esm scripts/phase-a-import-approved-content.mjs",
     "content:phase-a:apply": "node --import tsx/esm scripts/phase-a-import-approved-content.mjs --apply",

@@ -13,6 +13,7 @@ import {
 } from "@/lib/data/explore-materials";
 import { getDemoRouteBySlug } from "@/lib/data/routes";
 import { EXPLORE_CATEGORIES, isExploreCategorySlug } from "@/lib/explore-constants";
+import type { UserWithRole } from "@/payload/roles";
 
 export type ExploreMaterialView = ExploreMaterial & {
   source: "cms" | "demo";
@@ -84,8 +85,8 @@ function isReadyCmsArticle(doc: CmsArticleDoc): boolean {
   );
 }
 
-function mapCmsDoc(doc: CmsArticleDoc): ExploreMaterialView | null {
-  if (!isReadyCmsArticle(doc)) return null;
+function mapCmsDoc(doc: CmsArticleDoc, allowDraft = false): ExploreMaterialView | null {
+  if (!allowDraft && !isReadyCmsArticle(doc)) return null;
 
   const relatedRoute =
     doc.relatedRoute && typeof doc.relatedRoute === "object" && "slug" in doc.relatedRoute
@@ -130,6 +131,26 @@ function mapCmsDoc(doc: CmsArticleDoc): ExploreMaterialView | null {
     ctaText: doc.ctaText ? String(doc.ctaText) : null,
     ctaLink: doc.ctaLink ? String(doc.ctaLink) : null,
   };
+}
+
+export async function getExploreMaterialForStaffPreview(
+  slug: string,
+  user: UserWithRole
+): Promise<ExploreMaterialView | null> {
+  const payload = await getPayloadSafe();
+  if (!payload) return null;
+
+  const result = await payload.find({
+    collection: "articles",
+    where: { slug: { equals: slug } },
+    limit: 1,
+    depth: 2,
+    draft: true,
+    overrideAccess: false,
+    user,
+  });
+  const doc = result.docs[0] as CmsArticleDoc | undefined;
+  return doc ? mapCmsDoc(doc, true) : null;
 }
 
 function mapDemoMaterial(m: ExploreMaterial): ExploreMaterialView {

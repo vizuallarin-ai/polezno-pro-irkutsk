@@ -4,6 +4,7 @@ import { getPayloadClient } from "@/lib/payload";
 import { roleOf, type UserWithRole } from "@/payload/roles";
 
 const COLLECTIONS = {
+  articles: { slug: "articles", path: (slug: string) => `/explore/${slug}` },
   excursions: { slug: "excursions", path: (slug: string) => `/excursions/${slug}` },
   "business-services": { slug: "business-services", path: (slug: string) => `/business?previewService=${encodeURIComponent(slug)}` },
 } as const;

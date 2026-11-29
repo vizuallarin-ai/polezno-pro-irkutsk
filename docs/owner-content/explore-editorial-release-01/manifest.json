@@ -1,0 +1,196 @@
+{
+  "version": "explore-editorial-release-01",
+  "status": "local_drafts_owner_review_required",
+  "preparedAt": "2026-11-29",
+  "authorAttribution": "Редакционные материалы проекта; не являются дословными текстами Алёны Ямщиковой.",
+  "sourceInventory": {
+    "telegramExport": "not_found_in_checked_project_worktrees_and_named_evidence_folders",
+    "checkedNames": [
+      "poleznoproirkutsk_telegram.part1.rar",
+      "poleznoproirkutsk_telegram.part2.rar",
+      "telegram_content_inventory.md",
+      "irkportal_content_handoff.zip",
+      "irkportal_content_from_pdf.json"
+    ],
+    "repositoryDrafts": "docs/owner-content/phase-c-explore-draft-package.json: 8 repository seed copies; authorship and owner approval unverified; bodies not used as factual authority",
+    "ownerContentPack": "docs/owner-content/pack.json: approved excursions and commerce facts consulted only to verify the related excursion CTA",
+    "telegramAuthorshipClaim": false
+  },
+  "editorialResearch": {
+    "references": [
+      {
+        "name": "Visit Copenhagen — Copenhagen Card",
+        "url": "https://www.visitcopenhagen.com/copenhagen/planning/travel-info/copenhagen-card",
+        "observation": "Страница объясняет продукт через конкретные сценарии и затем ведёт к подробностям по отдельным темам; применён принцип: начинать статью с ясного предмета и строить навигацию вокруг читательской задачи."
+      },
+      {
+        "name": "Atlas Obscura — place-led editorial format",
+        "url": "https://www.atlasobscura.com/",
+        "observation": "Площадка организует городское чтение вокруг конкретного места; применён принцип предметной привязки и ясного перехода от истории объекта к возможности увидеть его."
+      },
+      {
+        "name": "The 500 Hidden Secrets",
+        "url": "https://www.500hiddensecrets.com/",
+        "observation": "Источник проверен попыткой открыть сайт, но интерфейс не загрузился в доступном браузере; его редакционные решения не использовались."
+      }
+    ],
+    "scopeNote": "Фактически изучены Atlas Obscura и Visit Copenhagen. The 500 Hidden Secrets был проверен, но сайт не открылся в доступном браузере; наблюдения на него не опираются. Эти референсы использованы только для редакционных механик, не как фактические источники."
+  },
+  "sources": [
+    {
+      "id": "cbs-km-street",
+      "title": "Улица Карла Маркса",
+      "publisher": "Муниципальное бюджетное учреждение культуры г. Иркутска «Централизованная библиотечная система»",
+      "url": "https://cbs-irkutsk.ru/1656/",
+      "checkedAt": "2026-11-29",
+      "evidenceSummary": "История палисада с 1726 года, решение 1760 года, названия улицы на планах 1768 и 1790 годов, пожар 24 июня 1879 года и строительные ограничения после него, переименование в 1920 году.",
+      "confidence": "primary_local_reference"
+    },
+    {
+      "id": "iokm-big-history",
+      "title": "В Музейной студии состоялось торжественное открытие выставки «Большая история»",
+      "publisher": "Иркутский областной краеведческий музей им. Н. Н. Муравьёва-Амурского",
+      "url": "https://iokm.ru/2026/04/30/в-музейной-студии-состоялось-торжественное/",
+      "checkedAt": "2026-11-29",
+      "evidenceSummary": "Музей связывает историю улицы Большой/Карла Маркса с палисадом и последующим превращением в торговый центр; источник использован как дополнительная музейная сверка, а временные сведения о выставке исключены.",
+      "confidence": "institutional_primary"
+    },
+    {
+      "id": "iokm-nalichniki",
+      "title": "Электронная выставка «Наличники Иркутска»",
+      "publisher": "Иркутский областной краеведческий музей им. Н. Н. Муравьёва-Амурского",
+      "url": "https://iokm.ru/2023/01/14/электронная-выставка-наличники-иркутска/",
+      "checkedAt": "2026-11-29",
+      "evidenceSummary": "Музей описывает развитие местного деревянного домостроения, влияние классицизма и барочных форм на наличники, а также восстановление после пожара 1879 года с преобладанием деревянной застройки.",
+      "confidence": "institutional_primary"
+    },
+    {
+      "id": "irkm-wooden-language",
+      "title": "«Язык деревянной архитектуры»: образцы старого иркутского домостроения",
+      "publisher": "Музей истории города Иркутска им. А. М. Сибирякова",
+      "url": "https://irkmuseum.ru/archives/27567",
+      "checkedAt": "2026-11-29",
+      "evidenceSummary": "Музейная выставка описывает типы домов и деревянный декор. Использована для терминов и осторожного объяснения чтения деталей, без приписывания конкретному дому неподтверждённой датировки.",
+      "confidence": "institutional_primary"
+    },
+    {
+      "id": "iokm-mauritanian-castle",
+      "title": "Мавританский замок",
+      "publisher": "Иркутский областной краеведческий музей им. Н. Н. Муравьёва-Амурского",
+      "url": "https://iokm.ru/2023/01/23/мавританский-замок/",
+      "checkedAt": "2026-11-29",
+      "evidenceSummary": "Проект Генриха Розена, назначение здания для Восточно-Сибирского отдела Русского географического общества, закладка 26 сентября 1882 года, открытие 6 октября 1883 года, пристройка 1891 года, функции помещений, утраченная ограда и мемориальные имена на фризе.",
+      "confidence": "institutional_primary"
+    }
+  ],
+  "articles": [
+    {
+      "contentId": "explore-editorial-01-karla-marksa-street",
+      "slug": "ulitsa-karla-marksa-istoriya",
+      "file": "01-ulitsa-karla-marksa.md",
+      "title": "Улица Карла Маркса: как крепостная линия стала главной улицей Иркутска",
+      "category": "streets",
+      "materialType": "history",
+      "excerpt": "История Большой улицы — от палисада XVIII века до торговой магистрали и нынешней Карла Маркса. Что можно прочитать в её прямой перспективе и фасадах.",
+      "seo": {
+        "title": "Улица Карла Маркса в Иркутске: история Большой улицы",
+        "description": "Как линия палисада стала Большой улицей Иркутска, почему застройка изменилась после пожара 1879 года и откуда появилось название Карла Маркса."
+      },
+      "primaryQuery": "история улицы Карла Маркса Иркутск",
+      "searchIntent": "информационный, узнать историю центральной улицы перед прогулкой",
+      "relatedExcursionSlug": "sekrety-karla-marksa-ot-sada-da-sada",
+      "ctaText": "Посмотреть экскурсию «Секреты Карла Маркса»",
+      "cover": {
+        "ownerMediaId": "commons-irkutsk-karl-marx-panorama-2025",
+        "url": "/media/irkutsk-karl-marx-panorama-2025.webp",
+        "alt": "Перспектива улицы Карла Маркса с исторической застройкой"
+      },
+      "sourceIds": ["cbs-km-street", "iokm-big-history"],
+      "editorialStatus": "draft_for_owner_review",
+      "passportUse": "Подходит как самостоятельный вводный материал к историческому центру; не задаёт маршрут или паспортные правила."
+    },
+    {
+      "contentId": "explore-editorial-01-wooden-irkutsk",
+      "slug": "derevyannyi-irkutsk-nalichniki",
+      "file": "02-derevyannyi-irkutsk-nalichniki.md",
+      "title": "Деревянный Иркутск: как читать наличники и фасады",
+      "category": "architecture",
+      "materialType": "guide",
+      "excerpt": "Наличник, мезонин и силуэт дома: на что смотреть в деревянной архитектуре Иркутска и где заканчивается наблюдение и начинается гипотеза.",
+      "seo": {
+        "title": "Деревянный Иркутск: наличники и архитектура домов",
+        "description": "Как рассматривать деревянную архитектуру Иркутска: устройство наличника, фасадный ритм, местные традиции и влияние пожара 1879 года."
+      },
+      "primaryQuery": "деревянное зодчество Иркутска наличники",
+      "searchIntent": "информационный, понять особенности деревянной городской архитектуры",
+      "cover": {
+        "ownerMediaId": "commons-irkutsk-wooden-windows",
+        "url": "/media/irkutsk-wooden-windows.webp",
+        "alt": "Резные оконные наличники деревянного дома в Иркутске"
+      },
+      "sourceIds": ["iokm-nalichniki", "irkm-wooden-language"],
+      "editorialStatus": "draft_for_owner_review",
+      "passportUse": "Подходит как самостоятельный материал о городской архитектуре; не подтверждает конкретный маршрут или объект паспортного задания."
+    },
+    {
+      "contentId": "explore-editorial-01-mauritanian-museum",
+      "slug": "mauritanskii-zamok-irkutsk-muzei",
+      "file": "03-mauritansky-zamok-muzey.md",
+      "title": "Мавританский замок Иркутска: здание музея с именами исследователей на фасаде",
+      "category": "history",
+      "materialType": "place",
+      "excerpt": "Зачем Иркутскому географическому обществу построили музейное здание с башнями, как оно росло и почему на его фризе высечены имена исследователей.",
+      "seo": {
+        "title": "Мавританский замок Иркутска: история здания музея",
+        "description": "История здания Восточно-Сибирского отдела Русского географического общества: проект Генриха Розена, музейная функция и имена на фасаде."
+      },
+      "primaryQuery": "Мавританский замок Иркутск история",
+      "searchIntent": "информационный, узнать назначение и историю известного здания",
+      "relatedExcursionSlug": "sekrety-karla-marksa-ot-sada-da-sada",
+      "ctaText": "Посмотреть прогулку по улице Карла Маркса",
+      "cover": {
+        "ownerMediaId": null,
+        "url": null,
+        "alt": null
+      },
+      "sourceIds": ["iokm-mauritanian-castle"],
+      "editorialStatus": "draft_for_owner_review",
+      "passportUse": "Подходит как справка о конкретной достопримечательности; Place relation не добавлялась, так как фактическая запись Place не подтверждена в этой изолированной CMS.",
+      "photoNote": "В существующем пакете нет подтверждённого кадра самого здания Мавританского замка. Обложка оставлена пустой, чтобы не выдать другой объект улицы за этот музей."
+    }
+  ],
+  "crosslinkMap": [
+    {
+      "article": "ulitsa-karla-marksa-istoriya",
+      "relatedArticle": "mauritanskii-zamok-irkutsk-muzei",
+      "basis": "Мавританский замок расположен на улице Карла Маркса; обе темы раскрываются как отдельные статьи."
+    },
+    {
+      "article": "derevyannyi-irkutsk-nalichniki",
+      "relatedArticle": "ulitsa-karla-marksa-istoriya",
+      "basis": "Статья о деревянной архитектуре расширяет разговор об исторической городской среде; прямое отношение к конкретной экскурсии не заявляется."
+    }
+  ],
+  "deferredTopics": [
+    {
+      "topic": "Краткая история Иркутска от острога до современного города",
+      "reason": "Имеющийся seed-текст содержит широкие утверждения о торговле, декабристах, транспорте, планировке и современных маршрутах; для добросовестной статьи требуется несколько профильных источников и редакционная проверка всей хронологии."
+    },
+    {
+      "topic": "Маршрут по историческому центру / Иркутск за два часа",
+      "reason": "В существующих seed-копиях есть маршрутные рекомендации, но подтверждённая география, последовательность остановок и актуальная доступность объектов здесь не проверялись."
+    },
+    {
+      "topic": "Иркутск и Байкал, сезонные и зимние советы",
+      "reason": "Практические условия поездок меняются; пакет старых seed-копий содержит советы, требующие текущих расписаний, логистики и источников."
+    },
+    {
+      "topic": "Неочевидные места, дворы и исчезнувшие здания",
+      "reason": "Без источников по конкретным адресам такие материалы легко превращаются в неподтверждённые городские легенды."
+    }
+  ],
+  "import": {
+    "targetPolicy": "localhost PostgreSQL only; database name must start with polezno_editor_; requires exact --target-db and --apply; existing slugs are preserved unchanged",
+    "publication": "Never; imported status remains draft and publishedAt is omitted"
+  }
+}

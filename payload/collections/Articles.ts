@@ -38,7 +38,7 @@ export const Articles: CollectionConfig = {
       "Статьи раздела /explore. Канонический контроль — «Статус публикации». На сайте видны только со статусом «Опубликован» (Payload _status синхронизируется автоматически).",
     preview: (doc) => {
       if (doc?.slug) {
-        return `${process.env.NEXT_PUBLIC_SERVER_URL}/explore/${doc.slug}`;
+        return `${process.env.NEXT_PUBLIC_SERVER_URL}/api/preview?collection=articles&slug=${encodeURIComponent(String(doc.slug))}`;
       }
       return null;
     },
