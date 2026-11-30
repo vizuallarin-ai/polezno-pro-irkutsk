@@ -31,7 +31,7 @@ if (rehearsal) {
 const apply = args.has("--apply");
 const direction = (await import("../docs/owner-content/licensed-city-media/art-direction.json", { with: { type: "json" } })).default;
 const manifest = (await import("../docs/owner-content/licensed-city-media/manifest.json", { with: { type: "json" } })).default;
-if (direction.version !== 1 || direction.hero.photoId !== "commons-irkutsk-lower-embankment" || direction.excursionCovers.length !== 9 || new Set(direction.excursionCovers.map((item) => item.slug)).size !== 9) {
+if (direction.version !== 1 || direction.hero.photoId !== "commons-irkutsk-uritsky-street-2025" || direction.excursionCovers.length !== 9 || new Set(direction.excursionCovers.map((item) => item.slug)).size !== 9) {
   throw new Error("Approved art-direction manifest is invalid.");
 }
 const manifestedPhotoIds = new Set(manifest.photos.map((photo) => photo.id));
