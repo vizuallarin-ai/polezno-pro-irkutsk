@@ -1,24 +1,55 @@
 /** Guarded, idempotent import for the local editorial passport preview. */
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
 import nextEnv from "@next/env";
 import { getPayload } from "payload";
+import { assertProductionTarget } from "../lib/phase-a-production-safety.mjs";
 
-nextEnv.loadEnvConfig(process.cwd());
+const root = process.cwd();
+nextEnv.loadEnvConfig(root);
 const databaseUrl = new URL(process.env.DATABASE_URL || "");
 const databaseName = decodeURIComponent(databaseUrl.pathname.slice(1));
-const apply = process.argv.includes("--apply");
-if (
-  !["127.0.0.1", "localhost", "::1", "[::1]"].includes(databaseUrl.hostname) ||
-  databaseUrl.port !== "55432" ||
-  databaseName !== "polezno_editor_phase_b1_browser"
-) {
-  throw new Error("Импорт разрешён только в локальную БД polezno_editor_phase_b1_browser на порту 55432.");
+const args = new Map();
+for (let index = 2; index < process.argv.length; index += 1) {
+  if (process.argv[index].startsWith("--")) args.set(process.argv[index], process.argv[index + 1] && !process.argv[index + 1].startsWith("--") ? process.argv[++index] : true);
+}
+const apply = args.has("--apply");
+const loopback = ["127.0.0.1", "localhost", "::1", "[::1]"].includes(databaseUrl.hostname);
+const localTarget = loopback && databaseUrl.port === "55432" && databaseName === "polezno_editor_phase_b1_browser";
+const rehearsalTarget = loopback && /^polezno_editor_phase_b1_release_[0-9]{8}$/.test(databaseName) && args.has("--rehearsal");
+const productionTarget = databaseName === "polezno_production" && args.has("--allow-production");
+const expectedDatabase = args.get("--expected-database") || (localTarget ? databaseName : null);
+if (databaseName !== expectedDatabase || (!localTarget && !rehearsalTarget && !productionTarget)) {
+  throw new Error("Импорт разрешён только в точную локальную disposable-БД или через полный release guard production.");
+}
+if (productionTarget) {
+  assertProductionTarget({
+    root,
+    expectedDatabase,
+    expectedHostname: args.get("--expected-hostname"),
+    expectedSha: args.get("--expected-sha"),
+    backupId: args.get("--backup-id"),
+    databaseName,
+  });
+  if (process.env.NODE_ENV !== "production" || os.hostname() !== "cv8301755.novalocal") {
+    throw new Error("Production release environment guard failed.");
+  }
 }
 
 const packagePath = path.resolve("docs/owner-content/passport-final-completion/content-package.json");
 const content = JSON.parse(fs.readFileSync(packagePath, "utf8"));
-if (content.targetDatabase !== databaseName) throw new Error("Имя базы в пакете не совпадает с локальной целью.");
+if (content.targetDatabase !== databaseName && !rehearsalTarget && !productionTarget) throw new Error("Имя базы в пакете не совпадает с локальной целью.");
+if (Object.keys(content.pages).sort().join(",") !== "adult,child,project" ||
+  content.places.map((place) => place.slug).sort().join(",") !== "karl-marx-street-irkutsk,lower-embankment-irkutsk,mauritanian-castle-irkutsk" ||
+  content.route.slug !== "istoricheskii-tsentr-k-angare-editorial" ||
+  Object.values(content.relationships).flatMap((relations) => relations.articles).some((slug) => ![
+    "ulitsa-karla-marksa-istoriya",
+    "derevyannyi-irkutsk-nalichniki",
+    "mauritanskii-zamok-irkutsk-muzei",
+  ].includes(slug))) {
+  throw new Error("Passport content package does not match the explicitly approved release allowlist.");
+}
 const payload = await getPayload({ config: (await import("../payload.config.ts")).default });
 const conflicts = [];
 const changes = [];
