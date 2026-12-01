@@ -45,6 +45,7 @@
     "check:phase15": "npx tsx scripts/phase15-checks.ts",
     "check:gate-c": "npx tsx scripts/gate-c-audit.mjs",
     "test:leads": "npx tsx scripts/test-leads-security.ts",
+    "test:leads-request-guard": "node --test tests/leads-request-guard.test.mjs",
     "test:admin-b": "npx tsx scripts/test-admin-b-cms.ts",
     "test:admin-c": "npx tsx scripts/test-admin-c-dashboard.ts",
     "test:admin-d": "npx tsx scripts/test-admin-d-crm.ts",
@@ -124,7 +125,7 @@
     "sharp": "^0.35.2",
     "tailwind-merge": "^3.6.0",
     "tailwindcss": "^4",
-    "zod": "^4.4.3"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/geojson": "^7946.0.16",

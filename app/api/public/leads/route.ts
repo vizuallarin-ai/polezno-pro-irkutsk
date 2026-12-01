@@ -30,6 +30,13 @@ import {
 import { resolveLeadPriority } from "@/lib/leads-constants";
 import { getSiteSettings } from "@/lib/site-settings";
 import type { Lead } from "@/payload-types";
+import {
+  hasAllowedLeadInterestCount,
+  MAX_PUBLIC_LEAD_BODY_BYTES,
+  publicLeadInterestsSchema,
+  readLimitedJson,
+  RequestBodyTooLargeError,
+} from "@/lib/leads-request-guard.mjs";
 
 type LeadSource = NonNullable<Lead["source"]>;
 type LeadBudget = NonNullable<Lead["budget"]>;
@@ -67,7 +74,7 @@ const generalLeadSchema = z.object({
   serviceType: z.string().optional(),
   dates: z.string().optional(),
   groupSize: z.coerce.number().optional(),
-  interests: z.array(z.string()).optional(),
+  interests: publicLeadInterestsSchema,
   budget: z.string().optional(),
   message: z.string().optional(),
   source: z.string().optional(),
@@ -201,7 +208,28 @@ function withTracking<T extends Record<string, unknown>>(
 
 export async function POST(request: NextRequest) {
   try {
-    const body = (await request.json()) as Record<string, unknown>;
+    const ip = getClientIp(request.headers);
+    if (!checkRateLimit(ip)) {
+      return NextResponse.json({ error: "Слишком много запросов" }, { status: 429 });
+    }
+
+    let parsedBody: unknown;
+    try {
+      parsedBody = await readLimitedJson(request, MAX_PUBLIC_LEAD_BODY_BYTES);
+    } catch (error) {
+      if (error instanceof RequestBodyTooLargeError) {
+        return NextResponse.json({ error: "Слишком большой запрос." }, { status: 413 });
+      }
+      return NextResponse.json({ error: "Некорректный запрос." }, { status: 400 });
+    }
+    if (!parsedBody || typeof parsedBody !== "object" || Array.isArray(parsedBody)) {
+      return NextResponse.json({ error: "Некорректный запрос." }, { status: 400 });
+    }
+    const body = parsedBody as Record<string, unknown>;
+
+    if (!hasAllowedLeadInterestCount(body.interests)) {
+      return NextResponse.json({ error: "Выбрано слишком много интересов." }, { status: 400 });
+    }
 
     if (checkHoneypot(body)) {
       return NextResponse.json({ ok: true, id: "ignored" });
@@ -209,11 +237,6 @@ export async function POST(request: NextRequest) {
     if (!checkMinFillTime(body)) {
       return NextResponse.json({ error: "Слишком быстро" }, { status: 429 });
     }
-    const ip = getClientIp(request.headers);
-    if (!checkRateLimit(ip)) {
-      return NextResponse.json({ error: "Слишком много запросов" }, { status: 429 });
-    }
-
     if (!process.env.DATABASE_URL) {
       return NextResponse.json({ error: "CMS unavailable" }, { status: 503 });
     }
