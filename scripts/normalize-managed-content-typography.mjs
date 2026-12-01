@@ -10,6 +10,7 @@ import path from "node:path";
 import nextEnv from "@next/env";
 import { getPayload } from "payload";
 import { assertProductionTarget } from "../lib/phase-a-production-safety.mjs";
+import { shouldNormalizeVersionDocument } from "../lib/typography/content-version-selection.mjs";
 import { normalizeManagedText } from "../lib/typography/managed-copy-normalization.mjs";
 
 const root = process.cwd();
@@ -253,7 +254,7 @@ try {
       while (true) {
         const result = await payload.find({ collection, page, limit: 100, depth: 0, draft, overrideAccess: true });
         for (const document of result.docs) {
-          if (draft && document._status === "published") continue;
+          if (!shouldNormalizeVersionDocument(document, { hasDrafts, draft })) continue;
           addChanged(collection, undefined, document, draft, schema);
         }
         if (!result.hasNextPage) break;
@@ -268,7 +269,7 @@ try {
     const hasDrafts = Boolean(globalConfig?.versions && typeof globalConfig.versions === "object" && globalConfig.versions.drafts);
     for (const draft of hasDrafts ? [false, true] : [false]) {
       const document = await payload.findGlobal({ slug, depth: 0, draft, overrideAccess: true });
-      if (draft && document._status === "published") continue;
+      if (!shouldNormalizeVersionDocument(document, { hasDrafts, draft })) continue;
       addChanged(undefined, slug, document, draft, schema);
     }
   }
