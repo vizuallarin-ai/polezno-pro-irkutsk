@@ -1,5 +1,6 @@
 import type { CollectionConfig } from "payload";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
+import { RelativeSafeLinkFeature } from "../lexical/safe-link-feature";
 import {
   adminPanelAccess,
   contentCrud,
@@ -41,7 +42,7 @@ export const Makers: CollectionConfig = {
     ],
     listSearchableFields: ["title", "slug", "shortDescription", "city"],
     description:
-      "Местные мастера для раздела /souvenirs. Публично — опубликованные с активным размещением.",
+      "Местные мастера для раздела /souvenirs. Публично - опубликованные с активным размещением.",
     preview: (doc) => {
       if (doc?.slug) {
         return `${process.env.NEXT_PUBLIC_SERVER_URL}/souvenirs/makers/${doc.slug}`;
@@ -131,7 +132,7 @@ export const Makers: CollectionConfig = {
       type: "richText",
       label: "История мастера",
       editor: lexicalEditor({
-        features: ({ defaultFeatures }) => [...defaultFeatures],
+        features: ({ defaultFeatures }) => defaultFeatures.map((feature) => feature.key === "link" ? RelativeSafeLinkFeature() : feature),
       }),
     },
     {

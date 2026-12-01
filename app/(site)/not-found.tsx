@@ -19,7 +19,7 @@ export default function NotFound() {
       </h1>
       <p className="type-body text-muted-foreground max-w-xs mb-12">
         Возможно, она была перемещена или никогда не существовала. Иркутск
-        гораздо интереснее — давайте вернёмся.
+        гораздо интереснее - давайте вернёмся.
       </p>
 
       <div className="flex flex-col sm:flex-row gap-4 items-center">

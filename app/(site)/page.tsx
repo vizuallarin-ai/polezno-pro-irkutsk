@@ -24,7 +24,7 @@ import { getPhotoArtPosition } from "@/lib/image-art-direction";
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
-  const title = `${settings.projectName} — ${settings.footerTagline}`;
+  const title = `${settings.projectName} - ${settings.footerTagline}`;
   return {
     title: absoluteTitle(title),
     description: settings.metaDescription,
@@ -94,7 +94,7 @@ export default async function HomePage() {
         title={settings.heroTitle || BRAND.slogan}
         subtitle={settings.heroSubtitle || BRAND.heroSubtitle}
         imageSrc={heroPhoto?.imageUrl || CURATED_FALLBACKS.hero}
-        imageAlt={heroPhoto?.imageAlt || "Иркутск — вид города"}
+        imageAlt={heroPhoto?.imageAlt || "Иркутск - вид города"}
         imageObjectPosition={getPhotoArtPosition(heroPhoto?.slug)}
         caption={heroPhoto?.title}
         credit={heroPhoto?.authorName}
@@ -129,8 +129,8 @@ export default async function HomePage() {
         }
         supportText={
           catalogReady
-            ? "Выберите маршрут или напишите — соберём программу под ваши даты."
-            : "Можно начать с материалов о городе или сразу написать — соберём программу под ваши даты."
+            ? "Выберите маршрут или напишите - соберём программу под ваши даты."
+            : "Можно начать с материалов о городе или сразу написать - соберём программу под ваши даты."
         }
       />
     </>

@@ -20,13 +20,13 @@ const SITE_BASE =
 
 const SEED_POSTCARDS = [
   {
-    title: "Деревянный дом — ожившая открытка",
+    title: "Деревянный дом - ожившая открытка",
     slug: "wooden-house-karl-marx",
     effectType: "coming_soon",
     status: "published",
     isFeatured: true,
     shortDescription:
-      "Открытка по мотивам деревянного фасада на Карла Маркса — цифровой слой скоро.",
+      "Открытка по мотивам деревянного фасада на Карла Маркса - цифровой слой скоро.",
     place: "Иркутск",
     street: "ул. Карла Маркса",
     year: 1910,
@@ -42,7 +42,7 @@ const SEED_POSTCARDS = [
     status: "published",
     isFeatured: true,
     shortDescription:
-      "Лёгкая анимация зимнего кадра — без видео, честный цифровой слой.",
+      "Лёгкая анимация зимнего кадра - без видео, честный цифровой слой.",
     place: "Набережная Ангары",
     year: 2024,
     authorName: "Алёна Ямщикова",
@@ -55,7 +55,7 @@ const SEED_POSTCARDS = [
     effectType: "coming_soon",
     status: "draft",
     isFeatured: false,
-    shortDescription: "Тихий двор — аудиоистория в подготовке.",
+    shortDescription: "Тихий двор - аудиоистория в подготовке.",
     street: "ул. Ленина",
     year: 2025,
     authorName: "Алёна Ямщикова",
@@ -69,19 +69,19 @@ const SEED_POSTCARDS = [
     status: "published",
     isFeatured: false,
     shortDescription:
-      "QR ведёт на маршрут по центру — видео-эффект появится позже.",
+      "QR ведёт на маршрут по центру - видео-эффект появится позже.",
     place: "Центр Иркутска",
     authorName: "Полезно про Иркутск",
     rightsType: "own_photo",
     relatedProductSlug: "map-walk-center-irkutsk",
   },
   {
-    title: "Площадь Кирова — деталь фасада",
+    title: "Площадь Кирова - деталь фасада",
     slug: "kirov-square-detail",
     effectType: "audio_story",
     status: "draft",
     isFeatured: false,
-    shortDescription: "Черновик аудиоистории — публикация после записи звука.",
+    shortDescription: "Черновик аудиоистории - публикация после записи звука.",
     place: "Площадь Кирова",
     year: 2023,
     authorName: "Алёна Ямщикова",
@@ -220,7 +220,7 @@ async function main() {
       audioTranscript: item.audioTranscript,
       qrTargetUrl: `${SITE_BASE}/ar-postcards/${item.slug}`,
       seo: {
-        title: `${item.title} — ожившие открытки Иркутска`,
+        title: `${item.title} - ожившие открытки Иркутска`,
         description: item.shortDescription,
       },
     };

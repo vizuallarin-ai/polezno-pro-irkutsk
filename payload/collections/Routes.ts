@@ -77,7 +77,7 @@ const routePointFields = [
     type: "number" as const,
     label: "Порядок",
     defaultValue: 0,
-    admin: { description: "Меньшее число — раньше в маршруте." },
+    admin: { description: "Меньшее число - раньше в маршруте." },
   },
   {
     name: "published",
@@ -98,7 +98,7 @@ export const Routes: CollectionConfig = {
     useAsTitle: "title",
     defaultColumns: ["title", "category", "format", "type", "status", "updatedAt"],
     description:
-      "Маршруты для карты /map. Если список пуст — добавьте первый маршрут с точками. Для публикации нужны описание и хотя бы одна точка с координатами.",
+      "Маршруты для карты /map. Если список пуст - добавьте первый маршрут с точками. Для публикации нужны описание и хотя бы одна точка с координатами.",
   },
   versions: CONTENT_VERSIONS,
   access: {
@@ -209,7 +209,7 @@ export const Routes: CollectionConfig = {
               type: "text",
               label: "Обложка (URL)",
               admin: {
-                description: "Альтернатива загрузке — прямая ссылка на изображение.",
+                description: "Альтернатива загрузке - прямая ссылка на изображение.",
               },
             },
             {
@@ -252,7 +252,7 @@ export const Routes: CollectionConfig = {
               type: "select",
               label: "Тип опыта (для фильтров)",
               options: [
-                { label: "— не задан —", value: "" },
+                { label: "- не задан -", value: "" },
                 { label: "Пеший", value: "walking" },
                 { label: "Гастро", value: "gastro" },
                 { label: "Авторский", value: "author" },
@@ -267,7 +267,7 @@ export const Routes: CollectionConfig = {
               label: "Подпись цены",
               admin: {
                 description:
-                  "Например: «Бесплатно» или «от 490 ₽». Если пусто — выводится автоматически.",
+                  "Например: «Бесплатно» или «от 490 ₽». Если пусто - выводится автоматически.",
               },
             },
             {
@@ -515,7 +515,7 @@ export const Routes: CollectionConfig = {
               label: "Stripe Product ID (legacy)",
               admin: {
                 hidden: true,
-                description: "Не используется — lead-only продажи.",
+                description: "Не используется - lead-only продажи.",
               },
             },
           ],
@@ -541,7 +541,7 @@ export const Routes: CollectionConfig = {
       admin: {
         position: "sidebar",
         description:
-          "Для публикации: описание + минимум одна точка с координатами. Платный — ещё и цена.",
+          "Для публикации: описание + минимум одна точка с координатами. Платный - ещё и цена.",
       },
     },
     {

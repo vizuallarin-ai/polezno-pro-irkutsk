@@ -95,7 +95,7 @@ export const Media: CollectionConfig = {
       admin: {
         position: "sidebar",
         description:
-          "Private — не отдаётся в REST и не должен попадать в публичный каталог. User-submit создаёт private.",
+          "Private - не отдаётся в REST и не должен попадать в публичный каталог. User-submit создаёт private.",
       },
     },
   ],

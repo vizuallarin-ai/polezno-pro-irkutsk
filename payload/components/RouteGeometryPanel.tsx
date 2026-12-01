@@ -165,8 +165,8 @@ export function RouteGeometryPanel() {
       </p>
 
       <div style={statsGrid}>
-        <Stat label="Источник" value={GEOMETRY_SOURCE_LABELS[publicGeo?.source ?? ""] ?? "—"} />
-        <Stat label="Статус" value={GEOMETRY_STATUS_LABELS[publicGeo?.status ?? ""] ?? "—"} />
+        <Stat label="Источник" value={GEOMETRY_SOURCE_LABELS[publicGeo?.source ?? ""] ?? "-"} />
+        <Stat label="Статус" value={GEOMETRY_STATUS_LABELS[publicGeo?.status ?? ""] ?? "-"} />
         <Stat label="Точек маршрута" value={String(state?.pointsCount ?? publishedPoints.length)} />
         <Stat label="Вершин линии" value={String(publicGeo?.vertexCount ?? 0)} />
         <Stat label="Дистанция" value={formatRouteDistance(publicGeo?.distanceMeters)} />

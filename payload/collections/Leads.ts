@@ -131,7 +131,7 @@ export const Leads: CollectionConfig = {
       "adminComment",
     ],
     description:
-      "Рабочий стол заявок: статус → следующий контакт → заметка. Не удаляйте заявки — переведите в «Завершено» или «Отказ». Жёсткое удаление только у разработчика.",
+      "Рабочий стол заявок: статус → следующий контакт → заметка. Не удаляйте заявки - переведите в «Завершено» или «Отказ». Жёсткое удаление только у разработчика.",
     components: {
       beforeListTable: ["./payload/components/LeadsListFilters#default"],
     },
@@ -269,8 +269,8 @@ export const Leads: CollectionConfig = {
               label: "Бюджет",
               options: [
                 { label: "До 10 000 ₽", value: "budget_10k" },
-                { label: "10 000 — 30 000 ₽", value: "budget_30k" },
-                { label: "30 000 — 100 000 ₽", value: "budget_100k" },
+                { label: "10 000 - 30 000 ₽", value: "budget_30k" },
+                { label: "30 000 - 100 000 ₽", value: "budget_100k" },
                 { label: "От 100 000 ₽", value: "budget_100k_plus" },
                 ...BUSINESS_BUDGET_OPTIONS,
               ],
@@ -289,7 +289,7 @@ export const Leads: CollectionConfig = {
               index: true,
               admin: {
                 description:
-                  "Новая → Нужно связаться → Обсуждение → Забронировано → Завершено. Отказ и Спам — закрытие без продажи.",
+                  "Новая → Нужно связаться → Обсуждение → Забронировано → Завершено. Отказ и Спам - закрытие без продажи.",
               },
             },
             {
@@ -316,7 +316,7 @@ export const Leads: CollectionConfig = {
                   displayFormat: "dd.MM.yyyy HH:mm",
                 },
                 description:
-                  "Фактический контакт с клиентом — не путать с датой изменения записи.",
+                  "Фактический контакт с клиентом - не путать с датой изменения записи.",
               },
             },
             {
@@ -335,7 +335,7 @@ export const Leads: CollectionConfig = {
               options: [...CLOSED_REASON_OPTIONS],
               admin: {
                 condition: (data) => data?.status === "declined",
-                description: "Необязательно — помогает понять повторяющиеся отказы.",
+                description: "Необязательно - помогает понять повторяющиеся отказы.",
               },
             },
             {
@@ -379,7 +379,7 @@ export const Leads: CollectionConfig = {
               type: "text",
               label: "Тип источника",
               admin: {
-                description: "business — заявка с раздела «Для бизнеса».",
+                description: "business - заявка с раздела «Для бизнеса».",
               },
             },
             {
@@ -442,7 +442,7 @@ export const Leads: CollectionConfig = {
               label: "Выбранный формат",
               admin: {
                 description:
-                  "self-guided, guided или corporate — из формы программы.",
+                  "self-guided, guided или corporate - из формы программы.",
               },
             },
             {

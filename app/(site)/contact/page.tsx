@@ -9,9 +9,9 @@ import { draftMode } from "next/headers";
 import { getExcursionBySlug } from "@/lib/excursions";
 
 export const metadata: Metadata = {
-  title: "Контакты — подобрать прогулку",
+  title: "Контакты - подобрать прогулку",
   description:
-    "Напишите Алёне Ямщиковой: подберём самостоятельный маршрут или формат с Алёной. Для корпоративных программ — отдельный раздел «Для бизнеса».",
+    "Напишите Алёне Ямщиковой: подберём самостоятельный маршрут или формат с Алёной. Для корпоративных программ - отдельный раздел «Для бизнеса».",
   alternates: { canonical: "/contact" },
 };
 
@@ -59,7 +59,7 @@ function resolveContactChrome(input: {
       eyebrow: CTA.guided.label,
       title: "Пройти с Алёной",
       description:
-        "Оставьте имя и контакт — маршрут уже понятен из запроса. При желании уточните даты и компанию.",
+        "Оставьте имя и контакт - маршрут уже понятен из запроса. При желании уточните даты и компанию.",
       requestType: "guided_route",
       submitLabel: CTA.guided.label,
       showDate: true,
@@ -73,7 +73,7 @@ function resolveContactChrome(input: {
       eyebrow: CTA.guided.label,
       title: "Пройти этот маршрут с Алёной",
       description:
-        "Контекст маршрута уже сохранён. Нужны только имя и способ связи — детали можно уточнить ниже.",
+        "Контекст маршрута уже сохранён. Нужны только имя и способ связи - детали можно уточнить ниже.",
       requestType: "guided_route",
       submitLabel: CTA.guided.label,
       showDate: true,
@@ -87,7 +87,7 @@ function resolveContactChrome(input: {
       eyebrow: CTA.assist.label,
       title: "Подобрать прогулку",
       description:
-        "Расскажите, как с вами связаться — подберём самостоятельный маршрут или формат с Алёной. Длинное сообщение не обязательно.",
+        "Расскажите, как с вами связаться - подберём самостоятельный маршрут или формат с Алёной. Длинное сообщение не обязательно.",
       requestType: "route_request",
       submitLabel: CTA.assist.label,
       showDate: true,
@@ -101,7 +101,7 @@ function resolveContactChrome(input: {
       eyebrow: "Сувениры",
       title: "Узнать о коллекции",
       description:
-        "Оставьте контакт — уточним наличие или сообщим о запуске. Название позиции передаётся автоматически, если вы пришли со страницы товара.",
+        "Оставьте контакт - уточним наличие или сообщим о запуске. Название позиции передаётся автоматически, если вы пришли со страницы товара.",
       requestType: "souvenir_general",
       submitLabel: "Написать о коллекции",
       showDate: false,
@@ -129,7 +129,7 @@ function resolveContactChrome(input: {
       eyebrow: "Фотоархив",
       title: "Вопрос по кадру",
       description:
-        "Можно спросить о месте на фото или предложить свой снимок — сначала оставьте контакт.",
+        "Можно спросить о месте на фото или предложить свой снимок - сначала оставьте контакт.",
       requestType: "photo_submission_question",
       submitLabel: CTA.contactSecondary.label,
       showDate: false,
@@ -143,7 +143,7 @@ function resolveContactChrome(input: {
       eyebrow: "Исследовать",
       title: "Вопрос о городе",
       description:
-        "Если материал навёл на мысль о маршруте — напишите. Ссылку на статью сохраним в заявке.",
+        "Если материал навёл на мысль о маршруте - напишите. Ссылку на статью сохраним в заявке.",
       requestType: "content_question",
       submitLabel: CTA.assist.label,
       showDate: false,
@@ -156,7 +156,7 @@ function resolveContactChrome(input: {
     eyebrow: CTA.assist.label,
     title: "Напишите Алёне",
     description:
-      "Оставьте имя и контакт — подберём самостоятельный маршрут или формат с Алёной. Длинное сообщение не обязательно.",
+      "Оставьте имя и контакт - подберём самостоятельный маршрут или формат с Алёной. Длинное сообщение не обязательно.",
     requestType: "general_contact",
     submitLabel: CTA.assist.label,
     showDate: false,
@@ -208,7 +208,7 @@ export default async function ContactPage({
         : undefined;
 
   const sourceTitle = intent === "passport"
-    ? `Паспорт путешественника — ${passportVersion === "child" ? "детская" : "взрослая"} версия`
+    ? `Паспорт путешественника - ${passportVersion === "child" ? "детская" : "взрослая"} версия`
     : excursionContext?.title
     ? excursionContext.title
     : routeContext?.title
@@ -235,7 +235,7 @@ export default async function ContactPage({
                 {chrome.description}
               </p>
               <p className="type-body-sm text-muted-foreground mb-8 max-w-sm text-pretty">
-                Для программ компаний и делегаций — раздел{" "}
+                Для программ компаний и делегаций - раздел{" "}
                 <Link
                   href={CTA.b2bNav.href}
                   className="text-baikal hover:underline"
@@ -264,7 +264,7 @@ export default async function ContactPage({
                 <li>Прогулка с Алёной</li>
                 <li>Вопросы по материалам и фотоархиву</li>
                 <li>
-                  Корпоративные программы — через{" "}
+                  Корпоративные программы - через{" "}
                   <Link
                     href={CTA.b2bNav.href}
                     className="text-baikal hover:underline"

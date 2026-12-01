@@ -1,5 +1,6 @@
 import type { CollectionConfig } from "payload";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
+import { RelativeSafeLinkFeature } from "../lexical/safe-link-feature";
 import {
   adminPanelAccess,
   contentCrud,
@@ -42,7 +43,7 @@ export const Products: CollectionConfig = {
       "updatedAt",
     ],
     listSearchableFields: ["title", "slug", "shortDescription"],
-    description: "Каталог /souvenirs. Публично — только опубликованные товары.",
+    description: "Каталог /souvenirs. Публично - только опубликованные товары.",
     preview: (doc) => {
       if (doc?.slug) {
         return `${process.env.NEXT_PUBLIC_SERVER_URL}/souvenirs/${doc.slug}`;
@@ -157,7 +158,7 @@ export const Products: CollectionConfig = {
       type: "richText",
       label: "История товара",
       editor: lexicalEditor({
-        features: ({ defaultFeatures }) => [...defaultFeatures],
+        features: ({ defaultFeatures }) => defaultFeatures.map((feature) => feature.key === "link" ? RelativeSafeLinkFeature() : feature),
       }),
     },
     {
@@ -185,7 +186,7 @@ export const Products: CollectionConfig = {
       type: "relationship",
       relationTo: "routes",
       label: "Связанный маршрут (legacy)",
-      admin: { description: "Один маршрут — для обратной совместимости." },
+      admin: { description: "Один маршрут - для обратной совместимости." },
     },
     {
       name: "relatedRoutes",
@@ -214,7 +215,7 @@ export const Products: CollectionConfig = {
       relationTo: "ar-postcards",
       label: "Ожившая AR-открытка",
       admin: {
-        description: "Связь с цифровой версией товара — блок на странице сувенира.",
+        description: "Связь с цифровой версией товара - блок на странице сувенира.",
       },
     },
     {
@@ -230,7 +231,7 @@ export const Products: CollectionConfig = {
       defaultValue: false,
       admin: {
         position: "sidebar",
-        description: "Дублирует stockStatus — для обратной совместимости.",
+        description: "Дублирует stockStatus - для обратной совместимости.",
       },
     },
     {
@@ -246,7 +247,7 @@ export const Products: CollectionConfig = {
       admin: {
         position: "sidebar",
         hidden: true,
-        description: "Не используется — lead-only продажи.",
+        description: "Не используется - lead-only продажи.",
       },
     },
     {

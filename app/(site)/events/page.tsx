@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const { upcoming, past } = await getEvents();
   const hasAny = upcoming.length > 0 || past.length > 0;
   return {
-    title: "События в Иркутске — фестивали, концерты, выставки",
+    title: "События в Иркутске - фестивали, концерты, выставки",
     description:
       "Календарь событий Иркутска: фестивали, концерты, выставки, ледовые события и гастрономические мероприятия.",
     alternates: { canonical: "/events" },
@@ -66,7 +66,7 @@ function formatEventDate(startDate: string, endDate?: string | null) {
     return `${start.getDate()}–${end.toLocaleDateString("ru-RU", options)}`;
   }
 
-  return `${start.toLocaleDateString("ru-RU", options)} — ${end.toLocaleDateString("ru-RU", options)}`;
+  return `${start.toLocaleDateString("ru-RU", options)} - ${end.toLocaleDateString("ru-RU", options)}`;
 }
 
 function EventRow({

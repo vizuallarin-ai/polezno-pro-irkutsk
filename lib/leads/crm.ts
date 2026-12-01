@@ -47,7 +47,7 @@ export const LEAD_STATUS_DEFINITIONS: readonly LeadStatusDefinition[] = [
   {
     value: "in_progress",
     label: "Нужно связаться",
-    meaning: "Владелец увидел заявку; следующий шаг — контакт с клиентом.",
+    meaning: "Владелец увидел заявку; следующий шаг - контакт с клиентом.",
     terminal: false,
     followUpExpected: true,
   },
@@ -83,7 +83,7 @@ export const LEAD_STATUS_DEFINITIONS: readonly LeadStatusDefinition[] = [
   {
     value: "spam",
     label: "Спам",
-    meaning: "Системный/антиспам bucket — не коммерческий отказ.",
+    meaning: "Системный/антиспам bucket - не коммерческий отказ.",
     terminal: true,
     followUpExpected: false,
   },

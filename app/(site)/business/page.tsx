@@ -81,7 +81,7 @@ export default async function BusinessPage({ searchParams }: BusinessPageProps) 
         initialExcursionSlug={params.excursion}
         initialSourceBlock={params.sourceBlock || "hero"}
         initialMessage={buildInitialMessage(params)}
-        initialSourceTitle={params.sourceTitle || (params.taskType === "partner_program" ? "Паспорт путешественника — партнёрство" : undefined)}
+        initialSourceTitle={params.sourceTitle || (params.taskType === "partner_program" ? "Паспорт путешественника - партнёрство" : undefined)}
         fallbackTelegram={settings.contact.telegram}
         fallbackMax={settings.contact.max}
         fallbackEmail={settings.contact.email}

@@ -23,7 +23,7 @@ export function VisualQuoteBlock({
       </p>
       {attribution && (
         <footer className="mt-3 type-meta text-muted-foreground">
-          — {attribution}
+          - {attribution}
         </footer>
       )}
     </blockquote>

@@ -421,7 +421,7 @@ export function LeadForm({
               <Textarea
                 id={`${id}-message`}
                 rows={3}
-                placeholder="Что важно учесть — по желанию"
+                placeholder="Что важно учесть - по желанию"
                 {...form.register("message")}
               />
               {form.formState.errors.message && (

@@ -36,11 +36,11 @@ export async function sendReviewRequest({
 }) {
   const client = getResend();
   if (!client) {
-    console.warn("Resend not configured — RESEND_API_KEY missing");
+    console.warn("Resend not configured - RESEND_API_KEY missing");
     return;
   }
   if (!FROM) {
-    console.warn("Resend not configured — EMAIL_FROM missing");
+    console.warn("Resend not configured - EMAIL_FROM missing");
     return;
   }
 
@@ -55,7 +55,7 @@ export async function sendReviewRequest({
   await client.emails.send({
     from: `${BRAND_NAME} <${FROM}>`,
     to,
-    subject: "Поделитесь впечатлениями — это поможет другим путешественникам",
+    subject: "Поделитесь впечатлениями - это поможет другим путешественникам",
     html: `
 <!DOCTYPE html>
 <html lang="ru">
@@ -83,7 +83,7 @@ export async function sendReviewRequest({
               </h1>
               <p style="margin:0 0 20px;font-size:15px;color:#6B6B6B;line-height:1.6;">
                 Рады, что вы воспользовались нашей ${serviceLabel}.
-                Ваш отзыв поможет другим путешественникам принять решение —
+                Ваш отзыв поможет другим путешественникам принять решение -
                 и нам стать лучше.
               </p>
               <p style="margin:0 0 32px;font-size:15px;color:#6B6B6B;line-height:1.6;">
@@ -101,7 +101,7 @@ export async function sendReviewRequest({
             <td style="padding:24px 40px 40px;border-top:1px solid #E8E6E3;">
               <p style="margin:0;font-size:12px;color:#9CA3AF;line-height:1.6;">
                 Это письмо отправлено после вашей программы с «${escapeHtml(BRAND_NAME)}».
-                Если вы получили его по ошибке — просто проигнорируйте.
+                Если вы получили его по ошибке - просто проигнорируйте.
               </p>
             </td>
           </tr>

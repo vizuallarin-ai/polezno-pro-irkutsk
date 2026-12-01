@@ -75,7 +75,7 @@ export default async function ExcursionDetailPage({ params }: PageProps) {
 
   return (
     <article className="pt-24">
-      {isEnabled && <div className="mx-auto max-w-3xl px-6 lg:px-8"><div className="mb-4 flex flex-wrap items-center justify-between gap-3 border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"><span>Предпросмотр черновика — посетителям эта версия не видна.</span><Link href="/api/exit-preview" className="underline underline-offset-4">Выйти из предпросмотра</Link></div></div>}
+      {isEnabled && <div className="mx-auto max-w-3xl px-6 lg:px-8"><div className="mb-4 flex flex-wrap items-center justify-between gap-3 border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"><span>Предпросмотр черновика - посетителям эта версия не видна.</span><Link href="/api/exit-preview" className="underline underline-offset-4">Выйти из предпросмотра</Link></div></div>}
       <JsonLd
         data={[
           touristTripSchema({
@@ -191,9 +191,9 @@ export default async function ExcursionDetailPage({ params }: PageProps) {
                       <span className="whitespace-nowrap">{option.priceAmount.toLocaleString("ru-RU")} ₽</span>
                       <span className="text-muted-foreground">{option.priceUnit === "person" ? " за человека" : " · за группу"}</span>
                     </p>
-                  ) : <p className="type-body-sm text-muted-foreground">Стоимость и условия — по запросу.</p>}
+                  ) : <p className="type-body-sm text-muted-foreground">Стоимость и условия - по запросу.</p>}
                 </div>
-                {option.additionalPriceAmount != null && <p className="type-body-sm text-muted-foreground mt-2">Свыше {option.additionalAfterParticipants ?? "лимита"} участников — <span className="whitespace-nowrap">{option.additionalPriceAmount.toLocaleString("ru-RU")} ₽/чел.</span></p>}
+                {option.additionalPriceAmount != null && <p className="type-body-sm text-muted-foreground mt-2">Свыше {option.additionalAfterParticipants ?? "лимита"} участников - <span className="whitespace-nowrap">{option.additionalPriceAmount.toLocaleString("ru-RU")} ₽/чел.</span></p>}
                 {option.groupSize && <p className="type-body-sm text-muted-foreground mt-2">Размер группы: {formatRussianText(option.groupSize)}</p>}
                 {option.conditions && <p className="type-body-sm text-muted-foreground mt-3 whitespace-pre-line">{formatRussianText(option.conditions)}</p>}
               </article>

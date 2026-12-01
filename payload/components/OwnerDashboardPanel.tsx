@@ -272,8 +272,8 @@ export function OwnerDashboardPanel({ model }: Props) {
           <p style={{ margin: "0 0 0.75rem", fontSize: "0.875rem", opacity: 0.8 }}>
             {readiness.okCount} из {readiness.totalCount} критериев готовы
             {readiness.allCriticalOk
-              ? " — минимум для запуска закрыт"
-              : " — ещё есть обязательные пробелы"}
+              ? " - минимум для запуска закрыт"
+              : " - ещё есть обязательные пробелы"}
           </p>
           <ul
             style={{
@@ -309,7 +309,7 @@ export function OwnerDashboardPanel({ model }: Props) {
                     {c.label}
                   </span>
                   <span style={{ opacity: 0.7, marginLeft: "0.35rem" }}>
-                    — {c.detail}
+                    - {c.detail}
                   </span>
                 </span>
                 {c.state !== "ok" ? (
@@ -366,7 +366,7 @@ export function OwnerDashboardPanel({ model }: Props) {
           <p style={{ margin: "0 0 0.75rem", fontSize: "0.8125rem", opacity: 0.75 }}>
             {leads.notify.label}
             {leads.sampleCapped
-              ? " · Счётчики по выборке активных заявок (лимит) — при росте объёма уточним запросы."
+              ? " · Счётчики по выборке активных заявок (лимит) - при росте объёма уточним запросы."
               : null}
           </p>
           <div

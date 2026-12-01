@@ -4,9 +4,9 @@ import { buildCityMediaEditorialMetadata, isLegacyGeneratedCityMediaCaption, isL
 import { readFile } from "node:fs/promises";
 const photo = { title: "Фасад", author: "Автор" };
 for (const [source, expected] of [
-  ["CC BY 4.0", "CC BY 4.0 — Creative Commons Attribution 4.0 International"],
-  ["CC BY-SA 4.0", "CC BY-SA 4.0 — Creative Commons Attribution-Share Alike 4.0 International"],
-  ["CC BY 4.0 — Creative Commons Attribution 4.0 International", "CC BY 4.0 — Creative Commons Attribution 4.0 International"],
+  ["CC BY 4.0", "CC BY 4.0 - Creative Commons Attribution 4.0 International"],
+  ["CC BY-SA 4.0", "CC BY-SA 4.0 - Creative Commons Attribution-Share Alike 4.0 International"],
+  ["CC BY 4.0 - Creative Commons Attribution 4.0 International", "CC BY 4.0 - Creative Commons Attribution 4.0 International"],
 ]) {
   const result = buildCityMediaEditorialMetadata(photo, source);
   assert.equal(result.licenseText, expected);
@@ -17,14 +17,14 @@ console.log("city media editorial metadata: PASS");
 
 const legacyPhoto = { title: "Набережная", author: "Автор" };
 assert.equal(isLegacyGeneratedCityMediaCaption(legacyPhoto, "Набережная · Автор · CC BY 4.0", "CC BY 4.0"), true);
-assert.equal(isLegacyGeneratedCityMediaCaption(legacyPhoto, "Набережная · Автор · CC BY 4.0 — Creative Commons Attribution 4.0 International · оптимизировано для сайта (ресайз, WebP)", "CC BY 4.0"), true);
-assert.equal(isLegacyGeneratedCityMediaCaption(legacyPhoto, "Набережная · Автор · CC BY 4.0 — Creative Commons Attribution 4.0 International · Downloaded verified Wikimedia Commons derivatives; EXIF orientation applied; resized within 1920x1280 and encoded as WebP quality 83. Attribution and license are retained in the manifest and Payload photo records.", "CC BY 4.0"), true);
-assert.equal(isLegacyGeneratedCityMediaCaption(legacyPhoto, "Набережная · Автор · CC BY 4.0 — Creative Commons Attribution 4.0 International", "CC BY 4.0"), false);
+assert.equal(isLegacyGeneratedCityMediaCaption(legacyPhoto, "Набережная · Автор · CC BY 4.0 - Creative Commons Attribution 4.0 International · оптимизировано для сайта (ресайз, WebP)", "CC BY 4.0"), true);
+assert.equal(isLegacyGeneratedCityMediaCaption(legacyPhoto, "Набережная · Автор · CC BY 4.0 - Creative Commons Attribution 4.0 International · Downloaded verified Wikimedia Commons derivatives; EXIF orientation applied; resized within 1920x1280 and encoded as WebP quality 83. Attribution and license are retained in the manifest and Payload photo records.", "CC BY 4.0"), true);
+assert.equal(isLegacyGeneratedCityMediaCaption(legacyPhoto, "Набережная · Автор · CC BY 4.0 - Creative Commons Attribution 4.0 International", "CC BY 4.0"), false);
 assert.equal(isLegacyGeneratedCityMediaCaption(legacyPhoto, "Подпись, изменённая владельцем", "CC BY 4.0"), false);
 console.log("legacy caption guard: PASS");
-assert.equal(isLegacyGeneratedCityPhotoLicense(legacyPhoto, "CC BY 4.0 — Creative Commons Attribution 4.0 International · Downloaded verified Wikimedia Commons derivatives; EXIF orientation applied; resized within 1920x1280 and encoded as WebP quality 83. Attribution and license are retained in the manifest and Payload photo records.", "CC BY 4.0"), true);
+assert.equal(isLegacyGeneratedCityPhotoLicense(legacyPhoto, "CC BY 4.0 - Creative Commons Attribution 4.0 International · Downloaded verified Wikimedia Commons derivatives; EXIF orientation applied; resized within 1920x1280 and encoded as WebP quality 83. Attribution and license are retained in the manifest and Payload photo records.", "CC BY 4.0"), true);
 assert.equal(isLegacyGeneratedCityPhotoLicense(legacyPhoto, "CC BY 4.0 · Downloaded verified Wikimedia Commons derivatives; EXIF orientation applied; resized within 1920x1280 and encoded as WebP quality 83. Attribution and license are retained in the manifest and Payload photo records.", "CC BY 4.0"), true);
-assert.equal(isLegacyGeneratedCityPhotoLicense(legacyPhoto, "CC BY 4.0 — Creative Commons Attribution 4.0 International · custom owner note", "CC BY 4.0"), false);
+assert.equal(isLegacyGeneratedCityPhotoLicense(legacyPhoto, "CC BY 4.0 - Creative Commons Attribution 4.0 International · custom owner note", "CC BY 4.0"), false);
 console.log("legacy photo-license guard: PASS");
 
 const cityManifest = JSON.parse(await readFile(new URL("../docs/owner-content/licensed-city-media/manifest.json", import.meta.url), "utf8"));

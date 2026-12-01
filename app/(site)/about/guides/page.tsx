@@ -93,7 +93,7 @@ export default async function GuidesPage() {
             Наши гиды
           </h1>
           <p className="mt-4 text-muted-foreground leading-relaxed max-w-md">
-            Автор проекта — {BRAND.authorName}. Дополнительные профили гидов
+            Автор проекта - {BRAND.authorName}. Дополнительные профили гидов
             появятся здесь после публикации в CMS.
           </p>
         </div>
@@ -175,7 +175,7 @@ export default async function GuidesPage() {
               Хотите присоединиться к команде?
             </p>
             <p className="text-sm text-muted-foreground max-w-sm">
-              Если вы знаете Иркутск и хотите вести авторские экскурсии —
+              Если вы знаете Иркутск и хотите вести авторские экскурсии -
               напишите нам.
             </p>
           </div>

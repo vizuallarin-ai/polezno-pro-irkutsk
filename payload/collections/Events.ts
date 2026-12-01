@@ -27,7 +27,7 @@ export const Events: CollectionConfig = {
     useAsTitle: "title",
     defaultColumns: ["title", "category", "startDate", "status", "isPast", "updatedAt"],
     listSearchableFields: ["title", "venue", "slug"],
-    description: "Календарь событий на /events. Публично — только опубликованные.",
+    description: "Календарь событий на /events. Публично - только опубликованные.",
     preview: (doc) => {
       if (doc?.slug) {
         return `${process.env.NEXT_PUBLIC_SERVER_URL}/events/${doc.slug}`;
@@ -143,7 +143,7 @@ export const Events: CollectionConfig = {
       label: "Полное описание (не используется сайтом)",
       admin: {
         hidden: true,
-        description: "Legacy — сайт показывает краткое description.",
+        description: "Legacy - сайт показывает краткое description.",
       },
     },
     {

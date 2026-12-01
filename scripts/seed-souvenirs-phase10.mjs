@@ -28,7 +28,7 @@ const SEED_PRODUCTS = [
     shortDescription:
       "Печатная карта с маршрутом по центру: улицы, ориентиры и короткие подписи без туристических штампов.",
     cityConnectionText:
-      "Собрана на основе маршрутов «Полезно про Иркутск» по историческому центру — для самостоятельной прогулки.",
+      "Собрана на основе маршрутов «Полезно про Иркутск» по историческому центру - для самостоятельной прогулки.",
     orderCtaLabel: "Запросить предзаказ",
   },
   {
@@ -42,7 +42,7 @@ const SEED_PRODUCTS = [
     isOwnMerch: true,
     isFeatured: true,
     shortDescription:
-      "Набор открыток с деталями города: фасады, дворы, зимний свет — не открытки «медведь с балалайкой».",
+      "Набор открыток с деталями города: фасады, дворы, зимний свет - не открытки «медведь с балалайкой».",
     cityConnectionText: "Сюжеты из фотоархива и маршрутов проекта.",
     orderCtaLabel: "Узнать о старте продаж",
   },
@@ -176,7 +176,7 @@ async function main() {
         gallery: [{ image: mediaId }],
         inStock: product.stockStatus === "in_stock",
         seo: {
-          title: `${product.title} — сувениры Иркутска`,
+          title: `${product.title} - сувениры Иркутска`,
           description: product.shortDescription,
         },
       },

@@ -41,7 +41,7 @@ export function SouvenirsCtaLink() {
       <div>
         <p className="text-sm font-medium">Сувениры с характером Иркутска</p>
         <p className="text-sm text-muted-foreground mt-1">
-          Открытки, карты, мерч и работы местных мастеров — по заявке, без корзины.
+          Открытки, карты, мерч и работы местных мастеров - по заявке, без корзины.
         </p>
       </div>
       <Link

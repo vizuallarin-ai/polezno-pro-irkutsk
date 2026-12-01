@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Check, ArrowRight } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Заказ оформлен — спасибо!",
+  title: "Заказ оформлен - спасибо!",
   robots: { index: false },
 };
 
@@ -21,7 +21,7 @@ export default function SouvenirsSuccessPage() {
         Спасибо за покупку
       </h1>
       <p className="text-muted-foreground max-w-sm leading-relaxed mb-10">
-        Подтверждение придёт на вашу почту. Если это платный маршрут —
+        Подтверждение придёт на вашу почту. Если это платный маршрут -
         PDF-файл и аудиогид будут в письме.
       </p>
 

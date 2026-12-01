@@ -112,7 +112,7 @@ export function ProductOrderForm({
         <p className="font-medium mb-2">Заявка отправлена</p>
         <p className="text-muted-foreground">
           Запрос по «{product.title}» получен. Свяжемся по указанному контакту и
-          уточним наличие. Оплата и доставка — по договорённости, без корзины на
+          уточним наличие. Оплата и доставка - по договорённости, без корзины на
           сайте.
         </p>
       </div>
@@ -131,7 +131,7 @@ export function ProductOrderForm({
           </p>
           <p className="text-sm font-medium">Вы выбрали: {product.title}</p>
           <p className="text-xs text-muted-foreground mt-1">
-            Без оплаты на сайте — только запрос, мы ответим лично.
+            Без оплаты на сайте - только запрос, мы ответим лично.
           </p>
         </div>
       )}
@@ -173,7 +173,7 @@ export function ProductOrderForm({
         <Textarea
           id="order-message"
           rows={compact ? 3 : 4}
-          placeholder="Адрес доставки, желаемые сроки, вопросы — по желанию"
+          placeholder="Адрес доставки, желаемые сроки, вопросы - по желанию"
           {...form.register("message")}
         />
       </div>

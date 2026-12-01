@@ -23,7 +23,7 @@ export const Reviews: CollectionConfig = {
     defaultColumns: ["author", "rating", "status", "isFeatured", "updatedAt"],
     listSearchableFields: ["author", "city", "text"],
     description:
-      "Отзывы для блока доверия на главной. Если отзывов ещё нет — добавьте реальные. Черновик не виден на сайте; «Опубликован» + «На главной» — показывается посетителям.",
+      "Отзывы для блока доверия на главной. Если отзывов ещё нет - добавьте реальные. Черновик не виден на сайте; «Опубликован» + «На главной» - показывается посетителям.",
     hidden: false,
   },
   versions: CONTENT_VERSIONS,
@@ -67,9 +67,9 @@ export const Reviews: CollectionConfig = {
       type: "select",
       label: "Оценка",
       options: [
-        { label: "★★★★★ — 5", value: "5" },
-        { label: "★★★★ — 4", value: "4" },
-        { label: "★★★ — 3", value: "3" },
+        { label: "★★★★★ - 5", value: "5" },
+        { label: "★★★★ - 4", value: "4" },
+        { label: "★★★ - 3", value: "3" },
       ],
       defaultValue: "5",
     },

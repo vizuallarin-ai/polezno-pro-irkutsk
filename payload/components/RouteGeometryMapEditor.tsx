@@ -253,7 +253,7 @@ export function RouteGeometryMapEditor({
       </div>
       <p style={hintStyle}>
         Клик по карте добавляет вершину. Перетаскивайте вершины линии. Оранжевые
-        точки — остановки маршрута.
+        точки - остановки маршрута.
       </p>
       {mapError ? (
         <p style={{ color: "var(--theme-error-500)", fontSize: "0.875rem" }}>

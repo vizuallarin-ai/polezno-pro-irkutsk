@@ -1,7 +1,7 @@
 export const PHOTOS_HUB_PATH = "/explore/photos" as const;
 
 export const PHOTOS_PAGE_TITLE =
-  "Фото Иркутска — старые и современные снимки города";
+  "Фото Иркутска - старые и современные снимки города";
 
 export const PHOTOS_PAGE_DESCRIPTION =
   "Фотоархив Иркутска: старые и современные фотографии улиц, домов, дворов, деталей города и мест, связанных с маршрутами.";

@@ -60,7 +60,7 @@
       "sourceImage": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/130-%D0%B9_%D0%BA%D0%B2%D0%B0%D1%80%D1%82%D0%B0%D0%BB.jpg/1920px-130-%D0%B9_%D0%BA%D0%B2%D0%B0%D1%80%D1%82%D0%B0%D0%BB.jpg",
       "license": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-      "licenseText": "CC BY-SA 4.0 — Creative Commons Attribution-Share Alike 4.0 International",
+      "licenseText": "CC BY-SA 4.0 - Creative Commons Attribution-Share Alike 4.0 International",
       "rightsType": "licensed",
       "sha256": "88831f73b3bebd176c74dcadf41df060768e25b2fc714560fd1e6e99ad23e0dc",
       "homeHero": false
@@ -78,7 +78,7 @@
       "sourceImage": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Church_of_the_Epiphany%2C_Irkutsk.jpg/1920px-Church_of_the_Epiphany%2C_Irkutsk.jpg",
       "license": "CC BY 2.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
-      "licenseText": "CC BY 2.0 — Creative Commons Attribution 2.0 Generic",
+      "licenseText": "CC BY 2.0 - Creative Commons Attribution 2.0 Generic",
       "rightsType": "licensed",
       "sha256": "bc436acf247494ab4f9971cfa26445ee3712cff223ed829bffe2d8b1026471df",
       "homeHero": false
@@ -113,7 +113,7 @@
       "sourceImage": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Irkutsk%2C_Fountain_in_Kirov%27s_Park%2C_Russia.jpg/1920px-Irkutsk%2C_Fountain_in_Kirov%27s_Park%2C_Russia.jpg",
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-      "licenseText": "CC BY 4.0 — Creative Commons Attribution 4.0 International",
+      "licenseText": "CC BY 4.0 - Creative Commons Attribution 4.0 International",
       "rightsType": "licensed",
       "sha256": "7cb58bf2a8524d8b77531589446b5d701b63b506e2b1d51a68d7c6b4fd864460",
       "homeHero": false
@@ -130,7 +130,7 @@
       "sourceImage": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Irkutsk%2C_Lenin_Street%2C_Gorky_Street%2C_Russia.jpg/1920px-Irkutsk%2C_Lenin_Street%2C_Gorky_Street%2C_Russia.jpg",
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-      "licenseText": "CC BY 4.0 — Creative Commons Attribution 4.0 International",
+      "licenseText": "CC BY 4.0 - Creative Commons Attribution 4.0 International",
       "rightsType": "licensed",
       "sha256": "04eb4c8dc6ad42854a81153d4ce5c9ecbe13d7f896fcf4f1379c95cd104abe9f",
       "homeHero": false
@@ -147,7 +147,7 @@
       "sourceImage": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Irkutsk%2C_Lower_Embankment%2C_Russia.jpg/1920px-Irkutsk%2C_Lower_Embankment%2C_Russia.jpg",
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-      "licenseText": "CC BY 4.0 — Creative Commons Attribution 4.0 International",
+      "licenseText": "CC BY 4.0 - Creative Commons Attribution 4.0 International",
       "rightsType": "licensed",
       "sha256": "07c502dd0309c12f0652ff71207f631bb4f21dfb3b6d4e305d392c06a67615ef",
       "homeHero": true
@@ -170,7 +170,7 @@
       "sha256": "8601de63cee85804e0f43eecfa2791e57a7696de7ebc330c3fab901ec44b11ea",
       "license": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-      "licenseText": "CC BY-SA 4.0 — Creative Commons Attribution-Share Alike 4.0 International",
+      "licenseText": "CC BY-SA 4.0 - Creative Commons Attribution-Share Alike 4.0 International",
       "rightsType": "licensed",
       "modification": "EXIF orientation applied; mild saturation and brightness adjustment; resized to 1920x934 and encoded as WebP quality 84. Adaptation is shared under CC BY-SA 4.0.",
       "processing": {
@@ -201,7 +201,7 @@
       "sha256": "f330d7ca22b1fc136e9dbc2d11be7ad1075d9489199d169f281bd86bb3c88b87",
       "license": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-      "licenseText": "CC BY-SA 4.0 — Creative Commons Attribution-Share Alike 4.0 International",
+      "licenseText": "CC BY-SA 4.0 - Creative Commons Attribution-Share Alike 4.0 International",
       "rightsType": "licensed",
       "modification": "EXIF orientation applied; mild saturation and brightness adjustment; resized to 1920x947 and encoded as WebP quality 84. Adaptation is shared under CC BY-SA 4.0.",
       "processing": {
@@ -232,7 +232,7 @@
       "sha256": "6f2b75e30ab57dacd2f65b1bb6e51dd6d512b5095c9dd8e5a97ed1d184862f84",
       "license": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-      "licenseText": "CC BY-SA 4.0 — Creative Commons Attribution-Share Alike 4.0 International",
+      "licenseText": "CC BY-SA 4.0 - Creative Commons Attribution-Share Alike 4.0 International",
       "rightsType": "licensed",
       "modification": "EXIF orientation applied; mild saturation reduction and brightness lift; resized to 1920x1280 and encoded as WebP quality 84. Adaptation is shared under CC BY-SA 4.0.",
       "processing": {
@@ -261,7 +261,7 @@
       "sha256": "ab4587374b35b1b82f00a10475822901c3ec5239339be25826e75ad72c767440",
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-      "licenseText": "CC BY 4.0 — Creative Commons Attribution 4.0 International",
+      "licenseText": "CC BY 4.0 - Creative Commons Attribution 4.0 International",
       "rightsType": "licensed",
       "modification": "EXIF orientation applied; mild saturation and brightness adjustment; resized to 1920x1276 and encoded as WebP quality 84. Attribution and changes are recorded with the derivative.",
       "processing": {
@@ -278,7 +278,7 @@
       "id": "commons-irkutsk-mauritanian-castle-museum",
       "filename": "irkutsk-mauritanian-castle-museum.webp",
       "title": "Иркутский областной краеведческий музей (Мавританский замок)",
-      "alt": "Угловой фасад Иркутского областного краеведческого музея — Мавританского замка, Иркутск",
+      "alt": "Угловой фасад Иркутского областного краеведческого музея - Мавританского замка, Иркутск",
       "description": "Угловой фасад здания Иркутского областного краеведческого музея на улице Карла Маркса.",
       "category": "streets",
       "place": "Улица Карла Маркса, 2, Иркутск",
@@ -292,7 +292,7 @@
       "sha256": "362d8872bbdeb78ced0e3e1a7dd4ebd3290298377919c0c3fa425f91be9cebe7",
       "license": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-      "licenseText": "CC BY-SA 4.0 — Creative Commons Attribution-Share Alike 4.0 International",
+      "licenseText": "CC BY-SA 4.0 - Creative Commons Attribution-Share Alike 4.0 International",
       "rightsType": "licensed",
       "modification": "EXIF orientation applied; resized within 1920x1280 and encoded as WebP quality 84. Adaptation is shared under CC BY-SA 4.0.",
       "processing": {

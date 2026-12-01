@@ -1,5 +1,6 @@
 import type { GlobalConfig } from "payload";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
+import { RelativeSafeLinkFeature } from "../lexical/safe-link-feature";
 import { adminFieldAccess, isOwnerOrDeveloper } from "../access";
 import { ADMIN_GROUP } from "../admin-groups";
 import { revalidateGlobalAfterChange } from "../hooks/revalidate";
@@ -11,7 +12,7 @@ export const SiteSettings: GlobalConfig = {
   admin: {
     group: ADMIN_GROUP.PROJECT,
     description:
-      "Имя автора, контакты, SEO и настройки заявок. Не заполняйте чужие данные — только реальные контакты владельца.",
+      "Имя автора, контакты, SEO и настройки заявок. Не заполняйте чужие данные - только реальные контакты владельца.",
   },
   versions: GLOBAL_VERSIONS,
   access: {
@@ -125,26 +126,26 @@ export const SiteSettings: GlobalConfig = {
         {
           label: "Hero и CTA",
           description:
-            "Часть CTA на главной задаётся кодом — если правка не видна на сайте, сообщите разработчику.",
+            "Часть CTA на главной задаётся кодом - если правка не видна на сайте, сообщите разработчику.",
           fields: [
             {
               name: "heroBadge",
               type: "text",
-              label: "Hero — бейдж",
+              label: "Hero - бейдж",
               defaultValue: "Авторский навигатор",
             },
             {
               name: "heroTitle",
               type: "text",
-              label: "Hero — заголовок",
+              label: "Hero - заголовок",
               defaultValue: "Иркутск без штампов",
             },
             {
               name: "heroSubtitle",
               type: "textarea",
-              label: "Hero — подзаголовок",
+              label: "Hero - подзаголовок",
               defaultValue:
-                "Полезно про Иркутск — авторский навигатор Алёны Ямщиковой по Иркутску: самостоятельные маршруты, экскурсии с гидом и программы для бизнеса.",
+                "Полезно про Иркутск - авторский навигатор Алёны Ямщиковой по Иркутску: самостоятельные маршруты, экскурсии с гидом и программы для бизнеса.",
             },
             {
               name: "mainCta",
@@ -191,7 +192,7 @@ export const SiteSettings: GlobalConfig = {
               relationTo: "media",
               label: "Hero-видео (WebM)",
               admin: {
-                description: "Необязательно. Если пусто — сайт работает без видео.",
+                description: "Необязательно. Если пусто - сайт работает без видео.",
               },
             },
             {
@@ -310,7 +311,7 @@ export const SiteSettings: GlobalConfig = {
               type: "richText",
               label: "Манифест проекта (частично не на сайте)",
               editor: lexicalEditor({
-                features: ({ defaultFeatures }) => [...defaultFeatures],
+                features: ({ defaultFeatures }) => defaultFeatures.map((feature) => feature.key === "link" ? RelativeSafeLinkFeature() : feature),
               }),
               admin: {
                 description:
@@ -332,7 +333,7 @@ export const SiteSettings: GlobalConfig = {
               relationTo: "media",
               label: "OG-изображение (legacy)",
               admin: {
-                description: "Дублирует defaultSeo.ogImage — для совместимости.",
+                description: "Дублирует defaultSeo.ogImage - для совместимости.",
               },
             },
             {
@@ -348,7 +349,7 @@ export const SiteSettings: GlobalConfig = {
               type: "group",
               label: "Социальные сети (legacy)",
               admin: {
-                description: "Дублирует contact — для обратной совместимости.",
+                description: "Дублирует contact - для обратной совместимости.",
               },
               fields: [
                 {

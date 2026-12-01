@@ -82,7 +82,7 @@ export const BusinessServices: CollectionConfig = {
       options: [...CONTENT_STATUS_OPTIONS],
       admin: {
         position: "sidebar",
-        description: "Черновик виден в предпросмотре для staff, опубликованная услуга — на сайте.",
+        description: "Черновик виден в предпросмотре для staff, опубликованная услуга - на сайте.",
       },
     },
     { name: "title", type: "text", label: "Название направления", required: true },

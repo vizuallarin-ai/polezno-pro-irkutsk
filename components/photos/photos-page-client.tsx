@@ -79,7 +79,7 @@ export function PhotosPageClient({
           <div>
             <h2 className="text-xl font-medium mb-2">Есть фото Иркутска?</h2>
             <p className="text-sm text-muted-foreground max-w-lg leading-relaxed">
-              Предложите снимок в архив — после проверки мы опубликуем его с
+              Предложите снимок в архив - после проверки мы опубликуем его с
               указанием авторства и вашего описания.
             </p>
           </div>
@@ -98,7 +98,7 @@ export function PhotosPageClient({
           <div>
             <h2 className="text-xl font-medium mb-2">Хотите увидеть город вживую?</h2>
             <p className="text-sm text-muted-foreground max-w-lg leading-relaxed">
-              Перейдите к материалам о городе или напишите — подберём прогулку.
+              Перейдите к материалам о городе или напишите - подберём прогулку.
             </p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 shrink-0">

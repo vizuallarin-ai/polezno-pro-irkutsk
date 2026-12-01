@@ -73,7 +73,7 @@ export function MakerPlacementForm() {
       <div className="border border-baikal/30 bg-baikal/5 p-6 text-sm leading-relaxed max-w-2xl">
         <p className="font-medium mb-2">Заявка принята</p>
         <p className="text-muted-foreground">
-          Мы рассмотрим материалы и свяжемся с вами. Размещение в каталоге —
+          Мы рассмотрим материалы и свяжемся с вами. Размещение в каталоге -
           после модерации, без автоматической публикации.
         </p>
       </div>

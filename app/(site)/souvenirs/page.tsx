@@ -20,13 +20,13 @@ export async function generateMetadata(): Promise<Metadata> {
   ]);
   const hasContent = products.length > 0 || makers.length > 0;
   return {
-    title: "Сувениры Иркутска — коллекция «Полезно про Иркутск»",
+    title: "Сувениры Иркутска - коллекция «Полезно про Иркутск»",
     description:
       "Коллекция сувениров и локальных изделий проекта «Полезно про Иркутск». Каталог открывается после публикации подтверждённых позиций.",
     alternates: { canonical: "/souvenirs" },
     robots: robotsForContentPresence(hasContent),
     openGraph: {
-      title: "Сувениры Иркутска — коллекция «Полезно про Иркутск»",
+      title: "Сувениры Иркутска - коллекция «Полезно про Иркутск»",
       description:
         "Раздел сувениров сохраняется в архитектуре проекта и наполнится после публикации.",
       url: "/souvenirs",
@@ -50,10 +50,10 @@ export default async function SouvenirsPage() {
             Сувениры
           </p>
           <h1 className="type-page-title text-foreground mb-6 max-w-3xl">
-            Память об&nbsp;Иркутске — не&nbsp;из&nbsp;сувенирной лавки
+            Память об&nbsp;Иркутске - не&nbsp;из&nbsp;сувенирной лавки
           </h1>
           <p className="text-muted-foreground max-w-2xl leading-relaxed mb-8">
-            Раздел сувениров и локальных изделий — часть архитектуры «Полезно про Иркутск».
+            Раздел сувениров и локальных изделий - часть архитектуры «Полезно про Иркутск».
             Когда появятся подтверждённые позиции, каталог откроется здесь
             автоматически. Сейчас можно написать о коллекции без обещания
             предзаказа несуществующих товаров.
@@ -88,7 +88,7 @@ export default async function SouvenirsPage() {
               <h3 className="text-lg font-medium mb-3">Мерч и издания «Полезно про Иркутск»</h3>
               <p className="text-sm text-muted-foreground leading-relaxed mb-4">
                 Карты маршрутов, открытки без штампов, постеры деревянного
-                Иркутска и мини-гиды — то, что мы делаем сами, в связке с
+                Иркутска и мини-гиды - то, что мы делаем сами, в связке с
                 маршрутами и материалами проекта.
               </p>
               <p className="text-xs text-muted-foreground">
@@ -101,7 +101,7 @@ export default async function SouvenirsPage() {
               <Users size={20} className="text-baikal mb-4" />
               <h3 className="text-lg font-medium mb-3">Местные мастера</h3>
               <p className="text-sm text-muted-foreground leading-relaxed mb-4">
-                Керамика, печать, текстиль и другие вещи с иркутским характером —
+                Керамика, печать, текстиль и другие вещи с иркутским характером -
                 от людей, которые живут здесь и делают руками.
               </p>
               <p className="text-xs text-muted-foreground">
@@ -172,12 +172,12 @@ export default async function SouvenirsPage() {
               {
                 step: "01",
                 title: "Выберите товар",
-                text: "Откройте карточку — там описание, связь с маршрутами и форма заявки.",
+                text: "Откройте карточку - там описание, связь с маршрутами и форма заявки.",
               },
               {
                 step: "02",
                 title: "Оставьте заявку",
-                text: "Укажите контакт и количество. Оплаты на сайте нет — только запрос.",
+                text: "Укажите контакт и количество. Оплаты на сайте нет - только запрос.",
               },
               {
                 step: "03",
@@ -206,7 +206,7 @@ export default async function SouvenirsPage() {
             <div>
               <h2 className="text-xl font-medium mb-2">Вы мастер из Иркутска?</h2>
               <p className="text-sm text-muted-foreground max-w-lg leading-relaxed">
-                Размещение в каталоге — по заявке и модерации. Без регистрации
+                Размещение в каталоге - по заявке и модерации. Без регистрации
                 продавца и комиссии маркетплейса на этом этапе.
               </p>
             </div>

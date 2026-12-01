@@ -43,7 +43,7 @@ export function PostcardEffectPlayer({
           {AR_POSTCARD_EFFECT_LABELS[effectType]}
         </p>
         <p className="text-sm text-muted-foreground mb-6 leading-relaxed">
-          Эффект открывается на внешней странице — в браузере или приложении AR.
+          Эффект открывается на внешней странице - в браузере или приложении AR.
           Если ссылка не работает, напишите нам через форму ниже.
         </p>
         <a
@@ -191,7 +191,7 @@ function ComingSoonBlock({
                 Скоро
               </p>
               <p className="text-lg text-white font-light max-w-sm">
-                Оживший эффект для этой открытки ещё в работе — мы честно не
+                Оживший эффект для этой открытки ещё в работе - мы честно не
                 показываем фейковое видео.
               </p>
             </div>

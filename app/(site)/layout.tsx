@@ -48,7 +48,7 @@ const prata = Prata({
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Полезно про Иркутск — авторский навигатор по Иркутску",
+    default: "Полезно про Иркутск - авторский навигатор по Иркутску",
     template: "%s | Полезно про Иркутск",
   },
   description:
@@ -69,7 +69,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Полезно про Иркутск — авторский навигатор по Иркутску",
+    title: "Полезно про Иркутск - авторский навигатор по Иркутску",
     description:
       "Полезно про Иркутск: авторские маршруты, экскурсии и материалы об Иркутске без туристических штампов.",
     images: ["/og-default.jpg"],

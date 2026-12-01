@@ -21,7 +21,7 @@ export function RouteHowToBlock() {
     },
     {
       title: "В программе",
-      text: "Соберём день под ваши интересы: несколько маршрутов, еда, Байкал — одной связкой.",
+      text: "Соберём день под ваши интересы: несколько маршрутов, еда, Байкал - одной связкой.",
     },
   ];
 
@@ -51,11 +51,11 @@ export function RouteSalesBlock({ route }: { route: Route }) {
     return (
       <div className="border border-border bg-card p-8 lg:p-10">
         <p className="type-h3 text-foreground mb-3 max-w-xl">
-          Хотите пройти этот маршрут глубже — с историями, деталями и живым
+          Хотите пройти этот маршрут глубже - с историями, деталями и живым
           сопровождением?
         </p>
         <p className="type-body-sm text-muted-foreground mb-6 max-w-lg">
-          Бесплатная версия — для ориентира. С Алёной увидите то, что не
+          Бесплатная версия - для ориентира. С Алёной увидите то, что не
           попадает в короткие описания точек.
         </p>
         <Link
@@ -76,10 +76,10 @@ export function RouteSalesBlock({ route }: { route: Route }) {
         <span>Платный авторский маршрут</span>
       </div>
       <p className="type-h3 text-foreground mb-3 max-w-xl">
-        Полная версия — в закрытых материалах или с Алёной
+        Полная версия - в закрытых материалах или с Алёной
       </p>
       <p className="type-body-sm text-muted-foreground mb-6 max-w-lg">
-        Больше точек, подсказки, аудио и PDF. Или пройдите маршрут с автором —
+        Больше точек, подсказки, аудио и PDF. Или пройдите маршрут с автором -
         без самостоятельного поиска деталей.
       </p>
       <div className="flex flex-col sm:flex-row gap-3">
@@ -112,7 +112,7 @@ export function RouteIndexCtaBlock() {
             Нужен маршрут под ваш день?
           </h2>
           <p className="type-body text-white/80 mb-8">
-            Соберём программу: город, еда, Байкал — без шаблонных экскурсий.
+            Соберём программу: город, еда, Байкал - без шаблонных экскурсий.
           </p>
           <div className="flex flex-col sm:flex-row gap-3">
             <Link

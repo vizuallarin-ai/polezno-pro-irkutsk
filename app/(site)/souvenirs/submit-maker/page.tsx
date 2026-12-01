@@ -4,7 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { MakerPlacementForm } from "@/components/souvenirs/maker-placement-form";
 
 export const metadata: Metadata = {
-  title: "Размещение в каталоге мастеров — Сувениры",
+  title: "Размещение в каталоге мастеров - Сувениры",
   description:
     "Заявка на размещение мастера или мастерской из Иркутска в каталоге сувениров «Полезно про Иркутск».",
   robots: { index: false, follow: true },
@@ -23,8 +23,8 @@ export default function SubmitMakerPage() {
         </Link>
         <h1 className="text-3xl font-medium mb-3">Размещение в каталоге мастеров</h1>
         <p className="text-muted-foreground max-w-2xl leading-relaxed mb-10">
-          Каталог — для местных мастеров и мастерских с иркутским характером.
-          Заполните форму: мы рассмотрим заявку и свяжемся с вами. Публикация —
+          Каталог - для местных мастеров и мастерских с иркутским характером.
+          Заполните форму: мы рассмотрим заявку и свяжемся с вами. Публикация -
           только после модерации.
         </p>
         <MakerPlacementForm />

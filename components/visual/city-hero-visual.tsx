@@ -68,10 +68,10 @@ function renderTitle(title: string) {
 export function CityHeroVisual({
   badge = "Авторский навигатор",
   title = "Иркутск без штампов",
-  subtitle = "Маршруты, экскурсии и подборка мест — от Алёны Ямщиковой, которая живёт в этом городе.",
+  subtitle = "Маршруты, экскурсии и подборка мест - от Алёны Ямщиковой, которая живёт в этом городе.",
   ctas = [],
   imageSrc = "/images/explore-history.svg",
-  imageAlt = "Иркутск — вид города",
+  imageAlt = "Иркутск - вид города",
   imageObjectPosition,
   caption,
   credit,

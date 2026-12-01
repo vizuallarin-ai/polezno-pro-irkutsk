@@ -14,7 +14,7 @@ export const TEST_FIXTURE_PACK: OwnerPack = {
   excursions: [
     {
       ownerContentId: "excursion.test-fixture-01",
-      title: "TEST FIXTURE Excursion — Do Not Publish",
+      title: "TEST FIXTURE Excursion - Do Not Publish",
       slug: "test-fixture-excursion",
       shortDescription:
         "Synthetic short description for schema unit tests only. Not a real product.",
@@ -29,7 +29,7 @@ export const TEST_FIXTURE_PACK: OwnerPack = {
       },
       durationMinutes: 90,
       groupSize: "до 2 (TEST)",
-      meetingPoint: "TEST meeting point — not real",
+      meetingPoint: "TEST meeting point - not real",
       bookingRules: "TEST booking rules",
       cancellationRules: "TEST cancel rules",
       included: ["TEST include"],
@@ -111,7 +111,7 @@ export const TEST_FIXTURE_PACK: OwnerPack = {
       originalFilename: "TEST_IMG.jpg",
       normalizedFilename: "irkutsk-other-01.jpg",
       publicationRights: "OWNER_CONFIRMED",
-      alt: "Synthetic test image — gray square",
+      alt: "Synthetic test image - gray square",
       role: "hero",
       width: 1600,
       height: 900,

@@ -1,7 +1,7 @@
 import { BRAND } from "@/lib/brand-constants";
 
 const BRAND_SUFFIX_RE = new RegExp(
-  `\\s*[|—–-]\\s*${escapeRegExp(BRAND.projectName)}\\s*$`,
+  `\\s*[|-–-]\\s*${escapeRegExp(BRAND.projectName)}\\s*$`,
   "i"
 );
 

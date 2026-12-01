@@ -19,12 +19,12 @@
   "editorialResearch": {
     "references": [
       {
-        "name": "Visit Copenhagen — Copenhagen Card",
+        "name": "Visit Copenhagen - Copenhagen Card",
         "url": "https://www.visitcopenhagen.com/copenhagen/planning/travel-info/copenhagen-card",
         "observation": "Страница объясняет продукт через конкретные сценарии и затем ведёт к подробностям по отдельным темам; применён принцип: начинать статью с ясного предмета и строить навигацию вокруг читательской задачи."
       },
       {
-        "name": "Atlas Obscura — place-led editorial format",
+        "name": "Atlas Obscura - place-led editorial format",
         "url": "https://www.atlasobscura.com/",
         "observation": "Площадка организует городское чтение вокруг конкретного места; применён принцип предметной привязки и ясного перехода от истории объекта к возможности увидеть его."
       },
@@ -91,7 +91,7 @@
       "title": "Улица Карла Маркса: как крепостная линия стала главной улицей Иркутска",
       "category": "streets",
       "materialType": "history",
-      "excerpt": "История Большой улицы — от палисада XVIII века до торговой магистрали и нынешней Карла Маркса. Что можно прочитать в её прямой перспективе и фасадах.",
+      "excerpt": "История Большой улицы - от палисада XVIII века до торговой магистрали и нынешней Карла Маркса. Что можно прочитать в её прямой перспективе и фасадах.",
       "seo": {
         "title": "Улица Карла Маркса в Иркутске: история Большой улицы",
         "description": "Как линия палисада стала Большой улицей Иркутска, почему застройка изменилась после пожара 1879 года и откуда появилось название Карла Маркса."
@@ -152,14 +152,14 @@
       "ownerMediaId": "commons-irkutsk-mauritanian-castle-museum",
       "expectedPreviousUrl": null,
       "expectedPreviousMediaOwnerId": null,
-      "expectedPreviousContentSha256": "1cd4a9798ebcffc29d7dbaab9592a5da8c5de9da88d3d41bd5c70e6969e66618",
+      "expectedContentSha256": "ecd8717aca761c19629abbc3225944c3d182e928947bb6ecc03eaeb2a220c9a9",
       "url": null,
-      "alt": "Угловой фасад Иркутского областного краеведческого музея — Мавританского замка, Иркутск"
+      "alt": "Угловой фасад Иркутского областного краеведческого музея - Мавританского замка, Иркутск"
     },
       "sourceIds": ["iokm-mauritanian-castle"],
       "editorialStatus": "draft_for_owner_review",
       "passportUse": "Подходит как справка о конкретной достопримечательности; Place relation не добавлялась, так как фактическая запись Place не подтверждена в этой изолированной CMS.",
-    "photoNote": "Обложка — подтверждённая фотография самого здания музея; производная WebP и сведения CC BY-SA 4.0 находятся в licensed-city-media manifest."
+    "photoNote": "Обложка - подтверждённая фотография самого здания музея; производная WebP и сведения CC BY-SA 4.0 находятся в licensed-city-media manifest."
     }
   ],
   "crosslinkMap": [

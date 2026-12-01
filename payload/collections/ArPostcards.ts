@@ -1,5 +1,6 @@
 import type { CollectionConfig } from "payload";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
+import { RelativeSafeLinkFeature } from "../lexical/safe-link-feature";
 import {
   adminPanelAccess,
   contentCrud,
@@ -107,7 +108,7 @@ export const ArPostcards: CollectionConfig = {
           originalDoc.slug !== data.slug
         ) {
           throw new Error(
-            "Slug опубликованной открытки нельзя менять — на печати уже QR со старым адресом."
+            "Slug опубликованной открытки нельзя менять - на печати уже QR со старым адресом."
           );
         }
 
@@ -136,7 +137,7 @@ export const ArPostcards: CollectionConfig = {
 
           if (isExternalEffect(effectType) && !data.effectUrl) {
             throw new Error(
-              "Для внешнего AR укажите effectUrl — ссылку на WebAR или сервис."
+              "Для внешнего AR укажите effectUrl - ссылку на WebAR или сервис."
             );
           }
 
@@ -178,7 +179,7 @@ export const ArPostcards: CollectionConfig = {
       admin: {
         ...SLUG_FIELD_ADMIN,
         description:
-          "Заполняется автоматически. После публикации менять нельзя — иначе сломаются QR на напечатанных открытках.",
+          "Заполняется автоматически. После публикации менять нельзя - иначе сломаются QR на напечатанных открытках.",
       },
     },
     {
@@ -200,7 +201,7 @@ export const ArPostcards: CollectionConfig = {
       admin: {
         position: "sidebar",
         description:
-          "video_page — видео на странице; coming_soon — честная заглушка без фейкового видео.",
+          "video_page - видео на странице; coming_soon - честная заглушка без фейкового видео.",
       },
     },
     {
@@ -240,7 +241,7 @@ export const ArPostcards: CollectionConfig = {
       type: "richText",
       label: "Полное описание / история",
       editor: lexicalEditor({
-        features: ({ defaultFeatures }) => [...defaultFeatures],
+        features: ({ defaultFeatures }) => defaultFeatures.map((feature) => feature.key === "link" ? RelativeSafeLinkFeature() : feature),
       }),
     },
     {
@@ -339,7 +340,7 @@ export const ArPostcards: CollectionConfig = {
           type: "text",
           label: "Ссылка на эффект",
           admin: {
-            description: "WebAR или внешний сервис — открывается в новой вкладке.",
+            description: "WebAR или внешний сервис - открывается в новой вкладке.",
           },
         },
       ],
@@ -387,7 +388,7 @@ export const ArPostcards: CollectionConfig = {
           required: true,
           options: [...PHOTO_RIGHTS_OPTIONS],
           admin: {
-            description: "unknown — публикация заблокирована.",
+            description: "unknown - публикация заблокирована.",
           },
         },
         {

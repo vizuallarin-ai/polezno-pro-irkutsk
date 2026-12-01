@@ -57,7 +57,7 @@ export function BusinessPageContent({
 }: BusinessPageContentProps) {
   return (
     <div className="pt-24 min-h-screen">
-      {isPreview && <div className="mx-auto max-w-7xl px-6 lg:px-8"><div className="mt-4 flex justify-between gap-3 border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"><span>Предпросмотр черновика направления — посетителям эта версия не видна.</span><Link href="/api/exit-preview" className="underline underline-offset-4">Выйти</Link></div></div>}
+      {isPreview && <div className="mx-auto max-w-7xl px-6 lg:px-8"><div className="mt-4 flex justify-between gap-3 border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"><span>Предпросмотр черновика направления - посетителям эта версия не видна.</span><Link href="/api/exit-preview" className="underline underline-offset-4">Выйти</Link></div></div>}
       {/* Hero */}
       <section className="section-pad border-b border-border/70">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
@@ -71,7 +71,7 @@ export function BusinessPageContent({
               </h1>
               <p className="type-body-lg text-muted-foreground max-w-lg mb-8">
                 Программы для компаний, отелей, ресторанов и турпроектов в
-                Иркутске — с авторским взглядом Алёны Ямщиковой и базой
+                Иркутске - с авторским взглядом Алёны Ямщиковой и базой
                 маршрутов «Полезно про Иркутск».
               </p>
               <ul className="flex flex-col gap-3 mb-10">
@@ -99,7 +99,7 @@ export function BusinessPageContent({
             </div>
             <CityImage
               src={CURATED_FALLBACKS.business}
-              alt="Иркутск — деталь города для деловых программ"
+              alt="Иркутск - деталь города для деловых программ"
               aspectRatio="3/4"
               sizes="(max-width: 1024px) 100vw, 50vw"
               className="city-card overflow-hidden"
@@ -364,7 +364,7 @@ export function BusinessPageContent({
                 Расскажите о&nbsp;задаче
               </h2>
               <p className="text-muted-foreground leading-relaxed max-w-sm mb-8">
-                Опишите контекст — вернёмся с вопросами и предложением формата.
+                Опишите контекст - вернёмся с вопросами и предложением формата.
                 Без обязательств на первом шаге.
               </p>
               <Link
@@ -479,7 +479,7 @@ export function BusinessPageContent({
             Готовы обсудить проект?
           </h2>
           <p className="text-white/70 max-w-md mx-auto mb-10">
-            Оставьте заявку — или посмотрите маршруты, которые можно адаптировать
+            Оставьте заявку - или посмотрите маршруты, которые можно адаптировать
             под вашу аудиторию.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">

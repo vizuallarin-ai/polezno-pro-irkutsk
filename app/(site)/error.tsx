@@ -23,7 +23,7 @@ export default function SiteError({
         Что-то пошло не так
       </h1>
       <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-        Страница временно недоступна. Обновите её или вернитесь на главную —
+        Страница временно недоступна. Обновите её или вернитесь на главную -
         маршруты и контакты на месте.
       </p>
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3">

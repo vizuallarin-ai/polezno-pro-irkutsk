@@ -133,7 +133,7 @@ export function ArPostcardPreorderForm({
         </p>
         <p className="text-sm font-medium">Вы выбрали: {postcard.title}</p>
         <p className="text-xs text-muted-foreground mt-1">
-          Без оплаты на сайте — только запрос.
+          Без оплаты на сайте - только запрос.
         </p>
       </div>
 

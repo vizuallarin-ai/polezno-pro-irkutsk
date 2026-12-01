@@ -11,14 +11,14 @@ export async function generateMetadata(): Promise<Metadata> {
   const data = await getPublishedPassportData();
   if (!data) {
     return {
-      title: "Паспорт путешественника — в разработке",
+      title: "Паспорт путешественника - в разработке",
       description: "Физический паспорт и городской путеводитель по Иркутску готовятся к запуску.",
       alternates: { canonical: "/passport" },
       robots: { index: false, follow: false },
     };
   }
   return {
-    title: "Паспорт путешественника — Иркутск",
+    title: "Паспорт путешественника - Иркутск",
     description: data.project.summary,
     alternates: { canonical: "/passport" },
     robots: { index: true, follow: true },
@@ -44,7 +44,7 @@ export default async function PassportPage() {
           <p className="mt-8 inline-flex min-h-10 items-center border-y border-border py-2 type-ui-label text-foreground">Готовится к запуску</p>
           <div className="mt-10">
             <Link href="/explore" className="group inline-flex min-h-12 items-center gap-3 border-b border-foreground pb-2 type-button text-foreground transition-colors hover:text-baikal">
-              Пока — читать истории Иркутска
+              Пока - читать истории Иркутска
               <ArrowUpRight size={16} aria-hidden="true" className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </Link>
           </div>

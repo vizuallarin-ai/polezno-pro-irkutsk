@@ -13,7 +13,7 @@ export const BUSINESS_TASK_TYPE_OPTIONS = [
 ] as const;
 
 export const BUSINESS_FORMAT_OPTIONS = [
-  { label: "Под ключ — от идеи до сопровождения", value: "full_service" },
+  { label: "Под ключ - от идеи до сопровождения", value: "full_service" },
   { label: "Программа с гидом на месте", value: "guided_program" },
   { label: "Аудит / бриф / консультация", value: "audit_brief" },
   { label: "Обучение / воркшоп", value: "training" },
@@ -23,8 +23,8 @@ export const BUSINESS_FORMAT_OPTIONS = [
 
 export const BUSINESS_BUDGET_OPTIONS = [
   { label: "До 50 000 ₽", value: "budget_50k" },
-  { label: "50 000 — 150 000 ₽", value: "budget_150k" },
-  { label: "150 000 — 500 000 ₽", value: "budget_500k" },
+  { label: "50 000 - 150 000 ₽", value: "budget_150k" },
+  { label: "150 000 - 500 000 ₽", value: "budget_500k" },
   { label: "От 500 000 ₽", value: "budget_500k_plus" },
   { label: "Пока не определились", value: "budget_undecided" },
 ] as const;

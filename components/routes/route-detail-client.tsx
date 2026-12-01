@@ -74,7 +74,7 @@ function RoutePassageBlock({
       key: "self-guided",
       title: "Самостоятельно",
       text: route.isSelfGuided !== false
-        ? "Следуйте по остановкам в своём темпе — без группы и фиксированного времени."
+        ? "Следуйте по остановкам в своём темпе - без группы и фиксированного времени."
         : "Самостоятельный формат ещё готовится. Пока можно запросить прогулку с Алёной.",
       available: route.isSelfGuided !== false,
       cta: { label: "Список остановок", href: "#route-points", scroll: true },
@@ -95,7 +95,7 @@ function RoutePassageBlock({
     {
       key: "corporate",
       title: "Корпоратив / программа",
-      text: "Соберём день под команду или делегацию: маршрут, еда, логистика — одной связкой.",
+      text: "Соберём день под команду или делегацию: маршрут, еда, логистика - одной связкой.",
       available: Boolean(route.isCorporateAvailable),
       cta: {
         label: "Обсудить программу",

@@ -37,7 +37,7 @@ export default function GlobalNotFound() {
           </h1>
           <p className="text-muted-foreground max-w-xs mb-12 text-sm leading-relaxed">
             Возможно, она была перемещена или никогда не существовала. Иркутск
-            гораздо интереснее — давайте вернёмся.
+            гораздо интереснее - давайте вернёмся.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 items-center">
             <Link

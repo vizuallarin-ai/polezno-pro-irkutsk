@@ -422,7 +422,7 @@ export function Header({
               <Link
                 href="/"
                 className="type-brand shrink-0 text-foreground hover:text-foreground/75 transition-colors duration-200 whitespace-nowrap"
-                aria-label={`${projectName} — на главную`}
+                aria-label={`${projectName} - на главную`}
               >
                 {projectName}
               </Link>

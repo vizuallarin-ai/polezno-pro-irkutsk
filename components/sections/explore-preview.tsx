@@ -31,7 +31,7 @@ export async function ExplorePreviewSection({ limit = 3 }: { limit?: number }) {
               Истории, с которых начинается желание увидеть город
             </h2>
             <p className="type-body-sm text-muted-foreground mt-3 text-pretty max-w-xl">
-              Редакторские материалы о местах, эпохах и повседневности — без
+              Редакторские материалы о местах, эпохах и повседневности - без
               туристических штампов.
             </p>
           </div>

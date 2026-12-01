@@ -160,7 +160,7 @@ export default async function EventPage({ params }: PageProps) {
           <span className="inline-flex items-center gap-1.5">
             <Calendar size={14} />
             {formatDate(String(event.startDate))}
-            {event.endDate ? ` — ${formatDate(String(event.endDate))}` : ""}
+            {event.endDate ? ` - ${formatDate(String(event.endDate))}` : ""}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <MapPin size={14} />

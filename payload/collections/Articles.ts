@@ -1,5 +1,6 @@
 import type { CollectionConfig } from "payload";
 import { lexicalEditor, UploadFeature } from "@payloadcms/richtext-lexical";
+import { RelativeSafeLinkFeature } from "../lexical/safe-link-feature";
 import {
   adminPanelAccess,
   contentCrud,
@@ -35,7 +36,7 @@ export const Articles: CollectionConfig = {
     defaultColumns: ["title", "category", "status", "publishedAt", "updatedAt"],
     listSearchableFields: ["title", "excerpt", "slug"],
     description:
-      "Статьи раздела /explore. Канонический контроль — «Статус публикации». На сайте видны только со статусом «Опубликован» (Payload _status синхронизируется автоматически).",
+      "Статьи раздела /explore. Канонический контроль - «Статус публикации». На сайте видны только со статусом «Опубликован» (Payload _status синхронизируется автоматически).",
     preview: (doc) => {
       if (doc?.slug) {
         return `/api/preview?collection=articles&slug=${encodeURIComponent(String(doc.slug))}`;
@@ -231,7 +232,8 @@ export const Articles: CollectionConfig = {
       label: "Содержание",
       editor: lexicalEditor({
         features: ({ defaultFeatures }) => [
-          ...defaultFeatures.filter((feature) => feature.key !== "upload"),
+          ...defaultFeatures.filter((feature) => feature.key !== "upload" && feature.key !== "link"),
+          RelativeSafeLinkFeature(),
           UploadFeature({
             collections: {
               media: {

@@ -101,7 +101,7 @@ function excursionPriceLabel(excursion: ExcursionDoc): string | undefined {
     const option = excursion.pricingOptions[0];
     if (option.priceUnit === "request" || option.priceAmount == null) return "По запросу";
     const unit = option.priceUnit === "person" ? "с человека" : option.groupSize ? `/ ${option.groupSize.toLowerCase()}` : "/ группа";
-    const additional = option.additionalPriceAmount != null ? `; свыше ${option.additionalAfterParticipants ?? "лимита"} — ${option.additionalPriceAmount.toLocaleString("ru-RU")} ₽/чел.` : "";
+    const additional = option.additionalPriceAmount != null ? `; свыше ${option.additionalAfterParticipants ?? "лимита"} - ${option.additionalPriceAmount.toLocaleString("ru-RU")} ₽/чел.` : "";
     return `${option.priceAmount.toLocaleString("ru-RU")} ₽ ${unit}${additional}`;
   }
   if (excursion.pricingDetails) return "Тарифы в описании";

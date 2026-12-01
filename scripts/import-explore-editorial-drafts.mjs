@@ -1,11 +1,11 @@
 import fs from "node:fs";
-import crypto from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import nextEnv from "@next/env";
 import { getPayload } from "payload";
 import os from "node:os";
 import { assertProductionTarget } from "../lib/phase-a-production-safety.mjs";
+import { comparableNodes, contentSha256, markdownToLexical } from "./lib/editorial-content-checksum.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 nextEnv.loadEnvConfig(root);
@@ -62,97 +62,6 @@ if (manifest.articles.length !== allowedSlugs.size || manifest.articles.some((ar
   throw new Error("Editorial package must contain exactly the three release-approved article slugs.");
 }
 
-function textNode(text) {
-  return { type: "text", text, format: 0, detail: 0, mode: "normal", style: "", version: 1 };
-}
-
-function block(type, text, tag) {
-  return {
-    type,
-    ...(tag ? { tag } : {}),
-    children: [textNode(text)],
-    direction: "ltr",
-    format: "",
-    indent: 0,
-    version: 1,
-    ...(type === "paragraph" ? { textFormat: 0, textStyle: "" } : {}),
-  };
-}
-
-function paragraphNode(markdownLine) {
-  const children = [];
-  const linkPattern = /\[([^\]]+)\]\((https?:\/\/[^\s)]+|\/explore\/[a-z0-9-]+)\)/g;
-  let cursor = 0;
-  for (const match of markdownLine.matchAll(linkPattern)) {
-    const index = match.index ?? 0;
-    if (index > cursor) children.push(textNode(markdownLine.slice(cursor, index)));
-    children.push({
-      type: "link",
-      fields: { doc: null, linkType: "custom", newTab: false, url: match[2] },
-      children: [textNode(match[1])],
-      direction: "ltr",
-      format: "",
-      indent: 0,
-      version: 3,
-    });
-    cursor = index + match[0].length;
-  }
-  if (cursor < markdownLine.length) children.push(textNode(markdownLine.slice(cursor)));
-  return {
-    type: "paragraph",
-    children: children.length ? children : [textNode(markdownLine)],
-    direction: "ltr",
-    format: "",
-    indent: 0,
-    version: 1,
-    textFormat: 0,
-    textStyle: "",
-  };
-}
-
-function markdownToLexical(markdown) {
-  const nodes = [];
-  for (const line of markdown.trim().split(/\r?\n/)) {
-    const trimmed = line.trim();
-    if (!trimmed) continue;
-    if (trimmed.startsWith("## ")) nodes.push(block("heading", trimmed.slice(3), "h2"));
-    else if (trimmed.startsWith("# ")) continue;
-    else nodes.push(paragraphNode(trimmed));
-  }
-  return {
-    root: {
-      type: "root",
-      children: nodes,
-      direction: "ltr",
-      format: "",
-      indent: 0,
-      version: 1,
-    },
-  };
-}
-
-function comparableNodes(nodes = []) {
-  return nodes.map((node) => ({
-    type: node.type,
-    tag: node.tag ?? null,
-    text: node.text ?? null,
-    url: node.fields?.url ?? null,
-    children: comparableNodes(node.children ?? []),
-  }));
-}
-
-function stableValue(value) {
-  if (Array.isArray(value)) return value.map(stableValue);
-  if (value && typeof value === "object") {
-    return Object.fromEntries(Object.keys(value).sort().map((key) => [key, stableValue(value[key])]));
-  }
-  return value;
-}
-
-function contentSha256(nodes = []) {
-  return crypto.createHash("sha256").update(JSON.stringify(stableValue(nodes))).digest("hex");
-}
-
 const payload = await getPayload({ config });
 const plans = [];
 for (const article of manifest.articles) {
@@ -170,9 +79,10 @@ for (const article of manifest.articles) {
   if (existing.docs.length > 1) throw new Error(`Duplicate slug found: ${article.slug}`);
   const existingDoc = existing.docs[0];
   const sourceMarker = `Редакционный материал. Фактчекинг: ${article.sourceIds.join(", ")}. См. docs/owner-content/explore-editorial-release-01/manifest.json.`;
-  const previousBody = markdown.split(/^## Читать дальше\s*$/m)[0];
-  const expectedPreviousContent = markdownToLexical(previousBody);
-  const existingContentSha256 = contentSha256(existingDoc?.content?.root?.children ?? []);
+  const expectedLegacyBody = markdownToLexical(markdown.split(/^## Читать дальше\s*$/m)[0]);
+  const existingContentSha256 = contentSha256(
+    comparableNodes(existingDoc?.content?.root?.children ?? []),
+  );
   const existingCoverMediaOwnerId =
     existingDoc?.coverImage && typeof existingDoc.coverImage === "object"
       ? existingDoc.coverImage.ownerMediaId ?? null
@@ -183,8 +93,8 @@ for (const article of manifest.articles) {
     existingDoc.source === sourceMarker &&
     existingDoc.seo?.title === article.seo.title &&
     existingDoc.seo?.description === article.seo.description &&
-    JSON.stringify(comparableNodes(existingDoc.content?.root?.children)) ===
-      JSON.stringify(comparableNodes(expectedPreviousContent.root.children))
+      JSON.stringify(comparableNodes(existingDoc.content?.root?.children)) ===
+      JSON.stringify(comparableNodes(expectedLegacyBody.root.children))
   );
   const isUnchangedDraftForCoverAttachment = Boolean(
     existingDoc && existingDoc.status === "draft" && existingDoc._status === "draft" &&
@@ -193,7 +103,7 @@ for (const article of manifest.articles) {
     existingDoc.source === sourceMarker &&
     (existingDoc.coverUrl ?? null) === (article.cover?.expectedPreviousUrl ?? null) &&
     existingCoverMediaOwnerId === (article.cover?.expectedPreviousMediaOwnerId ?? null) &&
-    existingContentSha256 === article.cover?.expectedPreviousContentSha256 &&
+    existingContentSha256 === article.cover?.expectedContentSha256 &&
     !existingDoc.coverImage &&
     existingDoc.seo?.title === article.seo.title &&
     existingDoc.seo?.description === article.seo.description
@@ -225,7 +135,7 @@ for (const article of manifest.articles) {
       ? {
           coverAttachmentChecks: {
             draft: existingDoc?.status === "draft" && existingDoc?._status === "draft",
-            contentMatches: existingContentSha256 === article.cover?.expectedPreviousContentSha256,
+            contentMatches: existingContentSha256 === article.cover?.expectedContentSha256,
             expectedCoverIsEmpty: !existingDoc?.coverImage &&
               existingCoverMediaOwnerId === (article.cover?.expectedPreviousMediaOwnerId ?? null) &&
               (existingDoc?.coverUrl ?? null) === (article.cover?.expectedPreviousUrl ?? null),

@@ -77,13 +77,13 @@ export function PhotoDetailClient({ photo, similar, arPostcard, artifactAttribut
           )}
 
           <dl className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
-            <Meta label="Год / период" value={formatPhotoYearLabel(photo) || "—"} />
-            <Meta label="Место" value={formatPhotoPlaceLabel(photo) || "—"} />
+            <Meta label="Год / период" value={formatPhotoYearLabel(photo) || "-"} />
+            <Meta label="Место" value={formatPhotoPlaceLabel(photo) || "-"} />
             <Meta label="Категория" value={PHOTO_CATEGORY_LABELS[photo.category]} />
-            <Meta label="Тип" value={PHOTO_TYPE_BADGE[photo.photoType] ?? "—"} />
-            <Meta label="Автор" value={photo.authorName || "—"} />
-            <Meta label="Источник" value={photo.sourceName || "—"} />
-            <Meta label="Права" value={PHOTO_RIGHTS_LABELS[photo.rightsType] ?? "—"} />
+            <Meta label="Тип" value={PHOTO_TYPE_BADGE[photo.photoType] ?? "-"} />
+            <Meta label="Автор" value={photo.authorName || "-"} />
+            <Meta label="Источник" value={photo.sourceName || "-"} />
+            <Meta label="Права" value={PHOTO_RIGHTS_LABELS[photo.rightsType] ?? "-"} />
           </dl>
 
           {(photo.sourceUrl || photo.licenseText) && (

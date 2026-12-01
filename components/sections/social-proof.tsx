@@ -134,7 +134,7 @@ export function SocialProof({ stats, reviews }: SocialProofProps) {
                   className="highlight-item flex items-start gap-4 type-body text-muted-foreground text-pretty"
                 >
                   <span className="text-baikal mt-1 select-none" aria-hidden>
-                    —
+                    -
                   </span>
                   {item}
                 </li>
@@ -142,7 +142,7 @@ export function SocialProof({ stats, reviews }: SocialProofProps) {
             </ul>
             <p className="type-meta text-muted-foreground mt-8 max-w-xl">
               Именные отзывы гостей появятся здесь, когда будут собраны с
-              разрешением на публикацию — без выдуманных цитат.
+              разрешением на публикацию - без выдуманных цитат.
             </p>
           </div>
         )}

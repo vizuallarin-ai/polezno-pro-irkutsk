@@ -7,7 +7,7 @@ import { PassportExperience, type PassportData } from "@/components/passport/pas
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
-export const metadata: Metadata = { title: "Паспорт путешественника — закрытый просмотр", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Паспорт путешественника - закрытый просмотр", robots: { index: false, follow: false } };
 
 type RecordData = Record<string, unknown>;
 const records = (value: unknown): RecordData[] => Array.isArray(value) ? value.filter((x): x is RecordData => !!x && typeof x === "object") : [];
@@ -30,7 +30,7 @@ export default async function PassportPreviewPage({ searchParams }: { searchPara
   const pageDocs = records(pages.docs);
   const photo = records(photos.docs)[0];
   const defaultHero = photo ? media(photo.image) : "";
-  const defaultCredit = photo ? { author: text(photo.authorName), sourceUrl: text(photo.sourceUrl), licenseText: text(photo.licenseText).replace(" — Creative Commons Attribution 4.0 International", "") } : { author: "", sourceUrl: "", licenseText: "" };
+  const defaultCredit = photo ? { author: text(photo.authorName), sourceUrl: text(photo.sourceUrl), licenseText: text(photo.licenseText).replace(" - Creative Commons Attribution 4.0 International", "") } : { author: "", sourceUrl: "", licenseText: "" };
   const page = (key: string) => {
     const doc = pageDocs.find((x) => x.key === key) || {};
     const heroMedia = mediaRecord(doc.heroImage);

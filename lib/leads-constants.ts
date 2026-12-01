@@ -132,7 +132,7 @@ export const CTA_VARIANT_COPY = {
   default: {
     title: "Подобрать мне прогулку",
     description:
-      "Оставьте имя и контакт — подберём самостоятельный маршрут или формат с Алёной. Длинное сообщение не обязательно.",
+      "Оставьте имя и контакт - подберём самостоятельный маршрут или формат с Алёной. Длинное сообщение не обязательно.",
     primaryCtaLabel: "Подобрать мне прогулку",
     defaultRequestType: "route_request" as RequestType,
   },
@@ -146,7 +146,7 @@ export const CTA_VARIANT_COPY = {
   route_detail: {
     title: "Хотите пройти этот маршрут с Алёной?",
     description:
-      "Контекст маршрута уже сохранён. Нужны имя и контакт — даты и компанию можно уточнить при желании.",
+      "Контекст маршрута уже сохранён. Нужны имя и контакт - даты и компанию можно уточнить при желании.",
     primaryCtaLabel: "Пройти с Алёной",
     defaultRequestType: "guided_route" as RequestType,
   },
@@ -160,7 +160,7 @@ export const CTA_VARIANT_COPY = {
   souvenir: {
     title: "Уточнить наличие",
     description:
-      "Напишите по товару — уточним наличие, предзаказ или связь с мастером. Название позиции передаётся автоматически.",
+      "Напишите по товару - уточним наличие, предзаказ или связь с мастером. Название позиции передаётся автоматически.",
     primaryCtaLabel: "Уточнить наличие",
     defaultRequestType: "product_question" as RequestType,
   },
@@ -181,21 +181,21 @@ export const CTA_VARIANT_COPY = {
   ar_postcard: {
     title: "Написать об открытке",
     description:
-      "Оставьте контакт — сообщим о готовности набора или поможем с предзаказом. Контекст открытки сохраняется автоматически.",
+      "Оставьте контакт - сообщим о готовности набора или поможем с предзаказом. Контекст открытки сохраняется автоматически.",
     primaryCtaLabel: "Написать об открытке",
     defaultRequestType: "ar_postcard_preorder" as RequestType,
   },
   material: {
     title: "Увидеть это в маршруте",
     description:
-      "Расскажите, что вас заинтересовало — подскажем маршрут или формат прогулки.",
+      "Расскажите, что вас заинтересовало - подскажем маршрут или формат прогулки.",
     primaryCtaLabel: "Подобрать мне прогулку",
     defaultRequestType: "content_question" as RequestType,
   },
   explore: {
     title: "Задать вопрос о городе",
     description:
-      "Если хотите углубиться в тему или собрать маршрут по материалам «Полезно про Иркутск» — напишите.",
+      "Если хотите углубиться в тему или собрать маршрут по материалам «Полезно про Иркутск» - напишите.",
     primaryCtaLabel: "Подобрать мне прогулку",
     defaultRequestType: "content_question" as RequestType,
   },
@@ -209,19 +209,19 @@ export const CTA_VARIANT_COPY = {
   about: {
     title: "Подобрать мне прогулку",
     description:
-      "По вопросам проекта, маршрутов и программ — напишите. Длинное сообщение не обязательно.",
+      "По вопросам проекта, маршрутов и программ - напишите. Длинное сообщение не обязательно.",
     primaryCtaLabel: "Подобрать мне прогулку",
     defaultRequestType: "general_contact" as RequestType,
   },
   contact: {
     title: "Подобрать мне прогулку",
-    description: "Оставьте имя и контакт — ответим по указанному способу связи.",
+    description: "Оставьте имя и контакт - ответим по указанному способу связи.",
     primaryCtaLabel: "Подобрать мне прогулку",
     defaultRequestType: "general_contact" as RequestType,
   },
   compact: {
     title: "Связаться",
-    description: "Напишите — ответим по указанному контакту.",
+    description: "Напишите - ответим по указанному контакту.",
     primaryCtaLabel: "Связаться",
     defaultRequestType: "general_contact" as RequestType,
   },

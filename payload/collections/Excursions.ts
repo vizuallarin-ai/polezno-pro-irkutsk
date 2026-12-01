@@ -1,5 +1,6 @@
 import type { CollectionConfig } from "payload";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
+import { RelativeSafeLinkFeature } from "../lexical/safe-link-feature";
 import {
   adminPanelAccess,
   contentCrud,
@@ -31,7 +32,7 @@ export const Excursions: CollectionConfig = {
     defaultColumns: ["title", "format", "price", "duration", "status", "updatedAt"],
     listSearchableFields: ["title", "slug", "shortDescription"],
     description:
-      "Коммерческие экскурсии. Если список пуст — начните с одной флагманской. Черновик можно сохранить неполным; для публикации нужны цена (или «по запросу»), длительность и описание.",
+      "Коммерческие экскурсии. Если список пуст - начните с одной флагманской. Черновик можно сохранить неполным; для публикации нужны цена (или «по запросу»), длительность и описание.",
     preview: (doc) => {
       if (doc?.slug) {
         const params = new URLSearchParams({
@@ -110,7 +111,7 @@ export const Excursions: CollectionConfig = {
       admin: {
         position: "sidebar",
         description:
-          "Черновик — не на сайте. «Опубликован» — нужна цена или «по запросу», длительность и описание.",
+          "Черновик - не на сайте. «Опубликован» - нужна цена или «по запросу», длительность и описание.",
       },
     },
     {
@@ -305,12 +306,12 @@ export const Excursions: CollectionConfig = {
       type: "richText",
       label: "Подробное описание (не используется сайтом)",
       editor: lexicalEditor({
-        features: ({ defaultFeatures }) => [...defaultFeatures],
+        features: ({ defaultFeatures }) => defaultFeatures.map((feature) => feature.key === "link" ? RelativeSafeLinkFeature() : feature),
       }),
       admin: {
         hidden: true,
         description:
-          "Legacy Lexical field — сайт читает shortDescription/fullDescription. Данные сохранены.",
+          "Legacy Lexical field - сайт читает shortDescription/fullDescription. Данные сохранены.",
       },
     },
     {
@@ -328,7 +329,7 @@ export const Excursions: CollectionConfig = {
       admin: {
         position: "sidebar",
         description:
-          "Если выключено — экскурсия доступна только по прямой ссылке /excursions/[slug].",
+          "Если выключено - экскурсия доступна только по прямой ссылке /excursions/[slug].",
       },
     },
     {

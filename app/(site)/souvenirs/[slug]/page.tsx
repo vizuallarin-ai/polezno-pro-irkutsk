@@ -137,7 +137,7 @@ export default async function SouvenirProductPage({ params }: PageProps) {
               </>
             ) : (
               <div className="aspect-square bg-card border border-border flex items-center justify-center text-muted-foreground/30">
-                <span className="text-6xl font-serif">—</span>
+                <span className="text-6xl font-serif">-</span>
               </div>
             )}
           </div>

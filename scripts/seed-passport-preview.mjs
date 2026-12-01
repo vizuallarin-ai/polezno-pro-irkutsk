@@ -5,6 +5,7 @@ import path from "node:path";
 import nextEnv from "@next/env";
 import { getPayload } from "payload";
 import { buildCityMediaEditorialMetadata, isLegacyGeneratedCityMediaCaption } from "../lib/city-media-editorial-metadata.mjs";
+import { normalizeManagedText } from "../lib/typography/managed-copy-normalization.mjs";
 
 nextEnv.loadEnvConfig(process.cwd());
 const databaseUrl = new URL(process.env.DATABASE_URL || "");
@@ -73,7 +74,7 @@ try {
       isHomeHero: photo.homeHero,
     };
     if (!entry) entry = await payload.create({ collection: "photos", data: photoData, overrideAccess: true });
-    else if (entry.licenseText === "CC BY 4.0 — Creative Commons Attribution 4.0 International" || entry.licenseText === `${licenseText} · оптимизировано для сайта (ресайз, WebP)`) {
+    else if (normalizeManagedText(entry.licenseText || "").value === "CC BY 4.0 - Creative Commons Attribution 4.0 International" || entry.licenseText === `${licenseText} · оптимизировано для сайта (ресайз, WebP)`) {
       await payload.update({ collection: "photos", id: entry.id, data: { licenseText: photoData.licenseText }, overrideAccess: true });
     } else if (entry.category === "people" && entry.isHomeHero === true) {
       await payload.update({ collection: "photos", id: entry.id, data: { isHomeHero: false }, overrideAccess: true });

@@ -86,7 +86,7 @@ export const leadsBeforeDeleteGuard: CollectionBeforeDeleteHook = async ({
   const role = actorRole(req);
   if (isDeveloperRole(role)) return;
   throw new Error(
-    "Заявки не удаляются. Переведите в «Завершено», «Отказ» или «Спам». Удаление — только у разработчика."
+    "Заявки не удаляются. Переведите в «Завершено», «Отказ» или «Спам». Удаление - только у разработчика."
   );
 };
 
@@ -98,7 +98,7 @@ export const mediaBeforeDeleteGuard: CollectionBeforeDeleteHook = async ({
   const role = actorRole(req);
   if (isDeveloperRole(role)) return;
   throw new Error(
-    "Файлы медиа нельзя удалять из панели владельца/редактора — обратитесь к разработчику, чтобы не сломать ссылки на сайте."
+    "Файлы медиа нельзя удалять из панели владельца/редактора - обратитесь к разработчику, чтобы не сломать ссылки на сайте."
   );
 };
 
@@ -154,7 +154,7 @@ export const usersBeforeChangeGuard: CollectionBeforeChangeHook = async ({
       const privilegedLeft = await countPrivilegedUsers(req.payload, String(actor.id));
       if (privilegedLeft < 1) {
         throw new Error(
-          "Нельзя снять с себя роль владельца/разработчика — вы последний привилегированный пользователь."
+          "Нельзя снять с себя роль владельца/разработчика - вы последний привилегированный пользователь."
         );
       }
     }
@@ -196,7 +196,7 @@ export const usersBeforeDeleteGuard: CollectionBeforeDeleteHook = async ({
     const remaining = await countPrivilegedUsers(req.payload, String(id));
     if (remaining < 1) {
       throw new Error(
-        "Нельзя удалить последнего владельца или разработчика — система останется без админ-доступа."
+        "Нельзя удалить последнего владельца или разработчика - система останется без админ-доступа."
       );
     }
   }

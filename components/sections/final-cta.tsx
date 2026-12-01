@@ -12,7 +12,7 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 export function FinalCta({
   primaryHref = "/explore",
   primaryLabel = "Исследовать Иркутск",
-  supportText = "Можно начать с материалов о городе или сразу написать — соберём программу под ваши даты.",
+  supportText = "Можно начать с материалов о городе или сразу написать - соберём программу под ваши даты.",
 }: {
   primaryHref?: string;
   primaryLabel?: string;

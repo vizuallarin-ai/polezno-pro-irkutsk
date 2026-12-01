@@ -87,7 +87,7 @@ const DEFAULTS: SiteSettingsData = {
     contactCtaLabel: "Связаться",
   },
   footerText:
-    "Маршруты, экскурсии и материалы о городе — без туристических штампов.",
+    "Маршруты, экскурсии и материалы о городе - без туристических штампов.",
   footerTagline: "Авторский навигатор по Иркутску",
   socialDisclaimerText: DEFAULT_SOCIAL_DISCLAIMER,
   legacyProjectName: BRAND.legacyName,

@@ -68,7 +68,7 @@ export default function ArPostcardQrPreview() {
         }}
       >
         <p style={{ margin: 0, fontSize: "13px", color: "var(--theme-elevation-500)" }}>
-          Укажите slug — здесь появится QR и ссылка для печати на открытке.
+          Укажите slug - здесь появится QR и ссылка для печати на открытке.
         </p>
       </div>
     );
@@ -138,7 +138,7 @@ export default function ArPostcardQrPreview() {
           color: "var(--theme-elevation-500)",
         }}
       >
-        После публикации не меняйте slug — QR на открытках останется прежним.
+        После публикации не меняйте slug - QR на открытках останется прежним.
       </p>
     </div>
   );

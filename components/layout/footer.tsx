@@ -36,7 +36,7 @@ export function Footer({
   const tagline = settings?.footerTagline || "Авторский навигатор по Иркутску";
   const footerText =
     settings?.footerText ||
-    "Маршруты, экскурсии и материалы о городе — без туристических штампов.";
+    "Маршруты, экскурсии и материалы о городе - без туристических штампов.";
   const contact = contactProp ?? contactsForDisplay(settings?.contact ?? {});
   const telegram = contact.telegram;
   const max = contact.max;
@@ -190,7 +190,7 @@ export function Footer({
                 src={YANDEX_IKS_COUNTER_URL}
                 width={88}
                 height={31}
-                alt="ИКС — индекс качества сайта в Яндексе"
+                alt="ИКС - индекс качества сайта в Яндексе"
                 className="rounded-lg"
               />
             </a>

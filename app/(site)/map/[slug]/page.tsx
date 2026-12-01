@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description: route.description,
       coverUrl: route.coverImage,
     },
-    `${route.title} — маршрут по Иркутску`,
+    `${route.title} - маршрут по Иркутску`,
     undefined,
     { path: `/map/${route.slug}` }
   );

@@ -256,7 +256,7 @@ export function buildOwnerLaunchReadiness(
         input.photos.publishedReady >= PHOTO_MIN
           ? `Готово: ${input.photos.publishedReady}`
           : input.photos.publishedReady > 0
-            ? `Сейчас ${input.photos.publishedReady} — желательно ${PHOTO_MIN}–5`
+            ? `Сейчас ${input.photos.publishedReady} - желательно ${PHOTO_MIN}–5`
             : "Нужно 3–5 фотографий с правами на публикацию",
       href: adminCollectionPath("photos"),
       cta: "Открыть фото",
@@ -291,7 +291,7 @@ export function buildAttentionItems(
         input.leadsOverdue === 1
           ? "Просрочен контакт по заявке"
           : `Просроченных заявок: ${input.leadsOverdue}`,
-      detail: "Следующая связь уже прошла — свяжитесь или перенесите дату",
+      detail: "Следующая связь уже прошла - свяжитесь или перенесите дату",
       href: adminLeadsOverdueHref(),
       cta: "Открыть просроченные",
     });
@@ -389,7 +389,7 @@ export function buildAttentionItems(
       id: "drafts-open",
       severity: "medium",
       title: `Черновики: ${draftCount}`,
-      detail: "Есть начатые материалы — можно продолжить",
+      detail: "Есть начатые материалы - можно продолжить",
       href: adminEditPath(mostRecentDraft.collection, mostRecentDraft.id),
       cta: "Продолжить черновик",
     });

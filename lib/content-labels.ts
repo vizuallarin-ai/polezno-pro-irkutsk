@@ -229,7 +229,7 @@ export const PHOTO_RIGHTS_LABELS = labelsFromOptions(PHOTO_RIGHTS_OPTIONS);
 export function labelFor(
   map: Record<string, string>,
   value: string | null | undefined,
-  fallback = "—"
+  fallback = "-"
 ): string {
   if (!value) return fallback;
   return map[value] ?? fallback;

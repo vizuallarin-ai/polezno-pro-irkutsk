@@ -1,9 +1,9 @@
 /** Раздел «Исследовать» — категории, SEO и метаданные. */
 
 export const EXPLORE_PAGE_TITLE =
-  "Исследовать Иркутск — история, места и маршруты";
+  "Исследовать Иркутск - история, места и маршруты";
 export const EXPLORE_PAGE_DESCRIPTION =
-  "История, места, маршруты и городские детали Иркутска. Материалы от местных — без туристических штампов.";
+  "История, места, маршруты и городские детали Иркутска. Материалы от местных - без туристических штампов.";
 export const EXPLORE_H1 = "Исследовать Иркутск";
 export const EXPLORE_SUBTITLE =
   "История, места, маршруты и городские детали";
@@ -90,7 +90,7 @@ export const EXPLORE_CATEGORIES: ExploreCategory[] = [
     label: "Неочевидные места",
     description: "Места, которые знают только местные",
     seoDescription:
-      "Секретные места Иркутска — локации вне путеводителей.",
+      "Секретные места Иркутска - локации вне путеводителей.",
     image: "/images/explore-hidden.svg",
   },
   {
@@ -147,5 +147,5 @@ export function isExploreCategorySlug(slug: string): slug is ExploreCategorySlug
 }
 
 export function categoryPageTitle(label: string): string {
-  return `${label} — Исследовать Иркутск`;
+  return `${label} - Исследовать Иркутск`;
 }

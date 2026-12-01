@@ -29,7 +29,7 @@ export function BusinessPreviewSection() {
                 Для бизнеса
               </h2>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Программы для отелей, ресторанов, турпроектов и делегаций —
+                Программы для отелей, ресторанов, турпроектов и делегаций -
                 с авторским взглядом на Иркутск.
               </p>
             </div>

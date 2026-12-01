@@ -157,21 +157,21 @@ const MATERIALS = [
     category: "history",
     materialType: "history",
     excerpt:
-      "От казачьего острога до современного города у Ангары — десять опорных точек, которые помогают понять Иркутск до прогулки по центру.",
+      "От казачьего острога до современного города у Ангары - десять опорных точек, которые помогают понять Иркутск до прогулки по центру.",
     coverUrl: "/images/explore-history.svg",
     readTime: 12,
     isFeatured: true,
     authorName: "Алёна Ямщикова",
     publishedAt: "2025-01-15T10:00:00.000Z",
     seo: {
-      title: "История Иркутска — короткий рассказ о городе у Ангары",
+      title: "История Иркутска - короткий рассказ о городе у Ангары",
       description:
         "Короткая история Иркутска: острог, купечество, декабристы, Транссиб, деревянное зодчество и связь с Байкалом.",
     },
   },
   {
     slug: "irkutsk-not-only-baikal",
-    title: "Иркутск — это не только Байкал",
+    title: "Иркутск - это не только Байкал",
     category: "what-to-see",
     materialType: "article",
     excerpt:
@@ -188,7 +188,7 @@ const MATERIALS = [
     category: "architecture",
     materialType: "guide",
     excerpt:
-      "Наличники, мезонины, ставни и дворы — как читать деревянный город не спеша.",
+      "Наличники, мезонины, ставни и дворы - как читать деревянный город не спеша.",
     coverUrl: "/images/article-wooden.svg",
     readTime: 8,
     isFeatured: true,
@@ -230,7 +230,7 @@ const MATERIALS = [
     category: "baikal",
     materialType: "guide",
     excerpt:
-      "Логистика, сезон и баланс: сколько времени оставить городу и сколько — озеру.",
+      "Логистика, сезон и баланс: сколько времени оставить городу и сколько - озеру.",
     coverUrl: "/images/article-baikal.svg",
     readTime: 9,
     isFeatured: true,
@@ -244,7 +244,7 @@ const MATERIALS = [
     category: "winter",
     materialType: "article",
     excerpt:
-      "Мороз, свет, набережная и выезды к Байкалу — как планировать зимний визит без лишней суеты.",
+      "Мороз, свет, набережная и выезды к Байкалу - как планировать зимний визит без лишней суеты.",
     coverUrl: "/images/explore-baikal.svg",
     readTime: 8,
     isFeatured: true,

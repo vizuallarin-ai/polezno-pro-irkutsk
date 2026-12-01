@@ -4,7 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { PhotoSubmitForm } from "@/components/photos/photo-submit-form";
 
 export const metadata: Metadata = {
-  title: "Предложить фото — Фото Иркутска",
+  title: "Предложить фото - Фото Иркутска",
   description:
     "Отправьте своё фото Иркутска в архив «Полезно про Иркутск». Публикация только после модерации.",
   robots: { index: false, follow: true },
@@ -23,7 +23,7 @@ export default function PhotoSubmitPage() {
         </Link>
         <h1 className="text-3xl font-medium mb-3">Предложить фото</h1>
         <p className="text-muted-foreground max-w-2xl leading-relaxed mb-10">
-          Фотоархив собирает визуальную память города. Заполните форму — после
+          Фотоархив собирает визуальную память города. Заполните форму - после
           проверки администратор может опубликовать снимок с указанием
           авторства.
         </p>

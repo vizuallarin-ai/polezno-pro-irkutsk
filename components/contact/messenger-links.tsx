@@ -91,7 +91,7 @@ export function MessengerLinks({
               onClick={onClick}
               {...analytics}
               className="inline-flex items-center gap-2 text-sm border border-border px-4 py-2 hover:bg-muted transition-colors"
-              aria-label={`${item.label} — написать`}
+              aria-label={`${item.label} - написать`}
             >
               <MessageCircle size={14} aria-hidden />
               {item.label}
