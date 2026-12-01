@@ -15,9 +15,15 @@ import {
   isSitemapEligible,
   type CommercialKind,
 } from "@/lib/content-readiness";
-import { logSitemapCmsError } from "@/lib/sitemap-contract";
+import {
+  hasCompletePublishedPassportSet,
+  logSitemapCmsError,
+} from "@/lib/sitemap-contract";
 
 const BASE_URL = getSiteUrl();
+
+// CMS publication changes after deploy; do not freeze this route at build time.
+export const dynamic = "force-dynamic";
 
 type SitemapEntry = MetadataRoute.Sitemap[number];
 
@@ -72,6 +78,7 @@ type CmsSitemapResult = {
     excursions: number;
     photos: number;
     arPostcards: number;
+    passportReady: boolean;
   };
 };
 
@@ -87,6 +94,7 @@ async function getCmsSitemap(): Promise<CmsSitemapResult> {
       excursions: 0,
       photos: 0,
       arPostcards: 0,
+      passportReady: false,
     },
   };
 
@@ -105,6 +113,7 @@ async function getCmsSitemap(): Promise<CmsSitemapResult> {
       excursionsRes,
       photosRes,
       arPostcardsRes,
+      passportPagesRes,
     ] = await Promise.all([
       payload.find({
         collection: "articles",
@@ -153,6 +162,13 @@ async function getCmsSitemap(): Promise<CmsSitemapResult> {
         where: AR_POSTCARD_PUBLISHED_WHERE,
         limit: 1000,
         depth: 1,
+      }),
+      payload.find({
+        collection: "passport-pages",
+        where: { status: { equals: "published" } },
+        draft: false,
+        limit: 10,
+        depth: 0,
       }),
     ]);
 
@@ -256,6 +272,7 @@ async function getCmsSitemap(): Promise<CmsSitemapResult> {
         excursions: excursionDocs.length,
         photos: photoDocs.length,
         arPostcards: arDocs.length,
+        passportReady: hasCompletePublishedPassportSet(passportPagesRes.docs),
       },
     };
   } catch (error) {
@@ -304,6 +321,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (cms.counts.arPostcards > 0) {
     conditionalSections.push(
       entry("/ar-postcards", { changeFrequency: "weekly", priority: 0.75 })
+    );
+  }
+  if (cms.counts.passportReady) {
+    conditionalSections.push(
+      entry("/passport", { changeFrequency: "weekly", priority: 0.8 })
     );
   }
 

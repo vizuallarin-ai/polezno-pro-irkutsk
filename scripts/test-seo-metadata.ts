@@ -22,7 +22,11 @@ import {
   websiteSchema,
 } from "../lib/jsonld";
 import { buildPageMetadata, getMetaDescription, getMetaTitle } from "../lib/seo-metadata";
-import { isValidSitemapXml, getRequiredSitemapStaticUrls } from "../lib/sitemap-contract";
+import {
+  hasCompletePublishedPassportSet,
+  isValidSitemapXml,
+  getRequiredSitemapStaticUrls,
+} from "../lib/sitemap-contract";
 import { DEFAULT_SITE_URL } from "../lib/site-url";
 
 function section(name: string) {
@@ -31,7 +35,7 @@ function section(name: string) {
 
 section("title system — no double brand / no undefined");
 assert.equal(stripBrandSuffix("Маршруты | Полезно про Иркутск"), "Маршруты");
-assert.equal(stripBrandSuffix("Маршруты — Полезно про Иркутск"), "Маршруты");
+assert.equal(stripBrandSuffix("Маршруты - Полезно про Иркутск"), "Маршруты");
 assert.equal(pageTitle(null, "История города"), "История города");
 assert.equal(pageTitle(" SEO Title ", "Fallback"), "SEO Title");
 assert.equal(absoluteTitle("Полезно про Иркутск — гид").absolute, "Полезно про Иркутск — гид");
@@ -177,5 +181,21 @@ assert.ok(required.includes("https://xn--e1aediabqeeaegncqpq.xn--p1ai"));
 assert.ok(required.includes("https://xn--e1aediabqeeaegncqpq.xn--p1ai/map"));
 assert.ok(required.includes("https://xn--e1aediabqeeaegncqpq.xn--p1ai/explore"));
 assert.ok(!required.includes("https://xn--e1aediabqeeaegncqpq.xn--p1ai/events"));
+assert.equal(
+  hasCompletePublishedPassportSet([
+    { key: "project", status: "published" },
+    { key: "adult", status: "published" },
+    { key: "child", status: "published" },
+  ]),
+  true
+);
+assert.equal(
+  hasCompletePublishedPassportSet([
+    { key: "project", status: "published" },
+    { key: "adult", status: "published" },
+    { key: "child", status: "draft" },
+  ]),
+  false
+);
 
 console.log("\nAll SEO.1 contract tests passed.\n");

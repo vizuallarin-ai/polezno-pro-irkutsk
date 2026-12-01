@@ -22,6 +22,18 @@ export const DEMO_SITEMAP_MARKERS = [
   "test-baseline",
 ] as const;
 
+const REQUIRED_PUBLIC_PASSPORT_KEYS = ["project", "adult", "child"] as const;
+
+export function hasCompletePublishedPassportSet(
+  pages: readonly { key?: unknown; status?: unknown }[]
+): boolean {
+  const publishedKeys = new Set(
+    pages.filter((page) => page.status === "published").map((page) => page.key)
+  );
+
+  return REQUIRED_PUBLIC_PASSPORT_KEYS.every((key) => publishedKeys.has(key));
+}
+
 export function getRequiredSitemapStaticUrls(baseUrl = getSiteUrl()): string[] {
   const base = baseUrl.replace(/\/$/, "");
   return REQUIRED_SITEMAP_STATIC_PATHS.filter((p) => p !== "/robots.txt").map(
