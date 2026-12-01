@@ -1,6 +1,5 @@
 import type { CollectionConfig } from "payload";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
-import { RelativeSafeLinkFeature } from "../lexical/safe-link-feature";
 import {
   adminPanelAccess,
   contentCrud,
@@ -241,7 +240,7 @@ export const ArPostcards: CollectionConfig = {
       type: "richText",
       label: "Полное описание / история",
       editor: lexicalEditor({
-        features: ({ defaultFeatures }) => defaultFeatures.map((feature) => feature.key === "link" ? RelativeSafeLinkFeature() : feature),
+        features: ({ defaultFeatures }) => [...defaultFeatures],
       }),
     },
     {

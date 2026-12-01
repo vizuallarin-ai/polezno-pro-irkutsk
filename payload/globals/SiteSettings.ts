@@ -1,6 +1,5 @@
 import type { GlobalConfig } from "payload";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
-import { RelativeSafeLinkFeature } from "../lexical/safe-link-feature";
 import { adminFieldAccess, isOwnerOrDeveloper } from "../access";
 import { ADMIN_GROUP } from "../admin-groups";
 import { revalidateGlobalAfterChange } from "../hooks/revalidate";
@@ -311,7 +310,7 @@ export const SiteSettings: GlobalConfig = {
               type: "richText",
               label: "Манифест проекта (частично не на сайте)",
               editor: lexicalEditor({
-                features: ({ defaultFeatures }) => defaultFeatures.map((feature) => feature.key === "link" ? RelativeSafeLinkFeature() : feature),
+                features: ({ defaultFeatures }) => [...defaultFeatures],
               }),
               admin: {
                 description:

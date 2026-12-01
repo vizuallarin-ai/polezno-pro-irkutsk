@@ -1,6 +1,5 @@
 import type { CollectionConfig } from "payload";
 import { lexicalEditor, UploadFeature } from "@payloadcms/richtext-lexical";
-import { RelativeSafeLinkFeature } from "../lexical/safe-link-feature";
 import {
   adminPanelAccess,
   contentCrud,
@@ -232,8 +231,7 @@ export const Articles: CollectionConfig = {
       label: "Содержание",
       editor: lexicalEditor({
         features: ({ defaultFeatures }) => [
-          ...defaultFeatures.filter((feature) => feature.key !== "upload" && feature.key !== "link"),
-          RelativeSafeLinkFeature(),
+          ...defaultFeatures.filter((feature) => feature.key !== "upload"),
           UploadFeature({
             collections: {
               media: {

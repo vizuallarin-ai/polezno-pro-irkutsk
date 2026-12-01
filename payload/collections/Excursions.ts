@@ -1,6 +1,5 @@
 import type { CollectionConfig } from "payload";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
-import { RelativeSafeLinkFeature } from "../lexical/safe-link-feature";
 import {
   adminPanelAccess,
   contentCrud,
@@ -306,7 +305,7 @@ export const Excursions: CollectionConfig = {
       type: "richText",
       label: "Подробное описание (не используется сайтом)",
       editor: lexicalEditor({
-        features: ({ defaultFeatures }) => defaultFeatures.map((feature) => feature.key === "link" ? RelativeSafeLinkFeature() : feature),
+        features: ({ defaultFeatures }) => [...defaultFeatures],
       }),
       admin: {
         hidden: true,

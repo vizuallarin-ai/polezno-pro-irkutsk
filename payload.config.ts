@@ -2,7 +2,6 @@ import sharp from "sharp";
 import { buildConfig } from "payload";
 import { postgresAdapter } from "@payloadcms/db-postgres";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
-import { RelativeSafeLinkFeature } from "./payload/lexical/safe-link-feature";
 import { ru } from "payload/i18n/ru";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -75,9 +74,7 @@ export default buildConfig({
     PassportPages,
   ],
   globals: [SiteSettings, Navigation],
-  editor: lexicalEditor({
-    features: ({ defaultFeatures }) => defaultFeatures.map((feature) => feature.key === "link" ? RelativeSafeLinkFeature() : feature),
-  }),
+  editor: lexicalEditor(),
   secret: (() => {
     const secret = process.env.PAYLOAD_SECRET?.trim();
     if (secret) return secret;
