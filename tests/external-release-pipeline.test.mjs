@@ -13,6 +13,7 @@ import {
   shouldExcludeSnapshotTableData,
   validateBuildDiskSpace,
   validateBackupMetadata,
+  calculateMinimumStageFreeBytes,
   validateReleaseArtifact,
 } from "../lib/external-release-pipeline.mjs";
 
@@ -103,6 +104,11 @@ test("build disk-space preflight requires safe headroom on C: and D:", () => {
     volumes: [{ drive: "C:", freeBytes: 8 }],
     requiredFreeBytes,
   }), /could not verify D:/);
+});
+
+test("stage preflight counts expanded payload after compressed uploads are already on the server", () => {
+  assert.equal(calculateMinimumStageFreeBytes({ artifactExpandedBytes: 900, runtimeBytes: 200 }), 1610613836);
+  assert.throws(() => calculateMinimumStageFreeBytes({ artifactExpandedBytes: 0, runtimeBytes: 200 }), /valid expanded artifact/);
 });
 
 test("the pipeline rejects a sequence that could activate before backup", () => {

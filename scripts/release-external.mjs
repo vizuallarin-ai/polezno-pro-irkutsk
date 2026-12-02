@@ -29,6 +29,7 @@ import {
   releaseExclusiveReleaseLock,
   shouldExcludeSnapshotTableData,
   validateBackupMetadata,
+  calculateMinimumStageFreeBytes,
   validateBuildDiskSpace,
   validateReleaseArtifact,
 } from "../lib/external-release-pipeline.mjs";
@@ -606,7 +607,10 @@ async function stageArtifact(expectedSha, backup, artifact, temporaryDirectory) 
 
     const bundleHash = artifact.manifest.artifactSha256;
     const runtimeHash = sha256Sync(runtimeArchive);
-    const minimumFree = artifact.manifest.artifactBytes + artifact.manifest.artifactExpandedBytes + artifact.manifest.runtimeBytes + 1610612736;
+    const minimumFree = calculateMinimumStageFreeBytes({
+      artifactExpandedBytes: artifact.manifest.artifactExpandedBytes,
+      runtimeBytes: artifact.manifest.runtimeBytes,
+    });
     const storagePreflight = remoteScript(`set -eu\ntest "$(hostname)" = "${HOSTNAME}"\ntest ! -e "/var/www/.polezno-stage-${expectedSha}"\nfree="$(df -B1 --output=avail /var/www | tail -n 1 | tr -d ' ')"\ntest "$free" -ge "${minimumFree}"\nprintf 'FREE_BYTES=%s\\n' "$free"\n`).stdout;
     if (!storagePreflight.includes("FREE_BYTES=")) throw new Error("Production storage preflight did not report sufficient space.");
     const script = `set -euo pipefail
