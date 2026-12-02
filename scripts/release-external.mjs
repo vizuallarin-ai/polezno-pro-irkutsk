@@ -370,10 +370,33 @@ function sha256Sync(file) {
   return hash.digest("hex");
 }
 
-function runBuild(buildDatabaseUrl) {
+function prepareBuildSource(expectedSha, temporaryDirectory) {
+  const sourceRoots = ["app", "components", "lib", "payload", "public", "types"];
+  const rootFiles = ["middleware.ts", "next.config.ts", "payload.config.ts", "package.json", "package-lock.json", "postcss.config.mjs", "tsconfig.json", "payload-types.ts"];
+  const buildScripts = [
+    "scripts/build-release-isolated.mjs",
+    "scripts/write-release-identity.mjs",
+    "scripts/push-db-schema.mjs",
+    "scripts/verify-lexical-payload-api.mjs",
+    "scripts/migrations/admin-f-prod-to-target.sql",
+  ];
+  const tracked = new Set(git(["ls-tree", "-r", "--name-only", expectedSha]).stdout.split(/\r?\n/));
+  const sourcePaths = [...sourceRoots, ...rootFiles, ...buildScripts]
+    .filter((entry) => tracked.has(entry) || [...tracked].some((file) => file.startsWith(`${entry}/`)));
+  if (!sourcePaths.includes("package.json") || !sourcePaths.includes("package-lock.json")) {
+    throw new Error("The exact source archive is missing the package manifest or lockfile.");
+  }
+  const archive = path.join(temporaryDirectory, "candidate-source.tar");
+  git(["archive", "--format=tar", "--output", archive, expectedSha, "--", ...sourcePaths]);
+  const buildRoot = path.join(temporaryDirectory, "source");
+  mkdirSync(buildRoot, { recursive: true, mode: 0o700 });
+  run("tar", ["-xf", archive, "-C", buildRoot]);
+  return buildRoot;
+}
+
+function runBuild(buildDatabaseUrl, buildRoot, expectedSha) {
   assertBuildStorage(process.env.IRKPORTAL_ARTIFACT_DIR || path.join("/mnt/d", "AI_WORKSPACE", "Artifacts", "irkportal-releases"));
   const installEnv = {
-    ...gitEnvironment,
     PATH: process.env.PATH,
     HOME: process.env.HOME,
     LANG: process.env.LANG || "C.UTF-8",
@@ -382,8 +405,9 @@ function runBuild(buildDatabaseUrl) {
     CI: "1",
     NEXT_TELEMETRY_DISABLED: "1",
   };
-  run("npm", ["ci", "--include=dev", "--no-audit", "--no-fund"], { env: installEnv, stdio: "inherit" });
+  run("npm", ["ci", "--include=dev", "--no-audit", "--no-fund"], { cwd: buildRoot, env: installEnv, stdio: "inherit" });
   run("npm", ["run", "test:lexical-payload-api"], {
+    cwd: buildRoot,
     env: {
       ...installEnv,
       PHASE15_DISPOSABLE_DATABASE_URL: buildDatabaseUrl,
@@ -397,7 +421,11 @@ function runBuild(buildDatabaseUrl) {
     PHASE15_PAYLOAD_SECRET: randomBytes(32).toString("hex"),
     NEXT_PUBLIC_SERVER_URL: SITE_URL,
   };
-  run("npm", ["run", "build:release:isolated"], { env, stdio: "inherit" });
+  run("npm", ["run", "build:release:isolated"], {
+    cwd: buildRoot,
+    env: { ...env, IRKPORTAL_RELEASE_SHA: expectedSha, IRKPORTAL_BUILD_SOURCE: "git-archive" },
+    stdio: "inherit",
+  });
   const status = git(["status", "--porcelain", "--untracked-files=all"]).stdout.trim();
   if (status) throw new Error("The exact source checkout changed during type generation/build.");
 }
@@ -463,10 +491,10 @@ function validateMediaReferences(buildOutput, mediaArchive) {
   return { checkedReferences: references.size, missing: 0 };
 }
 
-function createArtifact(expectedSha, backup, tempDirectory, mediaArchive) {
-  const identityPath = path.join(root, ".next", "release-identity.json");
+function createArtifact(expectedSha, backup, tempDirectory, mediaArchive, buildRoot) {
+  const identityPath = path.join(buildRoot, ".next", "release-identity.json");
   const identity = JSON.parse(readFileSync(identityPath, "utf8"));
-  const lockHash = sha256Sync(path.join(root, "package-lock.json"));
+  const lockHash = sha256Sync(path.join(buildRoot, "package-lock.json"));
   const runtimeVersion = run(path.join(RUNTIME_SOURCE_ROOT, "bin", "node"), ["--version"]).stdout.trim();
   if (runtimeVersion !== REQUIRED_NODE) throw new Error("The isolated release build runtime is incompatible.");
   const sourceRoots = ["app", "components", "lib", "payload", "public", "types"];
@@ -485,8 +513,8 @@ function createArtifact(expectedSha, backup, tempDirectory, mediaArchive) {
   const artifactRoot = path.join(tempDirectory, "artifact");
   mkdirSync(artifactRoot, { recursive: true, mode: 0o700 });
   run("tar", ["-xf", sourceArchive, "-C", artifactRoot]);
-  run("cp", ["-a", path.join(root, ".next"), artifactRoot]);
-  run("cp", ["-a", path.join(root, "node_modules"), artifactRoot]);
+  run("cp", ["-a", path.join(buildRoot, ".next"), artifactRoot]);
+  run("cp", ["-a", path.join(buildRoot, "node_modules"), artifactRoot]);
   rmSync(path.join(artifactRoot, ".next", "cache"), { recursive: true, force: true });
   run("npm", ["prune", "--omit=dev", "--no-audit", "--no-fund"], {
     cwd: artifactRoot,
@@ -687,6 +715,7 @@ else try {
   let snapshot = null;
   let backup = null;
   let artifact = null;
+  let buildRoot = null;
   let localLock = null;
   let preflight = null;
   const localLockPath = path.join(os.tmpdir(), `irkportal-release-${cli.sha}.lock`);
@@ -718,11 +747,12 @@ else try {
       return { database: snapshot.database };
     } });
     steps.push({ name: "build", run: async () => {
-      runBuild(snapshot.url);
+      buildRoot = prepareBuildSource(cli.sha, temporaryDirectory);
+      runBuild(snapshot.url, buildRoot, cli.sha);
       return { status: "build-pass" };
     } });
     steps.push({ name: "artifact", run: async () => {
-      artifact = createArtifact(cli.sha, backup.metadata, temporaryDirectory, path.join(temporaryDirectory, `polezno_media_${backup.backupId}.tar.gz`));
+      artifact = createArtifact(cli.sha, backup.metadata, temporaryDirectory, path.join(temporaryDirectory, `polezno_media_${backup.backupId}.tar.gz`), buildRoot);
       mkdirSync(artifactDirectory, { recursive: true, mode: 0o700 });
       run("cp", ["-a", artifact.bundlePath, path.join(artifactDirectory, path.basename(artifact.bundlePath))]);
       run("cp", ["-a", artifact.manifestPath, path.join(artifactDirectory, path.basename(artifact.manifestPath))]);

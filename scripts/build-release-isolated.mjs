@@ -45,10 +45,18 @@ try {
   process.exit(1);
 }
 
-const sha = spawnSync(GIT[0], [...GIT.slice(1), "rev-parse", "HEAD"], {
-  cwd: root,
-  encoding: "utf8",
-}).stdout.trim();
+const archivedBuild = process.env.IRKPORTAL_BUILD_SOURCE === "git-archive";
+const providedSha = process.env.IRKPORTAL_RELEASE_SHA?.trim();
+if (archivedBuild && !/^[0-9a-f]{40}$/.test(providedSha || "")) {
+  console.error("BUILD ENVIRONMENT BLOCKED: archived source requires an exact release SHA.");
+  process.exit(1);
+}
+const sha = archivedBuild
+  ? providedSha
+  : spawnSync(GIT[0], [...GIT.slice(1), "rev-parse", "HEAD"], {
+      cwd: root,
+      encoding: "utf8",
+    }).stdout.trim();
 const buildTimestamp = new Date().toISOString();
 
 const payloadSecret =
@@ -100,6 +108,7 @@ try {
     root,
     commitSha: buildEnv.GIT_COMMIT_SHA,
     buildTimestamp,
+    ...(archivedBuild ? { worktreeDirty: false } : {}),
   });
   console.log("\n✓ Isolated release build complete");
   console.log(`  GIT_COMMIT_SHA=${buildEnv.GIT_COMMIT_SHA}`);
