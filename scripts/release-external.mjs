@@ -588,27 +588,28 @@ function streamToRemoteFile(localPath, remotePath) {
   });
 }
 
-function stageArtifact(expectedSha, backup, artifact, temporaryDirectory) {
+async function stageArtifact(expectedSha, backup, artifact, temporaryDirectory) {
   const bundleRemote = `/var/www/.polezno-transfer-${expectedSha}.tar.gz`;
+  const runtimeRemote = `/var/www/.irkportal-node-runtime-${expectedSha}.tar.gz`;
+  const manifestRemote = `/var/www/polezno-shared/releases/${expectedSha}.json`;
+  const manifestPending = `/var/www/.irkportal-manifest-${expectedSha}.json`;
   const runtimeArchive = path.join(temporaryDirectory, "node-v22.23.5-runtime.tar.gz");
   const runtimeSha = `${runtimeArchive}.sha256`;
   run("tar", ["-czf", runtimeArchive, "-C", "/opt", "node-22.23.5"]);
   writeFileSync(runtimeSha, `${sha256Sync(runtimeArchive)}  node-v22.23.5-runtime.tar.gz\n`, { mode: 0o600, flag: "wx" });
-  streamToRemoteFile(artifact.bundlePath, bundleRemote);
-  const runtimeRemote = `/var/www/.irkportal-node-runtime-${expectedSha}.tar.gz`;
-  streamToRemoteFile(runtimeArchive, runtimeRemote);
-  const manifestRemote = `/var/www/polezno-shared/releases/${expectedSha}.json`;
   const manifestTemp = path.join(temporaryDirectory, "release-manifest.json");
   writeFileSync(manifestTemp, `${JSON.stringify(artifact.manifest, null, 2)}\n`, { mode: 0o600, flag: "wx" });
-  const manifestPending = `/var/www/.irkportal-manifest-${expectedSha}.json`;
-  streamToRemoteFile(manifestTemp, manifestPending);
+  try {
+    await streamToRemoteFile(artifact.bundlePath, bundleRemote);
+    await streamToRemoteFile(runtimeArchive, runtimeRemote);
+    await streamToRemoteFile(manifestTemp, manifestPending);
 
-  const bundleHash = artifact.manifest.artifactSha256;
-  const runtimeHash = sha256Sync(runtimeArchive);
-  const minimumFree = artifact.manifest.artifactBytes + artifact.manifest.artifactExpandedBytes + artifact.manifest.runtimeBytes + 1610612736;
-  const storagePreflight = remoteScript(`set -eu\ntest "$(hostname)" = "${HOSTNAME}"\ntest ! -e "/var/www/.polezno-stage-${expectedSha}"\nfree="$(df -B1 --output=avail /var/www | tail -n 1 | tr -d ' ')"\ntest "$free" -ge "${minimumFree}"\nprintf 'FREE_BYTES=%s\\n' "$free"\n`).stdout;
-  if (!storagePreflight.includes("FREE_BYTES=")) throw new Error("Production storage preflight did not report sufficient space.");
-  const script = `set -euo pipefail
+    const bundleHash = artifact.manifest.artifactSha256;
+    const runtimeHash = sha256Sync(runtimeArchive);
+    const minimumFree = artifact.manifest.artifactBytes + artifact.manifest.artifactExpandedBytes + artifact.manifest.runtimeBytes + 1610612736;
+    const storagePreflight = remoteScript(`set -eu\ntest "$(hostname)" = "${HOSTNAME}"\ntest ! -e "/var/www/.polezno-stage-${expectedSha}"\nfree="$(df -B1 --output=avail /var/www | tail -n 1 | tr -d ' ')"\ntest "$free" -ge "${minimumFree}"\nprintf 'FREE_BYTES=%s\\n' "$free"\n`).stdout;
+    if (!storagePreflight.includes("FREE_BYTES=")) throw new Error("Production storage preflight did not report sufficient space.");
+    const script = `set -euo pipefail
 test "$(hostname)" = "${HOSTNAME}"
 stage="/var/www/.polezno-stage-${expectedSha}"
 test ! -e "$stage"
@@ -651,9 +652,13 @@ printf 'STAGED_SHA=%s\\n' '${expectedSha}'
 printf 'STAGE_PATH=%s\\n' "$stage"
 printf 'NODE_VERSION=%s\\n' "$("$runtime/bin/node" --version)"
 `;
-  const output = remoteScript(script).stdout;
-  if (!output.includes(`STAGED_SHA=${expectedSha}`) || !output.includes(`NODE_VERSION=${REQUIRED_NODE}`)) throw new Error("Artifact stage identity or Node runtime verification failed.");
-  return { status: "staged", stagePath: `/var/www/.polezno-stage-${expectedSha}`, backupId: backup.backupId };
+    const output = remoteScript(script).stdout;
+    if (!output.includes(`STAGED_SHA=${expectedSha}`) || !output.includes(`NODE_VERSION=${REQUIRED_NODE}`)) throw new Error("Artifact stage identity or Node runtime verification failed.");
+    return { status: "staged", stagePath: `/var/www/.polezno-stage-${expectedSha}`, backupId: backup.backupId };
+  } catch (error) {
+    try { remoteScript(`set -eu\nrm -f -- "${bundleRemote}" "${runtimeRemote}" "${manifestPending}"\n`); } catch {}
+    throw error;
+  }
 }
 
 function activateArtifact(expectedSha, backupId) {
