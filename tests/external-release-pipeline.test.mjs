@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   executeReleasePipeline,
+  ReleasePipelineFailure,
   assertReleaseStepOrder,
   acquireExclusiveReleaseLock,
   isAlreadyActive,
@@ -16,6 +17,7 @@ import {
   calculateMinimumStageFreeBytes,
   validateReleaseArtifact,
 } from "../lib/external-release-pipeline.mjs";
+import { partitionReleaseCleanupTargets } from "../lib/release-retention.mjs";
 
 const sha = "a".repeat(40);
 const previousSha = "b".repeat(40);
@@ -135,7 +137,7 @@ test("a build failure prevents push, staging and activation", async () => {
     acquireLock: async () => ({}),
     releaseLock: async () => {},
     rollback: async () => assert.fail("rollback must not run before activation"),
-  }), /build failed/);
+  }), (error) => error.category === "deployment-failure" && error.step === "build" && /build failed/.test(error.message));
   assert.deepEqual(calls, ["preflight", "backup", "restore", "build"]);
 });
 
@@ -182,6 +184,102 @@ test("a failed post-deploy acceptance runs the supplied rollback exactly once", 
   }), /smoke failed/);
   assert.equal(calls.filter((name) => name === "rollback").length, 1);
   assert.equal(calls.at(-1), "unlock:lock");
+});
+
+test("release diagnostics identify the failed acceptance step and retain its primary cause", async () => {
+  const primary = new Error("sitemap did not contain /passport");
+  await assert.rejects(executeReleasePipeline({
+    steps: ["preflight", "activate", "acceptance"].map((name) => ({
+      name,
+      run: async () => { if (name === "acceptance") throw primary; },
+    })),
+    acquireLock: async () => ({}),
+    releaseLock: async () => {},
+    rollback: async ({ failedStep }) => assert.equal(failedStep, "acceptance"),
+  }), (error) => {
+    assert.ok(error instanceof ReleasePipelineFailure);
+    assert.equal(error.category, "acceptance-failure");
+    assert.equal(error.step, "acceptance");
+    assert.equal(error.primaryError, primary);
+    assert.equal(error.rollbackStatus, "confirmed");
+    assert.match(error.message, /sitemap did not contain \/passport/);
+    return true;
+  });
+});
+
+test("transient network failures are distinct from acceptance failures", async () => {
+  const networkError = Object.assign(new Error("request failed"), { code: "ETIMEDOUT" });
+  await assert.rejects(executeReleasePipeline({
+    steps: ["preflight", "activate", "acceptance"].map((name) => ({
+      name,
+      run: async () => { if (name === "acceptance") throw networkError; },
+    })),
+    acquireLock: async () => ({}),
+    releaseLock: async () => {},
+    rollback: async () => {},
+  }), (error) => error.category === "transient-network-failure" && error.rollbackStatus === "confirmed");
+});
+
+test("release diagnostics redact credential-like values", async () => {
+  await assert.rejects(executeReleasePipeline({
+    steps: [{ name: "stage", run: async () => { throw new Error("transfer failed DATABASE_URL=postgres://app:private-pass@db.example/prod"); } }],
+    acquireLock: async () => ({}),
+    releaseLock: async () => {},
+    rollback: async () => {},
+  }), (error) => {
+    assert.match(error.message, /DATABASE_URL=\[REDACTED\]/);
+    assert.doesNotMatch(error.message, /private-pass/);
+    return true;
+  });
+});
+
+test("rollback failure is reported separately without hiding the original failure", async () => {
+  const primary = new Error("health check returned 503");
+  const rollbackError = new Error("rollback health check failed");
+  await assert.rejects(executeReleasePipeline({
+    steps: ["preflight", "activate", "acceptance"].map((name) => ({
+      name,
+      run: async () => { if (name === "acceptance") throw primary; },
+    })),
+    acquireLock: async () => ({}),
+    releaseLock: async () => {},
+    rollback: async () => { throw rollbackError; },
+  }), (error) => {
+    assert.equal(error.category, "acceptance-failure");
+    assert.equal(error.primaryError, primary);
+    assert.equal(error.rollbackError, rollbackError);
+    assert.equal(error.rollbackStatus, "failed");
+    assert.match(error.message, /health check returned 503/);
+    assert.match(error.message, /rollback health check failed/);
+    return true;
+  });
+});
+
+test("an activation error triggers restoration because activation may have partially switched the app", async () => {
+  let restored = false;
+  await assert.rejects(executeReleasePipeline({
+    steps: ["preflight", "activate"].map((name) => ({
+      name,
+      run: async () => { if (name === "activate") throw new Error("activation interrupted after app switch"); },
+    })),
+    acquireLock: async () => ({}),
+    releaseLock: async () => {},
+    rollback: async ({ failedStep }) => { assert.equal(failedStep, "activate"); restored = true; },
+  }), (error) => error.step === "activate" && error.rollbackStatus === "confirmed");
+  assert.equal(restored, true);
+});
+
+test("cleanup retention preserves exactly the requested previous application path", () => {
+  const retainedSha = "7".repeat(40);
+  const staleSha = "8".repeat(40);
+  const result = partitionReleaseCleanupTargets([
+    `/var/www/.polezno-old-${retainedSha}`,
+    `/var/www/.polezno-old-${staleSha}`,
+    `/var/www/.polezno-old-${staleSha}`,
+  ], retainedSha);
+  assert.deepEqual(result.retained, [`/var/www/.polezno-old-${retainedSha}`]);
+  assert.deepEqual(result.removable, [`/var/www/.polezno-old-${staleSha}`]);
+  assert.throws(() => partitionReleaseCleanupTargets([], "short"), /full --retain-sha/);
 });
 
 test("dry-run can stop after read-only preflight without production mutation", async () => {

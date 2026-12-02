@@ -1,6 +1,6 @@
 # Production rollout — single directory
 
-Production deployment for IrkPortal uses `/var/www/polezno` as the one persistent application directory. Immutable release directories are disabled for production. The staging process on port 3000 remains separate; do not point production PM2 at staging.
+Production deployment for IrkPortal uses `/var/www/polezno` as the active application directory. Keep exactly one verified previous application at `/var/www/.polezno-old-<sha>` throughout the rollback window; this is a single-directory rollback copy, not an immutable-release architecture. The staging process on port 3000 remains separate; do not point production PM2 at staging.
 
 ## Текущий workflow: внешний Linux/WSL артефакт
 
@@ -10,10 +10,10 @@ Production deployment for IrkPortal uses `/var/www/polezno` as the one persisten
 
 Runner автоматически разрешает Windows-формат `.git` указателя связанного worktree в путь `/mnt/<диск>` и применяет совместимую с checkout настройку окончаний строк. Ручное изменение Git-метаданных после переноса дистрибутива не требуется.
 
-```bash
-export PATH=/opt/node-22.23.5/bin:$PATH
-export IRKPORTAL_SSH_KEY=C:/Users/vizua/.ssh/irkportal_ed25519
-npm run release:production -- --sha <полный-SHA>
+Для запуска из Windows PowerShell используйте одну команду-цепочку: обычный `git push` выполняется Windows Git через Git Credential Manager, а Linux-проверка, сборка и SSH deployment выполняются в Ubuntu WSL. Подставьте полный target SHA и текущий production SHA; команда проверяет точный remote SHA до передачи управления WSL:
+
+```powershell
+$sha='<полный-SHA>'; $current='<текущий-production-SHA>'; $repo='D:\AI_WORKSPACE\Projects\PoleznoProIrkutsk-engineering-closeout'; git -C $repo push origin "$($sha):refs/heads/task/phase-b1-passport-experience"; if ($LASTEXITCODE -ne 0) { throw 'Windows Git push failed.' }; $remote=(git -C $repo ls-remote origin refs/heads/task/phase-b1-passport-experience).Split()[0]; if ($remote -ne $sha) { throw 'Remote branch SHA does not match the candidate.' }; wsl.exe -d Ubuntu-24.04 -- bash -lc "cd /mnt/d/AI_WORKSPACE/Projects/PoleznoProIrkutsk-engineering-closeout && PATH=/opt/node-22.23.5/bin:/usr/bin:/bin IRKPORTAL_SSH_KEY=C:/Users/vizua/.ssh/irkportal_ed25519 npm run release:production -- --sha $sha --expected-current-sha $current --execute"; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 ```
 
 Без `--execute` выполняется read-only план: точный clean SHA, production health/SHA, PM2, process cwd, порты 3001/3000, свободное место и наличие stage. Полный процесс запускается командой:
@@ -72,13 +72,13 @@ cd /var/www/polezno
 8. With `NODE_ENV=production`, apply `scripts/migrate-phase-a.mjs` with explicit `--allow-production --expected-database polezno_production --expected-hostname cv8301755.novalocal --expected-sha <full-sha> --backup-id <stamp>`. The script loads the shared environment via the staged `.env.production` link.
 9. Run the approved content importer dry-run and then `--apply` with the same target guards. Import photos with `scripts/phase-a-import-owner-media.mjs --import --allow-production` and the exact database/host/SHA/backup flags. Run the publisher dry-run, then `--publish --allow-production --owner-approved` with the same guards. Existing records are preserved; a mismatch in existing approved fields blocks publication.
 10. Use the staged build to apply the additive migration and guarded imports. Run import/publish dry-runs before each explicit apply/publish. Keep the production admin account unchanged.
-11. Run `scripts/deploy-single-directory.mjs --activate --execute ...`. It moves the built tree into `/var/www/polezno`, starts `polezno-production` using `ecosystem.production.cjs`, checks local health/SHA/DB, and retains the previous app only for the live acceptance window. On failure, it restarts the previous verified app.
+11. Run `scripts/deploy-single-directory.mjs --activate --execute ...`. It moves the built tree into `/var/www/polezno`, starts `polezno-production` with the pinned direct Next runtime, checks local health/SHA/DB, and keeps `/var/www/.polezno-old-<previous-sha>` available through acceptance and the subsequent rollback window. On activation failure, it attempts to restore the previous verified app.
 12. Verify public HTTPS pages, media URLs, catalog counts, tariff variants, B2B, passport placeholder, admin availability, PM2 process identity, port 3001, restart count, DB and media links. Do not submit production leads or send test notifications.
-13. Only after acceptance, run the exact-path cleanup command `npm run ops:cleanup:production -- --expected-hostname cv8301755.novalocal --expected-sha <full-sha> --execute`; then remove the exact transport archive, source extraction, and photo staging directory. Record before/after disk usage.
+13. Only after acceptance, run the exact-path cleanup command `npm run ops:cleanup:production -- --expected-hostname cv8301755.novalocal --expected-sha <full-sha> --retain-sha <previous-working-full-sha> --execute`. Cleanup refuses to execute without the full prior SHA and a matching `/var/www/.polezno-old-<sha>` identity/runtime/media/env link. It retains that rollback directory and removes only other allowlisted, unreferenced candidates. Never clean the verified artifact in `D:\AI_WORKSPACE\Artifacts\irkportal-releases` or required backups as part of this command. Then remove only the exact transport archive, source extraction, and photo staging directory after checking their identities. Record before/after disk usage.
 
 ## Recovery
 
-The live database migration is additive and is not automatically reversed. During the acceptance window, use `scripts/rollback-single-directory-production.mjs --expected-hostname cv8301755.novalocal --expected-current-sha <target-sha> --previous-sha <previous-sha> --execute` to restore the previous app while preserving the additive schema and new data. After acceptance cleanup, rebuild a recovery SHA from Git rather than keeping an old tree on the VPS. Restore the DB only from the verified backup into production after assessing writes made since the backup; never restore blindly. Shared media is independent and remains in place unless its own integrity check fails.
+The live database migration is additive and is not automatically reversed. After acceptance, the verified previous application remains at `/var/www/.polezno-old-<previous-sha>`. Use `scripts/rollback-single-directory-production.mjs --expected-hostname cv8301755.novalocal --expected-current-sha <target-sha> --previous-sha <previous-sha> --execute` to restore the previous app while preserving the additive schema and new data. The matching verified artifact and backup remain in their existing locations. Restore the DB only from the verified backup into production after assessing writes made since the backup; never restore blindly. Shared media is independent and remains in place unless its own integrity check fails.
 
 ## Phase B release additions
 

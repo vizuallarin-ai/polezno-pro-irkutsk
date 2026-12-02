@@ -3,12 +3,14 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { partitionReleaseCleanupTargets } from "../lib/release-retention.mjs";
 
 const args = new Map();
 for (let i = 2; i < process.argv.length; i += 1) {
   if (process.argv[i].startsWith("--")) args.set(process.argv[i], process.argv[i + 1] && !process.argv[i + 1].startsWith("--") ? process.argv[++i] : true);
 }
 const expectedSha = args.get("--expected-sha");
+const retainSha = args.get("--retain-sha");
 const expectedHost = args.get("--expected-hostname");
 const execute = args.has("--execute");
 const root = "/var/www";
@@ -62,6 +64,7 @@ function assertNoActiveReference(target, pm2, ignoredPointer = null) {
 try {
   if (os.hostname() !== expectedHost || expectedHost !== "cv8301755.novalocal") fail("Production host identity mismatch.");
   if (!/^[0-9a-f]{40}$/.test(expectedSha || "")) fail("Pass the full --expected-sha.");
+  if (!/^[0-9a-f]{40}$/.test(retainSha || "")) fail("Pass the full --retain-sha for the previous working application.");
   const identity = JSON.parse(fs.readFileSync(path.join(app, ".next/release-identity.json"), "utf8"));
   if (identity.commitSha !== expectedSha) fail("Canonical app build identity does not match the requested SHA.");
   const healthBody = health();
@@ -85,11 +88,23 @@ try {
   for (const name of fs.readdirSync(root)) {
     if (/^\.polezno-old-[0-9a-f]{40}$/.test(name)) oldTargets.push(path.join(root, name));
   }
-  const candidates = [...new Set(oldTargets)].filter((target) => fs.existsSync(target));
+  const allCandidates = [...new Set(oldTargets)].filter((target) => fs.existsSync(target));
+  const { retained, removable: candidates, retainedPath } = partitionReleaseCleanupTargets(allCandidates, retainSha);
+  if (execute && retained.length !== 1) fail(`The requested rollback application ${retainSha} is not present at its canonical path; refusing cleanup.`);
+  if (retained.length === 1) {
+    const retainedIdentity = JSON.parse(fs.readFileSync(path.join(retainedPath, ".next/release-identity.json"), "utf8"));
+    if (retainedIdentity.commitSha !== retainSha) fail("The retained rollback directory identity does not match --retain-sha.");
+    if (!fs.existsSync(path.join(retainedPath, "node_modules/next/dist/bin/next"))) fail("The retained rollback directory is missing its Next runtime.");
+    if (fs.realpathSync(path.join(retainedPath, ".env.production")) !== "/var/www/polezno-shared/env/production.env") fail("The retained rollback environment link is not canonical.");
+    if (fs.realpathSync(path.join(retainedPath, "public/media")) !== "/var/www/polezno-shared/media") fail("The retained rollback media link is not canonical.");
+    const retainedPointer = ["/var/www/polezno-current", previousPointer].find((pointer) => isSymbolicLink(pointer) && fs.realpathSync(pointer) === retainedPath) || null;
+    assertNoActiveReference(retainedPath, pm2, retainedPointer);
+  }
   const beforeBytes = diskUsed();
   const seenInodes = new Set();
   const targetSizes = candidates.map((target) => ({ path: target, bytes: sizeBytes(target, seenInodes) }));
-  console.log(JSON.stringify({ mode: execute ? "execute" : "dry-run", sha: expectedSha, app, health: healthBody.status, pm2: { status: production[0].pm2_env.status, pid: production[0].pid, restarts: production[0].pm2_env.restart_time, port: 3001 }, candidates: targetSizes, diskUsedBefore: beforeBytes }, null, 2));
+  const retainedBytes = retained.reduce((sum, target) => sum + sizeBytes(target), 0);
+  console.log(JSON.stringify({ mode: execute ? "execute" : "dry-run", sha: expectedSha, retainedRollback: retained.length ? { sha: retainSha, path: retainedPath, bytes: retainedBytes } : { sha: retainSha, path: retainedPath, present: false }, app, health: healthBody.status, pm2: { status: production[0].pm2_env.status, pid: production[0].pid, restarts: production[0].pm2_env.restart_time, port: 3001 }, candidates: targetSizes, diskUsedBefore: beforeBytes }, null, 2));
   if (!execute) process.exit(0);
 
   // Validate the complete deletion set before removing the obsolete pointer or any files.
@@ -101,7 +116,7 @@ try {
       fail(`Temporary cleanup allowlist refused ${target}`);
     }
   }
-  if (isSymbolicLink(previousPointer)) fs.unlinkSync(previousPointer);
+  if (isSymbolicLink(previousPointer) && fs.realpathSync(previousPointer) !== retainedPath) fs.unlinkSync(previousPointer);
   for (const target of candidates) {
     assertNoActiveReference(target, pm2);
     if (target.startsWith(`${releaseRoot}${path.sep}`)) {
@@ -111,10 +126,8 @@ try {
     }
     fs.rmSync(target, { recursive: true, force: false });
   }
-  run("runuser", ["-u", "deploy", "--", "npm", "cache", "clean", "--force"]);
-  run("npm", ["cache", "clean", "--force"]);
   const afterBytes = diskUsed();
-  console.log(JSON.stringify({ status: "cleanup-pass", removed: targetSizes.map((item) => item.path), removedBytesByScan: targetSizes.reduce((sum, item) => sum + item.bytes, 0), diskUsedBefore: beforeBytes, diskUsedAfter: afterBytes, reclaimedBytes: beforeBytes - afterBytes, stagingPointerPreserved: isSymbolicLink("/var/www/polezno-current"), sharedEnvPreserved: fs.existsSync("/var/www/polezno-shared/env/production.env"), mediaPreserved: fs.existsSync("/var/www/polezno-shared/media") }, null, 2));
+  console.log(JSON.stringify({ status: "cleanup-pass", removed: targetSizes.map((item) => item.path), retainedRollback: { sha: retainSha, path: retainedPath, bytes: retainedBytes }, removedBytesByScan: targetSizes.reduce((sum, item) => sum + item.bytes, 0), diskUsedBefore: beforeBytes, diskUsedAfter: afterBytes, reclaimedBytes: beforeBytes - afterBytes, stagingPointerPreserved: isSymbolicLink("/var/www/polezno-current"), sharedEnvPreserved: fs.existsSync("/var/www/polezno-shared/env/production.env"), mediaPreserved: fs.existsSync("/var/www/polezno-shared/media") }, null, 2));
 } catch (error) {
   console.error(error instanceof Error ? error.message : "Production cleanup failed.");
   process.exit(1);
