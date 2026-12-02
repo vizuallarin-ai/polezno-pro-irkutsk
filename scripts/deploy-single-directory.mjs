@@ -6,6 +6,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { writeReleaseIdentityArtifact } from "./write-release-identity.mjs";
 import { assertProductionTarget } from "../lib/phase-a-production-safety.mjs";
+import { assertPm2PortOwnership, assertPm2Process, normalizePm2Process } from "../lib/pm2-runtime-contract.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = new Map();
@@ -131,6 +132,12 @@ try {
     }
 
     const pm2 = (pm2Args) => run("runuser", ["-u", "deploy", "--", "pm2", ...pm2Args], { cwd: "/var/www", env: { ...process.env, ...prodEnv, NODE_ENV: "production", PORT: "3001" } });
+    const assertRuntime = (expectedCwd) => {
+      const process = normalizePm2Process(JSON.parse(pm2(["jlist"])), "polezno-production");
+      assertPm2Process(process, { status: "online", interpreter: productionNode, cwd: expectedCwd });
+      assertPm2PortOwnership(process, 3001, run("bash", ["-lc", "ss -ltnHp 'sport = :3001'"]));
+      if (process.pid < 1) fail("PM2 reported an invalid production PID.");
+    };
     const rollbackPath = fs.existsSync(appDir) ? oldDir : currentAppPath;
     if (fs.existsSync(appDir) && !currentAppSha) fail("/var/www/polezno exists but has no readable previous build identity; refusing replacement.");
     let previousMoved = false;
@@ -146,6 +153,7 @@ try {
       stagedMoved = true;
       pm2(["start", path.join(appDir, "node_modules/next/dist/bin/next"), "--name", "polezno-production", "--cwd", appDir, "--interpreter", productionNode, "--", "start", "--port", "3001"]);
       if (!waitForHealth(expectedSha)) throw new Error("Production health/SHA check failed after single-directory activation.");
+      assertRuntime(appDir);
       pm2(["save"]);
     } catch (error) {
       try { pm2(["delete", "polezno-production"]); } catch {}
@@ -155,6 +163,7 @@ try {
         if (previousMoved) fs.renameSync(oldDir, appDir);
         pm2(["start", path.join(fallbackDir, "node_modules/next/dist/bin/next"), "--name", "polezno-production", "--cwd", fallbackDir, "--interpreter", productionNode, "--", "start", "--port", "3001"]);
         if (!currentAppSha || !waitForHealth(currentAppSha)) fail("Application rollback could not be confirmed healthy; keep old app path and inspect immediately.");
+        assertRuntime(fallbackDir);
         pm2(["save"]);
       }
       throw error;

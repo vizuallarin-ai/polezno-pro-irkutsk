@@ -33,6 +33,7 @@ import {
   validateBuildDiskSpace,
   validateReleaseArtifact,
 } from "../lib/external-release-pipeline.mjs";
+import { assertPm2PortOwnership, assertPm2Process, normalizePm2Process } from "../lib/pm2-runtime-contract.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const gitEnvironment = (() => {
@@ -149,6 +150,8 @@ function run(command, args, options = {}) {
     encoding: options.encoding ?? "utf8",
     stdio: options.stdio || "pipe",
     maxBuffer: options.maxBuffer || 128 * 1024 * 1024,
+    timeout: options.timeout,
+    killSignal: options.killSignal || "SIGTERM",
   });
   if (result.error) throw result.error;
   if (result.status !== 0) {
@@ -163,6 +166,32 @@ function git(args, options = {}) {
     ...options,
     env: { ...process.env, ...options.env, ...gitEnvironment },
   });
+}
+
+function remoteGit(args, options = {}) {
+  const windowsRoot = run("wslpath", ["-w", root]).stdout.trim();
+  try {
+    return run("git.exe", ["-C", windowsRoot, ...args], {
+      ...options,
+      timeout: options.timeout || 45_000,
+      env: { ...process.env, ...options.env, GIT_TERMINAL_PROMPT: "0", GCM_INTERACTIVE: "never" },
+    });
+  } catch (error) {
+    if (error?.code === "ETIMEDOUT") {
+      throw new Error(`Windows Git ${args[0]} timed out; interactive authentication is disabled.`);
+    }
+    throw error;
+  }
+}
+
+const PM2_SNAPSHOT_SCRIPT = `let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const list=JSON.parse(s);const names=["polezno-production","polezno-staging"];const out=names.map(name=>{const p=list.find(x=>x.name===name);if(!p)return {name};const e=p.pm2_env||{};return {name:p.name,pid:p.pid,pm2_env:{status:e.status,restart_time:e.restart_time,exec_interpreter:e.exec_interpreter,pm_cwd:e.pm_cwd,env:{PORT:e.env?.PORT}}}});process.stdout.write(JSON.stringify(out))}catch{process.exit(2)}})`;
+
+function normalizeRemotePm2Snapshot(serialized) {
+  const processes = JSON.parse(serialized);
+  return {
+    production: normalizePm2Process(processes, "polezno-production"),
+    staging: normalizePm2Process(processes, "polezno-staging"),
+  };
 }
 
 function sshConfig() {
@@ -218,6 +247,11 @@ function assertCleanExactSource(expectedSha) {
   return { sha: head, branch };
 }
 
+function readRemotePm2Snapshot() {
+  const serialized = remoteScript("set -eu\nrunuser -u deploy -- pm2 jlist | /usr/bin/node -e '" + PM2_SNAPSHOT_SCRIPT + "'").stdout.trim();
+  return normalizeRemotePm2Snapshot(serialized);
+}
+
 function readProductionPreflight(targetSha) {
   const script = `set -eu
 test "$(hostname)" = "${HOSTNAME}"
@@ -232,10 +266,14 @@ printf 'PROD_CWD=%s\\n' "$(readlink "/proc/$prod_pid/cwd")"
 prod_port_count="$(ss -ltnH 'sport = :3001' | wc -l)"
 test "$prod_port_count" = "1"
 printf 'PROD_PORT_COUNT=%s\\n' "$prod_port_count"
+prod_port_listener="$(ss -ltnHp 'sport = :3001')"
+printf 'PROD_PORT_LISTENER=%s\\n' "$prod_port_listener"
 stage_pid="$(runuser -u deploy -- pm2 pid polezno-staging | tail -n 1 || true)"
 printf 'STAGE_PID=%s\\n' "\${stage_pid:-unknown}"
 stage_port_count="$(ss -ltnH 'sport = :3000' | wc -l)"
 printf 'STAGE_PORT_COUNT=%s\\n' "$stage_port_count"
+stage_port_listener="$(ss -ltnHp 'sport = :3000')"
+printf 'STAGE_PORT_LISTENER=%s\\n' "$stage_port_listener"
 printf 'WWW_FREE_BYTES=%s\\n' "$(df -B1 --output=avail /var/www | tail -n 1 | tr -d ' ')"
 printf 'STAGE_EXISTS=%s\\n' "$(test -e "/var/www/.polezno-stage-${targetSha}" && echo yes || echo no)"
 `;
@@ -244,6 +282,13 @@ printf 'STAGE_EXISTS=%s\\n' "$(test -e "/var/www/.polezno-stage-${targetSha}" &&
     const separator = line.indexOf("=");
     return [line.slice(0, separator), line.slice(separator + 1)];
   }));
+  const processes = readRemotePm2Snapshot();
+  assertPm2Process(processes.production, { status: "online", interpreter: SHARED_NODE, cwd: "/var/www/polezno" });
+  assertPm2Process(processes.staging, { status: "online" });
+  assertPm2PortOwnership(processes.production, 3001, values.PROD_PORT_LISTENER || "");
+  assertPm2PortOwnership(processes.staging, 3000, values.STAGE_PORT_LISTENER || "");
+  if (values.PROD_PID !== String(processes.production.pid) || values.STAGE_PID !== String(processes.staging.pid)) throw new Error("PM2 and /proc PID snapshots do not match.");
+  if (processes.production.restarts > 2) throw new Error("Production PM2 restart count indicates an unstable runtime.");
   const health = JSON.parse(values.HEALTH || "null");
   if (!health || health.project !== "irkportal" || health.status !== "ok" || health.database !== "up" || health.app !== "up" || !SHA_PATTERN.test(health.commitSha || "")) {
     throw new Error("Production health/identity preflight is not green.");
@@ -259,6 +304,7 @@ printf 'STAGE_EXISTS=%s\\n' "$(test -e "/var/www/.polezno-stage-${targetSha}" &&
     productionNode: values.SYSTEM_NODE,
     stagingPid: values.STAGE_PID,
     freeBytes: Number(values.WWW_FREE_BYTES),
+    processes,
   };
 }
 
@@ -373,13 +419,18 @@ function sha256Sync(file) {
 
 function prepareBuildSource(expectedSha, temporaryDirectory) {
   const sourceRoots = ["app", "components", "lib", "payload", "public", "types"];
-  const rootFiles = ["middleware.ts", "next.config.ts", "payload.config.ts", "package.json", "package-lock.json", "postcss.config.mjs", "tsconfig.json", "payload-types.ts"];
+  const rootFiles = ["eslint.config.mjs", "middleware.ts", "next.config.ts", "payload.config.ts", "package.json", "package-lock.json", "postcss.config.mjs", "tsconfig.json", "payload-types.ts"];
   const buildScripts = [
     "scripts/build-release-isolated.mjs",
     "scripts/write-release-identity.mjs",
     "scripts/push-db-schema.mjs",
     "scripts/verify-lexical-payload-api.mjs",
     "scripts/migrations/admin-f-prod-to-target.sql",
+    "scripts/release-external.mjs",
+    "scripts/deploy-single-directory.mjs",
+    "scripts/rollback-single-directory-production.mjs",
+    "lib/pm2-runtime-contract.mjs",
+    "tests/pm2-runtime-contract.test.mjs",
   ];
   const buildData = [
     "docs/owner-content/licensed-city-media/manifest.json",
@@ -402,7 +453,7 @@ function prepareBuildSource(expectedSha, temporaryDirectory) {
 function runBuild(buildDatabaseUrl, buildRoot, expectedSha) {
   assertBuildStorage(process.env.IRKPORTAL_ARTIFACT_DIR || path.join("/mnt/d", "AI_WORKSPACE", "Artifacts", "irkportal-releases"));
   const installEnv = {
-    PATH: process.env.PATH,
+    PATH: `${path.dirname(process.execPath)}${path.delimiter}${process.env.PATH || "/usr/bin:/bin"}`,
     HOME: process.env.HOME,
     LANG: process.env.LANG || "C.UTF-8",
     NPM_CONFIG_USERCONFIG: "/dev/null",
@@ -411,6 +462,12 @@ function runBuild(buildDatabaseUrl, buildRoot, expectedSha) {
     NEXT_TELEMETRY_DISABLED: "1",
   };
   run("npm", ["ci", "--include=dev", "--no-audit", "--no-fund"], { cwd: buildRoot, env: installEnv, stdio: "inherit" });
+  run("npm", ["run", "lint", "--", "scripts/release-external.mjs", "scripts/deploy-single-directory.mjs", "scripts/rollback-single-directory-production.mjs", "lib/pm2-runtime-contract.mjs", "tests/pm2-runtime-contract.test.mjs"], { cwd: buildRoot, env: installEnv, stdio: "inherit" });
+  run("npm", ["run", "typecheck"], {
+    cwd: buildRoot,
+    env: { ...installEnv, PHASE15_DISPOSABLE_DATABASE_URL: buildDatabaseUrl, PHASE15_PAYLOAD_SECRET: randomBytes(32).toString("hex") },
+    stdio: "inherit",
+  });
   run("npm", ["run", "test:lexical-payload-api"], {
     cwd: buildRoot,
     env: {
@@ -564,13 +621,14 @@ function createArtifact(expectedSha, backup, tempDirectory, mediaArchive, buildR
 
 function pushExactCommit(expectedSha, branch) {
   if (branch !== "task/engineering-ops-closeout-20261201") throw new Error("Push is limited to the reviewed closeout branch.");
-  git(["fetch", "origin", PRODUCTION_BRANCH]);
+  const ref = `refs/heads/${PRODUCTION_BRANCH}`;
+  const remote = remoteGit(["ls-remote", "origin", ref], { timeout: 20_000 }).stdout.trim().split(/\s+/)[0];
+  if (remote === expectedSha) return { status: "already-pushed", remoteSha: remote };
+  remoteGit(["fetch", "origin", PRODUCTION_BRANCH], { timeout: 45_000 });
   const isAncestor = git(["merge-base", "--is-ancestor", `origin/${PRODUCTION_BRANCH}`, expectedSha], { showStderr: false });
   if (isAncestor.status !== 0) throw new Error("The approved target branch advanced independently; refusing a non-fast-forward push.");
-  const remote = git(["ls-remote", "origin", `refs/heads/${PRODUCTION_BRANCH}`]).stdout.trim().split(/\s+/)[0];
-  if (remote === expectedSha) return { status: "already-pushed", remoteSha: remote };
-  git(["push", "origin", `${expectedSha}:refs/heads/${PRODUCTION_BRANCH}`]);
-  const verified = git(["ls-remote", "origin", `refs/heads/${PRODUCTION_BRANCH}`]).stdout.trim().split(/\s+/)[0];
+  remoteGit(["push", "origin", `${expectedSha}:${ref}`], { timeout: 45_000 });
+  const verified = remoteGit(["ls-remote", "origin", ref], { timeout: 20_000 }).stdout.trim().split(/\s+/)[0];
   if (verified !== expectedSha) throw new Error("Remote branch does not resolve to the exact release SHA after push.");
   return { status: "pushed", remoteSha: verified };
 }
@@ -690,10 +748,11 @@ async function postDeployAcceptance(expectedSha) {
     if (!sitemap.includes(route)) throw new Error(`Sitemap is missing published route ${route}.`);
   }
   if (/draft|preview/i.test(sitemap)) throw new Error("Sitemap contains a draft or preview reference.");
-  const metrics = remoteScript(`set -eu\nrunuser -u deploy -- pm2 jlist | /usr/bin/node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const p=JSON.parse(s).find(x=>x.name==="polezno-production");if(!p)process.exit(1);const e=p.pm2_env;const out={status:e.status,pid:p.pid,restarts:e.restart_time,interpreter:e.exec_interpreter,cwd:e.pm2_env.pm_cwd,port:e.PORT||e.env?.PORT};console.log(JSON.stringify(out));if(out.status!=="online"||out.interpreter!=="${SHARED_NODE}"||out.cwd!=="/var/www/polezno")process.exit(1)})'`).stdout.trim();
-  return { status: "accepted", sha: expectedSha, runtime: nodeCheck.trim(), pm2: JSON.parse(metrics), routes: results };
+  const processes = readRemotePm2Snapshot();
+  assertPm2Process(processes.production, { status: "online", interpreter: SHARED_NODE, cwd: "/var/www/polezno" });
+  if (JSON.stringify(processes.staging) !== JSON.stringify(releaseState.preflight?.processes?.staging)) throw new Error("Staging PM2 runtime changed during the production release.");
+  return { status: "accepted", sha: expectedSha, runtime: nodeCheck.trim(), pm2: processes.production, staging: processes.staging, routes: results };
 }
-
 function rollback(expectedSha, previousSha) {
   const command = `/usr/bin/node /var/www/polezno/scripts/rollback-single-directory-production.mjs --expected-hostname ${HOSTNAME} --expected-current-sha ${expectedSha} --previous-sha ${previousSha} --execute`;
   const output = ssh(command).stdout;
@@ -714,7 +773,7 @@ function printHelp() {
   console.log(`IrkPortal external release pipeline\n\n  npm run release:production -- --sha <full-sha>\n  npm run release:production -- --sha <full-sha> --execute\n  npm run release:production -- --sha <full-sha> --build-only --execute\n  npm run release:production -- --sha <full-sha> --deploy-artifact --execute\n\nDry-run is the default. Requires Linux/WSL Node ${REQUIRED_NODE}, the existing SSH key path in IRKPORTAL_SSH_KEY, and strict host-key verification. No build runs on the production VPS.`);
 }
 
-let releaseState = { currentSha: null };
+let releaseState = { currentSha: null, preflight: null };
 let globalLocalLock = null;
 const cli = parseArgs(process.argv.slice(2));
 if (cli.help) printHelp();
@@ -739,6 +798,7 @@ else try {
     steps.push({ name: "preflight", run: async () => {
       preflight = readProductionPreflight(cli.sha);
       releaseState.currentSha = preflight.currentSha;
+      releaseState.preflight = preflight;
       if (cli.expectedCurrentSha && preflight.currentSha !== cli.expectedCurrentSha) throw new Error("Production SHA changed from the explicit expected baseline.");
       if (isAlreadyActive(preflight.currentSha, cli.sha)) return { alreadyActive: true, currentSha: preflight.currentSha };
       console.log(JSON.stringify({ mode: cli.execute ? "execute" : "plan", source, production: preflight, targetSha: cli.sha, branchTarget: PRODUCTION_BRANCH }));
@@ -786,6 +846,7 @@ else try {
     assertCleanExactSource(cli.sha);
     preflight = readProductionPreflight(cli.sha);
     releaseState.currentSha = preflight.currentSha;
+      releaseState.preflight = preflight;
     backup = { backupId: manifest.sourceSnapshot.backupId, metadata: { ...manifest.sourceSnapshot, server: HOSTNAME, targetReleaseSha: cli.sha, previousProductionSha: preflight.currentSha, database: PRODUCTION_DB } };
     if (backup.metadata.backupId !== backup.backupId || backup.metadata.previousProductionSha !== preflight.currentSha) throw new Error("Prebuilt artifact backup snapshot no longer matches the live production SHA.");
     temporaryDirectory = mkdtempSync(path.join(os.tmpdir(), `irkportal-release-${cli.sha}-`));
@@ -795,6 +856,7 @@ else try {
       if (current.currentSha !== preflight.currentSha) throw new Error("Production SHA changed while waiting to acquire the release lock.");
       preflight = current;
       releaseState.currentSha = current.currentSha;
+      releaseState.preflight = current;
       return { alreadyActive: isAlreadyActive(current.currentSha, cli.sha) };
     } });
     steps.push({ name: "backup", run: async () => ({ backupId: backup.backupId }) });

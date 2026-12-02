@@ -3,6 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { assertPm2PortOwnership, assertPm2Process, normalizePm2Process } from "../lib/pm2-runtime-contract.mjs";
 
 const args = new Map();
 for (let i = 2; i < process.argv.length; i += 1) {
@@ -69,6 +70,12 @@ try {
 
   const runtimeEnv = { ...process.env, ...productionEnv(), NODE_ENV: "production", PORT: "3001" };
   const pm2 = (pm2Args) => run("runuser", ["-u", "deploy", "--", "pm2", ...pm2Args], { env: runtimeEnv });
+  const assertRuntime = () => {
+    const process = normalizePm2Process(JSON.parse(pm2(["jlist"])), "polezno-production");
+    assertPm2Process(process, { status: "online", interpreter: productionNode, cwd: appDir });
+    assertPm2PortOwnership(process, 3001, run("bash", ["-lc", "ss -ltnHp 'sport = :3001'"]));
+    if (process.pid < 1) fail("PM2 reported an invalid production PID after rollback.");
+  };
   pm2(["stop", "polezno-production"]);
   pm2(["delete", "polezno-production"]);
   fs.renameSync(appDir, failedDir);
@@ -76,6 +83,7 @@ try {
   try {
     pm2(["start", path.join(appDir, "node_modules/next/dist/bin/next"), "--name", "polezno-production", "--cwd", appDir, "--interpreter", productionNode, "--", "start", "--port", "3001"]);
     if (!healthMatches(previousSha)) throw new Error("Previous SHA failed production health verification.");
+    assertRuntime();
     pm2(["save"]);
   } catch (rollbackError) {
     try { pm2(["delete", "polezno-production"]); } catch {}
@@ -83,6 +91,7 @@ try {
     fs.renameSync(failedDir, appDir);
     pm2(["start", path.join(appDir, "node_modules/next/dist/bin/next"), "--name", "polezno-production", "--cwd", appDir, "--interpreter", productionNode, "--", "start", "--port", "3001"]);
     if (!healthMatches(currentSha)) fail("Both activation and restoration health checks failed; inspect the running production process immediately.");
+    assertRuntime();
     throw rollbackError;
   }
   if (isSymbolicLink(pointer)) fs.unlinkSync(pointer);
