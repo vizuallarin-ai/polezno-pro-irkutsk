@@ -17,6 +17,7 @@ const pointer = "/var/www/polezno-current-production";
 const productionNode = "/var/www/polezno-shared/runtime/node-v22.23.5/bin/node";
 
 function fail(message) { throw new Error(message); }
+function isSymbolicLink(target) { return fs.lstatSync(target, { throwIfNoEntry: false })?.isSymbolicLink() ?? false; }
 function run(command, commandArgs, options = {}) {
   const result = spawnSync(command, commandArgs, { encoding: "utf8", stdio: options.stdio || "pipe", cwd: options.cwd || appDir, env: options.env || process.env });
   if (result.status !== 0) fail(`${command} failed (${result.status ?? result.signal}).`);
@@ -54,7 +55,7 @@ try {
   if (artifactSha(appDir) !== currentSha) fail("Canonical directory does not match expected current SHA.");
   if (!fs.existsSync(productionNode) || run(productionNode, ["--version"]).trim() !== "v22.23.5") fail("Pinned production Node runtime is missing or has the wrong version.");
   let previousDir = null;
-  if (fs.isSymbolicLink(pointer)) {
+  if (isSymbolicLink(pointer)) {
     const resolved = fs.realpathSync(pointer);
     if (artifactSha(resolved) === previousSha) previousDir = resolved;
   }
@@ -84,7 +85,7 @@ try {
     if (!healthMatches(currentSha)) fail("Both activation and restoration health checks failed; inspect the running production process immediately.");
     throw rollbackError;
   }
-  if (fs.isSymbolicLink(pointer)) fs.unlinkSync(pointer);
+  if (isSymbolicLink(pointer)) fs.unlinkSync(pointer);
   fs.rmSync(failedDir, { recursive: true, force: false });
   console.log(JSON.stringify({ status: "rollback-pass", currentSha: previousSha, appDir, databaseRestored: false, additiveSchemaPreserved: true }, null, 2));
 } catch (error) {
