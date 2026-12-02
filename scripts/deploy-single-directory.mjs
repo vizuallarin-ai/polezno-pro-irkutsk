@@ -135,7 +135,7 @@ try {
     const assertRuntime = (expectedCwd) => {
       const process = normalizePm2Process(JSON.parse(pm2(["jlist"])), "polezno-production");
       assertPm2Process(process, { status: "online", interpreter: productionNode, cwd: expectedCwd });
-      assertPm2PortOwnership(process, 3001, run("bash", ["-lc", "ss -ltnHp 'sport = :3001'"]));
+      assertPm2PortOwnership(process, 3001, run("bash", ["-lc", "ss -ltnHp 'sport = :3001'"], { stdio: "pipe" }));
       if (process.pid < 1) fail("PM2 reported an invalid production PID.");
     };
     const rollbackPath = fs.existsSync(appDir) ? oldDir : currentAppPath;
