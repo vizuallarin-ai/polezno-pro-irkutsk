@@ -111,17 +111,25 @@ try {
   assert.equal(afterRejectedUpdate.content?.root?.children?.[0]?.children?.[0]?.fields?.url, "/explore/ulitsa-karla-marksa-istoriya");
   console.log("PASS: Payload API rejects unsafe Lexical URLs before persistence and preserves the draft on rejection.");
 } finally {
-  if (createdId !== undefined) {
-    await payload.delete({ collection: "articles", id: createdId, overrideAccess: true });
-    const remaining = await payload.find({
-      collection: "articles",
-      where: { slug: { equals: slug } },
-      limit: 1,
-      overrideAccess: true,
-    });
-    assert.equal(remaining.docs.length, 0, "temporary article must be removed from disposable database");
+  try {
+    if (createdId !== undefined) {
+      await payload.delete({
+        collection: "articles",
+        id: createdId,
+        overrideAccess: true,
+        context: { bypassDeleteGuards: true },
+      });
+      const remaining = await payload.find({
+        collection: "articles",
+        where: { slug: { equals: slug } },
+        limit: 1,
+        overrideAccess: true,
+      });
+      assert.equal(remaining.docs.length, 0, "temporary article must be removed from disposable database");
+    }
+  } finally {
+    await payload.destroy();
+    delete process.env.DATABASE_URL;
+    delete process.env.PAYLOAD_SECRET;
   }
-  await payload.destroy();
-  delete process.env.DATABASE_URL;
-  delete process.env.PAYLOAD_SECRET;
 }
