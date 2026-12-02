@@ -380,8 +380,12 @@ function prepareBuildSource(expectedSha, temporaryDirectory) {
     "scripts/verify-lexical-payload-api.mjs",
     "scripts/migrations/admin-f-prod-to-target.sql",
   ];
+  const buildData = [
+    "docs/owner-content/licensed-city-media/manifest.json",
+    "docs/owner-content/licensed-city-media/art-direction.json",
+  ];
   const tracked = new Set(git(["ls-tree", "-r", "--name-only", expectedSha]).stdout.split(/\r?\n/));
-  const sourcePaths = [...sourceRoots, ...rootFiles, ...buildScripts]
+  const sourcePaths = [...sourceRoots, ...rootFiles, ...buildScripts, ...buildData]
     .filter((entry) => tracked.has(entry) || [...tracked].some((file) => file.startsWith(`${entry}/`)));
   if (!sourcePaths.includes("package.json") || !sourcePaths.includes("package-lock.json")) {
     throw new Error("The exact source archive is missing the package manifest or lockfile.");
