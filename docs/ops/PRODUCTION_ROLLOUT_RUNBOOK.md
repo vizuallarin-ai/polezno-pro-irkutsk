@@ -2,6 +2,52 @@
 
 Production deployment for IrkPortal uses `/var/www/polezno` as the one persistent application directory. Immutable release directories are disabled for production. The staging process on port 3000 remains separate; do not point production PM2 at staging.
 
+## Текущий workflow: внешний Linux/WSL артефакт
+
+Тяжёлую сборку Next.js на production VPS не запускать. Актуальный entrypoint — `npm run release:production`; сборка выполняется в Linux/WSL на Node `v22.23.5`, а deployment использует существующий single-directory runner. Новый runtime хранится в `/var/www/polezno-shared/runtime/node-v22.23.5/bin/node`. Production PM2 остаётся непривилегированным (`deploy`), staging на порту 3000 не изменяется.
+
+Применяется существующая SSH-аутентификация с обычной проверкой host key. В `IRKPORTAL_SSH_KEY` указывается путь к существующему Windows-ключу; не копировать его в WSL, проект или release artifact.
+
+Runner автоматически разрешает Windows-формат `.git` указателя связанного worktree в путь `/mnt/<диск>` и применяет совместимую с checkout настройку окончаний строк. Ручное изменение Git-метаданных после переноса дистрибутива не требуется.
+
+```bash
+export PATH=/opt/node-22.23.5/bin:$PATH
+export IRKPORTAL_SSH_KEY=C:/Users/vizua/.ssh/irkportal_ed25519
+npm run release:production -- --sha <полный-SHA>
+```
+
+Без `--execute` выполняется read-only план: точный clean SHA, production health/SHA, PM2, process cwd, порты 3001/3000, свободное место и наличие stage. Полный процесс запускается командой:
+
+```bash
+npm run release:production -- --sha <полный-SHA> --expected-current-sha <текущий-production-SHA> --execute
+```
+
+Полный pipeline устанавливает локальную и серверную блокировки; создаёт checksummed backup PostgreSQL и shared media; восстанавливает его в новую disposable-БД с исключением записей `users`, `leads`, их relations и Payload jobs/preferences; выполняет `npm ci`, build и проверку media references только в WSL; формирует SHA-256 manifest; отправляет обычный fast-forward push целевой ветки; передаёт артефакт по SSH; активирует точный SHA существующим runner; проверяет health, публичные страницы, паспорт, три опубликованные статьи, sitemap, robots, CMS-вход, PM2 и оба порта. Production DB URL не передаётся сборке; production `db:push` не выполняется.
+
+До сетевого preflight и повторно непосредственно перед `npm ci` pipeline проверяет свободное место смонтированных томов Windows `C:` и `D:` через Linux `statfs`: по умолчанию требуется не менее 8 GiB на `C:` и 20 GiB на `D:`. Порог можно адресно переопределить байтами через `IRKPORTAL_MIN_FREE_C_BYTES` и `IRKPORTAL_MIN_FREE_D_BYTES`. Каталог проверенного release-артефакта по умолчанию расположен на `D:`: `/mnt/d/AI_WORKSPACE/Artifacts/irkportal-releases`; переопределённый путь также обязан разрешаться внутри `/mnt/d`. Недостаток места или недоступный том останавливает pipeline до сборки.
+
+Отдельные режимы:
+
+```bash
+npm run release:production -- --sha <полный-SHA> --build-only --execute
+npm run release:production -- --sha <тот-же-SHA> --deploy-artifact --execute
+```
+
+Вторая команда повторно сверяет manifest/checksum и production SHA с backup снимка. При изменении live SHA артефакт не активируется. Артефакт и manifest остаются в указанном каталоге `D:`; временные rehearsal-файлы создаются в WSL temp (виртуальный диск дистрибутива расположен на `D:` после штатного переноса). В артефакт не входят `.git`, `.env*`, тесты, дампы, ключи, QA-файлы и приватные исходники владельца. Отправка `git push` сама deployment не запускает.
+
+Для отката используется только существующий runner на сервере:
+
+```bash
+cd /var/www/polezno
+/usr/bin/node scripts/rollback-single-directory-production.mjs \\
+  --expected-hostname cv8301755.novalocal \\
+  --expected-current-sha <текущий-SHA> \\
+  --previous-sha <предыдущий-SHA> \\
+  --execute
+```
+
+Откат возвращает код приложения и сохраняет новые данные БД. Полный restore production dump не выполняется автоматически. Если `/var/lock/irkportal-production-release.lock` остался после аварийного прерывания, новый pipeline останавливается; освобождать lock можно только после проверки, что никакая активация/сборка не продолжается.
+
 ## Fixed production identity
 
 | Item | Value |
@@ -13,7 +59,7 @@ Production deployment for IrkPortal uses `/var/www/polezno` as the one persisten
 | Environment | `/var/www/polezno-shared/env/production.env` |
 | Persistent media | `/var/www/polezno-shared/media` |
 
-## Release procedure
+## Historical procedure (deprecated; do not use for current releases)
 
 1. Require a clean local worktree and pin the full target SHA. Confirm it contains the approved pack and its manifest.
 2. Check current hostname, PM2/cwd/port, public health, active links, disk space, Nginx port target, systemd and cron references. Do not delete a directory used by PM2, a live symlink, or staging.

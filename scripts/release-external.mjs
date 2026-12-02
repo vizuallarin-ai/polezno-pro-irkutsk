@@ -1,0 +1,823 @@
+#!/usr/bin/env node
+import { createHash, randomBytes } from "node:crypto";
+import { spawn, spawnSync } from "node:child_process";
+import {
+  closeSync,
+  createReadStream,
+  createWriteStream,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  openSync,
+  realpathSync,
+  readFileSync,
+  readdirSync,
+  readSync,
+  rmSync,
+  statfsSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  acquireExclusiveReleaseLock,
+  executeReleasePipeline,
+  isAlreadyActive,
+  isExpectedProductionProcess,
+  releaseExclusiveReleaseLock,
+  shouldExcludeSnapshotTableData,
+  validateBackupMetadata,
+  validateBuildDiskSpace,
+  validateReleaseArtifact,
+} from "../lib/external-release-pipeline.mjs";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const gitEnvironment = (() => {
+  const environment = {
+    GIT_CONFIG_COUNT: "1",
+    GIT_CONFIG_KEY_0: "core.autocrlf",
+    GIT_CONFIG_VALUE_0: "true",
+  };
+  const markerPath = path.join(root, ".git");
+  if (!existsSync(markerPath)) return environment;
+  const marker = readFileSync(markerPath, "utf8").trim();
+  const match = marker.match(/^gitdir:\s*(.+)$/i);
+  if (!match) return environment;
+
+  let gitDirectory = match[1];
+  const windowsPath = gitDirectory.match(/^([A-Za-z]):[\\/](.*)$/);
+  if (windowsPath) {
+    gitDirectory = `/mnt/${windowsPath[1].toLowerCase()}/${windowsPath[2].replaceAll("\\", "/")}`;
+  }
+  gitDirectory = path.resolve(gitDirectory);
+  if (!existsSync(path.join(gitDirectory, "HEAD"))) {
+    throw new Error("The linked worktree Git directory is not available from this Linux environment.");
+  }
+  return { ...environment, GIT_DIR: gitDirectory, GIT_WORK_TREE: root };
+})();
+const HOST = "79.174.91.110";
+const HOSTNAME = "cv8301755.novalocal";
+const PRODUCTION_DB = "polezno_production";
+const SITE_URL = "https://xn--e1aediabqeeaegncqpq.xn--p1ai";
+const REQUIRED_NODE = "v22.23.5";
+const SHARED_NODE = "/var/www/polezno-shared/runtime/node-v22.23.5/bin/node";
+const WINDOWS_SSH = "/mnt/c/Windows/System32/OpenSSH/ssh.exe";
+const RUNTIME_SOURCE_ROOT = "/opt/node-22.23.5";
+const PRODUCTION_BRANCH = "task/phase-b1-passport-experience";
+const SHA_PATTERN = /^[0-9a-f]{40}$/;
+const HASH_PATTERN = /^[0-9a-f]{64}$/;
+const GIB = 1024 ** 3;
+
+function parseMinimumFreeBytes(name, fallback) {
+  const raw = process.env[name];
+  if (raw === undefined) return fallback;
+  if (!/^\d+$/.test(raw) || !Number.isSafeInteger(Number(raw)) || Number(raw) < 1) {
+    throw new Error(`${name} must be a positive whole number of bytes.`);
+  }
+  return Number(raw);
+}
+
+function assertBuildStorage(artifactDirectory) {
+  const windowsDMount = "/mnt/d";
+  const resolvedArtifactDirectory = path.resolve(artifactDirectory);
+  if (!resolvedArtifactDirectory.startsWith(`${windowsDMount}/`)) {
+    throw new Error("Release artifacts must be stored on the mounted D: drive (/mnt/d).");
+  }
+
+  const requiredFreeBytes = {
+    "C:": parseMinimumFreeBytes("IRKPORTAL_MIN_FREE_C_BYTES", 8 * GIB),
+    "D:": parseMinimumFreeBytes("IRKPORTAL_MIN_FREE_D_BYTES", 20 * GIB),
+  };
+  const volumes = [
+    { drive: "C:", mount: "/mnt/c" },
+    { drive: "D:", mount: windowsDMount },
+  ].map(({ drive, mount }) => {
+    let stats;
+    try { stats = statfsSync(mount); }
+    catch { throw new Error(`Build disk-space preflight cannot read ${drive} mounted at ${mount}.`); }
+    return { drive, mount, freeBytes: stats.bavail * stats.bsize };
+  });
+  validateBuildDiskSpace({ volumes, requiredFreeBytes });
+
+  const dRealPath = realpathSync(windowsDMount);
+  let existingArtifactAncestor = resolvedArtifactDirectory;
+  while (!existsSync(existingArtifactAncestor)) {
+    const parent = path.dirname(existingArtifactAncestor);
+    if (parent === existingArtifactAncestor) throw new Error("Release artifact directory has no existing parent.");
+    existingArtifactAncestor = parent;
+  }
+  const resolvedAncestor = realpathSync(existingArtifactAncestor);
+  if (resolvedAncestor !== dRealPath && !resolvedAncestor.startsWith(`${dRealPath}${path.sep}`)) {
+    throw new Error("Release artifact directory resolves outside the mounted D: drive.");
+  }
+
+  const summary = volumes.map(({ drive, freeBytes }) => `${drive} ${(freeBytes / GIB).toFixed(1)} GiB free`).join(", ");
+  console.log(`Build storage preflight PASS (${summary}); artifacts target: ${resolvedArtifactDirectory}.`);
+  return { volumes, artifactDirectory: resolvedArtifactDirectory };
+}
+
+function parseArgs(argv) {
+  const parsed = { sha: null, execute: false, buildOnly: false, deployArtifact: false, expectedCurrentSha: null, help: false };
+  for (let index = 0; index < argv.length; index += 1) {
+    const key = argv[index];
+    if (key === "--help" || key === "-h") parsed.help = true;
+    else if (key === "--sha") parsed.sha = argv[++index] || null;
+    else if (key === "--expected-current-sha") parsed.expectedCurrentSha = argv[++index] || null;
+    else if (key === "--execute") parsed.execute = true;
+    else if (key === "--build-only") parsed.buildOnly = true;
+    else if (key === "--deploy-artifact") parsed.deployArtifact = true;
+    else throw new Error(`Unknown release option: ${key}`);
+  }
+  if (parsed.buildOnly && parsed.deployArtifact) throw new Error("Choose one release mode.");
+  return parsed;
+}
+
+function requireLinuxRuntime() {
+  if (process.platform !== "linux" || os.arch() !== "x64") throw new Error("Run this command inside the supported x64 Linux/WSL environment.");
+  if (process.version !== REQUIRED_NODE) throw new Error(`External build runtime must be ${REQUIRED_NODE}.`);
+  if (!existsSync(WINDOWS_SSH)) throw new Error("The previously authorized Windows OpenSSH client is unavailable in WSL.");
+}
+
+function run(command, args, options = {}) {
+  const result = spawnSync(command, args, {
+    cwd: options.cwd || root,
+    env: options.env || process.env,
+    input: options.input,
+    encoding: options.encoding ?? "utf8",
+    stdio: options.stdio || "pipe",
+    maxBuffer: options.maxBuffer || 128 * 1024 * 1024,
+  });
+  if (result.error) throw result.error;
+  if (result.status !== 0) {
+    const details = options.showStderr === false ? "" : String(result.stderr || "").trim();
+    throw new Error(`${path.basename(command)} exited ${result.status ?? result.signal}.${details ? ` ${details}` : ""}`);
+  }
+  return result;
+}
+
+function git(args, options = {}) {
+  return run("git", ["-c", `safe.directory=${root}`, "-c", "core.autocrlf=true", ...args], {
+    ...options,
+    env: { ...process.env, ...options.env, ...gitEnvironment },
+  });
+}
+
+function sshConfig() {
+  const key = process.env.IRKPORTAL_SSH_KEY;
+  if (!key) throw new Error("Set IRKPORTAL_SSH_KEY to the existing Windows SSH key path; key contents are never read by this tool.");
+  const knownHosts = process.env.IRKPORTAL_KNOWN_HOSTS;
+  return [
+    "-i", key,
+    "-o", "BatchMode=yes",
+    "-o", "StrictHostKeyChecking=yes",
+    "-o", "ConnectTimeout=12",
+    ...(knownHosts ? ["-o", `UserKnownHostsFile=${knownHosts}`] : []),
+  ];
+}
+
+function ssh(command, options = {}) {
+  return run(WINDOWS_SSH, [...sshConfig(), `root@${HOST}`, command], options);
+}
+
+function remoteScript(script, options = {}) {
+  return run(WINDOWS_SSH, [...sshConfig(), `root@${HOST}`, "bash -s"], { ...options, input: script });
+}
+
+function acquireReleaseLocks(localLockPath, targetSha) {
+  const local = acquireExclusiveReleaseLock(localLockPath, targetSha);
+  if (!local) return null;
+  const token = randomBytes(24).toString("hex");
+  try {
+    remoteScript(`set -eu\nlock=/var/lock/irkportal-production-release.lock\nmkdir "$lock"\nprintf '%s\\n' '${token}' > "$lock/owner"\nprintf 'REMOTE_LOCK=acquired\\n'\n`);
+    return { local, remoteToken: token };
+  } catch (error) {
+    releaseExclusiveReleaseLock(local);
+    throw new Error(`Could not acquire the production release lock: ${error.message}`);
+  }
+}
+
+function releaseReleaseLocks(handle) {
+  if (!handle) return;
+  try {
+    remoteScript(`set -eu\nlock=/var/lock/irkportal-production-release.lock\ntest -f "$lock/owner"\ntest "$(cat "$lock/owner")" = '${handle.remoteToken}'\nrm "$lock/owner"\nrmdir "$lock"\n`);
+  } finally {
+    releaseExclusiveReleaseLock(handle.local);
+  }
+}
+
+function assertCleanExactSource(expectedSha) {
+  if (!SHA_PATTERN.test(expectedSha || "")) throw new Error("--sha must be a full lowercase 40-character commit SHA.");
+  const head = git(["rev-parse", "HEAD"]).stdout.trim();
+  if (head !== expectedSha) throw new Error(`HEAD ${head} does not match target ${expectedSha}.`);
+  const status = git(["status", "--porcelain", "--untracked-files=all"]).stdout.trim();
+  if (status) throw new Error("Release source worktree is not clean; no artifact will be built or deployed.");
+  const branch = git(["branch", "--show-current"]).stdout.trim();
+  return { sha: head, branch };
+}
+
+function readProductionPreflight(targetSha) {
+  const script = `set -eu
+test "$(hostname)" = "${HOSTNAME}"
+health="$(curl -fsS --max-time 8 http://127.0.0.1:3001/api/health)"
+printf 'HEALTH=%s\\n' "$health"
+printf 'SYSTEM_NODE=%s\\n' "$(/usr/bin/node --version)"
+prod_pid="$(runuser -u deploy -- pm2 pid polezno-production | tail -n 1)"
+test -n "$prod_pid" && test "$prod_pid" != "0"
+printf 'PROD_PID=%s\\n' "$prod_pid"
+printf 'PROD_COMM=%s\\n' "$(cat "/proc/$prod_pid/comm")"
+printf 'PROD_CWD=%s\\n' "$(readlink "/proc/$prod_pid/cwd")"
+prod_port_count="$(ss -ltnH 'sport = :3001' | wc -l)"
+test "$prod_port_count" = "1"
+printf 'PROD_PORT_COUNT=%s\\n' "$prod_port_count"
+stage_pid="$(runuser -u deploy -- pm2 pid polezno-staging | tail -n 1 || true)"
+printf 'STAGE_PID=%s\\n' "\${stage_pid:-unknown}"
+stage_port_count="$(ss -ltnH 'sport = :3000' | wc -l)"
+printf 'STAGE_PORT_COUNT=%s\\n' "$stage_port_count"
+printf 'WWW_FREE_BYTES=%s\\n' "$(df -B1 --output=avail /var/www | tail -n 1 | tr -d ' ')"
+printf 'STAGE_EXISTS=%s\\n' "$(test -e "/var/www/.polezno-stage-${targetSha}" && echo yes || echo no)"
+`;
+  const output = remoteScript(script).stdout;
+  const values = Object.fromEntries(output.split(/\r?\n/).filter(Boolean).map((line) => {
+    const separator = line.indexOf("=");
+    return [line.slice(0, separator), line.slice(separator + 1)];
+  }));
+  const health = JSON.parse(values.HEALTH || "null");
+  if (!health || health.project !== "irkportal" || health.status !== "ok" || health.database !== "up" || health.app !== "up" || !SHA_PATTERN.test(health.commitSha || "")) {
+    throw new Error("Production health/identity preflight is not green.");
+  }
+  if (!isExpectedProductionProcess({ comm: values.PROD_COMM, cwd: values.PROD_CWD })) throw new Error("Production PM2 process does not own the canonical application directory.");
+  if (Number(values.WWW_FREE_BYTES) < 1.5 * 1024 ** 3) throw new Error("Production has less than 1.5 GiB free in /var/www.");
+  if (values.STAGE_PORT_COUNT !== "1") throw new Error("Staging port 3000 is not in its expected one-listener state.");
+  if (values.STAGE_EXISTS !== "no") throw new Error("Exact candidate stage directory already exists; inspect it before release.");
+  return {
+    host: HOSTNAME,
+    currentSha: health.commitSha,
+    productionPid: values.PROD_PID,
+    productionNode: values.SYSTEM_NODE,
+    stagingPid: values.STAGE_PID,
+    freeBytes: Number(values.WWW_FREE_BYTES),
+  };
+}
+
+function remoteBackup(targetSha) {
+  const script = `set -eu\ncd /var/www/polezno\nTARGET_RELEASE_SHA=${targetSha} EXPECTED_HOSTNAME=${HOSTNAME} bash scripts/backup-phase-a-predeploy.sh\n`;
+  const output = remoteScript(script).stdout;
+  const match = output.match(/PHASE_A_BACKUP_PASS id=(\d{8}T\d{6}Z) previousSha=([0-9a-f]{40}) targetSha=([0-9a-f]{40})/);
+  if (!match || match[2] !== releaseState.currentSha || match[3] !== targetSha) throw new Error("Fresh production backup output did not match the preflight source and target SHA.");
+  const backupId = match[1];
+  const metadata = JSON.parse(ssh(`cat /var/backups/polezno/phase-a-release-metadata-${backupId}.json`).stdout);
+  validateBackupMetadata({
+    backup: metadata,
+    expectedId: backupId,
+    targetSha,
+    currentSha: releaseState.currentSha,
+    expectedHost: HOSTNAME,
+    expectedDatabase: PRODUCTION_DB,
+  });
+  return { backupId, metadata };
+}
+
+function streamRemoteFile(remotePath, localPath) {
+  return new Promise((resolve, reject) => {
+    const processHandle = spawn(WINDOWS_SSH, [...sshConfig(), `root@${HOST}`, `cat ${remotePath}`], { stdio: ["ignore", "pipe", "pipe"] });
+    const file = createWriteStream(localPath, { mode: 0o600, flags: "wx" });
+    let stderr = "";
+    processHandle.stderr.on("data", (chunk) => { stderr += chunk.toString(); });
+    processHandle.stdout.pipe(file);
+    processHandle.on("error", reject);
+    file.on("error", reject);
+    processHandle.on("close", (code) => {
+      if (code !== 0) reject(new Error(`SSH backup transfer failed (${code}). ${stderr.trim()}`));
+      else resolve();
+    });
+  });
+}
+
+function getChecksum(text) {
+  const match = String(text).match(/^([0-9a-f]{64})\s+/m);
+  if (!match) throw new Error("Backup checksum file is malformed.");
+  return match[1];
+}
+
+function pg(sql, options = {}) {
+  const args = ["-n", "-u", "postgres", "psql", "--no-psqlrc", "-q", "-v", "ON_ERROR_STOP=1"];
+  if (options.database) args.push("--dbname", options.database);
+  return run("sudo", args, { ...options, database: undefined, input: sql });
+}
+
+function restoreSnapshot(directory, backupId, onCreated = () => {}) {
+  const dump = path.join(directory, `polezno_${backupId}.dump`);
+  const media = path.join(directory, `polezno_media_${backupId}.tar.gz`);
+  const dumpChecksum = getChecksum(readFileSync(`${dump}.sha256`, "utf8"));
+  const mediaChecksum = getChecksum(readFileSync(`${media}.sha256`, "utf8"));
+  if (sha256Sync(dump) !== dumpChecksum || sha256Sync(media) !== mediaChecksum) throw new Error("Downloaded production snapshot failed its SHA-256 integrity check.");
+  run("pg_restore", ["--list", dump], { stdio: "ignore" });
+  run("tar", ["-tzf", media], { stdio: "ignore" });
+
+  const suffix = `${new Date().toISOString().replace(/[-:TZ.]/g, "").slice(0, 14)}${randomBytes(3).toString("hex")}`.toLowerCase();
+  const database = `irkportal_phase15_rel${suffix}`;
+  const role = `phase15_builder_${suffix}`;
+  const password = randomBytes(32).toString("hex");
+  const sqlPassword = password.replaceAll("'", "''");
+  pg(`CREATE ROLE ${role} LOGIN PASSWORD '${sqlPassword}';\n`);
+  onCreated({ database, role });
+  run("sudo", ["-n", "-u", "postgres", "createdb", "--owner", role, database]);
+
+  const listPath = path.join(directory, "restore.list");
+  const listing = run("pg_restore", ["--list", dump]).stdout;
+  const sanitizedList = listing.split(/\r?\n/).map((line) => {
+    const entry = line.match(/^\s*\d+;\s+\d+\s+\d+\s+TABLE DATA\s+public\s+([^\s]+)(?:\s|$)/);
+    return entry && shouldExcludeSnapshotTableData(entry[1]) ? `; ${line}` : line;
+  }).join("\n");
+  writeFileSync(listPath, sanitizedList, { mode: 0o600, flag: "wx" });
+  const disposableDatabaseEnv = {
+    PATH: process.env.PATH,
+    HOME: process.env.HOME,
+    LANG: process.env.LANG || "C.UTF-8",
+    PGHOST: "127.0.0.1",
+    PGPORT: "5432",
+    PGDATABASE: database,
+    PGUSER: role,
+    PGPASSWORD: password,
+    PGSSLMODE: "disable",
+  };
+  run("pg_restore", ["--exit-on-error", "--no-owner", "--no-acl", "--use-list", listPath, "--dbname", database, dump], {
+    env: disposableDatabaseEnv,
+    stdio: "inherit",
+  });
+  const countSql = `SELECT 'users=' || count(*) FROM users UNION ALL SELECT 'leads=' || count(*) FROM leads`;
+  const piiCounts = run("psql", ["--no-psqlrc", "-q", "-v", "ON_ERROR_STOP=1", "--dbname", database, "-At", "-c", countSql], {
+    env: disposableDatabaseEnv,
+  }).stdout.trim();
+  if (!/^users=0\nleads=0$/.test(piiCounts)) throw new Error("Sanitized build snapshot still contains user or lead rows.");
+  const url = `postgresql://${encodeURIComponent(role)}:${password}@127.0.0.1:5432/${database}`;
+  return { database, role, password, url, piiRows: piiCounts };
+}
+
+function sha256Sync(file) {
+  const hash = createHash("sha256");
+  const descriptor = openSync(file, "r");
+  const buffer = Buffer.allocUnsafe(8 * 1024 * 1024);
+  try {
+    let bytesRead = 0;
+    do {
+      bytesRead = readSync(descriptor, buffer, 0, buffer.length, null);
+      if (bytesRead > 0) hash.update(buffer.subarray(0, bytesRead));
+    } while (bytesRead > 0);
+  } finally { closeSync(descriptor); }
+  return hash.digest("hex");
+}
+
+function runBuild(buildDatabaseUrl) {
+  assertBuildStorage(process.env.IRKPORTAL_ARTIFACT_DIR || path.join("/mnt/d", "AI_WORKSPACE", "Artifacts", "irkportal-releases"));
+  const installEnv = {
+    ...gitEnvironment,
+    PATH: process.env.PATH,
+    HOME: process.env.HOME,
+    LANG: process.env.LANG || "C.UTF-8",
+    NPM_CONFIG_USERCONFIG: "/dev/null",
+    NPM_CONFIG_CACHE: process.env.NPM_CONFIG_CACHE || path.join(os.homedir(), ".npm"),
+    CI: "1",
+    NEXT_TELEMETRY_DISABLED: "1",
+  };
+  run("npm", ["ci", "--include=dev", "--no-audit", "--no-fund"], { env: installEnv, stdio: "inherit" });
+  run("npm", ["run", "test:lexical-payload-api"], {
+    env: {
+      ...installEnv,
+      PHASE15_DISPOSABLE_DATABASE_URL: buildDatabaseUrl,
+      PHASE15_PAYLOAD_SECRET: randomBytes(32).toString("hex"),
+    },
+    stdio: "inherit",
+  });
+  const env = {
+    ...installEnv,
+    PHASE15_DISPOSABLE_DATABASE_URL: buildDatabaseUrl,
+    PHASE15_PAYLOAD_SECRET: randomBytes(32).toString("hex"),
+    NEXT_PUBLIC_SERVER_URL: SITE_URL,
+  };
+  run("npm", ["run", "build:release:isolated"], { env, stdio: "inherit" });
+  const status = git(["status", "--porcelain", "--untracked-files=all"]).stdout.trim();
+  if (status) throw new Error("The exact source checkout changed during type generation/build.");
+}
+
+function assertNoSensitiveArtifactPaths(rootPath) {
+  const forbiddenTopLevel = new Set([".git", "tests", ".codex", ".cursor", "owner-content-private"]);
+  const sensitiveFile = /^(?:\.env(?:\..*)?|.*\.(?:dump|pem|key|sqlite|db))$/i;
+  const walk = (directory, relative = "") => {
+    for (const entry of readdirSync(directory, { withFileTypes: true })) {
+      const rel = path.posix.join(relative, entry.name);
+      if (!relative && forbiddenTopLevel.has(entry.name)) throw new Error(`Release artifact includes a forbidden top-level path: ${rel}`);
+      if (!rel.startsWith("node_modules/") && sensitiveFile.test(entry.name)) throw new Error(`Release artifact includes a sensitive filename: ${rel}`);
+      if (entry.isDirectory()) walk(path.join(directory, entry.name), rel);
+    }
+  };
+  walk(rootPath);
+  const docsDirectory = path.join(rootPath, "docs");
+  if (existsSync(docsDirectory)) {
+    const allowed = new Set(["owner-content/licensed-city-media/manifest.json", "owner-content/licensed-city-media/art-direction.json"]);
+    const checkDocs = (directory, relative = "") => {
+      for (const entry of readdirSync(directory, { withFileTypes: true })) {
+        const rel = path.posix.join(relative, entry.name);
+        if (entry.isDirectory()) checkDocs(path.join(directory, entry.name), rel);
+        else if (!allowed.has(rel)) throw new Error(`Release artifact includes non-runtime documentation: docs/${rel}`);
+      }
+    };
+    checkDocs(docsDirectory);
+  }
+}
+
+function directoryBytes(rootPath) {
+  let total = 0;
+  const walk = (directory) => {
+    for (const entry of readdirSync(directory, { withFileTypes: true })) {
+      const full = path.join(directory, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (entry.isFile()) total += statSync(full).size;
+    }
+  };
+  walk(rootPath);
+  return total;
+}
+
+function validateMediaReferences(buildOutput, mediaArchive) {
+  const mediaFiles = new Set(run("tar", ["-tzf", mediaArchive]).stdout.split(/\r?\n/).map((item) => item.trim().split("/").at(-1)).filter(Boolean));
+  const references = new Set();
+  const roots = [path.join(buildOutput, "server", "app"), path.join(buildOutput, "server", "pages")].filter(existsSync);
+  const scan = (directory) => {
+    for (const entry of readdirSync(directory, { withFileTypes: true })) {
+      const full = path.join(directory, entry.name);
+      if (entry.isDirectory()) scan(full);
+      else if (/\.(?:html|json|txt|rsc|body)$/i.test(entry.name)) {
+        const content = readFileSync(full, "utf8");
+        for (const match of content.matchAll(/api\/media\/file\/([^?\/#"'<>\s\\]+)/g)) {
+          try { references.add(decodeURIComponent(match[1])); } catch { references.add(match[1]); }
+        }
+      }
+    }
+  };
+  for (const directory of roots) scan(directory);
+  const missing = [...references].filter((filename) => !mediaFiles.has(filename));
+  if (missing.length) throw new Error(`Build references ${missing.length} media file(s) absent from the production media backup.`);
+  return { checkedReferences: references.size, missing: 0 };
+}
+
+function createArtifact(expectedSha, backup, tempDirectory, mediaArchive) {
+  const identityPath = path.join(root, ".next", "release-identity.json");
+  const identity = JSON.parse(readFileSync(identityPath, "utf8"));
+  const lockHash = sha256Sync(path.join(root, "package-lock.json"));
+  const runtimeVersion = run(path.join(RUNTIME_SOURCE_ROOT, "bin", "node"), ["--version"]).stdout.trim();
+  if (runtimeVersion !== REQUIRED_NODE) throw new Error("The isolated release build runtime is incompatible.");
+  const sourceRoots = ["app", "components", "lib", "payload", "public", "types"];
+  const rootFiles = ["ecosystem.production.cjs", "middleware.ts", "next.config.ts", "payload.config.ts", "package.json", "package-lock.json", "postcss.config.mjs", "tsconfig.json", "payload-types.ts"];
+  const operationalScripts = [
+    "scripts/backup-db.sh", "scripts/backup-media.sh", "scripts/backup-phase-a-predeploy.sh",
+    "scripts/check-prod-health.mjs", "scripts/cleanup-single-directory-production.mjs",
+    "scripts/deploy-single-directory.mjs", "scripts/release-smoke.mjs",
+    "scripts/rollback-single-directory-production.mjs", "scripts/write-release-identity.mjs",
+  ];
+  const tracked = new Set(git(["ls-tree", "-r", "--name-only", expectedSha]).stdout.split(/\r?\n/));
+  const sourcePaths = [...sourceRoots, ...rootFiles, ...operationalScripts, "docs/owner-content/licensed-city-media/manifest.json", "docs/owner-content/licensed-city-media/art-direction.json"]
+    .filter((entry) => tracked.has(entry) || [...tracked].some((file) => file.startsWith(`${entry}/`)));
+  const sourceArchive = path.join(tempDirectory, "tracked-source.tar");
+  git(["archive", "--format=tar", "--output", sourceArchive, expectedSha, "--", ...sourcePaths]);
+  const artifactRoot = path.join(tempDirectory, "artifact");
+  mkdirSync(artifactRoot, { recursive: true, mode: 0o700 });
+  run("tar", ["-xf", sourceArchive, "-C", artifactRoot]);
+  run("cp", ["-a", path.join(root, ".next"), artifactRoot]);
+  run("cp", ["-a", path.join(root, "node_modules"), artifactRoot]);
+  rmSync(path.join(artifactRoot, ".next", "cache"), { recursive: true, force: true });
+  run("npm", ["prune", "--omit=dev", "--no-audit", "--no-fund"], {
+    cwd: artifactRoot,
+    env: {
+      PATH: process.env.PATH,
+      HOME: process.env.HOME,
+      LANG: process.env.LANG || "C.UTF-8",
+      NPM_CONFIG_USERCONFIG: "/dev/null",
+      NPM_CONFIG_CACHE: process.env.NPM_CONFIG_CACHE || path.join(os.homedir(), ".npm"),
+      CI: "1",
+    },
+    stdio: "inherit",
+  });
+  writeFileSync(path.join(artifactRoot, ".phase-a-source-sha"), `${expectedSha}\n`, { flag: "wx", mode: 0o644 });
+  assertNoSensitiveArtifactPaths(artifactRoot);
+  const mediaCheck = validateMediaReferences(path.join(artifactRoot, ".next"), mediaArchive);
+  const bundlePath = path.join(tempDirectory, `irkportal-${expectedSha}.tar.gz`);
+  run("tar", ["-czf", bundlePath, "-C", artifactRoot, "."]);
+  const bundleSha256 = sha256Sync(bundlePath);
+  validateReleaseArtifact({ expectedSha, identity, expectedChecksum: bundleSha256, actualChecksum: sha256Sync(bundlePath) });
+  const manifest = {
+    schemaVersion: 1,
+    project: "irkportal",
+    commitSha: expectedSha,
+    buildTimestamp: identity.buildTimestamp,
+    nodeVersion: runtimeVersion,
+    platform: process.platform,
+    architecture: os.arch(),
+    buildStatus: "PASS",
+    lockfileSha256: lockHash,
+    artifactSha256: bundleSha256,
+    artifactBytes: statSync(bundlePath).size,
+    artifactExpandedBytes: directoryBytes(artifactRoot),
+    runtimeBytes: directoryBytes(RUNTIME_SOURCE_ROOT),
+    sourceSnapshot: { backupId: backup.backupId, productionSha: backup.previousProductionSha, database: PRODUCTION_DB },
+    mediaReferences: mediaCheck,
+  };
+  const manifestPath = `${bundlePath}.manifest.json`;
+  writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, { mode: 0o600, flag: "wx" });
+  return { bundlePath, manifestPath, artifactRoot, manifest };
+}
+
+function pushExactCommit(expectedSha, branch) {
+  if (branch !== "task/engineering-ops-closeout-20261201") throw new Error("Push is limited to the reviewed closeout branch.");
+  git(["fetch", "origin", PRODUCTION_BRANCH]);
+  const isAncestor = git(["merge-base", "--is-ancestor", `origin/${PRODUCTION_BRANCH}`, expectedSha], { showStderr: false });
+  if (isAncestor.status !== 0) throw new Error("The approved target branch advanced independently; refusing a non-fast-forward push.");
+  const remote = git(["ls-remote", "origin", `refs/heads/${PRODUCTION_BRANCH}`]).stdout.trim().split(/\s+/)[0];
+  if (remote === expectedSha) return { status: "already-pushed", remoteSha: remote };
+  git(["push", "origin", `${expectedSha}:refs/heads/${PRODUCTION_BRANCH}`]);
+  const verified = git(["ls-remote", "origin", `refs/heads/${PRODUCTION_BRANCH}`]).stdout.trim().split(/\s+/)[0];
+  if (verified !== expectedSha) throw new Error("Remote branch does not resolve to the exact release SHA after push.");
+  return { status: "pushed", remoteSha: verified };
+}
+
+function streamToRemoteFile(localPath, remotePath) {
+  return new Promise((resolve, reject) => {
+    const processHandle = spawn(WINDOWS_SSH, [...sshConfig(), `root@${HOST}`, `cat > ${remotePath}`], { stdio: ["pipe", "ignore", "pipe"] });
+    let stderr = "";
+    processHandle.stderr.on("data", (chunk) => { stderr += chunk.toString(); });
+    const input = createReadStream(localPath);
+    input.on("error", reject);
+    processHandle.stdin.on("error", reject);
+    processHandle.on("error", reject);
+    processHandle.on("close", (code) => code === 0 ? resolve() : reject(new Error(`SSH artifact transfer failed (${code}). ${stderr.trim()}`)));
+    input.pipe(processHandle.stdin);
+  });
+}
+
+function stageArtifact(expectedSha, backup, artifact, temporaryDirectory) {
+  const bundleRemote = `/var/www/.polezno-transfer-${expectedSha}.tar.gz`;
+  const runtimeArchive = path.join(temporaryDirectory, "node-v22.23.5-runtime.tar.gz");
+  const runtimeSha = `${runtimeArchive}.sha256`;
+  run("tar", ["-czf", runtimeArchive, "-C", "/opt", "node-22.23.5"]);
+  writeFileSync(runtimeSha, `${sha256Sync(runtimeArchive)}  node-v22.23.5-runtime.tar.gz\n`, { mode: 0o600, flag: "wx" });
+  streamToRemoteFile(artifact.bundlePath, bundleRemote);
+  const runtimeRemote = `/var/www/.irkportal-node-runtime-${expectedSha}.tar.gz`;
+  streamToRemoteFile(runtimeArchive, runtimeRemote);
+  const manifestRemote = `/var/www/polezno-shared/releases/${expectedSha}.json`;
+  const manifestTemp = path.join(temporaryDirectory, "release-manifest.json");
+  writeFileSync(manifestTemp, `${JSON.stringify(artifact.manifest, null, 2)}\n`, { mode: 0o600, flag: "wx" });
+  const manifestPending = `/var/www/.irkportal-manifest-${expectedSha}.json`;
+  streamToRemoteFile(manifestTemp, manifestPending);
+
+  const bundleHash = artifact.manifest.artifactSha256;
+  const runtimeHash = sha256Sync(runtimeArchive);
+  const minimumFree = artifact.manifest.artifactBytes + artifact.manifest.artifactExpandedBytes + artifact.manifest.runtimeBytes + 1610612736;
+  const storagePreflight = remoteScript(`set -eu\ntest "$(hostname)" = "${HOSTNAME}"\ntest ! -e "/var/www/.polezno-stage-${expectedSha}"\nfree="$(df -B1 --output=avail /var/www | tail -n 1 | tr -d ' ')"\ntest "$free" -ge "${minimumFree}"\nprintf 'FREE_BYTES=%s\\n' "$free"\n`).stdout;
+  if (!storagePreflight.includes("FREE_BYTES=")) throw new Error("Production storage preflight did not report sufficient space.");
+  const script = `set -euo pipefail
+test "$(hostname)" = "${HOSTNAME}"
+stage="/var/www/.polezno-stage-${expectedSha}"
+test ! -e "$stage"
+test "$(sha256sum "${bundleRemote}" | awk '{print $1}')" = "${bundleHash}"
+free="$(df -B1 --output=avail /var/www | tail -n 1 | tr -d ' ')"
+required=$(( ${artifact.manifest.artifactExpandedBytes} + 1610612736 ))
+test "$free" -ge "$required"
+runtime="/var/www/polezno-shared/runtime/node-v22.23.5"
+mkdir -p /var/www/polezno-shared/runtime /var/www/polezno-shared/releases
+if test -e "$runtime"; then test "$("$runtime/bin/node" --version)" = "${REQUIRED_NODE}"; else
+  runtime_tmp="/var/www/polezno-shared/runtime/.node-${expectedSha}"
+  test ! -e "$runtime_tmp"
+  test "$(sha256sum "${runtimeRemote}" | awk '{print $1}')" = "${runtimeHash}"
+  mkdir -m 755 "$runtime_tmp"
+  tar -xzf "${runtimeRemote}" -C "$runtime_tmp" --strip-components=1
+  test "$("$runtime_tmp/bin/node" --version)" = "${REQUIRED_NODE}"
+  mv "$runtime_tmp" "$runtime"
+  chown -R root:root "$runtime"
+  find "$runtime" -type d -exec chmod 755 {} +
+  find "$runtime" -type f -perm /111 -exec chmod 755 {} +
+  find "$runtime" -type f ! -perm /111 -exec chmod 644 {} +
+fi
+mkdir -m 755 "$stage"
+tar -xzf "${bundleRemote}" -C "$stage"
+printf '%s\\n' '${expectedSha}' > "$stage/.phase-a-source-sha"
+chown -R deploy:deploy "$stage"
+ln -s /var/www/polezno-shared/env/production.env "$stage/.env.production"
+mkdir -p "$stage/public"
+test ! -e "$stage/public/media"
+ln -s /var/www/polezno-shared/media "$stage/public/media"
+test -r "$stage/.env.production"
+test -d "$stage/public/media"
+test "$("$runtime/bin/node" --version)" = "${REQUIRED_NODE}"
+test "$(cat "$stage/.phase-a-source-sha")" = "${expectedSha}"
+test "$("/usr/bin/node" -e 'const x=require(process.argv[1]); if(x.commitSha!==process.argv[2]) process.exit(1); process.stdout.write(x.commitSha)' "$stage/.next/release-identity.json" '${expectedSha}')" = "${expectedSha}"
+test ! -e "${manifestRemote}"
+mv "${manifestPending}" "${manifestRemote}"
+rm -f "${bundleRemote}" "${runtimeRemote}"
+printf 'STAGED_SHA=%s\\n' '${expectedSha}'
+printf 'STAGE_PATH=%s\\n' "$stage"
+printf 'NODE_VERSION=%s\\n' "$("$runtime/bin/node" --version)"
+`;
+  const output = remoteScript(script).stdout;
+  if (!output.includes(`STAGED_SHA=${expectedSha}`) || !output.includes(`NODE_VERSION=${REQUIRED_NODE}`)) throw new Error("Artifact stage identity or Node runtime verification failed.");
+  return { status: "staged", stagePath: `/var/www/.polezno-stage-${expectedSha}`, backupId: backup.backupId };
+}
+
+function activateArtifact(expectedSha, backupId) {
+  const command = `/usr/bin/node /var/www/.polezno-stage-${expectedSha}/scripts/deploy-single-directory.mjs --activate --execute --expected-sha ${expectedSha} --expected-hostname ${HOSTNAME} --backup-id ${backupId}`;
+  const output = ssh(command).stdout;
+  if (!output.includes(`"sha": "${expectedSha}"`) && !output.includes(`"sha":"${expectedSha}"`)) throw new Error("Single-directory activation did not confirm the candidate SHA.");
+  return { status: "activated", sha: expectedSha };
+}
+
+async function postDeployAcceptance(expectedSha) {
+  const after = readProductionPreflight(expectedSha);
+  if (after.currentSha !== expectedSha) throw new Error("Production health does not report the candidate SHA.");
+  const nodeCheck = remoteScript(`set -eu\nPID="$(runuser -u deploy -- pm2 pid polezno-production | tail -n 1)"\nEXEC="$(readlink "/proc/$PID/exe")"\nCWD="$(readlink "/proc/$PID/cwd")"\nPORTS="$(ss -ltnp 'sport = :3001')"\ntest "$CWD" = "/var/www/polezno"\ntest "$EXEC" = "${SHARED_NODE}"\nprintf 'PM2_PID=%s\\nRUNTIME=%s\\nCWD=%s\\n' "$PID" "$EXEC" "$CWD"\nprintf '%s' "$PORTS" | grep -q "pid=$PID,"\n`).stdout;
+  const smokeEnv = { ...process.env, SITE_URL, EXPECTED_GIT_SHA: expectedSha };
+  run("npm", ["run", "release:smoke"], { env: smokeEnv, stdio: "inherit" });
+  const urls = ["/passport", "/explore/ulitsa-karla-marksa-istoriya", "/explore/derevyannyi-irkutsk-nalichniki", "/explore/mauritanskii-zamok-irkutsk-muzei", "/sitemap.xml", "/robots.txt", "/admin/login"];
+  const results = [];
+  for (const route of urls) {
+    const response = await fetch(`${SITE_URL}${route}`, { cache: "no-store", redirect: "follow" });
+    if (response.status < 200 || response.status >= 400) throw new Error(`Production route ${route} returned HTTP ${response.status}.`);
+    results.push({ route, status: response.status });
+  }
+  const sitemap = await (await fetch(`${SITE_URL}/sitemap.xml`, { cache: "no-store" })).text();
+  for (const route of ["/passport", "/explore/ulitsa-karla-marksa-istoriya", "/explore/derevyannyi-irkutsk-nalichniki", "/explore/mauritanskii-zamok-irkutsk-muzei"]) {
+    if (!sitemap.includes(route)) throw new Error(`Sitemap is missing published route ${route}.`);
+  }
+  if (/draft|preview/i.test(sitemap)) throw new Error("Sitemap contains a draft or preview reference.");
+  const metrics = remoteScript(`set -eu\nrunuser -u deploy -- pm2 jlist | /usr/bin/node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const p=JSON.parse(s).find(x=>x.name==="polezno-production");if(!p)process.exit(1);const e=p.pm2_env;const out={status:e.status,pid:p.pid,restarts:e.restart_time,interpreter:e.exec_interpreter,cwd:e.pm2_env.pm_cwd,port:e.PORT||e.env?.PORT};console.log(JSON.stringify(out));if(out.status!=="online"||out.interpreter!=="${SHARED_NODE}"||out.cwd!=="/var/www/polezno")process.exit(1)})'`).stdout.trim();
+  return { status: "accepted", sha: expectedSha, runtime: nodeCheck.trim(), pm2: JSON.parse(metrics), routes: results };
+}
+
+function rollback(expectedSha, previousSha) {
+  const command = `/usr/bin/node /var/www/polezno/scripts/rollback-single-directory-production.mjs --expected-hostname ${HOSTNAME} --expected-current-sha ${expectedSha} --previous-sha ${previousSha} --execute`;
+  const output = ssh(command).stdout;
+  if (!output.includes('"status": "rollback-pass"') && !output.includes('"status":"rollback-pass"')) throw new Error("The canonical rollback runner did not confirm recovery.");
+}
+
+function cleanRehearsal(snapshot, workDirectory) {
+  if (snapshot?.database && snapshot?.role) {
+    try { run("sudo", ["-n", "-u", "postgres", "dropdb", "--if-exists", "--force", snapshot.database]); } catch (error) { console.error(`Disposable database cleanup not confirmed for ${snapshot.database}: ${error.message}`); }
+    try { pg(`DROP ROLE IF EXISTS ${snapshot.role};\n`); } catch (error) { console.error(`Disposable role cleanup not confirmed for ${snapshot.role}: ${error.message}`); }
+  }
+  if (workDirectory && workDirectory.startsWith("/tmp/irkportal-release-")) {
+    rmSync(workDirectory, { recursive: true, force: true });
+  }
+}
+
+function printHelp() {
+  console.log(`IrkPortal external release pipeline\n\n  npm run release:production -- --sha <full-sha>\n  npm run release:production -- --sha <full-sha> --execute\n  npm run release:production -- --sha <full-sha> --build-only --execute\n  npm run release:production -- --sha <full-sha> --deploy-artifact --execute\n\nDry-run is the default. Requires Linux/WSL Node ${REQUIRED_NODE}, the existing SSH key path in IRKPORTAL_SSH_KEY, and strict host-key verification. No build runs on the production VPS.`);
+}
+
+let releaseState = { currentSha: null };
+let globalLocalLock = null;
+const cli = parseArgs(process.argv.slice(2));
+if (cli.help) printHelp();
+else try {
+  requireLinuxRuntime();
+  if (!cli.sha || !SHA_PATTERN.test(cli.sha)) throw new Error("Pass --sha with the exact full candidate SHA.");
+  if (cli.expectedCurrentSha && !SHA_PATTERN.test(cli.expectedCurrentSha)) throw new Error("--expected-current-sha must be a full SHA.");
+  const source = assertCleanExactSource(cli.sha);
+  const artifactDirectory = process.env.IRKPORTAL_ARTIFACT_DIR || path.join("/mnt/d", "AI_WORKSPACE", "Artifacts", "irkportal-releases");
+  let temporaryDirectory = null;
+  let snapshot = null;
+  let backup = null;
+  let artifact = null;
+  let localLock = null;
+  let preflight = null;
+  const localLockPath = path.join(os.tmpdir(), `irkportal-release-${cli.sha}.lock`);
+
+  const steps = [];
+  if (!cli.deployArtifact) {
+    assertBuildStorage(artifactDirectory);
+    steps.push({ name: "preflight", run: async () => {
+      preflight = readProductionPreflight(cli.sha);
+      releaseState.currentSha = preflight.currentSha;
+      if (cli.expectedCurrentSha && preflight.currentSha !== cli.expectedCurrentSha) throw new Error("Production SHA changed from the explicit expected baseline.");
+      if (isAlreadyActive(preflight.currentSha, cli.sha)) return { alreadyActive: true, currentSha: preflight.currentSha };
+      console.log(JSON.stringify({ mode: cli.execute ? "execute" : "plan", source, production: preflight, targetSha: cli.sha, branchTarget: PRODUCTION_BRANCH }));
+      return { alreadyActive: false };
+    } });
+    steps.push({ name: "backup", run: async () => {
+      backup = remoteBackup(cli.sha);
+      console.log(`Fresh backup verified: ${backup.backupId}; previous SHA ${backup.metadata.previousProductionSha}.`);
+      return backup;
+    } });
+    steps.push({ name: "restore", run: async () => {
+      temporaryDirectory = mkdtempSync(path.join(os.tmpdir(), `irkportal-release-${cli.sha}-`));
+      const id = backup.backupId;
+      const remoteBase = `/var/backups/polezno`;
+      const names = [`polezno_${id}.dump`, `polezno_${id}.dump.sha256`, `polezno_media_${id}.tar.gz`, `polezno_media_${id}.tar.gz.sha256`];
+      await Promise.all(names.map((name) => streamRemoteFile(`${remoteBase}/${name}`, path.join(temporaryDirectory, name))));
+      snapshot = restoreSnapshot(temporaryDirectory, id, (created) => { snapshot = created; });
+      console.log(`Production backup restored to disposable ${snapshot.database}; user and lead table data excluded.`);
+      return { database: snapshot.database };
+    } });
+    steps.push({ name: "build", run: async () => {
+      runBuild(snapshot.url);
+      return { status: "build-pass" };
+    } });
+    steps.push({ name: "artifact", run: async () => {
+      artifact = createArtifact(cli.sha, backup.metadata, temporaryDirectory, path.join(temporaryDirectory, `polezno_media_${backup.backupId}.tar.gz`));
+      mkdirSync(artifactDirectory, { recursive: true, mode: 0o700 });
+      run("cp", ["-a", artifact.bundlePath, path.join(artifactDirectory, path.basename(artifact.bundlePath))]);
+      run("cp", ["-a", artifact.manifestPath, path.join(artifactDirectory, path.basename(artifact.manifestPath))]);
+      console.log(`Linux artifact verified: ${artifact.manifest.artifactSha256} (${artifact.manifest.artifactBytes} bytes).`);
+      return artifact.manifest;
+    } });
+  } else {
+    if (!cli.execute) {
+      assertCleanExactSource(cli.sha);
+      console.log(`Artifact-deploy plan for ${cli.sha}; no server changes.`);
+      process.exit(0);
+    }
+    const bundlePath = path.join(artifactDirectory, `irkportal-${cli.sha}.tar.gz`);
+    const manifestPath = `${bundlePath}.manifest.json`;
+    const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+    const expectedHash = manifest.artifactSha256;
+    if (!HASH_PATTERN.test(expectedHash || "") || sha256Sync(bundlePath) !== expectedHash || manifest.commitSha !== cli.sha || manifest.buildStatus !== "PASS") throw new Error("Local artifact manifest/checksum does not match target SHA.");
+    assertCleanExactSource(cli.sha);
+    preflight = readProductionPreflight(cli.sha);
+    releaseState.currentSha = preflight.currentSha;
+    backup = { backupId: manifest.sourceSnapshot.backupId, metadata: { ...manifest.sourceSnapshot, server: HOSTNAME, targetReleaseSha: cli.sha, previousProductionSha: preflight.currentSha, database: PRODUCTION_DB } };
+    if (backup.metadata.backupId !== backup.backupId || backup.metadata.previousProductionSha !== preflight.currentSha) throw new Error("Prebuilt artifact backup snapshot no longer matches the live production SHA.");
+    temporaryDirectory = mkdtempSync(path.join(os.tmpdir(), `irkportal-release-${cli.sha}-`));
+    artifact = { bundlePath, manifestPath, manifest };
+    steps.push({ name: "preflight", run: async () => {
+      const current = readProductionPreflight(cli.sha);
+      if (current.currentSha !== preflight.currentSha) throw new Error("Production SHA changed while waiting to acquire the release lock.");
+      preflight = current;
+      releaseState.currentSha = current.currentSha;
+      return { alreadyActive: isAlreadyActive(current.currentSha, cli.sha) };
+    } });
+    steps.push({ name: "backup", run: async () => ({ backupId: backup.backupId }) });
+    steps.push({ name: "restore", run: async () => ({ status: "verified-at-build" }) });
+    steps.push({ name: "build", run: async () => ({ status: "reused-verified-artifact" }) });
+    steps.push({ name: "artifact", run: async () => ({ sha256: expectedHash }) });
+  }
+
+  if (cli.buildOnly) {
+    if (cli.execute) {
+      try {
+        const result = await executeReleasePipeline({
+          steps,
+          acquireLock: async () => {
+            localLock = acquireReleaseLocks(localLockPath, cli.sha);
+            if (localLock) globalLocalLock = localLock;
+            return localLock;
+          },
+          releaseLock: async (lock) => { releaseReleaseLocks(lock); globalLocalLock = null; },
+          rollback: async () => {},
+          onStep: (name, status) => console.log(`${name}: ${status}`),
+        });
+        console.log(`Build-only ${result.status}; artifact retained at ${artifactDirectory}.`);
+      } finally { cleanRehearsal(snapshot, temporaryDirectory); }
+    }
+    process.exit(0);
+  }
+
+  if (!cli.execute) {
+    // The full plan path only performs read-only host, identity and artifact checks.
+    const preflightStep = steps.find((step) => step.name === "preflight");
+    if (preflightStep) await preflightStep.run();
+    console.log("Full release plan PASS. No backup, restore, push, stage or production mutation was performed; rerun with --execute to perform the authorized release.");
+    if (localLock) releaseExclusiveReleaseLock(localLock);
+    process.exit(0);
+  }
+
+  const laterSteps = [
+    { name: "push", run: async () => pushExactCommit(cli.sha, source.branch) },
+    { name: "stage", run: async () => stageArtifact(cli.sha, backup, artifact, temporaryDirectory) },
+    { name: "activate", run: async () => activateArtifact(cli.sha, backup.backupId) },
+    { name: "acceptance", run: async () => postDeployAcceptance(cli.sha) },
+  ];
+  const combinedSteps = [...steps, ...laterSteps];
+  try {
+    const result = await executeReleasePipeline({
+      steps: combinedSteps,
+      acquireLock: async () => {
+        localLock = acquireReleaseLocks(localLockPath, cli.sha);
+        if (localLock) globalLocalLock = localLock;
+        return localLock;
+      },
+      releaseLock: async (lock) => { releaseReleaseLocks(lock); globalLocalLock = null; },
+      rollback: async () => rollback(cli.sha, preflight.currentSha),
+      onStep: (name, status) => console.log(`${name}: ${status}`),
+    });
+    if (result.status === "already-active") console.log(`Candidate ${cli.sha} was already active; no second activation was performed.`);
+    else console.log(JSON.stringify({ status: result.status, candidateSha: cli.sha, productionSha: cli.sha, backupId: backup.backupId, artifact: artifact.manifest.artifactSha256, acceptance: result.completed }, null, 2));
+    cleanRehearsal(snapshot, temporaryDirectory);
+    process.exit(0);
+  } catch (error) {
+    cleanRehearsal(snapshot, temporaryDirectory);
+    throw error;
+  }
+} catch (error) {
+  if (globalLocalLock) releaseExclusiveReleaseLock(globalLocalLock);
+  console.error(error instanceof Error ? error.message : "External release failed.");
+  process.exitCode = 1;
+}

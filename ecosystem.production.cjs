@@ -2,6 +2,7 @@
 const fs = require("node:fs");
 
 const envPath = "/var/www/polezno-shared/env/production.env";
+const productionNode = "/var/www/polezno-shared/runtime/node-v22.23.5/bin/node";
 const parsedEnv = {};
 if (fs.existsSync(envPath)) for (const line of fs.readFileSync(envPath, "utf8").split(/\r?\n/)) {
   const trimmed = line.trim();
@@ -22,7 +23,7 @@ module.exports = {
     cwd: "/var/www/polezno",
     script: "node_modules/next/dist/bin/next",
     args: "start --port 3001",
-    interpreter: "node",
+    interpreter: productionNode,
     instances: 1,
     exec_mode: "fork",
     autorestart: true,

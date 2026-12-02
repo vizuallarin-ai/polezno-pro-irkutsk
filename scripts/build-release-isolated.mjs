@@ -5,7 +5,6 @@
  */
 import { execSync, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { writeReleaseIdentityFromBuild } from "./write-release-identity.mjs";
@@ -18,20 +17,6 @@ async function loadGuard() {
     pathToFileURL(path.join(root, "lib/build-database-guard.ts")).href
   );
   return mod;
-}
-
-function loadOptionalLocalSecrets() {
-  const envPath = path.join(root, ".env.local");
-  if (!existsSync(envPath)) return {};
-  const text = readFileSync(envPath, "utf8").replace(/^\uFEFF/, "");
-  const pick = (key) => {
-    const m = text.match(new RegExp(`^${key}=(.+)$`, "m"));
-    return m ? m[1].trim().replace(/^["']|["']$/g, "") : undefined;
-  };
-  return {
-    REVALIDATE_SECRET: pick("REVALIDATE_SECRET"),
-    NEXT_PUBLIC_SERVER_URL: pick("NEXT_PUBLIC_SERVER_URL") || "http://localhost:3000",
-  };
 }
 
 function runBuild(buildEnv) {
@@ -66,19 +51,35 @@ const sha = spawnSync(GIT[0], [...GIT.slice(1), "rev-parse", "HEAD"], {
 }).stdout.trim();
 const buildTimestamp = new Date().toISOString();
 
-const optionalSecrets = loadOptionalLocalSecrets();
 const payloadSecret =
   process.env.PHASE15_PAYLOAD_SECRET?.trim() ||
   randomBytes(32).toString("hex");
 
+const allowedBuildEnvironment = new Set([
+  "PATH",
+  "HOME",
+  "USER",
+  "LOGNAME",
+  "LANG",
+  "LC_ALL",
+  "TMPDIR",
+  "CI",
+  "NEXT_TELEMETRY_DISABLED",
+  "NPM_CONFIG_CACHE",
+]);
+const sanitizedBuildEnvironment = Object.fromEntries(
+  Object.entries(process.env).filter(([key]) => allowedBuildEnvironment.has(key)),
+);
+
 const buildEnv = {
-  ...process.env,
-  ...optionalSecrets,
+  ...sanitizedBuildEnvironment,
   PAYLOAD_SECRET: payloadSecret,
   DATABASE_URL: disposableUrl,
   GIT_COMMIT_SHA: sha || "unknown",
   BUILD_TIMESTAMP: buildTimestamp,
   NODE_ENV: "production",
+  NEXT_PUBLIC_SERVER_URL:
+    process.env.NEXT_PUBLIC_SERVER_URL || "https://xn--e1aediabqeeaegncqpq.xn--p1ai",
   ALLOW_DEMO_FALLBACK: "false",
   PHASE15_DB_POOL_MAX: "4",
   NEXT_PRIVATE_BUILD_WORKER_COUNT: "1",

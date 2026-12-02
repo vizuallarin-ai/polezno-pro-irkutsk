@@ -11,6 +11,17 @@ const DISPOSABLE_DB_PREFIX = "irkportal_phase15_";
 const DISPOSABLE_ROLE_PREFIX = "phase15_builder_";
 const TUNNEL_HOSTS = new Set(["127.0.0.1", "localhost"]);
 
+export function isAllowedLocalBuildDatabaseUrl(url: string): boolean {
+  const { host, port, username, database } = parseDatabaseUrl(url);
+  return (
+    TUNNEL_HOSTS.has(host) &&
+    port === "5432" &&
+    database.startsWith(DISPOSABLE_DB_PREFIX) &&
+    username.startsWith(DISPOSABLE_ROLE_PREFIX) &&
+    !isBlockedProductionDatabaseUrl(url)
+  );
+}
+
 export interface ParsedDatabaseUrl {
   host: string;
   port: string;
@@ -66,9 +77,9 @@ export function assertDisposableDatabaseUrl(url: string): void {
   if (isBlockedProductionDatabaseUrl(url)) {
     throw new Error("Refusing production-like DATABASE_URL for isolated build");
   }
-  if (!isAllowedSshTunnelDatabaseUrl(url)) {
+  if (!isAllowedSshTunnelDatabaseUrl(url) && !isAllowedLocalBuildDatabaseUrl(url)) {
     throw new Error(
-      "Disposable URL must use SSH tunnel (127.0.0.1, non-5432 port, irkportal_phase15_* DB, phase15_builder_* role)"
+      "Disposable URL must use a loopback-only irkportal_phase15_* database with a phase15_builder_* role, either locally on port 5432 or through the configured SSH tunnel"
     );
   }
 }

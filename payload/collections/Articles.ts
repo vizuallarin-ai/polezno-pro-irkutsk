@@ -1,4 +1,4 @@
-import type { CollectionConfig } from "payload";
+import { ValidationError, type CollectionConfig } from "payload";
 import { lexicalEditor, UploadFeature } from "@payloadcms/richtext-lexical";
 import {
   adminPanelAccess,
@@ -22,6 +22,8 @@ import { createContentDeleteGuard } from "../hooks/delete-guards";
 import { revalidateAfterChange, revalidateAfterDelete } from "../hooks/revalidate";
 import { ARTICLE_VERSIONS } from "../versioning";
 import { validateRequiredSlug } from "../validators";
+import { RelativeSafeLinkFeature } from "../lexical/safe-link-feature";
+import { findUnsafeLexicalLinkUrls } from "../lexical/validate-safe-lexical-links";
 
 export const Articles: CollectionConfig = {
   slug: "articles",
@@ -53,6 +55,19 @@ export const Articles: CollectionConfig = {
   versions: ARTICLE_VERSIONS,
   hooks: {
     beforeValidate: [
+      ({ data }) => {
+        const unsafeUrls = findUnsafeLexicalLinkUrls(data?.content);
+        if (unsafeUrls.length) {
+          throw new ValidationError({
+            collection: "articles",
+            errors: [{
+              path: "content",
+              message: "Ссылки в статье должны быть внутренними относительными адресами или безопасными URL.",
+            }],
+          });
+        }
+        return data;
+      },
       createAutoSlugBeforeValidate({ sourceField: "title", fallback: "article" }),
     ],
     beforeChange: [articleStatusSyncBeforeChange],
@@ -231,7 +246,11 @@ export const Articles: CollectionConfig = {
       label: "Содержание",
       editor: lexicalEditor({
         features: ({ defaultFeatures }) => [
-          ...defaultFeatures.filter((feature) => feature.key !== "upload"),
+          ...defaultFeatures
+            .filter((feature) => feature.key !== "upload")
+            .map((feature) =>
+              feature.key === "link" ? RelativeSafeLinkFeature() : feature,
+            ),
           UploadFeature({
             collections: {
               media: {

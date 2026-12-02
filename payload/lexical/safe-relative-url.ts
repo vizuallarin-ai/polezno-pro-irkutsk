@@ -12,3 +12,13 @@ export function isSafeRelativeLinkUrl(url: string): boolean {
     return false;
   }
 }
+
+export function sanitizeRelativeOrPayloadUrl(
+  url: string,
+  payloadSanitizeUrl: (url: string) => string,
+): string {
+  const normalizedUrl = url.trim();
+  return isSafeRelativeLinkUrl(normalizedUrl)
+    ? normalizedUrl
+    : payloadSanitizeUrl(normalizedUrl);
+}

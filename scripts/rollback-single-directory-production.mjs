@@ -14,6 +14,7 @@ const previousSha = args.get("--previous-sha");
 const execute = args.has("--execute");
 const appDir = "/var/www/polezno";
 const pointer = "/var/www/polezno-current-production";
+const productionNode = "/var/www/polezno-shared/runtime/node-v22.23.5/bin/node";
 
 function fail(message) { throw new Error(message); }
 function run(command, commandArgs, options = {}) {
@@ -51,6 +52,7 @@ try {
   if (os.hostname() !== expectedHost || expectedHost !== "cv8301755.novalocal") fail("Production host identity mismatch.");
   if (!/^[0-9a-f]{40}$/.test(currentSha || "") || !/^[0-9a-f]{40}$/.test(previousSha || "")) fail("Both full SHA values are required.");
   if (artifactSha(appDir) !== currentSha) fail("Canonical directory does not match expected current SHA.");
+  if (!fs.existsSync(productionNode) || run(productionNode, ["--version"]).trim() !== "v22.23.5") fail("Pinned production Node runtime is missing or has the wrong version.");
   let previousDir = null;
   if (fs.isSymbolicLink(pointer)) {
     const resolved = fs.realpathSync(pointer);
@@ -71,14 +73,14 @@ try {
   fs.renameSync(appDir, failedDir);
   fs.renameSync(previousDir, appDir);
   try {
-    pm2(["start", path.join(appDir, "node_modules/next/dist/bin/next"), "--name", "polezno-production", "--cwd", appDir, "--", "start", "--port", "3001"]);
+    pm2(["start", path.join(appDir, "node_modules/next/dist/bin/next"), "--name", "polezno-production", "--cwd", appDir, "--interpreter", productionNode, "--", "start", "--port", "3001"]);
     if (!healthMatches(previousSha)) throw new Error("Previous SHA failed production health verification.");
     pm2(["save"]);
   } catch (rollbackError) {
     try { pm2(["delete", "polezno-production"]); } catch {}
     if (fs.existsSync(appDir)) fs.renameSync(appDir, previousDir);
     fs.renameSync(failedDir, appDir);
-    pm2(["start", path.join(appDir, "node_modules/next/dist/bin/next"), "--name", "polezno-production", "--cwd", appDir, "--", "start", "--port", "3001"]);
+    pm2(["start", path.join(appDir, "node_modules/next/dist/bin/next"), "--name", "polezno-production", "--cwd", appDir, "--interpreter", productionNode, "--", "start", "--port", "3001"]);
     if (!healthMatches(currentSha)) fail("Both activation and restoration health checks failed; inspect the running production process immediately.");
     throw rollbackError;
   }

@@ -1,0 +1,191 @@
+import { mkdtempSync, rmSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  executeReleasePipeline,
+  assertReleaseStepOrder,
+  acquireExclusiveReleaseLock,
+  isAlreadyActive,
+  isExpectedProductionProcess,
+  releaseExclusiveReleaseLock,
+  shouldExcludeSnapshotTableData,
+  validateBuildDiskSpace,
+  validateBackupMetadata,
+  validateReleaseArtifact,
+} from "../lib/external-release-pipeline.mjs";
+
+const sha = "a".repeat(40);
+const previousSha = "b".repeat(40);
+const checksum = "c".repeat(64);
+
+test("release artifact requires exact clean SHA and matching archive checksum", () => {
+  assert.equal(validateReleaseArtifact({
+    expectedSha: sha,
+    identity: { commitSha: sha, worktreeDirty: false },
+    expectedChecksum: checksum,
+    actualChecksum: checksum,
+  }), true);
+  assert.throws(() => validateReleaseArtifact({ expectedSha: "short" }), /full lowercase/);
+  assert.throws(() => validateReleaseArtifact({
+    expectedSha: sha,
+    identity: { commitSha: previousSha, worktreeDirty: false },
+    expectedChecksum: checksum,
+    actualChecksum: checksum,
+  }), /identity/);
+  assert.throws(() => validateReleaseArtifact({
+    expectedSha: sha,
+    identity: { commitSha: sha, worktreeDirty: false },
+    expectedChecksum: checksum,
+    actualChecksum: "d".repeat(64),
+  }), /checksum/);
+});
+
+test("activation requires backup identity, production DB and prior SHA", () => {
+  const expected = {
+    backup: {
+      backupId: "20261201T120000Z",
+      server: "cv8301755.novalocal",
+      database: "polezno_production",
+      targetReleaseSha: sha,
+      previousProductionSha: previousSha,
+    },
+    expectedId: "20261201T120000Z",
+    targetSha: sha,
+    currentSha: previousSha,
+    expectedHost: "cv8301755.novalocal",
+    expectedDatabase: "polezno_production",
+  };
+  assert.equal(validateBackupMetadata(expected), true);
+  assert.throws(() => validateBackupMetadata({ ...expected, backup: null }), /missing/);
+  assert.throws(() => validateBackupMetadata({
+    ...expected,
+    backup: { ...expected.backup, previousProductionSha: sha },
+  }), /metadata/);
+});
+
+test("identical production SHA is a no-op, not a second activation", () => {
+  assert.equal(isAlreadyActive(sha, sha), true);
+  assert.equal(isAlreadyActive(previousSha, sha), false);
+});
+
+test("production process preflight accepts Linux-truncated Next process names only in the canonical cwd", () => {
+  assert.equal(isExpectedProductionProcess({ comm: "next-server (v1", cwd: "/var/www/polezno" }), true);
+  assert.equal(isExpectedProductionProcess({ comm: "node", cwd: "/var/www/polezno" }), false);
+  assert.equal(isExpectedProductionProcess({ comm: "next-server", cwd: "/var/www/.stage" }), false);
+});
+
+test("sanitized rehearsal excludes private and Payload relation data with their parent tables", () => {
+  for (const tableName of [
+    "users", "users_rels", "users_sessions", "users_sessions_rels", "leads", "leads_rels",
+    "payload_preferences", "payload_preferences_rels",
+    "payload_locked_documents", "payload_locked_documents_rels",
+    "payload_jobs", "payload_jobs_rels", "payload_jobs_log", "payload_jobs_log_rels",
+  ]) {
+    assert.equal(shouldExcludeSnapshotTableData(tableName), true, tableName);
+  }
+  assert.equal(shouldExcludeSnapshotTableData("articles"), false);
+  assert.equal(shouldExcludeSnapshotTableData("media"), false);
+});
+
+test("build disk-space preflight requires safe headroom on C: and D:", () => {
+  const requiredFreeBytes = { "C:": 8, "D:": 20 };
+  assert.equal(validateBuildDiskSpace({
+    volumes: [{ drive: "C:", freeBytes: 8 }, { drive: "D:", freeBytes: 20 }],
+    requiredFreeBytes,
+  }), true);
+  assert.throws(() => validateBuildDiskSpace({
+    volumes: [{ drive: "C:", freeBytes: 7 }, { drive: "D:", freeBytes: 20 }],
+    requiredFreeBytes,
+  }), /requires at least 8 free bytes on C:/);
+  assert.throws(() => validateBuildDiskSpace({
+    volumes: [{ drive: "C:", freeBytes: 8 }],
+    requiredFreeBytes,
+  }), /could not verify D:/);
+});
+
+test("the pipeline rejects a sequence that could activate before backup", () => {
+  assert.throws(() => assertReleaseStepOrder([
+    { name: "preflight" },
+    { name: "activate" },
+    { name: "backup" },
+  ]), /out of order/);
+});
+
+test("a build failure prevents push, staging and activation", async () => {
+  const calls = [];
+  const steps = ["preflight", "backup", "restore", "build", "push", "stage", "activate"]
+    .map((name) => ({
+      name,
+      run: async () => {
+        calls.push(name);
+        if (name === "build") throw new Error("build failed");
+      },
+    }));
+
+  await assert.rejects(executeReleasePipeline({
+    steps,
+    acquireLock: async () => ({}),
+    releaseLock: async () => {},
+    rollback: async () => assert.fail("rollback must not run before activation"),
+  }), /build failed/);
+  assert.deepEqual(calls, ["preflight", "backup", "restore", "build"]);
+});
+
+test("a competing release lock prevents every pipeline step", async () => {
+  let ran = false;
+  await assert.rejects(executeReleasePipeline({
+    steps: [{ name: "backup", run: async () => { ran = true; } }],
+    acquireLock: async () => null,
+    releaseLock: async () => {},
+    rollback: async () => {},
+  }), /Another release/);
+  assert.equal(ran, false);
+});
+
+test("filesystem lock is exclusive and is released only by its owner token", () => {
+  const directory = mkdtempSync(path.join(os.tmpdir(), "irkportal-release-lock-"));
+  const lockPath = path.join(directory, "release.lock");
+  try {
+    const first = acquireExclusiveReleaseLock(lockPath, sha);
+    assert.ok(first);
+    assert.equal(acquireExclusiveReleaseLock(lockPath, previousSha), null);
+    assert.equal(releaseExclusiveReleaseLock({ ...first, token: "wrong-token" }), false);
+    assert.equal(releaseExclusiveReleaseLock(first), true);
+    assert.ok(acquireExclusiveReleaseLock(lockPath, previousSha));
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("a failed post-deploy acceptance runs the supplied rollback exactly once", async () => {
+  const calls = [];
+  await assert.rejects(executeReleasePipeline({
+    steps: ["preflight", "backup", "restore", "build", "artifact", "push", "stage", "activate", "acceptance"]
+      .map((name) => ({
+        name,
+        run: async () => {
+          calls.push(name);
+          if (name === "acceptance") throw new Error("smoke failed");
+        },
+      })),
+    acquireLock: async () => ({ id: "lock" }),
+    releaseLock: async (lock) => calls.push(`unlock:${lock.id}`),
+    rollback: async () => calls.push("rollback"),
+  }), /smoke failed/);
+  assert.equal(calls.filter((name) => name === "rollback").length, 1);
+  assert.equal(calls.at(-1), "unlock:lock");
+});
+
+test("dry-run can stop after read-only preflight without production mutation", async () => {
+  const calls = [];
+  const result = await executeReleasePipeline({
+    steps: [{ name: "preflight", run: async () => { calls.push("preflight"); return { alreadyActive: true }; } }],
+    acquireLock: async () => ({ id: "lock" }),
+    releaseLock: async () => {},
+    rollback: async () => {},
+  });
+  assert.equal(result.status, "already-active");
+  assert.deepEqual(calls, ["preflight"]);
+});

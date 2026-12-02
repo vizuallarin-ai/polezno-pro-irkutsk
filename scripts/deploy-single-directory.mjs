@@ -20,6 +20,7 @@ const buildOnly = args.has("--build-only");
 const activate = args.has("--activate");
 const appDir = "/var/www/polezno";
 const sharedDir = "/var/www/polezno-shared";
+const productionNode = `${sharedDir}/runtime/node-v22.23.5/bin/node`;
 
 function fail(message) { throw new Error(message); }
 function isSymbolicLink(target) { return fs.lstatSync(target, { throwIfNoEntry: false })?.isSymbolicLink() ?? false; }
@@ -87,6 +88,11 @@ try {
     ? JSON.parse(fs.readFileSync(path.join(currentAppPath, ".next", "release-identity.json"), "utf8")).commitSha
     : null;
   if (buildOnly === activate) fail("Choose exactly one mode: --build-only or --activate.");
+  if (activate) {
+    if (!fs.existsSync(productionNode)) fail("The pinned production Node runtime is missing from shared storage.");
+    const nodeVersion = run(productionNode, ["--version"], { stdio: "pipe" }).trim();
+    if (nodeVersion !== "v22.23.5") fail("The pinned production Node runtime version is not v22.23.5.");
+  }
   console.log(JSON.stringify({ mode: execute ? (buildOnly ? "build-only" : "activate") : "dry-run", host: os.hostname(), targetSha: expectedSha, currentAppSha, appDir, dbName: "polezno_production", buildDatabase: parsedBuild?.pathname.slice(1) || null, backupId: backupId || null, freeBytes }, null, 2));
   if (!execute) process.exit(0);
 
@@ -138,7 +144,7 @@ try {
       }
       fs.renameSync(stageDir, appDir);
       stagedMoved = true;
-      pm2(["start", path.join(appDir, "node_modules/next/dist/bin/next"), "--name", "polezno-production", "--cwd", appDir, "--", "start", "--port", "3001"]);
+      pm2(["start", path.join(appDir, "node_modules/next/dist/bin/next"), "--name", "polezno-production", "--cwd", appDir, "--interpreter", productionNode, "--", "start", "--port", "3001"]);
       if (!waitForHealth(expectedSha)) throw new Error("Production health/SHA check failed after single-directory activation.");
       pm2(["save"]);
     } catch (error) {
@@ -147,7 +153,7 @@ try {
       if (rollbackPath) {
         const fallbackDir = rollbackPath === oldDir ? appDir : rollbackPath;
         if (previousMoved) fs.renameSync(oldDir, appDir);
-        pm2(["start", path.join(fallbackDir, "node_modules/next/dist/bin/next"), "--name", "polezno-production", "--cwd", fallbackDir, "--", "start", "--port", "3001"]);
+        pm2(["start", path.join(fallbackDir, "node_modules/next/dist/bin/next"), "--name", "polezno-production", "--cwd", fallbackDir, "--interpreter", productionNode, "--", "start", "--port", "3001"]);
         if (!currentAppSha || !waitForHealth(currentAppSha)) fail("Application rollback could not be confirmed healthy; keep old app path and inspect immediately.");
         pm2(["save"]);
       }

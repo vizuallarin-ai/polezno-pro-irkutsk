@@ -42,7 +42,9 @@ function isLocalDisposableDatabase(databaseUrl) {
   const dbName = parsed.pathname.replace(/^\//, "");
   const localHost = ["localhost", "127.0.0.1", "::1"].includes(parsed.hostname);
   const disposableName =
-    dbName.startsWith("adminf_") || dbName.startsWith("polezno_editor_");
+    dbName.startsWith("adminf_") ||
+    dbName.startsWith("polezno_editor_") ||
+    dbName.startsWith("irkportal_phase15_");
   return localHost && disposableName;
 }
 
@@ -96,6 +98,8 @@ async function main() {
   const { BusinessServices } = await import("../payload/collections/BusinessServices.ts");
   const { Reviews } = await import("../payload/collections/Reviews.ts");
   const { Partners } = await import("../payload/collections/Partners.ts");
+  const { PassportCategories } = await import("../payload/collections/PassportCategories.ts");
+  const { PassportPages } = await import("../payload/collections/PassportPages.ts");
   const { Leads } = await import("../payload/collections/Leads.ts");
   const { Guides } = await import("../payload/collections/Guides.ts");
   const { ArPostcards } = await import("../payload/collections/ArPostcards.ts");
@@ -121,6 +125,8 @@ async function main() {
       Guides,
       Reviews,
       Partners,
+      PassportCategories,
+      PassportPages,
     ],
     globals: [SiteSettings, Navigation],
     editor: lexicalEditor(),
