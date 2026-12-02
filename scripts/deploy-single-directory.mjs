@@ -131,7 +131,7 @@ try {
       process.exit(0);
     }
 
-    const pm2 = (pm2Args) => run("runuser", ["-u", "deploy", "--", "pm2", ...pm2Args], { cwd: "/var/www", env: { ...process.env, ...prodEnv, NODE_ENV: "production", PORT: "3001" } });
+    const pm2 = (pm2Args) => run("runuser", ["-u", "deploy", "--", "pm2", ...pm2Args], { cwd: "/var/www", env: { ...process.env, ...prodEnv, NODE_ENV: "production", PORT: "3001" }, stdio: pm2Args[0] === "jlist" ? "pipe" : undefined });
     const assertRuntime = (expectedCwd) => {
       const process = normalizePm2Process(JSON.parse(pm2(["jlist"])), "polezno-production");
       assertPm2Process(process, { status: "online", interpreter: productionNode, cwd: expectedCwd });

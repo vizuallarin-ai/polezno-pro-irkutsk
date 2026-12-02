@@ -754,6 +754,12 @@ async function postDeployAcceptance(expectedSha) {
   return { status: "accepted", sha: expectedSha, runtime: nodeCheck.trim(), pm2: processes.production, staging: processes.staging, routes: results };
 }
 function rollback(expectedSha, previousSha) {
+  const liveHealth = JSON.parse(ssh("curl -fsS --max-time 8 http://127.0.0.1:3001/api/health").stdout);
+  if (liveHealth.commitSha === previousSha && liveHealth.status === "ok" && liveHealth.database === "up" && liveHealth.app === "up") {
+    console.log(`Rollback already complete: the previous SHA ${previousSha} is healthy.`);
+    return;
+  }
+  if (liveHealth.commitSha !== expectedSha) throw new Error("Rollback refused because production reports neither the candidate nor a healthy previous release.");
   const command = `/usr/bin/node /var/www/polezno/scripts/rollback-single-directory-production.mjs --expected-hostname ${HOSTNAME} --expected-current-sha ${expectedSha} --previous-sha ${previousSha} --execute`;
   const output = ssh(command).stdout;
   if (!output.includes('"status": "rollback-pass"') && !output.includes('"status":"rollback-pass"')) throw new Error("The canonical rollback runner did not confirm recovery.");
