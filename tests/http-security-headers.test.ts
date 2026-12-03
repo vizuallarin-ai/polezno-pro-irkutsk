@@ -24,6 +24,7 @@ test("CSP remains report-only and permits only required first-party and Yandex o
   assert.ok(csp);
   assert.equal(headerMap.has("content-security-policy"), false);
   assert.match(csp, /frame-ancestors 'self'/);
+  assert.match(csp, /frame-src 'self' https:\/\/mc\.yandex\.ru/);
   assert.match(csp, /https:\/\/mc\.yandex\.ru/);
   assert.match(csp, /https:\/\/api-maps\.yandex\.ru/);
   assert.doesNotMatch(csp, /\*\.yandex|https:\/\/\*/);

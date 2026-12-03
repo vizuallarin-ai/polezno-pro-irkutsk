@@ -26,7 +26,7 @@ const securityHeaders = [
       "connect-src 'self' https://mc.yandex.ru https://api-maps.yandex.ru https://yastatic.net https://maps.yandex.ru",
       "media-src 'self' data: blob:",
       "worker-src 'self' blob:",
-      "frame-src 'self'",
+      "frame-src 'self' https://mc.yandex.ru",
     ].join("; "),
   },
 ];

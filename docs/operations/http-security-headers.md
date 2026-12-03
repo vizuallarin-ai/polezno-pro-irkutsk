@@ -13,7 +13,7 @@ The production request path is Nginx TLS termination and HTTP-to-HTTPS redirect,
 
 ## CSP observation
 
-`Content-Security-Policy-Report-Only` is intentionally non-enforcing. It is a candidate policy covering the application, Payload, Yandex Metrika, and Yandex Maps origins. Do not convert it to enforcement until browser reports have been reviewed on representative public, CMS, preview, and map flows. Do not add broad wildcard sources to silence reports. The current policy has no report endpoint; use browser developer tools to inspect violations during this observation period.
+`Content-Security-Policy-Report-Only` is intentionally non-enforcing. The policy covers the application, Payload, Yandex Metrika (including its observed iframe at `mc.yandex.ru`), and Yandex Maps origins. Do not convert it to enforcement until browser reports have been reviewed on representative public, CMS, preview, and map flows. Do not add broad wildcard sources to silence reports. The current policy has no report endpoint; use browser developer tools to inspect violations during this observation period.
 
 ## Verification
 
