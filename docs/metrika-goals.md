@@ -3,6 +3,12 @@
 **Code status:** READY (`lib/analytics-events.ts`)  
 **Cabinet status:** EXTERNAL VERIFICATION PENDING until events appear in reports
 
+Metrika loads with `lazyOnload`. Events fired before its client shim is ready are
+kept in a bounded in-memory queue and flushed once after initialization. The
+queue carries only the existing sanitized event contract and is not persisted.
+Verify this in an isolated browser with requests to `mc.yandex.ru` intercepted;
+do not submit synthetic leads to the production counter.
+
 Counter ID: `NEXT_PUBLIC_YANDEX_METRIKA_ID` (default in code if unset: see `yandex-metrika.tsx`)
 
 ## Goals to create (JavaScript event / reachGoal)
@@ -21,7 +27,8 @@ Counter ID: `NEXT_PUBLIC_YANDEX_METRIKA_ID` (default in code if unset: see `yand
 
 ## Verification steps
 
-1. Open site with Metrika debug / browser console
-2. Submit a test lead → expect `reachGoal` / dataLayer push
-3. In Metrika → Goals → confirm hits within 15–30 minutes
-4. Mark Gate D Metrika checkbox only after step 3
+1. Run `npm run test:analytics-events` and the isolated browser interception
+   check; expect each captured event to be queued or delivered once.
+2. Verify account goals only from genuine user activity in Metrika → Goals.
+3. Keep the cabinet status external until the owner confirms the configured
+   goals appear in reports; never generate a fake production conversion.

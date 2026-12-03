@@ -64,6 +64,21 @@ export type AnalyticsParams = {
 
 export type LeadAnalyticsParams = AnalyticsParams;
 
+type PendingMetrikaGoal = {
+  id: number;
+  goal: string;
+  params: Record<string, string | number | boolean>;
+};
+
+type AnalyticsWindow = Window & {
+  dataLayer?: Record<string, unknown>[];
+  ym?: (id: number, method: string, goal: string, params?: object) => void;
+  __irkportalPendingMetrikaGoals?: PendingMetrikaGoal[];
+  __irkportalFlushMetrikaQueue?: () => void;
+};
+
+const MAX_PENDING_METRIKA_GOALS = 100;
+
 /** Strip accidental PII keys from analytics payloads. */
 export function sanitizeAnalyticsParams(
   params: Record<string, unknown>
@@ -89,10 +104,7 @@ function pushToDataLayer(
   eventName: string,
   params: Record<string, string | number | boolean>
 ): void {
-  const w = window as Window & {
-    dataLayer?: Record<string, unknown>[];
-    ym?: (id: number, method: string, goal: string, params?: object) => void;
-  };
+  const w = window as AnalyticsWindow;
 
   w.dataLayer?.push({ event: eventName, ...params });
 
@@ -105,6 +117,23 @@ function pushToDataLayer(
     } catch {
       // Metrika absent or blocked — never throw
     }
+  } else if (metrikaId > 0) {
+    const pending = (w.__irkportalPendingMetrikaGoals ??= []);
+    if (pending.length < MAX_PENDING_METRIKA_GOALS) {
+      pending.push({ id: metrikaId, goal: eventName, params });
+    }
+    w.__irkportalFlushMetrikaQueue ??= () => {
+      if (typeof w.ym !== "function") return;
+      const queued = w.__irkportalPendingMetrikaGoals ?? [];
+      w.__irkportalPendingMetrikaGoals = [];
+      for (const item of queued) {
+        try {
+          w.ym(item.id, "reachGoal", item.goal, item.params);
+        } catch {
+          // A blocked or unavailable counter must not affect the user flow.
+        }
+      }
+    };
   }
 }
 

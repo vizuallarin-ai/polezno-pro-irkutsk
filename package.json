@@ -93,6 +93,7 @@
     "release:smoke": "node scripts/release-smoke.mjs",
     "release:production": "node scripts/release-external.mjs",
     "test:external-release": "node --test tests/external-release-pipeline.test.mjs",
+    "test:analytics-events": "node --import tsx/esm --test tests/analytics-events-queue.test.ts",
     "release:rollback-dry-run": "node scripts/release-rollback-dry-run.mjs",
     "release:verify-artifact": "node scripts/release-verify-artifact.mjs",
     "test:deploy-immutable": "node scripts/test-immutable-release-deploy.mjs",

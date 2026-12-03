@@ -469,6 +469,11 @@ function runBuild(buildDatabaseUrl, buildRoot, expectedSha) {
     env: { ...installEnv, PHASE15_DISPOSABLE_DATABASE_URL: buildDatabaseUrl, PHASE15_PAYLOAD_SECRET: randomBytes(32).toString("hex") },
     stdio: "inherit",
   });
+  run("npm", ["run", "test:analytics-events"], {
+    cwd: buildRoot,
+    env: installEnv,
+    stdio: "inherit",
+  });
   run("npm", ["run", "test:lexical-payload-api"], {
     cwd: buildRoot,
     env: {
