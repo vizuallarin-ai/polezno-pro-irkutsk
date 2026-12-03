@@ -432,6 +432,7 @@ function prepareBuildSource(expectedSha, temporaryDirectory) {
     "scripts/rollback-single-directory-production.mjs",
     "lib/pm2-runtime-contract.mjs",
     "tests/pm2-runtime-contract.test.mjs",
+    "tests/analytics-events-queue.test.ts",
   ];
   const buildData = [
     "docs/owner-content/licensed-city-media/manifest.json",
