@@ -73,7 +73,7 @@ test("early goals flush once after Metrika initializes without duplicating dataL
     if (originalWindow) {
       Object.defineProperty(globalThis, "window", originalWindow);
     } else {
-      delete (globalThis as typeof globalThis & { window?: unknown }).window;
+      Reflect.deleteProperty(globalThis, "window");
     }
   }
 });
