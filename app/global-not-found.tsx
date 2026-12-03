@@ -1,15 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { Golos_Text } from "next/font/google";
 import { getSiteUrl } from "@/lib/site-url";
 import "./globals.css";
-
-const golos = Golos_Text({
-  subsets: ["cyrillic", "latin"],
-  weight: ["400", "500"],
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
@@ -26,7 +19,7 @@ export const metadata: Metadata = {
  */
 export default function GlobalNotFound() {
   return (
-    <html lang="ru" className={golos.className}>
+    <html lang="ru">
       <body className="min-h-screen bg-background text-foreground antialiased">
         <div className="relative flex min-h-screen flex-col items-center justify-center px-6 text-center overflow-hidden">
           <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground mb-6">
