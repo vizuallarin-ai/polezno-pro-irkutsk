@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import {
   filterExperiences,
   isExperienceFilterId,
@@ -16,15 +15,15 @@ import { trackAnalyticsEvent } from "@/lib/analytics-events";
 
 interface RoutesPageClientProps {
   experiences: ExperienceItem[];
+  filterParam?: string;
   isDraftPreview?: boolean;
 }
 
 export function RoutesPageClient({
   experiences,
+  filterParam,
   isDraftPreview = false,
 }: RoutesPageClientProps) {
-  const searchParams = useSearchParams();
-  const filterParam = searchParams.get("filter");
   const [userFilter, setUserFilter] = useState<ExperienceFilterId>("all");
   const activeFilter: ExperienceFilterId =
     filterParam && isExperienceFilterId(filterParam) ? filterParam : userFilter;

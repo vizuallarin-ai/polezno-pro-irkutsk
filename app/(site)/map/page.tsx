@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { RoutesPageClient } from "@/components/routes/routes-page-client";
 import { ContactCtaSection } from "@/components/contact/contact-cta-section";
 import { getExperienceCatalog } from "@/lib/experiences";
@@ -17,15 +16,23 @@ export async function generateMetadata(): Promise<Metadata> {
   return isEnabled ? { ...baseMetadata, robots: { index: false, follow: false } } : baseMetadata;
 }
 
-export default async function MapPage() {
+type MapPageProps = {
+  searchParams: Promise<{ filter?: string | string[] }>;
+};
+
+export default async function MapPage({ searchParams }: MapPageProps) {
   const { isEnabled } = await draftMode();
+  const { filter } = await searchParams;
   const { experiences } = await getExperienceCatalog({ draft: isEnabled });
+  const filterParam = Array.isArray(filter) ? filter[0] : filter;
 
   return (
     <>
-      <Suspense fallback={null}>
-        <RoutesPageClient experiences={experiences} isDraftPreview={isEnabled} />
-      </Suspense>
+      <RoutesPageClient
+        experiences={experiences}
+        filterParam={filterParam}
+        isDraftPreview={isEnabled}
+      />
       <ContactCtaSection variant="route" sourceType="routes" sourceBlock="map-index" />
     </>
   );

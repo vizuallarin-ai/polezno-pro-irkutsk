@@ -52,6 +52,7 @@
     "test:leads-request-guard": "node --test tests/leads-request-guard.test.mjs",
     "test:lexical-relative-link": "node --import tsx/esm --test tests/lexical-relative-link.test.ts",
     "test:lexical-payload-api": "node --import tsx/esm scripts/verify-lexical-payload-api.mjs",
+    "test:http-security-headers": "node --import tsx/esm --test tests/http-security-headers.test.ts",
     "test:build-database-guard": "node --import tsx/esm --test tests/build-database-guard.test.ts",
     "test:admin-b": "npx tsx scripts/test-admin-b-cms.ts",
     "test:admin-c": "npx tsx scripts/test-admin-c-dashboard.ts",

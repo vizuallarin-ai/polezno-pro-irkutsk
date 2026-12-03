@@ -2,7 +2,37 @@ import { withPayload } from "@payloadcms/next/withPayload";
 import type { NextConfig } from "next";
 import { DEFAULT_SITE_HOST } from "./lib/site-url";
 
+const securityHeaders = [
+  { key: "Strict-Transport-Security", value: "max-age=31536000" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), microphone=(), geolocation=(), payment=()",
+  },
+  {
+    key: "Content-Security-Policy-Report-Only",
+    value: [
+      "default-src 'self'",
+      "base-uri 'self'",
+      "object-src 'none'",
+      "frame-ancestors 'self'",
+      "form-action 'self'",
+      "script-src 'self' 'unsafe-inline' https://mc.yandex.ru https://api-maps.yandex.ru https://yastatic.net",
+      "style-src 'self' 'unsafe-inline' https://api-maps.yandex.ru https://yastatic.net",
+      "img-src 'self' data: blob: https://mc.yandex.ru https://yastatic.net https://maps.yandex.ru",
+      "font-src 'self' data: https://yastatic.net",
+      "connect-src 'self' https://mc.yandex.ru https://api-maps.yandex.ru https://yastatic.net https://maps.yandex.ru",
+      "media-src 'self' data: blob:",
+      "worker-src 'self' blob:",
+      "frame-src 'self'",
+    ].join("; "),
+  },
+];
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   env: {
     GIT_COMMIT_SHA:
       process.env.GIT_COMMIT_SHA ||
@@ -46,6 +76,9 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
     ];
+  },
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders }];
   },
   experimental: {
     globalNotFound: true,
