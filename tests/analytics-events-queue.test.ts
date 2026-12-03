@@ -1,9 +1,20 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import {
   trackAnalyticsEvent,
   type AnalyticsParams,
 } from "../lib/analytics-events";
+
+test("Metrika bootstrap flushes through the browser global", () => {
+  const source = readFileSync(
+    new URL("../components/analytics/yandex-metrika.tsx", import.meta.url),
+    "utf8"
+  );
+
+  assert.match(source, /window\.__irkportalFlushMetrikaQueue/);
+  assert.doesNotMatch(source, /\bm\.__irkportalFlushMetrikaQueue/);
+});
 
 type TestAnalyticsWindow = Window & {
   dataLayer: Record<string, unknown>[];

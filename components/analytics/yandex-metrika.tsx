@@ -17,7 +17,7 @@ const METRIKA_INIT = `
 })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=${YANDEX_METRIKA_ID}', 'ym');
 
 ym(${YANDEX_METRIKA_ID}, 'init', {ssr:true, webvisor:false, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
-if (typeof m.__irkportalFlushMetrikaQueue === 'function') { m.__irkportalFlushMetrikaQueue(); }
+if (typeof window.__irkportalFlushMetrikaQueue === 'function') { window.__irkportalFlushMetrikaQueue(); }
 `.trim();
 
 /** Яндекс.Метрика — отложенная загрузка после window load. */
