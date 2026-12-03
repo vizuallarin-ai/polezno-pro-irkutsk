@@ -30,6 +30,7 @@ import {
   shouldExcludeSnapshotTableData,
   validateBackupMetadata,
   calculateMinimumStageFreeBytes,
+  nodeRuntimePath,
   validateBuildDiskSpace,
   validateReleaseArtifact,
 } from "../lib/external-release-pipeline.mjs";
@@ -581,7 +582,7 @@ function createArtifact(expectedSha, backup, tempDirectory, mediaArchive, buildR
   run("npm", ["prune", "--omit=dev", "--no-audit", "--no-fund"], {
     cwd: artifactRoot,
     env: {
-      PATH: process.env.PATH,
+      PATH: nodeRuntimePath(process.execPath, process.env.PATH || "/usr/bin:/bin"),
       HOME: process.env.HOME,
       LANG: process.env.LANG || "C.UTF-8",
       NPM_CONFIG_USERCONFIG: "/dev/null",

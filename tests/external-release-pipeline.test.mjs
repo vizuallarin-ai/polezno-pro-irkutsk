@@ -15,6 +15,7 @@ import {
   validateBuildDiskSpace,
   validateBackupMetadata,
   calculateMinimumStageFreeBytes,
+  nodeRuntimePath,
   validateReleaseArtifact,
 } from "../lib/external-release-pipeline.mjs";
 import { partitionReleaseCleanupTargets } from "../lib/release-retention.mjs";
@@ -22,6 +23,13 @@ import { partitionReleaseCleanupTargets } from "../lib/release-retention.mjs";
 const sha = "a".repeat(40);
 const previousSha = "b".repeat(40);
 const checksum = "c".repeat(64);
+
+test("release pruning resolves npm and its node interpreter from the Linux runtime first", () => {
+  assert.equal(
+    nodeRuntimePath("/opt/node-22.23.5/bin/node", "/mnt/c/Windows/system32:/usr/bin", ":"),
+    "/opt/node-22.23.5/bin:/mnt/c/Windows/system32:/usr/bin",
+  );
+});
 
 test("release artifact requires exact clean SHA and matching archive checksum", () => {
   assert.equal(validateReleaseArtifact({
