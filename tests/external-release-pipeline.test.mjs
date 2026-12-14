@@ -19,7 +19,7 @@ import {
   validateReleaseArtifact,
 } from "../lib/external-release-pipeline.mjs";
 import { partitionReleaseCleanupTargets } from "../lib/release-retention.mjs";
-import { hasReviewedOwnerPhotoCredits, resolveOwnerPhotoPhotographer } from "../lib/owner-photo-acceptance.mjs";
+import { containsVisibleText, hasReviewedOwnerPhotoCredits, resolveOwnerPhotoPhotographer } from "../lib/owner-photo-acceptance.mjs";
 
 const sha = "a".repeat(40);
 const previousSha = "b".repeat(40);
@@ -43,6 +43,13 @@ test("owner photo detail attribution resolves from reviewed source metadata", ()
     "Анна Самойлова",
   );
   assert.throws(() => resolveOwnerPhotoPhotographer({ id: "photo-2", source: "unknown" }, {}), /source metadata is missing/);
+});
+
+test("owner photo acceptance matches visible copy across editorial non-breaking spaces", () => {
+  const html = '<h1>Ангара&nbsp;и&#8239;городская набережная</h1><p>Автор: Илья Киселёв</p>';
+  assert.equal(containsVisibleText(html, "Ангара и городская набережная"), true);
+  assert.equal(containsVisibleText(html, "Илья Киселёв"), true);
+  assert.equal(containsVisibleText('<script>"Ангара и городская набережная"</script>', "Ангара и городская набережная"), false);
 });
 
 test("release pruning resolves npm and its node interpreter from the Linux runtime first", () => {

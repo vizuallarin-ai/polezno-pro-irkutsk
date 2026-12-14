@@ -36,7 +36,7 @@ import {
   validateReleaseArtifact,
 } from "../lib/external-release-pipeline.mjs";
 import { assertPm2PortOwnership, assertPm2Process, normalizePm2Process } from "../lib/pm2-runtime-contract.mjs";
-import { hasReviewedOwnerPhotoCredits, resolveOwnerPhotoPhotographer } from "../lib/owner-photo-acceptance.mjs";
+import { containsVisibleText, hasReviewedOwnerPhotoCredits, resolveOwnerPhotoPhotographer } from "../lib/owner-photo-acceptance.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const gitEnvironment = (() => {
@@ -990,7 +990,7 @@ async function postDeployAcceptance(expectedSha, ownerMediaPackage = null) {
       const response = await fetch(`${SITE_URL}/explore/photos/${encodeURIComponent(photo.id)}`, { cache: "no-store" });
       const page = await response.text();
       const photographer = resolveOwnerPhotoPhotographer(photo, selection.sources);
-      if (!response.ok || !page.includes(photographer) || !page.includes(photo.title)) {
+      if (!response.ok || !containsVisibleText(page, photographer) || !containsVisibleText(page, photo.title)) {
         throw new Error(`Published owner photo or attribution is unavailable: ${photo.id}.`);
       }
     }
