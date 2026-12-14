@@ -1,7 +1,6 @@
 import type { CollectionConfig } from "payload";
 import { ADMIN_GROUP } from "../admin-groups";
 import path from "path";
-import { fileURLToPath } from "url";
 import {
   adminPanelAccess,
   mediaDeleteAccess,
@@ -10,9 +9,6 @@ import {
 } from "../access";
 import { mediaBeforeDeleteGuard } from "../hooks/delete-guards";
 
-const filename = fileURLToPath(import.meta.url);
-const dirname = path.dirname(filename);
-
 export const Media: CollectionConfig = {
   slug: "media",
   labels: {
@@ -20,7 +16,10 @@ export const Media: CollectionConfig = {
     plural: "Медиатека",
   },
   upload: {
-    staticDir: path.resolve(dirname, "../../public/media"),
+    staticDir: path.resolve(
+      process.env.PAYLOAD_ROOT?.trim() || process.cwd(),
+      "public/media",
+    ),
     imageSizes: [
       { name: "thumbnail", width: 400, height: 300 },
       { name: "card", width: 800, height: 600 },

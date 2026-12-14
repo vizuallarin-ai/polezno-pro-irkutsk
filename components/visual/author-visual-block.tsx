@@ -10,6 +10,7 @@ export type AuthorVisualBlockProps = {
   role?: string;
   shortText?: string;
   photoUrl?: string;
+  photoCredit?: string;
 };
 
 export function AuthorVisualBlock({
@@ -17,6 +18,7 @@ export function AuthorVisualBlock({
   role = BRAND.authorRole,
   shortText = BRAND.authorShortText,
   photoUrl,
+  photoCredit,
 }: AuthorVisualBlockProps) {
   const visual = resolveVisualImage({
     coverUrl: photoUrl,
@@ -40,6 +42,7 @@ export function AuthorVisualBlock({
             className="city-card overflow-hidden"
             rounded
             caption={name}
+            credit={photoCredit}
             place="Иркутск"
           />
 

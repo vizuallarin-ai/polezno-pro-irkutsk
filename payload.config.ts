@@ -5,7 +5,6 @@ import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { RelativeSafeLinkFeature } from "./payload/lexical/safe-link-feature";
 import { ru } from "payload/i18n/ru";
 import path from "path";
-import { fileURLToPath } from "url";
 
 import { Users } from "./payload/collections/Users";
 import { Media } from "./payload/collections/Media";
@@ -29,15 +28,14 @@ import { SiteSettings } from "./payload/globals/SiteSettings";
 import { Navigation } from "./payload/globals/Navigation";
 import { DEFAULT_SITE_HOST } from "./lib/site-url";
 
-const filename = fileURLToPath(import.meta.url);
-const dirname = path.dirname(filename);
+const projectRoot = path.resolve(process.env.PAYLOAD_ROOT?.trim() || process.cwd());
 
 export default buildConfig({
   sharp,
   admin: {
     user: Users.slug,
     importMap: {
-      baseDir: path.resolve(dirname),
+      baseDir: projectRoot,
     },
     meta: {
       titleSuffix: "— Полезно про Иркутск CMS",
@@ -101,10 +99,10 @@ export default buildConfig({
   typescript: {
     // This repository excludes generated Payload types; generate explicitly when needed.
     autoGenerate: false,
-    outputFile: path.resolve(dirname, "payload-types.ts"),
+    outputFile: path.resolve(projectRoot, "payload-types.ts"),
   },
   db: postgresAdapter({
-    migrationDir: path.resolve(dirname, "payload/migrations"),
+    migrationDir: path.resolve(projectRoot, "payload/migrations"),
     pool: {
       connectionString: process.env.DATABASE_URL || "",
       ...(process.env.PHASE15_DB_POOL_MAX

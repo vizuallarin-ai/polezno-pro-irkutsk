@@ -1,19 +1,25 @@
-# Media manifest (staging)
+# Медиаманифест
 
-Binary files: `owner-content-private/raw/<packVersion>/` (gitignored).
+## Пакет фотоматериалов заказчицы от 13.12.2026
 
-| ownerContentId | original filename | normalized | rights | related entity | alt | approval |
-| -------------- | ----------------- | ---------- | ------ | -------------- | --- | -------- |
-| — | — | — | UNKNOWN | — | — | no |
+Алёна Ямщикова предоставила обе подборки для использования на сайте и поручила указать авторство: Илья Киселёв — фотографии Иркутска, Анна Самойлова — фотографии из папки «Алёна». Зафиксировано разрешение заказчицы на использование именно этих файлов (`user_permission`); отдельная лицензия не заявляется. Оригиналы остаются в исходных папках, в Git не добавляются.
 
-Rights:
+Визуальный отбор выполнен по контакт-листам и полноразмерным исходникам. Исключены повторяющиеся кадры, изображения со слабым/избыточным контровым светом и городские кадры со скульптурой Бабра. Полноразмерная повторная проверка выявила Бабра в `DSC09221.jpg`; этот исходник исключён из отбора, производной копии и CMS-пакета. Для сайта создаются WebP-копии с автоповоротом по EXIF, ограничением длинной стороны до 1920 px и качеством 84; Payload создаёт responsive sizes при загрузке.
 
-- `OWNER_CONFIRMED`
-- `CLIENT_PROVIDED`
-- `THIRD_PARTY_UNVERIFIED`
-- `UNKNOWN` → блокирует публикацию
+| ID | Исходник | Автор | Оптимизированная копия | Назначение | Alt | Права |
+| --- | --- | --- | --- | --- | --- | --- |
+| owner-req-city-angara-bridge | `DJI_0032.jpg` | Илья Киселёв | `irkutsk-angara-bridge-ilya-kiselev.webp` | Hero, фотогалерея, экскурсии | Иркутский мост над Ангарой и панорама города | разрешение заказчицы; лицензия отдельно не заявлена |
+| owner-req-city-angara-waterfront | `DSC09177.jpg` | Илья Киселёв | `irkutsk-angara-waterfront-ilya-kiselev.webp` | Галерея, прогулки, контекст Байкала | Ангара, мост и городской берег Иркутска | разрешение заказчицы; лицензия отдельно не заявлена |
+| owner-req-city-neoclassical-facade | `DSC09321.jpg` | Илья Киселёв | `irkutsk-classical-facade-ilya-kiselev.webp` | Галерея, достопримечательности | Светлый фасад с колоннами в Иркутске | разрешение заказчицы; лицензия отдельно не заявлена |
+| owner-req-city-wood-carving | `DSC09373.jpg` | Илья Киселёв | `irkutsk-wood-carving-detail-ilya-kiselev.webp` | Галерея, деревянная архитектура | Резной деревянный архитектурный элемент в Иркутске | разрешение заказчицы; лицензия отдельно не заявлена |
+| owner-req-city-ornate-building | `DSC09407.jpg` | Илья Киселёв | `irkutsk-ornate-building-ilya-kiselev.webp` | Галерея, достопримечательности, истории | Декоративные детали фасада в Иркутске | разрешение заказчицы; лицензия отдельно не заявлена |
+| owner-req-alena-wooden-street | `027.jpg` | Анна Самойлова | `irkutsk-alena-wooden-street-anna-samoilova.webp` | О проекте, страница Алёны, галерея | Алёна Ямщикова у деревянного фасада в Иркутске | разрешение заказчицы; лицензия отдельно не заявлена |
+| owner-req-alena-carved-entry | `037.jpg` | Анна Самойлова | `irkutsk-alena-carved-entry-anna-samoilova.webp` | О проекте, страница Алёны, галерея | Алёна Ямщикова у резного деревянного входа | разрешение заказчицы; лицензия отдельно не заявлена |
+| owner-req-alena-doorway | `055.jpg` | Анна Самойлова | `irkutsk-alena-doorway-anna-samoilova.webp` | Основной портрет, страница Алёны, галерея | Алёна Ямщикова у деревянной двери и зелени | разрешение заказчицы; лицензия отдельно не заявлена |
+| owner-req-alena-green-portrait | `058.jpg` | Анна Самойлова | `irkutsk-alena-green-portrait-anna-samoilova.webp` | Страница Алёны, галерея | Портрет Алёны Ямщиковой среди зелени | разрешение заказчицы; лицензия отдельно не заявлена |
+| owner-req-alena-blue-sky | `084.jpg` | Анна Самойлова | `irkutsk-alena-blue-sky-anna-samoilova.webp` | О проекте, страница Алёны, галерея | Алёна Ямщикова на фоне городского неба | разрешение заказчицы; лицензия отдельно не заявлена |
+| owner-req-alena-riverside-portrait | `101.jpg` | Анна Самойлова | `irkutsk-alena-riverside-portrait-anna-samoilova.webp` | Страница Алёны, галерея | Алёна Ямщикова на фоне Ангары | разрешение заказчицы; лицензия отдельно не заявлена |
+| owner-req-alena-riverside-walk | `112.jpg` | Анна Самойлова | `irkutsk-alena-riverside-walk-anna-samoilova.webp` | Страница Алёны, галерея, прогулки | Алёна Ямщикова на набережной у Ангары | разрешение заказчицы; лицензия отдельно не заявлена |
+| owner-req-alena-book-wooden-house | `22222 (4).jpg` | Анна Самойлова | `irkutsk-alena-book-wooden-house-anna-samoilova.webp` | Страница Алёны, галерея | Алёна Ямщикова с книгой у деревянного дома в Иркутске | разрешение заказчицы; лицензия отдельно не заявлена |
 
-Naming example: `irkutsk-flagship-excursion-01.jpg`  
-Всегда сохранять mapping original → normalized.
-
-**Photos status:** `NOT_RECEIVED` (нужно ≥3–5 для minimum launch)
+Полный выбор, источник каталогов и точная правовая формулировка: [photo-selection.json](./owner-requirements-20261213/photo-selection.json). Результат оптимизации с размерами и SHA-256 хранится в игнорируемом Git каталоге `owner-content-private/ready/owner-requirements-20261213/asset-manifest.json`. Скрипт подготовки не меняет исходники и повторно использует только совпадающие копии.

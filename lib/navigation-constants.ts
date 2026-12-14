@@ -8,23 +8,23 @@ import { CTA } from "@/lib/cta-constants";
  */
 export const PRIMARY_NAV_LINKS: NavItem[] = [
   { href: "/passport", label: "Паспорт путешественника" },
-  { href: "/map", label: "Маршруты" },
-  { href: "/explore", label: "Статьи" },
-  { href: CTA.b2bNav.href, label: CTA.b2bNav.label },
   { href: "/about", label: "О проекте" },
+  { href: "/map?filter=guided", label: "Экскурсии" },
+  { href: "/events", label: "Мероприятия" },
 ];
 
-/**
- * Secondary architecture — always listed (pre-launch / client review).
- * Empty catalogs show editorial PrelaunchState on their pages.
- */
 export const MORE_NAV_LINKS: NavItem[] = [
-  { href: "/events", label: "События" },
+  { href: CTA.b2bNav.href, label: "Для бизнеса" },
+  { href: "/#scenario-local", label: "Для иркутян" },
+  { href: "/#scenario-guest", label: "Для гостей города" },
+  { href: "/explore#places", label: "Достопримечательности" },
+  { href: "/explore", label: "Статьи" },
+  { href: BOOSTY_URL, label: "Клуб отчаянных краеведов" },
+  { href: "/#baikal", label: "Байкал из Иркутска" },
   { href: "/explore/photos", label: "Фото Иркутска" },
   { href: "/ar-postcards", label: "AR-открытки" },
-  { href: BOOSTY_URL, label: "Клуб" },
-  { href: "/souvenirs", label: "Сувениры" },
   { href: "/about/guides", label: "Гайды" },
+  { href: "/souvenirs", label: "Иркутский мерч и сувениры" },
 ];
 
 /** @deprecated Use PRIMARY_NAV_LINKS — kept for CMS fallback compatibility */

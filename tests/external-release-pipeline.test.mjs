@@ -178,7 +178,7 @@ test("filesystem lock is exclusive and is released only by its owner token", () 
 test("a failed post-deploy acceptance runs the supplied rollback exactly once", async () => {
   const calls = [];
   await assert.rejects(executeReleasePipeline({
-    steps: ["preflight", "backup", "restore", "build", "artifact", "push", "stage", "activate", "acceptance"]
+    steps: ["preflight", "backup", "restore", "build", "artifact", "push", "stage", "activate", "owner-photo-import", "acceptance"]
       .map((name) => ({
         name,
         run: async () => {
@@ -192,6 +192,28 @@ test("a failed post-deploy acceptance runs the supplied rollback exactly once", 
   }), /smoke failed/);
   assert.equal(calls.filter((name) => name === "rollback").length, 1);
   assert.equal(calls.at(-1), "unlock:lock");
+});
+
+test("an owner photo import failure after activation triggers the supplied rollback", async () => {
+  const calls = [];
+  await assert.rejects(executeReleasePipeline({
+    steps: ["preflight", "backup", "restore", "build", "artifact", "push", "stage", "activate", "owner-photo-import", "acceptance"]
+      .map((name) => ({
+        name,
+        run: async () => {
+          calls.push(name);
+          if (name === "owner-photo-import") throw new Error("owner media apply failed");
+        },
+      })),
+    acquireLock: async () => ({ id: "lock" }),
+    releaseLock: async (lock) => calls.push(`unlock:${lock.id}`),
+    rollback: async ({ failedStep }) => {
+      assert.equal(failedStep, "owner-photo-import");
+      calls.push("rollback");
+    },
+  }), (error) => error.step === "owner-photo-import" && error.category === "deployment-failure" && error.rollbackStatus === "confirmed");
+  assert.equal(calls.filter((name) => name === "rollback").length, 1);
+  assert.deepEqual(calls.slice(-4), ["activate", "owner-photo-import", "rollback", "unlock:lock"]);
 });
 
 test("release diagnostics identify the failed acceptance step and retain its primary cause", async () => {

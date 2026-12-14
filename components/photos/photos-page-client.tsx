@@ -7,7 +7,7 @@ import type { PublicPhoto } from "@/types/photos";
 import { PhotoFiltersBar } from "./photo-filters";
 import { PhotoGallery } from "./photo-gallery";
 import { PrelaunchState } from "@/components/prelaunch/prelaunch-state";
-import { buildContactHref, CTA } from "@/lib/cta-constants";
+import { CTA } from "@/lib/cta-constants";
 
 interface PhotosPageClientProps {
   photos: PublicPhoto[];
@@ -109,10 +109,7 @@ export function PhotosPageClient({
               {CTA.mapExplore.label}
             </Link>
             <Link
-              href={buildContactHref({
-                intent: "photo",
-                sourceBlock: "photos-page",
-              })}
+              href={CTA.b2cPrimary.href}
               className="inline-flex h-11 min-h-[44px] items-center justify-center border border-border px-6 text-sm font-medium hover:bg-muted transition-colors"
             >
               {CTA.b2cPrimary.label}

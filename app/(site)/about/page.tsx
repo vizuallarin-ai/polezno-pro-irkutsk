@@ -73,6 +73,7 @@ export default async function AboutPage() {
                 className="border border-border city-card"
                 rounded
                 caption={authorName}
+                credit={settings.authorPhotoCredit}
                 place="Иркутск"
               />
               <div className="mt-6">

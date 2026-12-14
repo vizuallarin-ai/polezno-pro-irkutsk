@@ -28,6 +28,7 @@ interface PhotoDetailClientProps {
 
 export function PhotoDetailClient({ photo, similar, arPostcard, artifactAttribution }: PhotoDetailClientProps) {
   const relatedRoute = photo.relatedRoutes[0];
+  const photoYearLabel = formatPhotoYearLabel(photo);
 
   return (
     <article>
@@ -77,7 +78,7 @@ export function PhotoDetailClient({ photo, similar, arPostcard, artifactAttribut
           )}
 
           <dl className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
-            <Meta label="Год / период" value={formatPhotoYearLabel(photo) || "-"} />
+            {photoYearLabel ? <Meta label="Год / период" value={photoYearLabel} /> : null}
             <Meta label="Место" value={formatPhotoPlaceLabel(photo) || "-"} />
             <Meta label="Категория" value={PHOTO_CATEGORY_LABELS[photo.category]} />
             <Meta label="Тип" value={PHOTO_TYPE_BADGE[photo.photoType] ?? "-"} />

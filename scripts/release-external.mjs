@@ -3,6 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { spawn, spawnSync } from "node:child_process";
 import {
   closeSync,
+  copyFileSync,
   createReadStream,
   createWriteStream,
   existsSync,
@@ -418,11 +419,117 @@ function sha256Sync(file) {
   return hash.digest("hex");
 }
 
+function prepareOwnerMediaPackage(expectedSha, temporaryDirectory) {
+  const selectionPath = path.join(root, "docs/owner-content/owner-requirements-20261213/photo-selection.json");
+  const sourceDirectory = path.join(root, "owner-content-private/ready/owner-requirements-20261213");
+  const selection = JSON.parse(readFileSync(selectionPath, "utf8"));
+  const assetManifest = JSON.parse(readFileSync(path.join(sourceDirectory, "asset-manifest.json"), "utf8"));
+  if (!Array.isArray(selection.assets) || selection.assets.length !== 13 ||
+      !Array.isArray(assetManifest.assets) || assetManifest.assets.length !== selection.assets.length ||
+      selection.assets.some((asset) => /babr|09221/i.test(`${asset.id} ${asset.originalFilename} ${asset.filename}`))) {
+    throw new Error("Owner photo release package is incomplete or contains an excluded frame.");
+  }
+  const packageDirectory = path.join(temporaryDirectory, "owner-photo-package");
+  mkdirSync(packageDirectory, { recursive: true, mode: 0o700 });
+  writeFileSync(path.join(packageDirectory, "photo-selection.json"), `${JSON.stringify({
+    version: selection.version,
+    reviewMethod: selection.reviewMethod,
+    authorization: selection.authorization,
+    sources: Object.fromEntries(Object.entries(selection.sources).map(([key, source]) => [key, {
+      photographer: source.photographer,
+      sourceName: source.sourceName,
+    }])),
+    assets: selection.assets,
+  }, null, 2)}\n`, { mode: 0o600, flag: "wx" });
+  writeFileSync(path.join(packageDirectory, "asset-manifest.json"), `${JSON.stringify({
+    version: assetManifest.version,
+    assets: assetManifest.assets.map(({ id, filename, originalFilename, derivativeSha256, originalSha256, width, height, derivativeBytes }) => ({
+      id,
+      filename,
+      originalFilename,
+      derivativeSha256,
+      originalSha256,
+      width,
+      height,
+      derivativeBytes,
+    })),
+  }, null, 2)}\n`, { mode: 0o600, flag: "wx" });
+  writeFileSync(path.join(packageDirectory, "release-sha.txt"), expectedSha + "\n", { mode: 0o600, flag: "wx" });
+  for (const asset of selection.assets) {
+    if (!asset.filename.endsWith(".webp") || !/^[a-z0-9-]+$/.test(path.basename(asset.filename, ".webp"))) {
+      throw new Error("Unexpected owner photo derivative name.");
+    }
+    const prepared = assetManifest.assets.find((entry) => entry.id === asset.id);
+    if (!prepared || prepared.filename !== asset.filename || prepared.originalFilename !== asset.originalFilename) {
+      throw new Error(`Owner photo derivative manifest mismatch: ${asset.id}`);
+    }
+    const sourceFile = path.join(sourceDirectory, asset.filename);
+    if (sha256Sync(sourceFile) !== prepared.derivativeSha256) throw new Error(`Owner photo derivative checksum mismatch: ${asset.id}`);
+    copyFileSync(sourceFile, path.join(packageDirectory, asset.filename));
+  }
+  const bundlePath = path.join(temporaryDirectory, `irkportal-owner-media-${expectedSha}.tar.gz`);
+  run("tar", ["-czf", bundlePath, "-C", packageDirectory, "."]);
+  return {
+    bundlePath,
+    directory: packageDirectory,
+    sha256: sha256Sync(bundlePath),
+    count: selection.assets.length,
+    ids: selection.assets.map((asset) => asset.id),
+  };
+}
+
+function loadOwnerMediaPackage(expectedSha, artifactDirectory, temporaryDirectory, expected) {
+  if (!expected || expected.count !== 13 || !HASH_PATTERN.test(expected.packageSha256 || "")) {
+    throw new Error("Verified artifact does not declare the exact owner photo package.");
+  }
+  const bundlePath = path.join(artifactDirectory, `irkportal-owner-media-${expectedSha}.tar.gz`);
+  if (!existsSync(bundlePath) || sha256Sync(bundlePath) !== expected.packageSha256) {
+    throw new Error("Owner photo package is missing or does not match the verified artifact manifest.");
+  }
+  const entries = run("tar", ["-tzf", bundlePath]).stdout
+    .split(/\r?\n/)
+    .map((entry) => entry.trim().replace(/^\.\//, "").replace(/\/$/, ""))
+    .filter(Boolean);
+  if (entries.some((entry) => entry.startsWith("/") || entry.split("/").includes(".."))) {
+    throw new Error("Owner photo package contains an unsafe archive path.");
+  }
+  const directory = path.join(temporaryDirectory, "owner-photo-package");
+  mkdirSync(directory, { recursive: true, mode: 0o700 });
+  run("tar", ["-xzf", bundlePath, "-C", directory]);
+  const selection = JSON.parse(readFileSync(path.join(directory, "photo-selection.json"), "utf8"));
+  const assetManifest = JSON.parse(readFileSync(path.join(directory, "asset-manifest.json"), "utf8"));
+  const filenames = selection.assets.map((asset) => asset.filename);
+  const allowedEntries = new Set(["photo-selection.json", "asset-manifest.json", "release-sha.txt", ...filenames]);
+  if (readFileSync(path.join(directory, "release-sha.txt"), "utf8").trim() !== expectedSha ||
+      !Array.isArray(selection.assets) || selection.assets.length !== expected.count ||
+      !Array.isArray(assetManifest.assets) || assetManifest.assets.length !== expected.count ||
+      entries.some((entry) => !allowedEntries.has(entry)) || entries.filter((entry) => entry.endsWith(".webp")).length !== expected.count ||
+      selection.assets.some((asset) => /babr|09221/i.test(`${asset.id} ${asset.originalFilename} ${asset.filename}`))) {
+    throw new Error("Owner photo package contents do not match the verified artifact manifest.");
+  }
+  for (const asset of selection.assets) {
+    const prepared = assetManifest.assets.find((entry) => entry.id === asset.id);
+    const filePath = path.join(directory, asset.filename);
+    if (!prepared || prepared.filename !== asset.filename || !existsSync(filePath) ||
+        sha256Sync(filePath) !== prepared.derivativeSha256) {
+      throw new Error(`Owner photo package derivative verification failed: ${asset.id}`);
+    }
+  }
+  return {
+    bundlePath,
+    directory,
+    sha256: expected.packageSha256,
+    count: selection.assets.length,
+    ids: selection.assets.map((asset) => asset.id),
+  };
+}
+
 function prepareBuildSource(expectedSha, temporaryDirectory) {
   const sourceRoots = ["app", "components", "lib", "payload", "public", "types"];
   const rootFiles = ["eslint.config.mjs", "middleware.ts", "next.config.ts", "payload.config.ts", "package.json", "package-lock.json", "postcss.config.mjs", "tsconfig.json", "payload-types.ts"];
   const buildScripts = [
     "scripts/build-release-isolated.mjs",
+    "scripts/import-owner-requirements-media.mjs",
     "scripts/write-release-identity.mjs",
     "scripts/push-db-schema.mjs",
     "scripts/verify-lexical-payload-api.mjs",
@@ -452,7 +559,7 @@ function prepareBuildSource(expectedSha, temporaryDirectory) {
   return buildRoot;
 }
 
-function runBuild(buildDatabaseUrl, buildRoot, expectedSha) {
+function runBuild(buildDatabaseUrl, buildRoot, expectedSha, ownerMediaPackage) {
   assertBuildStorage(process.env.IRKPORTAL_ARTIFACT_DIR || path.join("/mnt/d", "AI_WORKSPACE", "Artifacts", "irkportal-releases"));
   const installEnv = {
     PATH: `${path.dirname(process.execPath)}${path.delimiter}${process.env.PATH || "/usr/bin:/bin"}`,
@@ -464,6 +571,16 @@ function runBuild(buildDatabaseUrl, buildRoot, expectedSha) {
     NEXT_TELEMETRY_DISABLED: "1",
   };
   run("npm", ["ci", "--include=dev", "--no-audit", "--no-fund"], { cwd: buildRoot, env: installEnv, stdio: "inherit" });
+  run("node_modules/esbuild/bin/esbuild", [
+    "scripts/import-owner-requirements-media.mjs",
+    "--bundle",
+    "--platform=node",
+    "--format=esm",
+    "--packages=external",
+    "--tsconfig=tsconfig.json",
+    "--outfile=scripts/owner-photo-import.bundle.mjs",
+  ], { cwd: buildRoot, env: installEnv, stdio: "inherit" });
+  mkdirSync(path.join(buildRoot, "public/media"), { recursive: true });
   run("npm", ["run", "lint", "--", "scripts/release-external.mjs", "scripts/deploy-single-directory.mjs", "scripts/rollback-single-directory-production.mjs", "lib/pm2-runtime-contract.mjs", "tests/pm2-runtime-contract.test.mjs"], { cwd: buildRoot, env: installEnv, stdio: "inherit" });
   run("npm", ["run", "typecheck"], {
     cwd: buildRoot,
@@ -484,6 +601,42 @@ function runBuild(buildDatabaseUrl, buildRoot, expectedSha) {
     },
     stdio: "inherit",
   });
+  const expectedDatabase = new URL(buildDatabaseUrl).pathname.replace(/^\//, "");
+  const importEnvironment = {
+    ...installEnv,
+    DATABASE_URL: buildDatabaseUrl,
+    PAYLOAD_SECRET: randomBytes(32).toString("hex"),
+    PAYLOAD_ROOT: buildRoot,
+    NODE_ENV: "production",
+    NEXT_PUBLIC_SERVER_URL: SITE_URL,
+    PHASE15_DB_POOL_MAX: "4",
+  };
+  const runImport = (apply) => {
+    const output = run(process.execPath, [
+      "--import", "tsx/esm",
+      "scripts/import-owner-requirements-media.mjs",
+      "--target", "rehearsal",
+      "--expected-database", expectedDatabase,
+      "--release-sha", expectedSha,
+      "--assets-dir", ownerMediaPackage.directory,
+      "--selection", path.join(ownerMediaPackage.directory, "photo-selection.json"),
+      ...(apply ? ["--apply"] : []),
+    ], { cwd: buildRoot, env: importEnvironment });
+    return parseOwnerMediaReport(output.stdout);
+  };
+  const beforeImport = runImport(false);
+  if (beforeImport.mode !== "dry-run" || beforeImport.itemCount !== ownerMediaPackage.count) {
+    throw new Error("Owner photo CMS rehearsal dry-run did not match the approved 13-item package.");
+  }
+  const rehearsalImport = runImport(true);
+  if (rehearsalImport.mode !== "apply" || rehearsalImport.itemCount !== ownerMediaPackage.count) {
+    throw new Error("Owner photo CMS rehearsal import did not apply the complete package.");
+  }
+  const afterImport = runImport(false);
+  if (afterImport.mode !== "dry-run" || afterImport.created !== 0) {
+    throw new Error("Owner photo CMS rehearsal is not idempotent after apply.");
+  }
+  console.log(`Owner photo CMS rehearsal PASS (${ownerMediaPackage.count} assets; dry-run, apply, idempotency).`);
   const env = {
     ...installEnv,
     PHASE15_DISPOSABLE_DATABASE_URL: buildDatabaseUrl,
@@ -538,8 +691,11 @@ function directoryBytes(rootPath) {
   return total;
 }
 
-function validateMediaReferences(buildOutput, mediaArchive) {
+function validateMediaReferences(buildOutput, mediaArchive, rehearsalMediaDirectory) {
   const mediaFiles = new Set(run("tar", ["-tzf", mediaArchive]).stdout.split(/\r?\n/).map((item) => item.trim().split("/").at(-1)).filter(Boolean));
+  if (existsSync(rehearsalMediaDirectory)) {
+    for (const filename of readdirSync(rehearsalMediaDirectory)) mediaFiles.add(filename);
+  }
   const references = new Set();
   const roots = [path.join(buildOutput, "server", "app"), path.join(buildOutput, "server", "pages")].filter(existsSync);
   const scan = (directory) => {
@@ -560,7 +716,7 @@ function validateMediaReferences(buildOutput, mediaArchive) {
   return { checkedReferences: references.size, missing: 0 };
 }
 
-function createArtifact(expectedSha, backup, tempDirectory, mediaArchive, buildRoot) {
+function createArtifact(expectedSha, backup, tempDirectory, mediaArchive, buildRoot, ownerMediaPackage) {
   const identityPath = path.join(buildRoot, ".next", "release-identity.json");
   const identity = JSON.parse(readFileSync(identityPath, "utf8"));
   const lockHash = sha256Sync(path.join(buildRoot, "package-lock.json"));
@@ -582,6 +738,11 @@ function createArtifact(expectedSha, backup, tempDirectory, mediaArchive, buildR
   const artifactRoot = path.join(tempDirectory, "artifact");
   mkdirSync(artifactRoot, { recursive: true, mode: 0o700 });
   run("tar", ["-xf", sourceArchive, "-C", artifactRoot]);
+  writeFileSync(
+    path.join(artifactRoot, "scripts/owner-photo-import.bundle.mjs"),
+    readFileSync(path.join(buildRoot, "scripts/owner-photo-import.bundle.mjs")),
+    { mode: 0o600, flag: "wx" },
+  );
   run("cp", ["-a", path.join(buildRoot, ".next"), artifactRoot]);
   run("cp", ["-a", path.join(buildRoot, "node_modules"), artifactRoot]);
   rmSync(path.join(artifactRoot, ".next", "cache"), { recursive: true, force: true });
@@ -599,7 +760,11 @@ function createArtifact(expectedSha, backup, tempDirectory, mediaArchive, buildR
   });
   writeFileSync(path.join(artifactRoot, ".phase-a-source-sha"), `${expectedSha}\n`, { flag: "wx", mode: 0o644 });
   assertNoSensitiveArtifactPaths(artifactRoot);
-  const mediaCheck = validateMediaReferences(path.join(artifactRoot, ".next"), mediaArchive);
+  const mediaCheck = validateMediaReferences(
+    path.join(artifactRoot, ".next"),
+    mediaArchive,
+    path.join(buildRoot, "public/media"),
+  );
   const bundlePath = path.join(tempDirectory, `irkportal-${expectedSha}.tar.gz`);
   run("tar", ["-czf", bundlePath, "-C", artifactRoot, "."]);
   const bundleSha256 = sha256Sync(bundlePath);
@@ -620,6 +785,7 @@ function createArtifact(expectedSha, backup, tempDirectory, mediaArchive, buildR
     runtimeBytes: directoryBytes(RUNTIME_SOURCE_ROOT),
     sourceSnapshot: { backupId: backup.backupId, productionSha: backup.previousProductionSha, database: PRODUCTION_DB },
     mediaReferences: mediaCheck,
+    ownerMedia: { count: ownerMediaPackage.count, packageSha256: ownerMediaPackage.sha256 },
   };
   const manifestPath = `${bundlePath}.manifest.json`;
   writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, { mode: 0o600, flag: "wx" });
@@ -654,9 +820,11 @@ function streamToRemoteFile(localPath, remotePath) {
   });
 }
 
-async function stageArtifact(expectedSha, backup, artifact, temporaryDirectory) {
+async function stageArtifact(expectedSha, backup, artifact, temporaryDirectory, ownerMediaPackage) {
   const bundleRemote = `/var/www/.polezno-transfer-${expectedSha}.tar.gz`;
   const runtimeRemote = `/var/www/.irkportal-node-runtime-${expectedSha}.tar.gz`;
+  const ownerMediaRemote = `/var/www/.irkportal-owner-media-${expectedSha}.tar.gz`;
+  const ownerMediaDirectory = `/var/www/polezno-shared/.owner-media-${expectedSha}`;
   const manifestRemote = `/var/www/polezno-shared/releases/${expectedSha}.json`;
   const manifestPending = `/var/www/.irkportal-manifest-${expectedSha}.json`;
   const runtimeArchive = path.join(temporaryDirectory, "node-v22.23.5-runtime.tar.gz");
@@ -668,6 +836,7 @@ async function stageArtifact(expectedSha, backup, artifact, temporaryDirectory) 
   try {
     await streamToRemoteFile(artifact.bundlePath, bundleRemote);
     await streamToRemoteFile(runtimeArchive, runtimeRemote);
+    if (ownerMediaPackage) await streamToRemoteFile(ownerMediaPackage.bundlePath, ownerMediaRemote);
     await streamToRemoteFile(manifestTemp, manifestPending);
 
     const bundleHash = artifact.manifest.artifactSha256;
@@ -675,9 +844,22 @@ async function stageArtifact(expectedSha, backup, artifact, temporaryDirectory) 
     const minimumFree = calculateMinimumStageFreeBytes({
       artifactExpandedBytes: artifact.manifest.artifactExpandedBytes,
       runtimeBytes: artifact.manifest.runtimeBytes,
-    });
-    const storagePreflight = remoteScript(`set -eu\ntest "$(hostname)" = "${HOSTNAME}"\ntest ! -e "/var/www/.polezno-stage-${expectedSha}"\nfree="$(df -B1 --output=avail /var/www | tail -n 1 | tr -d ' ')"\ntest "$free" -ge "${minimumFree}"\nprintf 'FREE_BYTES=%s\\n' "$free"\n`).stdout;
+    }) + (ownerMediaPackage ? statSync(ownerMediaPackage.bundlePath).size : 0);
+    const ownerMediaPreflight = ownerMediaPackage
+      ? `test ! -e "${ownerMediaDirectory}"\ntest "$(sha256sum "${ownerMediaRemote}" | awk '{print $1}')" = "${ownerMediaPackage.sha256}"\n`
+      : "";
+    const storagePreflight = remoteScript(`set -eu\ntest "$(hostname)" = "${HOSTNAME}"\ntest ! -e "/var/www/.polezno-stage-${expectedSha}"\n${ownerMediaPreflight}free="$(df -B1 --output=avail /var/www | tail -n 1 | tr -d ' ')"\ntest "$free" -ge "${minimumFree}"\nprintf 'FREE_BYTES=%s\\n' "$free"\n`).stdout;
     if (!storagePreflight.includes("FREE_BYTES=")) throw new Error("Production storage preflight did not report sufficient space.");
+    const ownerMediaStage = ownerMediaPackage
+      ? `test "$(sha256sum "${ownerMediaRemote}" | awk '{print $1}')" = "${ownerMediaPackage.sha256}"
+mkdir -m 700 "${ownerMediaDirectory}"
+tar -xzf "${ownerMediaRemote}" -C "${ownerMediaDirectory}"
+chown -R deploy:deploy "${ownerMediaDirectory}"
+chmod -R u+rwX,go-rwx "${ownerMediaDirectory}"
+test "$(cat "${ownerMediaDirectory}/release-sha.txt")" = "${expectedSha}"
+test "$(find "${ownerMediaDirectory}" -maxdepth 1 -type f -name '*.webp' | wc -l)" -eq "${ownerMediaPackage.count}"
+`
+      : "";
     const script = `set -euo pipefail
 test "$(hostname)" = "${HOSTNAME}"
 stage="/var/www/.polezno-stage-${expectedSha}"
@@ -685,6 +867,7 @@ test ! -e "$stage"
 test "$(sha256sum "${bundleRemote}" | awk '{print $1}')" = "${bundleHash}"
 free="$(df -B1 --output=avail /var/www | tail -n 1 | tr -d ' ')"
 required=$(( ${artifact.manifest.artifactExpandedBytes} + 1610612736 ))
+required=$(( required + ${ownerMediaPackage ? statSync(ownerMediaPackage.bundlePath).size : 0} ))
 test "$free" -ge "$required"
 runtime="/var/www/polezno-shared/runtime/node-v22.23.5"
 mkdir -p /var/www/polezno-shared/runtime /var/www/polezno-shared/releases
@@ -703,6 +886,7 @@ if test -e "$runtime"; then test "$("$runtime/bin/node" --version)" = "${REQUIRE
 fi
 mkdir -m 755 "$stage"
 tar -xzf "${bundleRemote}" -C "$stage"
+${ownerMediaStage}
 printf '%s\\n' '${expectedSha}' > "$stage/.phase-a-source-sha"
 chown -R deploy:deploy "$stage"
 ln -s /var/www/polezno-shared/env/production.env "$stage/.env.production"
@@ -716,16 +900,16 @@ test "$(cat "$stage/.phase-a-source-sha")" = "${expectedSha}"
 test "$("/usr/bin/node" -e 'const x=require(process.argv[1]); if(x.commitSha!==process.argv[2]) process.exit(1); process.stdout.write(x.commitSha)' "$stage/.next/release-identity.json" '${expectedSha}')" = "${expectedSha}"
 test ! -e "${manifestRemote}"
 mv "${manifestPending}" "${manifestRemote}"
-rm -f "${bundleRemote}" "${runtimeRemote}"
+rm -f "${bundleRemote}" "${runtimeRemote}" "${ownerMediaRemote}"
 printf 'STAGED_SHA=%s\\n' '${expectedSha}'
 printf 'STAGE_PATH=%s\\n' "$stage"
 printf 'NODE_VERSION=%s\\n' "$("$runtime/bin/node" --version)"
 `;
     const output = remoteScript(script).stdout;
     if (!output.includes(`STAGED_SHA=${expectedSha}`) || !output.includes(`NODE_VERSION=${REQUIRED_NODE}`)) throw new Error("Artifact stage identity or Node runtime verification failed.");
-    return { status: "staged", stagePath: `/var/www/.polezno-stage-${expectedSha}`, backupId: backup.backupId };
+    return { status: "staged", stagePath: `/var/www/.polezno-stage-${expectedSha}`, ownerMediaDirectory: ownerMediaPackage ? ownerMediaDirectory : null, backupId: backup.backupId };
   } catch (error) {
-    try { remoteScript(`set -eu\nrm -f -- "${bundleRemote}" "${runtimeRemote}" "${manifestPending}"\n`); } catch {}
+    try { remoteScript(`set -eu\nrm -f -- "${bundleRemote}" "${runtimeRemote}" "${ownerMediaRemote}" "${manifestPending}"\n`); } catch {}
     throw error;
   }
 }
@@ -737,13 +921,52 @@ function activateArtifact(expectedSha, backupId) {
   return { status: "activated", sha: expectedSha };
 }
 
-async function postDeployAcceptance(expectedSha) {
+function parseOwnerMediaReport(output) {
+  const marker = "OWNER_MEDIA_IMPORT_RESULT=";
+  const resultLine = output.split(/\r?\n/).reverse().find((line) => line.startsWith(marker));
+  if (!resultLine) throw new Error("Owner photo CMS import did not return a structured result.");
+  return JSON.parse(resultLine.slice(marker.length));
+}
+
+function importOwnerPhotos(expectedSha, backup, ownerMediaPackage) {
+  const activePath = "/var/www/polezno";
+  const mediaDirectory = `/var/www/polezno-shared/.owner-media-${expectedSha}`;
+  const invoke = (apply) => {
+    const command = `set -eu
+test "$(hostname)" = "${HOSTNAME}"
+test "$(cat "${activePath}/.phase-a-source-sha")" = "${expectedSha}"
+runuser -u deploy -- env NODE_ENV=production PAYLOAD_ROOT="${activePath}" "${SHARED_NODE}" --env-file="${activePath}/.env.production" "${activePath}/scripts/owner-photo-import.bundle.mjs" --target production --expected-database ${PRODUCTION_DB} --release-sha ${expectedSha} --backup-id ${backup.backupId} --previous-sha ${releaseState.preflight.currentSha} --assets-dir "${mediaDirectory}" --selection "${mediaDirectory}/photo-selection.json"${apply ? " --apply" : ""}
+`;
+    return parseOwnerMediaReport(ssh(command).stdout);
+  };
+  const before = invoke(false);
+  if (before.mode !== "dry-run" || before.target !== "production" || before.itemCount !== ownerMediaPackage.count) {
+    throw new Error("Production photo dry-run did not match the reviewed 13-image package.");
+  }
+  const applied = invoke(true);
+  if (applied.mode !== "apply" || applied.target !== "production" || applied.itemCount !== ownerMediaPackage.count) {
+    throw new Error("Production photo import did not apply the complete reviewed package.");
+  }
+  const after = invoke(false);
+  if (after.mode !== "dry-run" || after.created !== 0) {
+    throw new Error("Production photo import did not pass its immediate idempotency check.");
+  }
+  return { status: "cms-import-pass", items: after.itemCount, createdAfterApply: after.created };
+}
+
+function cleanupOwnerMediaPackage(expectedSha, itemCount) {
+  const directory = `/var/www/polezno-shared/.owner-media-${expectedSha}`;
+  const output = remoteScript(`set -eu\ntest "$(hostname)" = "${HOSTNAME}"\ntest "$(cat "${directory}/release-sha.txt")" = "${expectedSha}"\ntest "$(find "${directory}" -maxdepth 1 -type f -name '*.webp' | wc -l)" -eq "${itemCount}"\nrm -rf -- "${directory}"\ntest ! -e "${directory}"\nprintf 'OWNER_MEDIA_PACKAGE_CLEANED=${expectedSha}\\n'\n`).stdout;
+  if (!output.includes(`OWNER_MEDIA_PACKAGE_CLEANED=${expectedSha}`)) throw new Error("Owner media staging cleanup was not confirmed.");
+}
+
+async function postDeployAcceptance(expectedSha, ownerMediaPackage = null) {
   const after = readProductionPreflight(expectedSha);
   if (after.currentSha !== expectedSha) throw new Error("Production health does not report the candidate SHA.");
   const nodeCheck = remoteScript(`set -eu\nPID="$(runuser -u deploy -- pm2 pid polezno-production | tail -n 1)"\nEXEC="$(readlink "/proc/$PID/exe")"\nCWD="$(readlink "/proc/$PID/cwd")"\nPORTS="$(ss -ltnp 'sport = :3001')"\ntest "$CWD" = "/var/www/polezno"\ntest "$EXEC" = "${SHARED_NODE}"\nprintf 'PM2_PID=%s\\nRUNTIME=%s\\nCWD=%s\\n' "$PID" "$EXEC" "$CWD"\nprintf '%s' "$PORTS" | grep -q "pid=$PID,"\n`).stdout;
   const smokeEnv = { ...process.env, SITE_URL, EXPECTED_GIT_SHA: expectedSha };
   run("npm", ["run", "release:smoke"], { env: smokeEnv, stdio: "inherit" });
-  const urls = ["/passport", "/explore/ulitsa-karla-marksa-istoriya", "/explore/derevyannyi-irkutsk-nalichniki", "/explore/mauritanskii-zamok-irkutsk-muzei", "/sitemap.xml", "/robots.txt", "/admin/login"];
+  const urls = ["/passport", "/explore/photos", "/about", "/explore/ulitsa-karla-marksa-istoriya", "/explore/derevyannyi-irkutsk-nalichniki", "/explore/mauritanskii-zamok-irkutsk-muzei", "/sitemap.xml", "/robots.txt", "/admin/login"];
   const results = [];
   for (const route of urls) {
     const response = await fetch(`${SITE_URL}${route}`, { cache: "no-store", redirect: "follow" });
@@ -755,6 +978,25 @@ async function postDeployAcceptance(expectedSha) {
     if (!sitemap.includes(route)) throw new Error(`Sitemap is missing published route ${route}.`);
   }
   if (/draft|preview/i.test(sitemap)) throw new Error("Sitemap contains a draft or preview reference.");
+  if (ownerMediaPackage) {
+    const listResponse = await fetch(`${SITE_URL}/explore/photos`, { cache: "no-store" });
+    const photoIndex = await listResponse.text();
+    if (!listResponse.ok || !photoIndex.includes("Автор: Илья Киселёв") || !photoIndex.includes("Автор: Анна Самойлова")) {
+      throw new Error("Published owner photo index is missing the reviewed photographer credits.");
+    }
+    const selection = JSON.parse(readFileSync(path.join(ownerMediaPackage.directory, "photo-selection.json"), "utf8"));
+    for (const photo of selection.assets) {
+      const response = await fetch(`${SITE_URL}/explore/photos/${encodeURIComponent(photo.id)}`, { cache: "no-store" });
+      const page = await response.text();
+      if (!response.ok || !page.includes(photo.photographer) || !page.includes(photo.title)) {
+        throw new Error(`Published owner photo or attribution is unavailable: ${photo.id}.`);
+      }
+    }
+    const home = await (await fetch(SITE_URL, { cache: "no-store" })).text();
+    if (!home.includes("Иркутский мост над Ангарой и панорама города")) {
+      throw new Error("Published homepage is not rendering the selected owner-provided city hero.");
+    }
+  }
   const processes = readRemotePm2Snapshot();
   assertPm2Process(processes.production, { status: "online", interpreter: SHARED_NODE, cwd: "/var/www/polezno" });
   if (JSON.stringify(processes.staging) !== JSON.stringify(releaseState.preflight?.processes?.staging)) throw new Error("Staging PM2 runtime changed during the production release.");
@@ -801,6 +1043,7 @@ else try {
   let backup = null;
   let artifact = null;
   let buildRoot = null;
+  let ownerMediaPackage = null;
   let localLock = null;
   let preflight = null;
   const localLockPath = path.join(os.tmpdir(), `irkportal-release-${cli.sha}.lock`);
@@ -834,14 +1077,23 @@ else try {
     } });
     steps.push({ name: "build", run: async () => {
       buildRoot = prepareBuildSource(cli.sha, temporaryDirectory);
-      runBuild(snapshot.url, buildRoot, cli.sha);
+      ownerMediaPackage = prepareOwnerMediaPackage(cli.sha, temporaryDirectory);
+      runBuild(snapshot.url, buildRoot, cli.sha, ownerMediaPackage);
       return { status: "build-pass" };
     } });
     steps.push({ name: "artifact", run: async () => {
-      artifact = createArtifact(cli.sha, backup.metadata, temporaryDirectory, path.join(temporaryDirectory, `polezno_media_${backup.backupId}.tar.gz`), buildRoot);
+      artifact = createArtifact(cli.sha, backup.metadata, temporaryDirectory, path.join(temporaryDirectory, `polezno_media_${backup.backupId}.tar.gz`), buildRoot, ownerMediaPackage);
       mkdirSync(artifactDirectory, { recursive: true, mode: 0o700 });
       run("cp", ["-a", artifact.bundlePath, path.join(artifactDirectory, path.basename(artifact.bundlePath))]);
       run("cp", ["-a", artifact.manifestPath, path.join(artifactDirectory, path.basename(artifact.manifestPath))]);
+      const ownerMediaArtifact = path.join(artifactDirectory, path.basename(ownerMediaPackage.bundlePath));
+      if (existsSync(ownerMediaArtifact)) {
+        if (sha256Sync(ownerMediaArtifact) !== ownerMediaPackage.sha256) {
+          throw new Error("An existing owner media artifact for this SHA has a different checksum.");
+        }
+      } else {
+        writeFileSync(ownerMediaArtifact, readFileSync(ownerMediaPackage.bundlePath), { mode: 0o600, flag: "wx" });
+      }
       console.log(`Linux artifact verified: ${artifact.manifest.artifactSha256} (${artifact.manifest.artifactBytes} bytes).`);
       return artifact.manifest;
     } });
@@ -858,11 +1110,20 @@ else try {
     if (!HASH_PATTERN.test(expectedHash || "") || sha256Sync(bundlePath) !== expectedHash || manifest.commitSha !== cli.sha || manifest.buildStatus !== "PASS") throw new Error("Local artifact manifest/checksum does not match target SHA.");
     assertCleanExactSource(cli.sha);
     preflight = readProductionPreflight(cli.sha);
+    if (cli.expectedCurrentSha && preflight.currentSha !== cli.expectedCurrentSha) {
+      throw new Error("Production SHA changed from the explicit expected baseline.");
+    }
+    if (manifest.sourceSnapshot?.productionSha !== preflight.currentSha) {
+      throw new Error("The verified artifact backup snapshot no longer matches the current production SHA.");
+    }
     releaseState.currentSha = preflight.currentSha;
-      releaseState.preflight = preflight;
+    releaseState.preflight = preflight;
     backup = { backupId: manifest.sourceSnapshot.backupId, metadata: { ...manifest.sourceSnapshot, server: HOSTNAME, targetReleaseSha: cli.sha, previousProductionSha: preflight.currentSha, database: PRODUCTION_DB } };
     if (backup.metadata.backupId !== backup.backupId || backup.metadata.previousProductionSha !== preflight.currentSha) throw new Error("Prebuilt artifact backup snapshot no longer matches the live production SHA.");
     temporaryDirectory = mkdtempSync(path.join(os.tmpdir(), `irkportal-release-${cli.sha}-`));
+    if (manifest.ownerMedia) {
+      ownerMediaPackage = loadOwnerMediaPackage(cli.sha, artifactDirectory, temporaryDirectory, manifest.ownerMedia);
+    }
     artifact = { bundlePath, manifestPath, manifest };
     steps.push({ name: "preflight", run: async () => {
       const current = readProductionPreflight(cli.sha);
@@ -909,9 +1170,10 @@ else try {
 
   const laterSteps = [
     { name: "push", run: async () => pushExactCommit(cli.sha, source.branch) },
-    { name: "stage", run: async () => stageArtifact(cli.sha, backup, artifact, temporaryDirectory) },
+    { name: "stage", run: async () => stageArtifact(cli.sha, backup, artifact, temporaryDirectory, ownerMediaPackage) },
     { name: "activate", run: async () => activateArtifact(cli.sha, backup.backupId) },
-    { name: "acceptance", run: async () => postDeployAcceptance(cli.sha) },
+    ...(ownerMediaPackage ? [{ name: "owner-photo-import", run: async () => importOwnerPhotos(cli.sha, backup, ownerMediaPackage) }] : []),
+    { name: "acceptance", run: async () => postDeployAcceptance(cli.sha, ownerMediaPackage) },
   ];
   const combinedSteps = [...steps, ...laterSteps];
   try {
@@ -927,7 +1189,16 @@ else try {
       onStep: (name, status) => console.log(`${name}: ${status}`),
     });
     if (result.status === "already-active") console.log(`Candidate ${cli.sha} was already active; no second activation was performed.`);
-    else console.log(JSON.stringify({ status: result.status, candidateSha: cli.sha, productionSha: cli.sha, backupId: backup.backupId, artifact: artifact.manifest.artifactSha256, acceptance: result.completed }, null, 2));
+    else {
+      console.log(JSON.stringify({ status: result.status, candidateSha: cli.sha, productionSha: cli.sha, backupId: backup.backupId, artifact: artifact.manifest.artifactSha256, acceptance: result.completed }, null, 2));
+      if (ownerMediaPackage) {
+        try {
+          cleanupOwnerMediaPackage(cli.sha, ownerMediaPackage.count);
+        } catch (error) {
+          console.error(`Verified owner-media release package retained for safe manual cleanup: ${error instanceof Error ? error.message : "cleanup not confirmed"}`);
+        }
+      }
+    }
     cleanRehearsal(snapshot, temporaryDirectory);
     process.exit(0);
   } catch (error) {

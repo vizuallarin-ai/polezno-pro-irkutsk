@@ -11,6 +11,7 @@ import type { ResponsiveImagePosition } from "@/lib/image-art-direction";
 export type HeroCta = {
   label: string;
   href: string;
+  sourceBlock?: string;
   variant?: "primary" | "secondary";
 };
 
@@ -18,6 +19,7 @@ export type CityHeroVisualProps = {
   badge?: string;
   title?: string;
   subtitle?: string;
+  description?: string;
   ctas?: HeroCta[];
   imageSrc?: string;
   imageAlt?: string;
@@ -48,6 +50,16 @@ function renderTitle(title: string) {
       </>
     );
   }
+  if (title.trim().replace(/\s+/g, " ") === "Здесь про любовь к Иркутску") {
+    return (
+      <>
+        Здесь про любовь к{" "}
+        <Link href={CITY_HISTORY_HREF} className="underline-offset-4 hover:underline">
+          Иркутску
+        </Link>
+      </>
+    );
+  }
   if (!title.includes("Иркутск")) return title;
   const [before, ...rest] = title.split("Иркутск");
   const after = rest.join("Иркутск");
@@ -69,6 +81,7 @@ export function CityHeroVisual({
   badge = "Авторский навигатор",
   title = "Иркутск без штампов",
   subtitle = "Маршруты, экскурсии и подборка мест - от Алёны Ямщиковой, которая живёт в этом городе.",
+  description,
   ctas = [],
   imageSrc = "/images/explore-history.svg",
   imageAlt = "Иркутск - вид города",
@@ -85,7 +98,7 @@ export function CityHeroVisual({
   return (
     <section
       className={cn(
-        "grain relative flex h-[100svh] min-h-[600px] items-end overflow-hidden bg-city-ink",
+        "grain relative flex min-h-[100svh] items-end overflow-hidden bg-city-ink",
         className
       )}
       aria-label="Добро пожаловать в Иркутск"
@@ -114,7 +127,7 @@ export function CityHeroVisual({
 
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-city-ink/90 via-city-ink/35 to-city-ink/20" />
 
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-6 pb-28 pt-8 lg:px-8 lg:pb-36 lg:pt-12">
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-6 pb-28 pt-32 lg:px-8 lg:pb-36 lg:pt-40">
         <div className="max-w-[min(100%,42rem)]">
           <p className="mb-6 type-eyebrow text-primary-foreground/55">
             {badge}
@@ -125,6 +138,7 @@ export function CityHeroVisual({
           <p className="mt-8 max-w-lg type-lead text-primary-foreground/75">
             {subtitle}
           </p>
+          {description && <p className="mt-5 max-w-xl type-body text-primary-foreground/80">{description}</p>}
           {ctas.length > 0 && (
             <div className="mt-12 flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4">
               {ctas.map((cta) => (
@@ -136,7 +150,7 @@ export function CityHeroVisual({
                     trackAnalyticsEvent(
                       isBusiness ? "business_cta_click" : "hero_cta_click",
                       {
-                        sourceBlock: "hero",
+                        sourceBlock: cta.sourceBlock ?? "hero",
                         cta: cta.label,
                         path: cta.href,
                       }

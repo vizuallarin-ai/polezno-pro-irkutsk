@@ -8,6 +8,7 @@ import {
 } from "@/lib/leads-constants";
 import { BOOSTY_URL, TELEGRAM_URL } from "@/lib/site-links";
 import { resolvePublicMainCta } from "@/lib/cta-constants";
+import { isDisplayablePhone } from "@/lib/contact-display";
 
 export type SiteContacts = {
   phone?: string;
@@ -43,6 +44,7 @@ export type SiteSettingsData = {
   authorRole: string;
   authorShortText: string;
   authorPhotoUrl?: string;
+  authorPhotoCredit?: string;
   mainCta: { label: string; href: string; description?: string };
   secondaryCta?: { label: string; href: string };
   contact: SiteContacts;
@@ -73,7 +75,6 @@ const DEFAULTS: SiteSettingsData = {
   },
   secondaryCta: { label: "Подобрать мне прогулку", href: "/contact" },
   contact: {
-    phone: "+7 (3952) 000-00-00",
     telegram: TELEGRAM_URL,
     instagram: "https://instagram.com/polezno.irkutsk",
     boosty: BOOSTY_URL,
@@ -98,6 +99,15 @@ function mediaUrl(field: unknown): string | undefined {
   if (field && typeof field === "object" && "url" in field) {
     const url = (field as { url?: string }).url;
     return url ? String(url) : undefined;
+  }
+  return undefined;
+}
+
+function mediaId(field: unknown): string | number | undefined {
+  if (typeof field === "string" || typeof field === "number") return field;
+  if (field && typeof field === "object" && "id" in field) {
+    const id = (field as { id?: unknown }).id;
+    if (typeof id === "string" || typeof id === "number") return id;
   }
   return undefined;
 }
@@ -128,6 +138,23 @@ export const getSiteSettings = cache(async (): Promise<SiteSettingsData> => {
     const authorName = String(
       raw.authorName || raw.founderName || DEFAULTS.authorName
     );
+    const authorMediaId = mediaId(raw.authorPhoto) ?? mediaId(raw.founderPhoto);
+    const authorPhotoCredit = authorMediaId
+      ? (
+          await payload.find({
+            collection: "photos",
+            where: {
+              and: [
+                { image: { equals: authorMediaId } },
+                { status: { equals: "published" } },
+              ],
+            },
+            depth: 0,
+            limit: 1,
+            overrideAccess: true,
+          })
+        ).docs[0]?.authorName || undefined
+      : undefined;
 
     return {
       projectName: String(raw.projectName || DEFAULTS.projectName),
@@ -144,6 +171,7 @@ export const getSiteSettings = cache(async (): Promise<SiteSettingsData> => {
       authorShortText: String(raw.authorShortText || DEFAULTS.authorShortText),
       authorPhotoUrl:
         mediaUrl(raw.authorPhoto) || mediaUrl(raw.founderPhoto),
+      authorPhotoCredit,
       mainCta: resolvePublicMainCta({
         label: mainCtaRaw.label || DEFAULTS.mainCta.label,
         href: mainCtaRaw.href || DEFAULTS.mainCta.href,
@@ -156,7 +184,9 @@ export const getSiteSettings = cache(async (): Promise<SiteSettingsData> => {
           }
         : DEFAULTS.secondaryCta,
       contact: {
-        phone: contactRaw.phone || DEFAULTS.contact.phone,
+        phone: isDisplayablePhone(contactRaw.phone)
+          ? contactRaw.phone
+          : undefined,
         email: publicContactEmail,
         telegram:
           contactRaw.telegram || socialRaw.telegram || DEFAULTS.contact.telegram,

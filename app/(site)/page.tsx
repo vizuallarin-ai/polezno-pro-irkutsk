@@ -17,10 +17,10 @@ import { hasPublicExperiences } from "@/lib/experiences";
 import { CURATED_FALLBACKS } from "@/lib/visual-assets";
 import { formatPhotoPlaceLabel, formatPhotoYearLabel } from "@/lib/photo-adapter";
 import { BRAND } from "@/lib/brand-constants";
-import { CTA, assistWalkHref } from "@/lib/cta-constants";
 import { absoluteTitle } from "@/lib/seo/title";
 import { canonicalAlternate } from "@/lib/seo/canonical";
 import { getPhotoArtPosition } from "@/lib/image-art-direction";
+import { getHomeCtas } from "@/lib/home-ctas";
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
@@ -61,38 +61,15 @@ export default async function HomePage() {
       hasPublicExperiences(),
     ]);
 
-  const heroCtas = catalogReady
-    ? [
-        {
-          label: CTA.discovery.label,
-          href: CTA.discovery.href,
-          variant: "primary" as const,
-        },
-        {
-          label: CTA.assist.label,
-          href: assistWalkHref("hero"),
-          variant: "secondary" as const,
-        },
-      ]
-    : [
-        {
-          label: CTA.mapExplore.label,
-          href: CTA.mapExplore.href,
-          variant: "primary" as const,
-        },
-        {
-          label: CTA.assist.label,
-          href: assistWalkHref("hero"),
-          variant: "secondary" as const,
-        },
-      ];
+  const heroCtas = getHomeCtas("home-hero");
 
   return (
     <>
       <HeroCinematic
         badge={settings.heroBadge || BRAND.heroBadge}
-        title={settings.heroTitle || BRAND.slogan}
-        subtitle={settings.heroSubtitle || BRAND.heroSubtitle}
+        title="Здесь про любовь к Иркутску"
+        subtitle="Всё, чтобы влюбиться в этот город с великой историей"
+        description="Паспорт путешественника и штампы, экскурсии и исторические мероприятия, обучение и консалтинг, корпоративные программы и даже идеи, как отметить день рождения."
         imageSrc={heroPhoto?.imageUrl || CURATED_FALLBACKS.hero}
         imageAlt={heroPhoto?.imageAlt || "Иркутск - вид города"}
         imageObjectPosition={getPhotoArtPosition(heroPhoto?.slug)}
@@ -105,16 +82,17 @@ export default async function HomePage() {
         place={heroPhoto ? formatPhotoPlaceLabel(heroPhoto) : undefined}
         ctas={heroCtas}
       />
-      <ScenarioPicker />
-      <ExplorePreviewSection limit={3} />
       <AuthorBlock
         name={settings.authorName}
         role={settings.authorRole}
         shortText={settings.authorShortText}
         photoUrl={settings.authorPhotoUrl}
+        photoCredit={settings.authorPhotoCredit}
       />
+      <div id="scenarios"><ScenarioPicker /></div>
       <SocialProof stats={stats} reviews={reviews} />
       <PhotosPreviewSection photos={previewPhotos} />
+      <ExplorePreviewSection limit={3} />
       <SouvenirsPreviewSection />
       <BusinessPreviewSection />
       <ContactCtaSection
@@ -122,11 +100,12 @@ export default async function HomePage() {
         sourceType="home"
         sourceBlock="home-cta"
       />
+      <section id="baikal" className="section-pad mx-auto max-w-7xl px-6 lg:px-8">
+        <h2 className="type-section-title">Байкал из Иркутска</h2>
+        <p className="type-lead mt-6 max-w-2xl">Обсудим поездку на Байкал как часть вашей индивидуальной программы.</p>
+        <a className="cta-label type-button mt-6" href="/contact?intent=walk&sourceBlock=baikal#lead-form">Составить индивидуальную программу</a>
+      </section>
       <FinalCta
-        primaryHref={catalogReady ? CTA.discovery.href : CTA.mapExplore.href}
-        primaryLabel={
-          catalogReady ? CTA.discovery.label : CTA.mapExplore.label
-        }
         supportText={
           catalogReady
             ? "Выберите маршрут или напишите - соберём программу под ваши даты."

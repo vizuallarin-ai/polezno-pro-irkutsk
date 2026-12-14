@@ -12,7 +12,6 @@ import {
   MORE_NAV_LINKS,
   DEFAULT_CTA,
 } from "@/lib/navigation-constants";
-import { CITY_HISTORY_HREF } from "@/lib/brand-constants";
 import {
   CTA,
   assistWalkHref,
@@ -135,10 +134,12 @@ function ContactDropdown({
   }, [variant]);
 
   const items = [
+    contact?.phone ? { href: `tel:${contact.phone.replace(/[^+\d]/g, "")}`, label: contact.phone, external: false } : null,
     contact?.telegram
       ? { href: contact.telegram, label: "Telegram", external: true }
       : null,
     contact?.max ? { href: contact.max, label: "MAX", external: true } : null,
+    contact?.whatsapp ? { href: contact.whatsapp, label: "WhatsApp", external: true } : null,
     contact?.email
       ? { href: `mailto:${contact.email}`, label: "Email", external: false }
       : null,
@@ -420,21 +421,14 @@ export function Header({
           <div className="flex h-[4.25rem] lg:h-[4.5rem] items-center justify-between gap-4 lg:gap-8">
             <div className="flex min-w-0 shrink-0 flex-col justify-center gap-1">
               <Link
-                href="/"
+                href="/about"
                 className="type-brand shrink-0 text-foreground hover:text-foreground/75 transition-colors duration-200 whitespace-nowrap"
-                aria-label={`${projectName} - на главную`}
+                aria-label={`${projectName} - о проекте`}
               >
                 {projectName}
               </Link>
               <p className="hidden xl:block type-caption text-muted-foreground leading-snug max-w-[18rem] text-pretty">
-                Авторский навигатор по{" "}
-                <Link
-                  href={CITY_HISTORY_HREF}
-                  className="text-foreground/70 hover:text-baikal underline-offset-2 hover:underline transition-colors"
-                >
-                  Иркутску
-                </Link>{" "}
-                от Алёны Ямщиковой
+                Авторский навигатор по городу от Алёны Ямщиковой
               </p>
               <p className="hidden md:block xl:hidden type-caption text-muted-foreground leading-snug max-w-[14rem] truncate">
                 Навигатор Алёны Ямщиковой
@@ -446,22 +440,19 @@ export function Header({
               className="hidden xl:flex items-center gap-3 2xl:gap-5"
               aria-label="Основная навигация"
             >
-              {primaryLinks.map((link) => (
-                <NavLink
-                  key={`${link.href}-${link.label}`}
-                  link={link}
-                  className={navLinkClass}
-                />
+              {primaryLinks.map((link, index) => (
+                <span key={`${link.href}-${link.label}`} className="contents">
+                  <NavLink link={link} className={navLinkClass} />
+                  {index === 1 && <ContactDropdown contact={contact} label={contactCtaLabel} />}
+                </span>
               ))}
               <MoreDropdown links={moreLinks} />
             </nav>
 
             <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-              <ContactDropdown contact={contact} label={contactCtaLabel} />
-
               <Link
                 href={headerCta.href}
-                className="cta-label cta-primary hidden xl:inline-flex type-button px-5 xl:px-6"
+                className="cta-label hidden xl:inline-flex type-button px-5 xl:px-6 bg-baikal text-white hover:bg-baikal/90"
               >
                 {headerCta.label}
               </Link>

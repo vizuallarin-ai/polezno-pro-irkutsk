@@ -52,7 +52,7 @@ export default async function ExplorePage() {
           </p>
         </header>
 
-        <section className="mb-24" aria-labelledby="explore-categories-heading">
+        <section id="places" className="mb-24" aria-labelledby="explore-categories-heading">
           <h2 id="explore-categories-heading" className="sr-only">
             Категории
           </h2>

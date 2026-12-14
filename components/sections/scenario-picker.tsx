@@ -139,7 +139,12 @@ export function ScenarioPicker() {
             }
 
             return (
-              <Link key={scenario.id} href={scenario.href} className={className}>
+              <Link
+                key={scenario.id}
+                id={`scenario-${scenario.id}`}
+                href={scenario.href}
+                className={className}
+              >
                 {content}
               </Link>
             );

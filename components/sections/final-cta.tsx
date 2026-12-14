@@ -6,16 +6,14 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { ArrowRight } from "lucide-react";
+import { getHomeCtas } from "@/lib/home-ctas";
+import { trackAnalyticsEvent } from "@/lib/analytics-events";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 export function FinalCta({
-  primaryHref = "/explore",
-  primaryLabel = "Исследовать Иркутск",
   supportText = "Можно начать с материалов о городе или сразу написать - соберём программу под ваши даты.",
 }: {
-  primaryHref?: string;
-  primaryLabel?: string;
   supportText?: string;
 } = {}) {
   const sectionRef = useRef<HTMLElement>(null);
@@ -77,27 +75,26 @@ export function FinalCta({
             id="cta-heading"
             className="type-display-l text-white mb-8 max-w-[14ch]"
           >
-            Готовы гулять?
+            Готовы гулять и узнавать город?
           </h2>
           <p className="type-lead text-white/60 mb-12 max-w-md">{supportText}</p>
 
-          <div className="flex flex-col sm:flex-row gap-4">
-            <Link
-              href={primaryHref}
-              className="cta-label cta-on-dark-primary type-button group"
-            >
-              {primaryLabel}
-              <ArrowRight
-                size={14}
-                className="transition-transform duration-200 group-hover:translate-x-1"
-              />
-            </Link>
-            <Link
-              href="/contact?intent=walk&sourceBlock=final-cta#lead-form"
-              className="cta-label cta-label-wrap-sm cta-on-dark-secondary type-button"
-            >
-              Подобрать мне прогулку
-            </Link>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {getHomeCtas("home-final").map((cta, index) => (
+              <Link
+                key={cta.key}
+                href={cta.href}
+                onClick={() => {
+                  trackAnalyticsEvent(
+                    cta.key === "training" ? "business_cta_click" : "hero_cta_click",
+                    { sourceBlock: cta.sourceBlock, cta: cta.label, path: cta.href },
+                  );
+                }}
+                className={`cta-label cta-label-wrap-sm type-button ${index === 0 ? "cta-on-dark-primary" : "cta-on-dark-secondary"}`}
+              >
+                {cta.label}<ArrowRight size={14} />
+              </Link>
+            ))}
           </div>
         </div>
       </div>
