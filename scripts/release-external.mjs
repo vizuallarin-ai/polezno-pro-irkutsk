@@ -36,6 +36,7 @@ import {
   validateReleaseArtifact,
 } from "../lib/external-release-pipeline.mjs";
 import { assertPm2PortOwnership, assertPm2Process, normalizePm2Process } from "../lib/pm2-runtime-contract.mjs";
+import { hasReviewedOwnerPhotoCredits, resolveOwnerPhotoPhotographer } from "../lib/owner-photo-acceptance.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const gitEnvironment = (() => {
@@ -981,14 +982,15 @@ async function postDeployAcceptance(expectedSha, ownerMediaPackage = null) {
   if (ownerMediaPackage) {
     const listResponse = await fetch(`${SITE_URL}/explore/photos`, { cache: "no-store" });
     const photoIndex = await listResponse.text();
-    if (!listResponse.ok || !photoIndex.includes("Автор: Илья Киселёв") || !photoIndex.includes("Автор: Анна Самойлова")) {
+    const selection = JSON.parse(readFileSync(path.join(ownerMediaPackage.directory, "photo-selection.json"), "utf8"));
+    if (!listResponse.ok || !hasReviewedOwnerPhotoCredits(photoIndex, selection.sources)) {
       throw new Error("Published owner photo index is missing the reviewed photographer credits.");
     }
-    const selection = JSON.parse(readFileSync(path.join(ownerMediaPackage.directory, "photo-selection.json"), "utf8"));
     for (const photo of selection.assets) {
       const response = await fetch(`${SITE_URL}/explore/photos/${encodeURIComponent(photo.id)}`, { cache: "no-store" });
       const page = await response.text();
-      if (!response.ok || !page.includes(photo.photographer) || !page.includes(photo.title)) {
+      const photographer = resolveOwnerPhotoPhotographer(photo, selection.sources);
+      if (!response.ok || !page.includes(photographer) || !page.includes(photo.title)) {
         throw new Error(`Published owner photo or attribution is unavailable: ${photo.id}.`);
       }
     }

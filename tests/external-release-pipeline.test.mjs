@@ -19,10 +19,31 @@ import {
   validateReleaseArtifact,
 } from "../lib/external-release-pipeline.mjs";
 import { partitionReleaseCleanupTargets } from "../lib/release-retention.mjs";
+import { hasReviewedOwnerPhotoCredits, resolveOwnerPhotoPhotographer } from "../lib/owner-photo-acceptance.mjs";
 
 const sha = "a".repeat(40);
 const previousSha = "b".repeat(40);
 const checksum = "c".repeat(64);
+
+test("owner photo acceptance reads visible bylines across React text separators", () => {
+  const sources = {
+    irkutsk: { photographer: "Илья Киселёв" },
+    alena: { photographer: "Анна Самойлова" },
+  };
+  const html = '<p>Автор: <!-- -->Илья Киселёв</p><p>Автор: <!-- -->Анна Самойлова</p>';
+  assert.equal(hasReviewedOwnerPhotoCredits(html, sources), true);
+  assert.equal(hasReviewedOwnerPhotoCredits('<p>Автор: Илья Киселёв</p>', sources), false);
+});
+
+test("owner photo detail attribution resolves from reviewed source metadata", () => {
+  assert.equal(
+    resolveOwnerPhotoPhotographer({ id: "photo-1", source: "alena" }, {
+      alena: { photographer: "Анна Самойлова" },
+    }),
+    "Анна Самойлова",
+  );
+  assert.throws(() => resolveOwnerPhotoPhotographer({ id: "photo-2", source: "unknown" }, {}), /source metadata is missing/);
+});
 
 test("release pruning resolves npm and its node interpreter from the Linux runtime first", () => {
   assert.equal(
