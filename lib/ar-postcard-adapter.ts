@@ -4,6 +4,7 @@ import {
 } from "@/lib/ar-postcard-constants";
 import type { ArPostcardRelation, PublicArPostcard } from "@/types/ar-postcards";
 import { toUnknownRecord } from "@/lib/unknown-record";
+import { formatPublicTextFields } from "@/lib/typography/russian";
 
 function mediaUrl(
   media: { url?: string; alt?: string } | null | undefined
@@ -66,7 +67,7 @@ export function mapArPostcardDoc(input: object): PublicArPostcard {
     process.env.NEXT_PUBLIC_SERVER_URL?.replace(/\/$/, "") ||
     "https://xn--e1aediabqeeaegncqpq.xn--p1ai";
 
-  return {
+  return formatPublicTextFields({
     id: String(doc.id),
     title: String(doc.title),
     slug,
@@ -100,7 +101,7 @@ export function mapArPostcardDoc(input: object): PublicArPostcard {
     relatedRoute: mapRelation(doc.relatedRoute, "coverImage"),
     relatedMaterial: mapRelation(doc.relatedMaterial, "coverImage"),
     seo: doc.seo as PublicArPostcard["seo"],
-  };
+  });
 }
 
 export function effectTypeLabel(effectType: ArPostcardEffectType): string {

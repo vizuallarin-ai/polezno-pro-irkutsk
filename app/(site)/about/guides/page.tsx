@@ -7,6 +7,7 @@ import { PrelaunchState } from "@/components/prelaunch/prelaunch-state";
 import { isPublicPublishedReady } from "@/lib/content-readiness";
 import { BRAND } from "@/lib/brand-constants";
 import { robotsForContentPresence } from "@/lib/seo/robots-policy";
+import { formatPublicTextFields, formatRussianText } from "@/lib/typography/russian";
 
 export async function generateMetadata(): Promise<Metadata> {
   const guides = await getGuides();
@@ -56,7 +57,7 @@ async function getGuides(): Promise<Guide[]> {
       limit: 20,
       depth: 1,
     });
-    return (result.docs as unknown as Guide[]).filter((g) =>
+    return (result.docs as unknown as Guide[]).map(formatPublicTextFields).filter((g) =>
       isPublicPublishedReady({
         kind: "guide",
         name: g.name,
@@ -152,7 +153,7 @@ export default async function GuidesPage() {
                     <div className="flex flex-wrap gap-1.5">
                       {guide.specialization.map((spec) => (
                         <Badge key={spec} variant="outline" className="text-xs">
-                          {SPEC_LABELS[spec] || spec}
+            {formatRussianText(SPEC_LABELS[spec] || spec)}
                         </Badge>
                       ))}
                     </div>

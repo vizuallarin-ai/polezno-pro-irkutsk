@@ -5,6 +5,7 @@ import {
   PRODUCT_TYPE_LABELS,
 } from "@/lib/content-labels";
 import { toUnknownRecord } from "@/lib/unknown-record";
+import { formatPublicTextFields } from "@/lib/typography/russian";
 
 export type SouvenirProduct = {
   id: string;
@@ -76,7 +77,7 @@ export function mapMakerRef(doc: unknown): SouvenirMaker | null {
   const m = doc as Record<string, unknown>;
   const avatar = mediaUrl(m.avatar as { url?: string; alt?: string });
   const cover = mediaUrl(m.coverImage as { url?: string; alt?: string });
-  return {
+  return formatPublicTextFields({
     id: String(m.id),
     title: String(m.title),
     slug: String(m.slug),
@@ -95,7 +96,7 @@ export function mapMakerRef(doc: unknown): SouvenirMaker | null {
     placementType: String(m.placementType || "catalog"),
     story: m.story,
     seo: m.seo as SouvenirMaker["seo"],
-  };
+  });
 }
 
 function mediaUrl(
@@ -141,7 +142,7 @@ export function mapProductDoc(input: object): SouvenirProduct {
     });
   }
 
-  return {
+  return formatPublicTextFields({
     id: String(doc.id),
     title: String(doc.title),
     slug: String(doc.slug),
@@ -176,7 +177,7 @@ export function mapProductDoc(input: object): SouvenirProduct {
     relatedPhotos: mapRelationList(doc.relatedPhotos),
     story: doc.story,
     seo: doc.seo as SouvenirProduct["seo"],
-  };
+  });
 }
 
 export const SOUVENIR_CATEGORY_FILTERS = [

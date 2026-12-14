@@ -1,4 +1,5 @@
 import { ARTICLE_PUBLISHED_WHERE } from "@/lib/cms-filters";
+import { formatPublicTextFields } from "@/lib/typography/russian";
 import {
   commercialInputFromDoc,
   isPublicPublishedReady,
@@ -107,7 +108,7 @@ function mapCmsDoc(doc: CmsArticleDoc, allowDraft = false): ExploreMaterialView 
       ? String(doc.relatedExcursion.slug)
       : null;
 
-  return {
+  return formatPublicTextFields({
     id: String(doc.id),
     slug: String(doc.slug),
     title: String(doc.title),
@@ -133,7 +134,7 @@ function mapCmsDoc(doc: CmsArticleDoc, allowDraft = false): ExploreMaterialView 
     relatedExcursionSlug,
     ctaText: doc.ctaText ? String(doc.ctaText) : null,
     ctaLink: doc.ctaLink ? String(doc.ctaLink) : null,
-  };
+  });
 }
 
 export async function getExploreMaterialForStaffPreview(

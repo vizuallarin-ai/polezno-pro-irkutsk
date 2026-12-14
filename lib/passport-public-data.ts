@@ -18,6 +18,8 @@ const imageAlt = (media: Row | null, fallback: string): string => text(media?.al
 
 /** Public server-side selection. The caller never exposes unpublished or private related records. */
 export async function getPublishedPassportData(): Promise<PassportData | null> {
+  if (!process.env.DATABASE_URL) return null;
+
   const payload = await getPayloadClient();
   const [pagesResult, partnersResult, categoriesResult, heroResult] = await Promise.all([
     payload.find({ collection: "passport-pages", where: { status: { equals: "published" } }, draft: false, depth: 3, limit: 10, overrideAccess: true }),

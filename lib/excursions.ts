@@ -4,6 +4,7 @@ import {
   isPublicPublishedReady,
 } from "@/lib/content-readiness";
 import { toUnknownRecord } from "@/lib/unknown-record";
+import { formatPublicTextFields } from "@/lib/typography/russian";
 
 export const EXCURSION_FORMAT_LABELS: Record<string, string> = {
   walking: "Пешая",
@@ -136,7 +137,7 @@ function mapExcursionDoc(input: object): ExcursionDoc {
         }))
     : null;
 
-  return {
+  return formatPublicTextFields({
     id: doc.id as string | number,
     slug: String(doc.slug),
     title: String(doc.title),
@@ -160,7 +161,7 @@ function mapExcursionDoc(input: object): ExcursionDoc {
     excludes: doc.excludes as ExcursionDoc["excludes"],
     relatedRoutes,
     showInRoutesPage: doc.showInRoutesPage !== false,
-  };
+  });
 }
 
 /** First published excursion linked to a route slug, if any. */
@@ -196,7 +197,7 @@ export async function getExcursionForRoute(
     if (!isPublicPublishedReady(commercialInputFromDoc("excursion", doc))) {
       return null;
     }
-    return {
+    return formatPublicTextFields({
       id: doc.id,
       slug: String(doc.slug),
       title: String(doc.title),
@@ -204,7 +205,7 @@ export async function getExcursionForRoute(
       format: String(doc.format),
       price: doc.price != null ? Number(doc.price) : null,
       duration: doc.duration != null ? Number(doc.duration) : null,
-    };
+    });
   } catch {
     return null;
   }

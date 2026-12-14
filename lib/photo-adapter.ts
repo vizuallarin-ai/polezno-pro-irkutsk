@@ -5,6 +5,7 @@ import type {
   PhotoType,
   PublicPhoto,
 } from "@/types/photos";
+import { formatPublicTextFields } from "@/lib/typography/russian";
 
 export type PhotoDoc = {
   id: string | number;
@@ -106,7 +107,7 @@ export function photoDocToPublicPhoto(doc: PhotoDoc): PublicPhoto {
       ? photoDocToPublicPhoto(doc.pairedPhoto)
       : null;
 
-  return {
+  return formatPublicTextFields({
     id: String(doc.id),
     slug: doc.slug,
     title: doc.title,
@@ -137,7 +138,7 @@ export function photoDocToPublicPhoto(doc: PhotoDoc): PublicPhoto {
     publishedAt: doc.publishedAt,
     relatedArticles: mapRelation(doc.relatedArticles),
     relatedRoutes: mapRelation(doc.relatedRoutes) as PublicPhoto["relatedRoutes"],
-  };
+  });
 }
 
 export function formatPhotoYearLabel(photo: Pick<PublicPhoto, "year" | "period">): string {

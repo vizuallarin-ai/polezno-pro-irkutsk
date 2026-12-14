@@ -4,6 +4,7 @@ import type { ExploreMaterialView } from "@/lib/explore";
 import { getExploreMaterialsByCategory } from "@/lib/explore";
 import { getRoutesForMap } from "@/lib/routes";
 import { BUSINESS_DIRECTIONS, type BusinessDirection } from "@/lib/business-constants";
+import { formatPublicTextFields } from "@/lib/typography/russian";
 
 export async function getCorporateRoutes(limit = 4): Promise<Route[]> {
   const { routes } = await getRoutesForMap();
@@ -61,7 +62,11 @@ export async function getBusinessPageData(options: { draft?: boolean; previewSlu
     getBusinessArticles(3),
   ]);
 
-  return { corporateRoutes, businessArticles, businessDirections };
+  return {
+    corporateRoutes,
+    businessArticles,
+    businessDirections: formatPublicTextFields(businessDirections),
+  };
 }
 
 export async function getBusinessArticleCount(): Promise<number> {

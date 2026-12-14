@@ -52,6 +52,15 @@ export const getNavigation = cache(async (): Promise<{
 }> => {
   const moreLinks = MORE_NAV_LINKS;
 
+  if (!process.env.DATABASE_URL) {
+    return {
+      primaryLinks: PRIMARY_NAV_LINKS,
+      moreLinks,
+      ctaLabel: DEFAULT_CTA.label,
+      ctaHref: DEFAULT_CTA.href,
+    };
+  }
+
   try {
     const { getPayloadClient } = await import("@/lib/payload");
     const payload = await getPayloadClient();

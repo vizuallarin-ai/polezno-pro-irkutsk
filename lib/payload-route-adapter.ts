@@ -7,6 +7,7 @@ import {
 import { normalizeLineString } from "@/lib/route-geometry/coordinates";
 import type { RouteGeometryFields, RoutePointInput } from "@/lib/route-geometry/types";
 import { toUnknownRecord } from "@/lib/unknown-record";
+import { formatPublicTextFields } from "@/lib/typography/russian";
 
 type MediaRef = { url?: string; alt?: string } | string | null | undefined;
 
@@ -162,7 +163,7 @@ export function payloadRouteToRoute(doc: RouteDoc): Route {
       ? publicGeo.durationMinutesMax
       : (doc.duration ?? 90);
 
-  return {
+  return formatPublicTextFields({
     id: String(doc.id),
     slug: doc.slug,
     title: doc.title,
@@ -211,7 +212,7 @@ export function payloadRouteToRoute(doc: RouteDoc): Route {
       doc.experienceType && doc.experienceType.length > 0
         ? (doc.experienceType as Route["experienceType"])
         : undefined,
-  };
+  });
 }
 
 export function payloadRouteToRouteDocument(input: object): RouteDoc {

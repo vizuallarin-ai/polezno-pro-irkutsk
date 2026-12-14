@@ -13,6 +13,7 @@ import {
 } from "@/lib/content-readiness";
 import { buildPageMetadata } from "@/lib/seo-metadata";
 import { getSiteSettings } from "@/lib/site-settings";
+import { formatPublicTextFields } from "@/lib/typography/russian";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -42,7 +43,7 @@ async function getEvent(slug: string) {
     ) {
       return null;
     }
-    return doc;
+    return formatPublicTextFields(doc);
   } catch {
     return null;
   }

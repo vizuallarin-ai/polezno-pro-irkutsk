@@ -9,6 +9,7 @@ import {
 import { BOOSTY_URL, TELEGRAM_URL } from "@/lib/site-links";
 import { resolvePublicMainCta } from "@/lib/cta-constants";
 import { isDisplayablePhone } from "@/lib/contact-display";
+import { formatPublicTextFields } from "@/lib/typography/russian";
 
 export type SiteContacts = {
   phone?: string;
@@ -113,7 +114,7 @@ function mediaId(field: unknown): string | number | undefined {
 }
 
 export const getSiteSettings = cache(async (): Promise<SiteSettingsData> => {
-  if (!process.env.DATABASE_URL) return DEFAULTS;
+  if (!process.env.DATABASE_URL) return formatPublicTextFields(DEFAULTS);
 
   try {
     const payload = await getPayloadClient();
@@ -156,7 +157,7 @@ export const getSiteSettings = cache(async (): Promise<SiteSettingsData> => {
         ).docs[0]?.authorName || undefined
       : undefined;
 
-    return {
+    return formatPublicTextFields({
       projectName: String(raw.projectName || DEFAULTS.projectName),
       projectDescriptor: String(
         raw.projectDescriptor || DEFAULTS.projectDescriptor
@@ -233,8 +234,8 @@ export const getSiteSettings = cache(async (): Promise<SiteSettingsData> => {
       ),
       ogImageUrl:
         mediaUrl(raw.defaultSeo?.ogImage) || mediaUrl(raw.ogImage),
-    };
+    });
   } catch {
-    return DEFAULTS;
+    return formatPublicTextFields(DEFAULTS);
   }
 });

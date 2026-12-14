@@ -1,4 +1,5 @@
 import { isDemoPublicMarker } from "@/lib/content-readiness";
+import { formatPublicTextFields } from "@/lib/typography/russian";
 
 export type PublicReview = {
   id: string;
@@ -36,7 +37,7 @@ export function toPublicReview(doc: {
 
   if (photo?.url && isDemoPublicMarker(photo.url)) return null;
 
-  return {
+  return formatPublicTextFields({
     id: String(doc.id ?? ""),
     text,
     author,
@@ -45,7 +46,7 @@ export function toPublicReview(doc: {
         ? doc.city.trim()
         : undefined,
     photo,
-  };
+  });
 }
 
 export async function getFeaturedPublicReviews(

@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { ArrowRight, MapPin, Ticket } from "lucide-react";
 import { EVENT_CATEGORY_LABELS } from "@/lib/content-labels";
 import { robotsForContentPresence } from "@/lib/seo/robots-policy";
+import { formatPublicTextFields } from "@/lib/typography/russian";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { upcoming, past } = await getEvents();
@@ -44,7 +45,10 @@ async function getEvents() {
       }),
     ]);
 
-    return { upcoming: upcomingRes.docs, past: pastRes.docs };
+    return {
+      upcoming: upcomingRes.docs.map(formatPublicTextFields),
+      past: pastRes.docs.map(formatPublicTextFields),
+    };
   } catch {
     return { upcoming: [], past: [] };
   }

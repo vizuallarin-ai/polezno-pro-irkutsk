@@ -19,6 +19,7 @@ import {
 } from "@/lib/cta-constants";
 import type { SiteContacts } from "@/lib/site-settings";
 import { leadAnalyticsProps, trackLeadEvent } from "@/lib/analytics-events";
+import { formatRussianText } from "@/lib/typography/russian";
 
 function isExternalHref(href: string) {
   return href.startsWith("http://") || href.startsWith("https://");
@@ -75,7 +76,7 @@ function NavLink({
 }) {
   const label = (
     <>
-      {link.label}
+      {formatRussianText(link.label)}
       <span className="absolute -bottom-0.5 left-0 h-px w-0 bg-foreground transition-all duration-300 group-hover:w-full" />
     </>
   );
@@ -152,7 +153,7 @@ function ContactDropdown({
     return (
       <div className="flex flex-col gap-3">
         <p className="type-caption uppercase tracking-widest text-muted-foreground">
-          {label}
+          {formatRussianText(label)}
         </p>
         {items.map((item) =>
           item.external ? (
@@ -170,7 +171,7 @@ function ContactDropdown({
                 onNavigate?.();
               }}
             >
-              {item.label}
+              {formatRussianText(item.label)}
             </a>
           ) : (
             <Link
@@ -185,7 +186,7 @@ function ContactDropdown({
                 onNavigate?.();
               }}
             >
-              {item.label}
+              {formatRussianText(item.label)}
             </Link>
           )
         )}
@@ -206,7 +207,7 @@ function ContactDropdown({
           cta: label,
         })}
       >
-        {label}
+        {formatRussianText(label)}
         <ChevronDown
           size={14}
           className={cn("transition-transform", open && "rotate-180")}
@@ -240,7 +241,7 @@ function ContactDropdown({
                     onNavigate?.();
                   }}
                 >
-                  {item.label}
+                  {formatRussianText(item.label)}
                 </a>
               ) : (
                 <Link
@@ -257,7 +258,7 @@ function ContactDropdown({
                     onNavigate?.();
                   }}
                 >
-                  {item.label}
+                  {formatRussianText(item.label)}
                 </Link>
               )
             )}
@@ -326,7 +327,7 @@ function MoreDropdown({ links }: { links: NavItem[] }) {
                     className="block px-4 py-2 type-body-sm text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
                     onClick={() => setOpen(false)}
                   >
-                    {link.label}
+                    {formatRussianText(link.label)}
                   </a>
                 ) : (
                   <Link
@@ -335,7 +336,7 @@ function MoreDropdown({ links }: { links: NavItem[] }) {
                     className="block px-4 py-2 type-body-sm text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
                     onClick={() => setOpen(false)}
                   >
-                    {link.label}
+                    {formatRussianText(link.label)}
                   </Link>
                 )}
               </div>
@@ -423,9 +424,9 @@ export function Header({
               <Link
                 href="/about"
                 className="type-brand shrink-0 text-foreground hover:text-foreground/75 transition-colors duration-200 whitespace-nowrap"
-                aria-label={`${projectName} - о проекте`}
+                aria-label={`${formatRussianText(projectName)} - о проекте`}
               >
-                {projectName}
+                {formatRussianText(projectName)}
               </Link>
               <p className="hidden xl:block type-caption text-muted-foreground leading-snug max-w-[18rem] text-pretty">
                 Авторский навигатор по городу от Алёны Ямщиковой
@@ -454,7 +455,7 @@ export function Header({
                 href={headerCta.href}
                 className="cta-label hidden xl:inline-flex type-button px-5 xl:px-6 bg-baikal text-white hover:bg-baikal/90"
               >
-                {headerCta.label}
+                {formatRussianText(headerCta.label)}
               </Link>
 
               <button
@@ -555,7 +556,7 @@ export function Header({
                 onClick={() => setIsOpen(false)}
                 className="cta-label cta-label-wrap-sm cta-primary type-button w-full sm:w-fit"
               >
-                {headerCta.label}
+                {formatRussianText(headerCta.label)}
               </Link>
 
               <Link
