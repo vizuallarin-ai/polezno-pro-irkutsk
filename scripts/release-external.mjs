@@ -36,7 +36,7 @@ import {
   validateReleaseArtifact,
 } from "../lib/external-release-pipeline.mjs";
 import { assertPm2PortOwnership, assertPm2Process, normalizePm2Process } from "../lib/pm2-runtime-contract.mjs";
-import { containsVisibleText, hasReviewedOwnerPhotoCredits, resolveOwnerPhotoPhotographer } from "../lib/owner-photo-acceptance.mjs";
+import { containsVisibleText, hasImageWithAlt, hasReviewedOwnerPhotoCredits, resolveOwnerPhotoPhotographer } from "../lib/owner-photo-acceptance.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const gitEnvironment = (() => {
@@ -995,7 +995,7 @@ async function postDeployAcceptance(expectedSha, ownerMediaPackage = null) {
       }
     }
     const home = await (await fetch(SITE_URL, { cache: "no-store" })).text();
-    if (!containsVisibleText(home, "Иркутский мост над Ангарой и панорама города")) {
+    if (!hasImageWithAlt(home, "Иркутский мост над Ангарой и панорама города")) {
       throw new Error("Published homepage is not rendering the selected owner-provided city hero.");
     }
   }

@@ -3,6 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { waitForHealthyRelease } from "../lib/external-release-pipeline.mjs";
 import { assertPm2PortOwnership, assertPm2Process, normalizePm2Process } from "../lib/pm2-runtime-contract.mjs";
 
 const args = new Map();
@@ -42,12 +43,13 @@ function productionEnv() {
   }
   return output;
 }
-function healthMatches(sha) {
-  try {
-    const output = run("curl", ["-fsS", "--max-time", "5", "http://127.0.0.1:3001/api/health"]);
-    const body = JSON.parse(output);
-    return body.commitSha === sha && body.status === "ok" && body.database === "up" && body.app === "up";
-  } catch { return false; }
+async function healthMatches(sha) {
+  const result = await waitForHealthyRelease(sha, () => {
+    const output = run("curl", ["-fsS", "--max-time", "4", "http://127.0.0.1:3001/api/health"]);
+    return JSON.parse(output);
+  });
+  if (!result.healthy) console.error(`Release ${sha} did not pass health after ${result.attempts} probes within 30 seconds.`);
+  return result.healthy;
 }
 
 try {
@@ -82,7 +84,7 @@ try {
   fs.renameSync(previousDir, appDir);
   try {
     pm2(["start", path.join(appDir, "node_modules/next/dist/bin/next"), "--name", "polezno-production", "--cwd", appDir, "--interpreter", productionNode, "--", "start", "--port", "3001"]);
-    if (!healthMatches(previousSha)) throw new Error("Previous SHA failed production health verification.");
+    if (!await healthMatches(previousSha)) throw new Error(`Previous release ${previousSha} did not become healthy during the 30-second readiness window.`);
     assertRuntime();
     pm2(["save"]);
   } catch (rollbackError) {
@@ -90,7 +92,7 @@ try {
     if (fs.existsSync(appDir)) fs.renameSync(appDir, previousDir);
     fs.renameSync(failedDir, appDir);
     pm2(["start", path.join(appDir, "node_modules/next/dist/bin/next"), "--name", "polezno-production", "--cwd", appDir, "--interpreter", productionNode, "--", "start", "--port", "3001"]);
-    if (!healthMatches(currentSha)) fail("Both activation and restoration health checks failed; inspect the running production process immediately.");
+    if (!await healthMatches(currentSha)) fail(`Rollback to ${previousSha} failed (${rollbackError instanceof Error ? rollbackError.message : "health verification failed"}); restoration of ${currentSha} did not become healthy during the 30-second readiness window.`);
     assertRuntime();
     throw rollbackError;
   }

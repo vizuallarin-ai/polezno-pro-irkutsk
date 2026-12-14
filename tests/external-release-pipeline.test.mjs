@@ -15,11 +15,12 @@ import {
   validateBuildDiskSpace,
   validateBackupMetadata,
   calculateMinimumStageFreeBytes,
+  waitForHealthyRelease,
   nodeRuntimePath,
   validateReleaseArtifact,
 } from "../lib/external-release-pipeline.mjs";
 import { partitionReleaseCleanupTargets } from "../lib/release-retention.mjs";
-import { containsVisibleText, hasReviewedOwnerPhotoCredits, resolveOwnerPhotoPhotographer } from "../lib/owner-photo-acceptance.mjs";
+import { containsVisibleText, hasImageWithAlt, hasReviewedOwnerPhotoCredits, resolveOwnerPhotoPhotographer } from "../lib/owner-photo-acceptance.mjs";
 
 const sha = "a".repeat(40);
 const previousSha = "b".repeat(40);
@@ -51,6 +52,37 @@ test("owner photo acceptance matches visible copy across editorial non-breaking 
   assert.equal(containsVisibleText(html, "Иркутский мост над Ангарой и панорама города"), true);
   assert.equal(containsVisibleText(html, "Илья Киселёв"), true);
   assert.equal(containsVisibleText('<script>"Ангара и городская набережная"</script>', "Ангара и городская набережная"), false);
+});
+
+test("homepage owner-photo acceptance validates the rendered image alt, not unrelated hidden or visible copy", () => {
+  const home = '<figure><img src="/_next/image?url=%2Fapi%2Fmedia%2Ffile%2Fhero.webp" alt="Иркутский мост над Ангарой и&nbsp;панорама города"></figure>';
+  assert.equal(hasImageWithAlt(home, "Иркутский мост над Ангарой и панорама города"), true);
+  assert.equal(hasImageWithAlt('<img alt="Иркутский мост над Ангарой и панорама города">', "Иркутский мост над Ангарой и панорама города"), false);
+  assert.equal(hasImageWithAlt('<script>alt="Иркутский мост над Ангарой и панорама города"</script>', "Иркутский мост над Ангарой и панорама города"), false);
+});
+
+test("rollback health polling tolerates delayed readiness and has a bounded timeout", async () => {
+  const sha = "d".repeat(40);
+  let now = 0;
+  let attempts = 0;
+  const options = { timeoutMs: 2_500, intervalMs: 1_000, now: () => now, sleep: async (durationMs) => { now += durationMs; } };
+
+  const delayed = await waitForHealthyRelease(sha, () => {
+    attempts += 1;
+    if (attempts < 3) throw new Error("app is still starting");
+    return { commitSha: sha, status: "ok", database: "up", app: "up" };
+  }, options);
+  assert.deepEqual(delayed, { healthy: true, attempts: 3 });
+
+  now = 0;
+  attempts = 0;
+  const timedOut = await waitForHealthyRelease(sha, () => {
+    attempts += 1;
+    return { commitSha: "e".repeat(40), status: "ok", database: "up", app: "up" };
+  }, options);
+  assert.equal(timedOut.healthy, false);
+  assert.equal(timedOut.attempts, 4);
+  assert.equal(now, 2_500);
 });
 
 test("release pruning resolves npm and its node interpreter from the Linux runtime first", () => {
