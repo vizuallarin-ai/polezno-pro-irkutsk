@@ -46,8 +46,9 @@ test("owner photo detail attribution resolves from reviewed source metadata", ()
 });
 
 test("owner photo acceptance matches visible copy across editorial non-breaking spaces", () => {
-  const html = '<h1>Ангара&nbsp;и&#8239;городская набережная</h1><p>Автор: Илья Киселёв</p>';
+  const html = '<h1>Ангара&nbsp;и&#8239;городская набережная</h1><h2>Иркутский мост&nbsp;над Ангарой и панорама города</h2><p>Автор: Илья Киселёв</p>';
   assert.equal(containsVisibleText(html, "Ангара и городская набережная"), true);
+  assert.equal(containsVisibleText(html, "Иркутский мост над Ангарой и панорама города"), true);
   assert.equal(containsVisibleText(html, "Илья Киселёв"), true);
   assert.equal(containsVisibleText('<script>"Ангара и городская набережная"</script>', "Ангара и городская набережная"), false);
 });

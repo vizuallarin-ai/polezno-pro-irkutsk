@@ -995,7 +995,7 @@ async function postDeployAcceptance(expectedSha, ownerMediaPackage = null) {
       }
     }
     const home = await (await fetch(SITE_URL, { cache: "no-store" })).text();
-    if (!home.includes("Иркутский мост над Ангарой и панорама города")) {
+    if (!containsVisibleText(home, "Иркутский мост над Ангарой и панорама города")) {
       throw new Error("Published homepage is not rendering the selected owner-provided city hero.");
     }
   }
