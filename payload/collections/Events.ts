@@ -23,7 +23,7 @@ export const Events: CollectionConfig = {
     plural: "События",
   },
   admin: {
-    group: ADMIN_GROUP.CONTENT,
+    group: ADMIN_GROUP.TOURISM,
     useAsTitle: "title",
     defaultColumns: ["title", "category", "startDate", "status", "isPast", "updatedAt"],
     listSearchableFields: ["title", "venue", "slug"],

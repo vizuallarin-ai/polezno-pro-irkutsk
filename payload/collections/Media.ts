@@ -39,7 +39,7 @@ export const Media: CollectionConfig = {
     ],
   },
   admin: {
-    group: ADMIN_GROUP.CONTENT,
+    group: ADMIN_GROUP.EDITORIAL,
     useAsTitle: "filename",
     description:
       "Общие файлы сайта: обложки, фотографии и документы. Здесь выбирают и загружают изображения для материалов; удаление используемого файла защищено от случайного разрыва ссылок.",

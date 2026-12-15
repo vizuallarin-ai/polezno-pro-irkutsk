@@ -18,7 +18,7 @@ export const BusinessServices: CollectionConfig = {
     plural: "Услуги для бизнеса",
   },
   admin: {
-    group: ADMIN_GROUP.CONTENT,
+    group: ADMIN_GROUP.COMMERCIAL,
     useAsTitle: "title",
     defaultColumns: ["number", "title", "status", "updatedAt"],
     listSearchableFields: ["title", "businessServiceId", "description"],

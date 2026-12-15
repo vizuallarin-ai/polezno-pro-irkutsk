@@ -12,36 +12,16 @@ import { CTA, assistWalkHref } from "@/lib/cta-constants";
 import { getSiteSettings } from "@/lib/site-settings";
 import { getFeaturedExploreMaterials } from "@/lib/explore";
 import { ExploreMaterialCard } from "@/components/explore/explore-material-card";
+import { LexicalContent } from "@/components/cms/lexical-content";
 
-export const metadata: Metadata = {
-  title: "О проекте - манифест",
-  description:
-    "История и философия «Полезно про Иркутск». Почему мы создаём авторский навигатор по Иркутску и Байкалу.",
-  alternates: { canonical: "/about" },
-};
-
-const values = [
-  {
-    number: "01",
-    title: "Глубина вместо поверхности",
-    text: "Мы не делаем «топ 10 мест». Мы рассказываем истории, которые меняют восприятие города.",
-  },
-  {
-    number: "02",
-    title: "Локальность вместо брендинга",
-    text: "Иркутск - это не Байкал и не сувенирные нерпы. Это живой город с культурой, историей и людьми.",
-  },
-  {
-    number: "03",
-    title: "Качество вместо количества",
-    text: "Меньше маршрутов, но каждый - выверен до последней точки. Меньше событий, но каждое - выбрано с любовью.",
-  },
-  {
-    number: "04",
-    title: "Сообщество вместо аудитории",
-    text: "Мы строим комьюнити людей, которым важен Иркутск. Туристов, которые станут друзьями города.",
-  },
-];
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  return {
+    title: settings.aboutSeoTitle,
+    description: settings.aboutSeoDescription,
+    alternates: { canonical: "/about" },
+  };
+}
 
 export default async function AboutPage() {
   const [settings, featured] = await Promise.all([
@@ -91,31 +71,38 @@ export default async function AboutPage() {
                 </p>
                 <h1 className="sr-only">О проекте - манифест «Полезно про Иркутск»</h1>
                 <VisualQuoteBlock
-                  quote="Иркутск - это город, который меняет тех, кто в нём остаётся"
+                  quote={settings.aboutCopy.quote}
                 />
 
-                <div className="prose-editorial text-foreground/80">
-                  <p>
-                    Меня зовут Алёна Ямщикова. Я создаю авторские экскурсии по
-                    Иркутску и программы для бизнеса, чтобы знакомить гостей
-                    не только с главными ориентирами, но и с историей города.
-                  </p>
-                  <p>
-                    «Полезно про Иркутск» - мой авторский навигатор: маршруты,
-                    экскурсионные предложения и материалы о городе. В центре
-                    каждой прогулки - сам Иркутск, его архитектура и контекст.
-                  </p>
-                  <p>
-                    Для меня знакомство с городом - это встреча с местом, его
-                    историей и людьми. Поэтому программы и экскурсии я
-                    подбираю под формат и задачу гостей.
-                  </p>
-                  {(settings.authorShortText || BRAND.authorShortText) && (
-                    <p className="text-foreground">
-                      {settings.authorShortText || BRAND.authorShortText}
+                {settings.aboutManifesto ? (
+                  <LexicalContent
+                    data={settings.aboutManifesto}
+                    className="prose-editorial text-foreground/80"
+                  />
+                ) : (
+                  <div className="prose-editorial text-foreground/80">
+                    <p>
+                      Меня зовут Алёна Ямщикова. Я создаю авторские экскурсии по
+                      Иркутску и программы для бизнеса, чтобы знакомить гостей
+                      не только с главными ориентирами, но и с историей города.
                     </p>
-                  )}
-                </div>
+                    <p>
+                      «Полезно про Иркутск» - мой авторский навигатор: маршруты,
+                      экскурсионные предложения и материалы о городе. В центре
+                      каждой прогулки - сам Иркутск, его архитектура и контекст.
+                    </p>
+                    <p>
+                      Для меня знакомство с городом - это встреча с местом, его
+                      историей и людьми. Поэтому программы и экскурсии я
+                      подбираю под формат и задачу гостей.
+                    </p>
+                    {(settings.authorShortText || BRAND.authorShortText) && (
+                      <p className="text-foreground">
+                        {settings.authorShortText || BRAND.authorShortText}
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
 
               <Separator />
@@ -123,10 +110,10 @@ export default async function AboutPage() {
               <div>
                 <h2 className="type-h2 text-foreground mb-8">Наши ценности</h2>
                 <div className="flex flex-col gap-8">
-                  {values.map((value) => (
-                    <div key={value.number} className="flex gap-6">
+                  {settings.aboutCopy.values.map((value, index) => (
+                    <div key={value.id} className="flex gap-6">
                       <span className="type-meta text-muted-foreground/50 tabular-nums shrink-0">
-                        {value.number}
+                        {String(index + 1).padStart(2, "0")}
                       </span>
                       <div>
                         <p className="type-ui-label text-foreground mb-2">

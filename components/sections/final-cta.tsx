@@ -6,15 +6,22 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { ArrowRight } from "lucide-react";
-import { getHomeCtas } from "@/lib/home-ctas";
+import { getHomeCtas, type HomeCtaOverrides } from "@/lib/home-ctas";
 import { trackAnalyticsEvent } from "@/lib/analytics-events";
+import { HOME_COPY_DEFAULTS } from "@/lib/home-content";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 export function FinalCta({
-  supportText = "Можно начать с материалов о городе или сразу написать - соберём программу под ваши даты.",
+  supportText = HOME_COPY_DEFAULTS.finalCatalogEmptyDescription,
+  eyebrow = HOME_COPY_DEFAULTS.finalEyebrow,
+  title = HOME_COPY_DEFAULTS.finalTitle,
+  ctaOverrides,
 }: {
   supportText?: string;
+  eyebrow?: string;
+  title?: string;
+  ctaOverrides?: HomeCtaOverrides;
 } = {}) {
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -70,17 +77,17 @@ export function FinalCta({
 
       <div className="relative z-10 mx-auto max-w-7xl px-6 lg:px-8">
         <div className="cta-content max-w-3xl">
-          <p className="type-eyebrow text-white/45 mb-6">Следующий шаг</p>
+          <p className="type-eyebrow text-white/45 mb-6">{eyebrow}</p>
           <h2
             id="cta-heading"
             className="type-display-l text-white mb-8 max-w-[14ch]"
           >
-            Готовы гулять и узнавать город?
+            {title}
           </h2>
           <p className="type-lead text-white/60 mb-12 max-w-md">{supportText}</p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {getHomeCtas("home-final").map((cta, index) => (
+            {getHomeCtas("home-final", ctaOverrides).map((cta, index) => (
               <Link
                 key={cta.key}
                 href={cta.href}

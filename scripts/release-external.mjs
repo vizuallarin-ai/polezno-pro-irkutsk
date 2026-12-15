@@ -31,6 +31,8 @@ import {
   shouldExcludeSnapshotTableData,
   validateBackupMetadata,
   calculateMinimumStageFreeBytes,
+  hasMigrationActions,
+  isValidBackupId,
   nodeRuntimePath,
   validateBuildDiskSpace,
   validateReleaseArtifact,
@@ -531,9 +533,11 @@ function prepareBuildSource(expectedSha, temporaryDirectory) {
   const buildScripts = [
     "scripts/build-release-isolated.mjs",
     "scripts/import-owner-requirements-media.mjs",
+    "scripts/cms-owner-browser-session.mjs",
     "scripts/write-release-identity.mjs",
     "scripts/push-db-schema.mjs",
     "scripts/verify-lexical-payload-api.mjs",
+    "scripts/migrate-owner-experience.mjs",
     "scripts/migrations/admin-f-prod-to-target.sql",
     "scripts/release-external.mjs",
     "scripts/deploy-single-directory.mjs",
@@ -560,7 +564,7 @@ function prepareBuildSource(expectedSha, temporaryDirectory) {
   return buildRoot;
 }
 
-function runBuild(buildDatabaseUrl, buildRoot, expectedSha, ownerMediaPackage) {
+function runBuild(buildDatabaseUrl, buildRoot, expectedSha, ownerMediaPackage, mediaArchive) {
   assertBuildStorage(process.env.IRKPORTAL_ARTIFACT_DIR || path.join("/mnt/d", "AI_WORKSPACE", "Artifacts", "irkportal-releases"));
   const installEnv = {
     PATH: `${path.dirname(process.execPath)}${path.delimiter}${process.env.PATH || "/usr/bin:/bin"}`,
@@ -581,8 +585,18 @@ function runBuild(buildDatabaseUrl, buildRoot, expectedSha, ownerMediaPackage) {
     "--tsconfig=tsconfig.json",
     "--outfile=scripts/owner-photo-import.bundle.mjs",
   ], { cwd: buildRoot, env: installEnv, stdio: "inherit" });
+  run("node_modules/esbuild/bin/esbuild", [
+    "scripts/migrate-owner-experience.mjs",
+    "--bundle",
+    "--platform=node",
+    "--format=esm",
+    "--packages=external",
+    "--outfile=scripts/migrate-owner-experience.bundle.mjs",
+  ], { cwd: buildRoot, env: installEnv, stdio: "inherit" });
   mkdirSync(path.join(buildRoot, "public/media"), { recursive: true });
-  run("npm", ["run", "lint", "--", "scripts/release-external.mjs", "scripts/deploy-single-directory.mjs", "scripts/rollback-single-directory-production.mjs", "lib/pm2-runtime-contract.mjs", "tests/pm2-runtime-contract.test.mjs"], { cwd: buildRoot, env: installEnv, stdio: "inherit" });
+  run("npm", ["run", "lint", "--", "scripts/release-external.mjs", "scripts/deploy-single-directory.mjs", "scripts/rollback-single-directory-production.mjs", "scripts/migrate-owner-experience.mjs", "lib/pm2-runtime-contract.mjs", "tests/pm2-runtime-contract.test.mjs"], { cwd: buildRoot, env: installEnv, stdio: "inherit" });
+  const migrationReports = rehearseOwnerExperienceMigration(buildDatabaseUrl, buildRoot);
+  console.log(`Owner-experience migration rehearsal PASS (${migrationReports.applied.migrations.length} migrations; dry-run, apply, idempotency; existing table row counts preserved).`);
   run("npm", ["run", "typecheck"], {
     cwd: buildRoot,
     env: { ...installEnv, PHASE15_DISPOSABLE_DATABASE_URL: buildDatabaseUrl, PHASE15_PAYLOAD_SECRET: randomBytes(32).toString("hex") },
@@ -649,6 +663,27 @@ function runBuild(buildDatabaseUrl, buildRoot, expectedSha, ownerMediaPackage) {
     env: { ...env, IRKPORTAL_RELEASE_SHA: expectedSha, IRKPORTAL_BUILD_SOURCE: "git-archive" },
     stdio: "inherit",
   });
+  if (process.env.IRKPORTAL_OWNER_BROWSER_ACCEPTANCE === "1") {
+    const artifactDirectory = process.env.IRKPORTAL_ARTIFACT_DIR || path.join("/mnt/d", "AI_WORKSPACE", "Artifacts", "irkportal-releases");
+    run(process.execPath, ["--import", "tsx/esm", "scripts/cms-owner-browser-session.mjs"], {
+      cwd: buildRoot,
+      env: {
+        ...env,
+        DATABASE_URL: buildDatabaseUrl,
+        PAYLOAD_SECRET: randomBytes(32).toString("hex"),
+        PAYLOAD_ROOT: buildRoot,
+        NODE_ENV: "production",
+        NEXT_PUBLIC_SERVER_URL: "http://127.0.0.1:3339",
+        IRKPORTAL_RELEASE_SHA: expectedSha,
+        IRKPORTAL_OWNER_E2E_CONTROL_ROOT: path.join(artifactDirectory, "qa-owner-browser"),
+        IRKPORTAL_OWNER_E2E_MEDIA_ARCHIVE: mediaArchive,
+        IRKPORTAL_OWNER_E2E_MEDIA_PACKAGE: ownerMediaPackage.directory,
+        IRKPORTAL_OWNER_E2E_PORT: "3339",
+      },
+      stdio: "inherit",
+      timeout: 30 * 60 * 1000,
+    });
+  }
   const status = git(["status", "--porcelain", "--untracked-files=all"]).stdout.trim();
   if (status) throw new Error("The exact source checkout changed during type generation/build.");
 }
@@ -730,6 +765,7 @@ function createArtifact(expectedSha, backup, tempDirectory, mediaArchive, buildR
     "scripts/check-prod-health.mjs", "scripts/cleanup-single-directory-production.mjs",
     "scripts/deploy-single-directory.mjs", "scripts/release-smoke.mjs",
     "scripts/rollback-single-directory-production.mjs", "scripts/write-release-identity.mjs",
+    "scripts/migrate-owner-experience.mjs",
   ];
   const tracked = new Set(git(["ls-tree", "-r", "--name-only", expectedSha]).stdout.split(/\r?\n/));
   const sourcePaths = [...sourceRoots, ...rootFiles, ...operationalScripts, "docs/owner-content/licensed-city-media/manifest.json", "docs/owner-content/licensed-city-media/art-direction.json"]
@@ -746,6 +782,7 @@ function createArtifact(expectedSha, backup, tempDirectory, mediaArchive, buildR
   );
   run("cp", ["-a", path.join(buildRoot, ".next"), artifactRoot]);
   run("cp", ["-a", path.join(buildRoot, "node_modules"), artifactRoot]);
+  run("cp", ["-a", path.join(buildRoot, "scripts/migrate-owner-experience.bundle.mjs"), path.join(artifactRoot, "scripts")]);
   rmSync(path.join(artifactRoot, ".next", "cache"), { recursive: true, force: true });
   run("npm", ["prune", "--omit=dev", "--no-audit", "--no-fund"], {
     cwd: artifactRoot,
@@ -929,6 +966,96 @@ function parseOwnerMediaReport(output) {
   return JSON.parse(resultLine.slice(marker.length));
 }
 
+function parseOwnerMigrationReport(output) {
+  const marker = "{\"status\":\"CMS_OWNER_MIGRATION_";
+  const resultLine = output.split(/\r?\n/u).reverse().find((line) => line.startsWith(marker));
+  if (!resultLine) throw new Error("Owner-experience migration did not return a structured result.");
+  return JSON.parse(resultLine);
+}
+
+function runOwnerExperienceMigration(databaseUrl, buildRoot, { apply = false } = {}) {
+  const expectedDatabase = decodeURIComponent(new URL(databaseUrl).pathname.replace(/^\//u, ""));
+  const output = run(process.execPath, [
+    "scripts/migrate-owner-experience.bundle.mjs",
+    "--rehearsal",
+    "--expected-database",
+    expectedDatabase,
+    ...(apply ? ["--apply"] : []),
+  ], {
+    cwd: buildRoot,
+    env: {
+      PATH: nodeRuntimePath(process.execPath, process.env.PATH || "/usr/bin:/bin"),
+      HOME: process.env.HOME,
+      LANG: process.env.LANG || "C.UTF-8",
+      DATABASE_URL: databaseUrl,
+      NODE_ENV: "production",
+      NPM_CONFIG_USERCONFIG: "/dev/null",
+      NPM_CONFIG_CACHE: process.env.NPM_CONFIG_CACHE || path.join(os.homedir(), ".npm"),
+      CI: "1",
+    },
+  });
+  return parseOwnerMigrationReport(output.stdout);
+}
+
+function rehearseOwnerExperienceMigration(databaseUrl, buildRoot) {
+  const before = runOwnerExperienceMigration(databaseUrl, buildRoot);
+  if (!hasMigrationActions(before, { status: "CMS_OWNER_MIGRATION_DRY_RUN_PASS", actions: ["apply", "already-applied"], expectedCount: 2 })) {
+    throw new Error("Owner-experience migration rehearsal found an inconsistent schema state.");
+  }
+  const applied = runOwnerExperienceMigration(databaseUrl, buildRoot, { apply: true });
+  if (!hasMigrationActions(applied, { status: "CMS_OWNER_MIGRATION_APPLY_PASS", actions: ["applied", "already-applied"], expectedCount: 2 })) {
+    throw new Error("Owner-experience migration rehearsal did not apply or verify every migration.");
+  }
+  const after = runOwnerExperienceMigration(databaseUrl, buildRoot);
+  if (!hasMigrationActions(after, { status: "CMS_OWNER_MIGRATION_DRY_RUN_PASS", actions: ["already-applied"], expectedCount: 2 })) {
+    throw new Error("Owner-experience migration rehearsal did not pass its idempotent second dry-run.");
+  }
+  return { before, applied, after };
+}
+
+function runProductionOwnerExperienceMigration(expectedSha, backupId) {
+  if (!isValidBackupId(backupId)) throw new Error("Production migration requires a validated UTC backup identity.");
+  const stageDirectory = `/var/www/.polezno-stage-${expectedSha}`;
+  const runtime = "/var/www/polezno-shared/runtime/node-v22.23.5/bin/node";
+  const migrationScript = `${stageDirectory}/scripts/migrate-owner-experience.bundle.mjs`;
+  const commonArgs = `--allow-production --expected-database polezno_production --expected-hostname ${HOSTNAME} --expected-sha ${expectedSha} --backup-id ${backupId}`;
+  const command = `set -euo pipefail\ntest "$(hostname)" = "${HOSTNAME}"\ntest -r "${stageDirectory}/.env.production"\ntest -r "${migrationScript}"\ncd "${stageDirectory}"\nrun_migration() { NODE_ENV=production PAYLOAD_ROOT="${stageDirectory}" "${runtime}" --env-file="${stageDirectory}/.env.production" "${migrationScript}" ${commonArgs} "$@"; }\nrun_migration\nrun_migration --apply\nrun_migration`;
+  const output = remoteScript(command).stdout;
+  const reports = output.split(/\r?\n/u)
+    .filter((line) => line.startsWith("{\"status\":\"CMS_OWNER_MIGRATION_"))
+    .map((line) => JSON.parse(line));
+  if (reports.length !== 3 ||
+      !hasMigrationActions(reports[0], { status: "CMS_OWNER_MIGRATION_DRY_RUN_PASS", actions: ["apply", "already-applied"], expectedCount: 2 }) ||
+      !hasMigrationActions(reports[1], { status: "CMS_OWNER_MIGRATION_APPLY_PASS", actions: ["applied", "already-applied"], expectedCount: 2 }) ||
+      !hasMigrationActions(reports[2], { status: "CMS_OWNER_MIGRATION_DRY_RUN_PASS", actions: ["already-applied"], expectedCount: 2 })) {
+    throw new Error("Guarded production owner-experience migration did not pass dry-run/apply/idempotency checks.");
+  }
+  return { status: "production-migration-pass", migrations: reports[1].appliedLedgerEntries };
+}
+
+function cleanupInactiveStagedArtifact(expectedSha, previousSha) {
+  if (!SHA_PATTERN.test(expectedSha) || !SHA_PATTERN.test(previousSha)) {
+    throw new Error("Inactive stage cleanup requires validated release identities.");
+  }
+  const stageDirectory = "/var/www/.polezno-stage-" + expectedSha;
+  const command = [
+    "set -eu",
+    'test "$(hostname)" = "' + HOSTNAME + '"',
+    'test -d "' + stageDirectory + '"',
+    'test ! -L "' + stageDirectory + '"',
+    'test "$(cat "' + stageDirectory + '/.phase-a-source-sha")" = "' + expectedSha + '"',
+    'test "$(cat /var/www/polezno/.phase-a-source-sha)" = "' + previousSha + '"',
+    "if /usr/bin/pgrep -u deploy -f '[m]igrate-owner-experience.bundle.mjs' >/dev/null; then echo 'Migration process is still active; stage retained.' >&2; exit 1; fi",
+    'rm -rf -- "' + stageDirectory + '"',
+    'test ! -e "' + stageDirectory + '"',
+    "printf 'INACTIVE_STAGE_CLEANED=" + expectedSha + "\\n'",
+  ].join("\n");
+  const output = remoteScript(command).stdout;
+  if (!output.includes("INACTIVE_STAGE_CLEANED=" + expectedSha)) {
+    throw new Error("Inactive release stage cleanup was not confirmed.");
+  }
+}
+
 function importOwnerPhotos(expectedSha, backup, ownerMediaPackage) {
   const activePath = "/var/www/polezno";
   const mediaDirectory = `/var/www/polezno-shared/.owner-media-${expectedSha}`;
@@ -1080,7 +1207,13 @@ else try {
     steps.push({ name: "build", run: async () => {
       buildRoot = prepareBuildSource(cli.sha, temporaryDirectory);
       ownerMediaPackage = prepareOwnerMediaPackage(cli.sha, temporaryDirectory);
-      runBuild(snapshot.url, buildRoot, cli.sha, ownerMediaPackage);
+      runBuild(
+        snapshot.url,
+        buildRoot,
+        cli.sha,
+        ownerMediaPackage,
+        path.join(temporaryDirectory, `polezno_media_${backup.backupId}.tar.gz`),
+      );
       return { status: "build-pass" };
     } });
     steps.push({ name: "artifact", run: async () => {
@@ -1120,6 +1253,7 @@ else try {
     }
     releaseState.currentSha = preflight.currentSha;
     releaseState.preflight = preflight;
+    if (!isValidBackupId(manifest.sourceSnapshot.backupId)) throw new Error("Artifact manifest contains an invalid backup identity.");
     backup = { backupId: manifest.sourceSnapshot.backupId, metadata: { ...manifest.sourceSnapshot, server: HOSTNAME, targetReleaseSha: cli.sha, previousProductionSha: preflight.currentSha, database: PRODUCTION_DB } };
     if (backup.metadata.backupId !== backup.backupId || backup.metadata.previousProductionSha !== preflight.currentSha) throw new Error("Prebuilt artifact backup snapshot no longer matches the live production SHA.");
     temporaryDirectory = mkdtempSync(path.join(os.tmpdir(), `irkportal-release-${cli.sha}-`));
@@ -1173,6 +1307,20 @@ else try {
   const laterSteps = [
     { name: "push", run: async () => pushExactCommit(cli.sha, source.branch) },
     { name: "stage", run: async () => stageArtifact(cli.sha, backup, artifact, temporaryDirectory, ownerMediaPackage) },
+    { name: "migration", run: async () => {
+      try {
+        return runProductionOwnerExperienceMigration(cli.sha, backup.backupId);
+      } catch (error) {
+        try {
+          cleanupInactiveStagedArtifact(cli.sha, preflight.currentSha);
+        } catch (cleanupError) {
+          const primary = error instanceof Error ? error.message : "Owner-experience migration failed.";
+          const cleanup = cleanupError instanceof Error ? cleanupError.message : "Stage cleanup was not confirmed.";
+          throw new Error(primary + "; inactive candidate stage cleanup failed: " + cleanup, { cause: error });
+        }
+        throw error;
+      }
+    } },
     { name: "activate", run: async () => activateArtifact(cli.sha, backup.backupId) },
     ...(ownerMediaPackage ? [{ name: "owner-photo-import", run: async () => importOwnerPhotos(cli.sha, backup, ownerMediaPackage) }] : []),
     { name: "acceptance", run: async () => postDeployAcceptance(cli.sha, ownerMediaPackage) },

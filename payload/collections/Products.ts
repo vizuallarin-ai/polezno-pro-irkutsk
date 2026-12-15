@@ -29,7 +29,7 @@ export const Products: CollectionConfig = {
     plural: "Сувениры",
   },
   admin: {
-    group: ADMIN_GROUP.PRODUCT,
+    group: ADMIN_GROUP.COMMERCIAL,
     useAsTitle: "title",
     defaultColumns: [
       "title",

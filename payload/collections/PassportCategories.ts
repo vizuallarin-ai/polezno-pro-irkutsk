@@ -7,7 +7,7 @@ import { CONTENT_VERSIONS } from "../versioning";
 export const PassportCategories: CollectionConfig = {
   slug: "passport-categories",
   labels: { singular: "Категория партнёров", plural: "Категории партнёров" },
-  admin: { group: ADMIN_GROUP.PRODUCT, useAsTitle: "name", defaultColumns: ["name", "slug", "status"] },
+  admin: { group: ADMIN_GROUP.TOURISM, useAsTitle: "name", defaultColumns: ["name", "slug", "status"] },
   access: { admin: adminPanelAccess, read: staffOnlyRead, create: contentCrud, update: contentCrud, delete: canHardDelete },
   versions: CONTENT_VERSIONS,
   fields: [

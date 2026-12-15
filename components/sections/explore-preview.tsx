@@ -3,12 +3,19 @@ import { ArrowRight } from "lucide-react";
 import { getFeaturedExploreMaterials } from "@/lib/explore";
 import { ExploreMaterialCard } from "@/components/explore/explore-material-card";
 import { CTA } from "@/lib/cta-constants";
+import { HOME_COPY_DEFAULTS, type HomeCopy } from "@/lib/home-content";
 
 /**
  * Home DISCOVER rail — only renders when real published articles exist.
  * Never fabricates editorial cards.
  */
-export async function ExplorePreviewSection({ limit = 3 }: { limit?: number }) {
+export async function ExplorePreviewSection({
+  limit = 3,
+  copy = HOME_COPY_DEFAULTS,
+}: {
+  limit?: number;
+  copy?: Pick<HomeCopy, "exploreEyebrow" | "exploreTitle" | "exploreDescription" | "exploreCtaLabel">;
+}) {
   const materials = await getFeaturedExploreMaterials(limit);
   if (materials.length === 0) return null;
 
@@ -22,24 +29,23 @@ export async function ExplorePreviewSection({ limit = 3 }: { limit?: number }) {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 lg:mb-12">
           <div className="max-w-2xl">
             <p className="type-eyebrow text-muted-foreground mb-3">
-              Исследовать Иркутск
+              {copy.exploreEyebrow}
             </p>
             <h2
               id="home-explore-heading"
               className="type-section-title text-foreground"
             >
-              Истории, с которых начинается желание увидеть город
+              {copy.exploreTitle}
             </h2>
             <p className="type-body-sm text-muted-foreground mt-3 text-pretty max-w-xl">
-              Редакторские материалы о местах, эпохах и повседневности - без
-              туристических штампов.
+              {copy.exploreDescription}
             </p>
           </div>
           <Link
             href={CTA.mapExplore.href}
             className="cta-ghost type-button shrink-0 self-start md:self-auto"
           >
-            {CTA.mapExplore.label}
+            {copy.exploreCtaLabel || CTA.mapExplore.label}
             <ArrowRight size={14} />
           </Link>
         </div>

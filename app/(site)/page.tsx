@@ -10,6 +10,8 @@ import { ContactCtaSection } from "@/components/contact/contact-cta-section";
 import { PhotosPreviewSection } from "@/components/sections/photos-preview";
 import { SouvenirsPreviewSection } from "@/components/sections/souvenirs-preview";
 import { getSiteSettings } from "@/lib/site-settings";
+import { getNavigation } from "@/lib/navigation";
+import { HomeTopicSection } from "@/components/sections/home-topic-section";
 import { getPhotoLicenseHref } from "@/lib/photo-license";
 import { getFeaturedPhotos, getHomeHeroPhoto } from "@/lib/photos";
 import { getFeaturedPublicReviews } from "@/lib/public-reviews";
@@ -51,7 +53,7 @@ async function getHomeStats(): Promise<Stat[] | undefined> {
 }
 
 export default async function HomePage() {
-  const [settings, stats, reviews, heroPhoto, previewPhotos, catalogReady] =
+  const [settings, stats, reviews, heroPhoto, previewPhotos, catalogReady, navigation] =
     await Promise.all([
       getSiteSettings(),
       getHomeStats(),
@@ -59,17 +61,21 @@ export default async function HomePage() {
       getHomeHeroPhoto(),
       getFeaturedPhotos(4),
       hasPublicExperiences(),
+      getNavigation(),
     ]);
 
-  const heroCtas = getHomeCtas("home-hero");
+  const clubNavigation = [...navigation.primaryLinks, ...navigation.moreLinks]
+    .find((item) => item.id === "club");
+
+  const heroCtas = getHomeCtas("home-hero", settings.homeCtas);
 
   return (
     <>
       <HeroCinematic
         badge={settings.heroBadge || BRAND.heroBadge}
-        title="Здесь про любовь к Иркутску"
-        subtitle="Всё, чтобы влюбиться в этот город с великой историей"
-        description="Паспорт путешественника и штампы, экскурсии и исторические мероприятия, обучение и консалтинг, корпоративные программы и даже идеи, как отметить день рождения."
+        title={settings.heroTitle}
+        subtitle={settings.heroSubtitle}
+        description={settings.heroDescription}
         imageSrc={heroPhoto?.imageUrl || CURATED_FALLBACKS.hero}
         imageAlt={heroPhoto?.imageAlt || "Иркутск - вид города"}
         imageObjectPosition={getPhotoArtPosition(heroPhoto?.slug)}
@@ -89,28 +95,50 @@ export default async function HomePage() {
         photoUrl={settings.authorPhotoUrl}
         photoCredit={settings.authorPhotoCredit}
       />
-      <div id="scenarios"><ScenarioPicker /></div>
-      <SocialProof stats={stats} reviews={reviews} />
-      <PhotosPreviewSection photos={previewPhotos} />
-      <ExplorePreviewSection limit={3} />
-      <SouvenirsPreviewSection />
-      <BusinessPreviewSection />
+      <div id="scenarios">
+        <ScenarioPicker
+          scenarios={settings.homeScenarios}
+          eyebrow={settings.homeCopy.scenariosEyebrow}
+          title={settings.homeCopy.scenariosTitle}
+        />
+      </div>
+      <SocialProof
+        stats={stats}
+        reviews={reviews}
+        reviewsTitle={settings.homeCopy.trustReviewsTitle}
+        approachTitle={settings.homeCopy.trustApproachTitle}
+        approachHighlights={settings.homeCopy.trustHighlights}
+      />
+      <PhotosPreviewSection photos={previewPhotos} copy={settings.homeCopy} />
+      <ExplorePreviewSection limit={3} copy={settings.homeCopy} />
+      <SouvenirsPreviewSection copy={settings.homeCopy} />
+      <BusinessPreviewSection copy={settings.homeCopy} />
       <ContactCtaSection
         variant="default"
         sourceType="home"
         sourceBlock="home-cta"
       />
-      <section id="baikal" className="section-pad mx-auto max-w-7xl px-6 lg:px-8">
-        <h2 className="type-section-title">Байкал из Иркутска</h2>
-        <p className="type-lead mt-6 max-w-2xl">Обсудим поездку на Байкал как часть вашей индивидуальной программы.</p>
-        <a className="cta-label type-button mt-6" href="/contact?intent=walk&sourceBlock=baikal#lead-form">Составить индивидуальную программу</a>
-      </section>
+      <HomeTopicSection
+        {...settings.homeTopics.baikal}
+        href="/contact?intent=walk&sourceBlock=baikal#lead-form"
+      />
+      {clubNavigation ? (
+        <HomeTopicSection
+          {...settings.homeTopics.club}
+          href={clubNavigation.href}
+          external={clubNavigation.external}
+        />
+      ) : null}
       <FinalCta
         supportText={
-          catalogReady
-            ? "Выберите маршрут или напишите - соберём программу под ваши даты."
-            : "Можно начать с материалов о городе или сразу написать - соберём программу под ваши даты."
+          settings.homeCopy.finalDescription ||
+            (catalogReady
+              ? settings.homeCopy.finalCatalogDescription
+              : settings.homeCopy.finalCatalogEmptyDescription)
         }
+        eyebrow={settings.homeCopy.finalEyebrow}
+        title={settings.homeCopy.finalTitle}
+        ctaOverrides={settings.homeCtas}
       />
     </>
   );

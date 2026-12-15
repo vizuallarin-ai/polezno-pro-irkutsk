@@ -3,8 +3,13 @@ import { ArrowRight } from "lucide-react";
 import { ProductCard } from "@/components/souvenirs/product-card";
 import { getFeaturedProducts } from "@/lib/souvenirs";
 import { PrelaunchState } from "@/components/prelaunch/prelaunch-state";
+import { HOME_COPY_DEFAULTS, type HomeCopy } from "@/lib/home-content";
 
-export async function SouvenirsPreviewSection() {
+export async function SouvenirsPreviewSection({
+  copy = HOME_COPY_DEFAULTS,
+}: {
+  copy?: Pick<HomeCopy, "souvenirsEyebrow" | "souvenirsTitle" | "souvenirsDescription" | "souvenirsCtaLabel">;
+} = {}) {
   const products = await getFeaturedProducts(4);
 
   return (
@@ -13,21 +18,20 @@ export async function SouvenirsPreviewSection() {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
           <div>
             <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-3">
-              Сувениры
+              {copy.souvenirsEyebrow}
             </p>
             <h2 className="type-section-title text-foreground mb-3">
-              Вещи и открытки с Иркутском
+              {copy.souvenirsTitle}
             </h2>
             <p className="text-muted-foreground max-w-xl leading-relaxed">
-              Мерч «Полезно про Иркутск» и работы местных мастеров - карты, постеры и мини-гиды.
-              Заказ по заявке, без оплаты на сайте.
+              {copy.souvenirsDescription}
             </p>
           </div>
           <Link
             href="/souvenirs"
             className="inline-flex h-11 items-center gap-2 border border-border px-6 text-sm font-medium hover:bg-muted transition-colors shrink-0"
           >
-            В каталог
+            {copy.souvenirsCtaLabel}
             <ArrowRight size={14} />
           </Link>
         </div>

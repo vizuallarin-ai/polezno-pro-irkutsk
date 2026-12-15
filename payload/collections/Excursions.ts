@@ -26,7 +26,7 @@ export const Excursions: CollectionConfig = {
     plural: "Экскурсии",
   },
   admin: {
-    group: ADMIN_GROUP.OPERATIONS,
+    group: ADMIN_GROUP.TOURISM,
     useAsTitle: "title",
     defaultColumns: ["title", "format", "price", "duration", "status", "updatedAt"],
     listSearchableFields: ["title", "slug", "shortDescription"],

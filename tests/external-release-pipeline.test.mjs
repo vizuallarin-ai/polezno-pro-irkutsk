@@ -5,10 +5,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   executeReleasePipeline,
+  hasMigrationActions,
   ReleasePipelineFailure,
   assertReleaseStepOrder,
   acquireExclusiveReleaseLock,
   isAlreadyActive,
+  isValidBackupId,
   isExpectedProductionProcess,
   releaseExclusiveReleaseLock,
   shouldExcludeSnapshotTableData,
@@ -188,6 +190,62 @@ test("the pipeline rejects a sequence that could activate before backup", () => 
     { name: "activate" },
     { name: "backup" },
   ]), /out of order/);
+});
+
+test("the owner-experience migration gate is ordered after staging and before activation", () => {
+  assert.equal(assertReleaseStepOrder([
+    ...["preflight", "backup", "restore", "build", "artifact", "push", "stage", "migration", "activate", "acceptance"]
+      .map((name) => ({ name })),
+  ]), true);
+  assert.throws(() => assertReleaseStepOrder([
+    ...["preflight", "backup", "restore", "build", "artifact", "push", "stage", "activate", "migration"]
+      .map((name) => ({ name })),
+  ]), /out of order/u);
+});
+
+test("owner-experience migration reports accept only complete, explicit idempotent outcomes", () => {
+  assert.equal(isValidBackupId("20261130T043956Z"), true);
+  assert.equal(isValidBackupId("20261130T043956Z; touch /tmp/pwned"), false);
+  assert.equal(isValidBackupId("../../tmp/pwned"), false);
+  assert.equal(hasMigrationActions({
+    status: "CMS_OWNER_MIGRATION_DRY_RUN_PASS",
+    migrations: [{ action: "apply" }, { action: "already-applied" }],
+  }, {
+    status: "CMS_OWNER_MIGRATION_DRY_RUN_PASS",
+    actions: ["apply", "already-applied"],
+    expectedCount: 2,
+  }), true);
+  assert.equal(hasMigrationActions({
+    status: "CMS_OWNER_MIGRATION_DRY_RUN_PASS",
+    migrations: [{ action: "apply" }],
+  }, {
+    status: "CMS_OWNER_MIGRATION_DRY_RUN_PASS",
+    actions: ["apply", "already-applied"],
+    expectedCount: 2,
+  }), false);
+  assert.equal(hasMigrationActions({
+    status: "CMS_OWNER_MIGRATION_DRY_RUN_PASS",
+    migrations: [null, { action: "already-applied" }],
+  }, {
+    status: "CMS_OWNER_MIGRATION_DRY_RUN_PASS",
+    actions: ["apply", "already-applied"],
+    expectedCount: 2,
+  }), false);
+});
+
+test("a failed additive migration prevents activation without code rollback", async () => {
+  const calls = [];
+  await assert.rejects(executeReleasePipeline({
+    steps: ["preflight", "backup", "restore", "build", "artifact", "push", "stage", "migration", "activate"]
+      .map((name) => ({ name, run: async () => {
+        calls.push(name);
+        if (name === "migration") throw new Error("migration refused partial schema");
+      } })),
+    acquireLock: async () => ({ id: "lock" }),
+    releaseLock: async (lock) => calls.push(`unlock:${lock.id}`),
+    rollback: async () => assert.fail("no application was activated before migration passed"),
+  }), (error) => error.step === "migration" && error.category === "deployment-failure");
+  assert.deepEqual(calls, ["preflight", "backup", "restore", "build", "artifact", "push", "stage", "migration", "unlock:lock"]);
 });
 
 test("a build failure prevents push, staging and activation", async () => {

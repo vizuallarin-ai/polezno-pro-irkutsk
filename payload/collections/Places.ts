@@ -3,8 +3,11 @@ import {
   canAccessSystemCollections,
   ownerOrDeveloperRead,
   ownerOrDeveloperPanelAccess,
+  contentCrud,
 } from "../access";
 import { ADMIN_GROUP } from "../admin-groups";
+import { revalidateAfterChange } from "../hooks/revalidate";
+import { CONTENT_VERSIONS } from "../versioning";
 
 export const Places: CollectionConfig = {
   slug: "places",
@@ -12,17 +15,21 @@ export const Places: CollectionConfig = {
   admin: {
     useAsTitle: "title",
     defaultColumns: ["title", "category", "isLocalGem", "updatedAt"],
-    group: ADMIN_GROUP.SYSTEM,
-    hidden: true,
+    group: ADMIN_GROUP.EDITORIAL,
+    hidden: false,
     description:
-      "Существующие места используются в связанных материалах. Владелец может выбирать их на страницах Паспорта путешественника; создание и изменение мест остаётся за разработчиком.",
+      "Редактируйте места, которые используются в связанных материалах и паспорте. Сохранение обновляет связанные опубликованные страницы сразу; изменения доступны для восстановления через историю версий. Удаление остаётся за разработчиком.",
   },
   access: {
     admin: ownerOrDeveloperPanelAccess,
     read: ownerOrDeveloperRead,
-    create: canAccessSystemCollections,
-    update: canAccessSystemCollections,
+    create: contentCrud,
+    update: contentCrud,
     delete: canAccessSystemCollections,
+  },
+  versions: CONTENT_VERSIONS,
+  hooks: {
+    afterChange: [revalidateAfterChange],
   },
   fields: [
     {

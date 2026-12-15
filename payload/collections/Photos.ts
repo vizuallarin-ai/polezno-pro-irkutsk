@@ -34,7 +34,7 @@ export const Photos: CollectionConfig = {
     plural: "Фото",
   },
   admin: {
-    group: ADMIN_GROUP.CONTENT,
+    group: ADMIN_GROUP.EDITORIAL,
     useAsTitle: "title",
     defaultColumns: [
       "title",

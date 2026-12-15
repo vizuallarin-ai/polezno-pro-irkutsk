@@ -32,7 +32,7 @@ export const Articles: CollectionConfig = {
     plural: "Статьи",
   },
   admin: {
-    group: ADMIN_GROUP.CONTENT,
+    group: ADMIN_GROUP.EDITORIAL,
     useAsTitle: "title",
     defaultColumns: ["title", "category", "status", "publishedAt", "updatedAt"],
     listSearchableFields: ["title", "excerpt", "slug"],

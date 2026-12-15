@@ -3,10 +3,13 @@
  * Keep labels stable — they appear in the left nav.
  */
 export const ADMIN_GROUP = {
-  OPERATIONS: "Операционная работа",
-  CONTENT: "Контент",
-  PRODUCT: "Продукт",
-  PROJECT: "Проект",
+  HOME: "Главная и навигация",
+  TOURISM: "Туризм",
+  EDITORIAL: "Редакция",
+  AUDIENCES: "Аудитории",
+  COMMERCIAL: "Коммерция",
+  CRM: "Заявки и обращения",
+  SETTINGS: "Настройки",
   MANAGEMENT: "Управление",
   SYSTEM: "Система / разработчик",
 } as const;

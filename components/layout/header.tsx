@@ -441,10 +441,12 @@ export function Header({
               className="hidden xl:flex items-center gap-3 2xl:gap-5"
               aria-label="Основная навигация"
             >
-              {primaryLinks.map((link, index) => (
-                <span key={`${link.href}-${link.label}`} className="contents">
+              {primaryLinks.map((link) => (
+                <span key={link.id} className="contents">
                   <NavLink link={link} className={navLinkClass} />
-                  {index === 1 && <ContactDropdown contact={contact} label={contactCtaLabel} />}
+                  {link.id === "about" && (
+                    <ContactDropdown contact={contact} label={contactCtaLabel} />
+                  )}
                 </span>
               ))}
               <MoreDropdown links={moreLinks} />
@@ -498,7 +500,7 @@ export function Header({
               </p>
               {primaryLinks.map((link, i) => (
                 <motion.div
-                  key={`${link.href}-${link.label}`}
+                  key={link.id}
                   custom={i}
                   variants={linkVariants}
                   initial="closed"
@@ -522,7 +524,7 @@ export function Header({
               </p>
               {moreLinks.map((link, i) => (
                 <motion.div
-                  key={`${link.href}-${link.label}`}
+                  key={link.id}
                   custom={primaryLinks.length + i}
                   variants={linkVariants}
                   initial="closed"

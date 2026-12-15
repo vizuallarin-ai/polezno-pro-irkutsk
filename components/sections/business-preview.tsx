@@ -2,8 +2,13 @@
 
 import Link from "next/link";
 import { ArrowRight, Building2 } from "lucide-react";
+import { HOME_COPY_DEFAULTS, type HomeCopy } from "@/lib/home-content";
 
-export function BusinessPreviewSection() {
+export function BusinessPreviewSection({
+  copy = HOME_COPY_DEFAULTS,
+}: {
+  copy?: Pick<HomeCopy, "businessEyebrow" | "businessTitle" | "businessDescription" | "businessCtaLabel">;
+}) {
   return (
     <section
       className="py-16 lg:py-20 border-y border-border bg-card"
@@ -20,17 +25,16 @@ export function BusinessPreviewSection() {
             />
             <div className="flex flex-col gap-3 max-w-xl">
               <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground">
-                B2B
+                {copy.businessEyebrow}
               </p>
               <h2
                 id="business-preview-heading"
                 className="type-section-title"
               >
-                Для бизнеса
+                {copy.businessTitle}
               </h2>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Программы для отелей, ресторанов, турпроектов и делегаций -
-                с авторским взглядом на Иркутск.
+                {copy.businessDescription}
               </p>
             </div>
           </div>
@@ -38,7 +42,7 @@ export function BusinessPreviewSection() {
             href="/business"
             className="inline-flex h-11 items-center justify-center gap-2 border border-foreground px-6 text-sm font-medium hover:bg-foreground hover:text-primary-foreground transition-colors shrink-0"
           >
-            Подробнее
+            {copy.businessCtaLabel}
             <ArrowRight size={14} />
           </Link>
         </div>

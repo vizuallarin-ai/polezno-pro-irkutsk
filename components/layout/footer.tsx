@@ -1,36 +1,23 @@
 import Link from "next/link";
 import { YANDEX_MAPS_TERMS_URL } from "@/lib/map-config";
-import { BOOSTY_URL, YANDEX_IKS_COUNTER_URL, YANDEX_WEBMASTER_INFO_URL } from "@/lib/site-links";
+import { YANDEX_IKS_COUNTER_URL, YANDEX_WEBMASTER_INFO_URL } from "@/lib/site-links";
 import { CityTextureDivider } from "@/components/visual/city-texture-divider";
 import type { SiteSettingsData, SiteContacts } from "@/lib/site-settings";
 import { contactsForDisplay } from "@/lib/contact-display";
-import { CITY_HISTORY_HREF } from "@/lib/brand-constants";
-
-const footerNav = {
-  main: [
-    { href: "/map", label: "Маршруты" },
-    { href: "/explore", label: "Статьи" },
-    { href: "/business", label: "Для бизнеса" },
-    { href: "/about", label: "О проекте" },
-    { href: "/contact?intent=walk&sourceBlock=footer#lead-form", label: "Подобрать мне прогулку" },
-  ],
-  more: [
-    { href: "/events", label: "События" },
-    { href: BOOSTY_URL, label: "Клуб на Boosty", external: true },
-    { href: "/souvenirs", label: "Сувениры" },
-    { href: CITY_HISTORY_HREF, label: "История Иркутска" },
-    { href: "/contact", label: "Контакты" },
-  ],
-};
+import type { NavItem } from "@/types/navigation";
 
 interface FooterProps {
   settings?: SiteSettingsData;
   contact?: SiteContacts;
+  primaryLinks: NavItem[];
+  moreLinks: NavItem[];
 }
 
 export function Footer({
   settings,
   contact: contactProp,
+  primaryLinks,
+  moreLinks,
 }: FooterProps) {
   const projectName = settings?.projectName || "Полезно про Иркутск";
   const tagline = settings?.footerTagline || "Авторский навигатор по Иркутску";
@@ -128,8 +115,8 @@ export function Footer({
               Навигация
             </p>
             <ul className="flex flex-col gap-3">
-              {footerNav.main.map((link) => (
-                <li key={link.href}>
+              {primaryLinks.map((link) => (
+                <li key={link.id}>
                   <Link
                     href={link.href}
                     className="text-sm text-primary-foreground/60 hover:text-primary-foreground transition-colors duration-200"
@@ -146,9 +133,9 @@ export function Footer({
               Ещё
             </p>
             <ul className="flex flex-col gap-3">
-              {footerNav.more.map((link) => (
-                <li key={`${link.href}-${link.label}`}>
-                  {"external" in link && link.external ? (
+              {[...moreLinks, { id: "contact", href: "/contact", label: "Контакты" }].map((link) => (
+                <li key={link.id}>
+                  {link.external ? (
                     <a
                       href={link.href}
                       target="_blank"

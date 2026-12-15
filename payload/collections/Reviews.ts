@@ -18,7 +18,7 @@ export const Reviews: CollectionConfig = {
     plural: "Отзывы",
   },
   admin: {
-    group: ADMIN_GROUP.CONTENT,
+    group: ADMIN_GROUP.EDITORIAL,
     useAsTitle: "author",
     defaultColumns: ["author", "rating", "status", "isFeatured", "updatedAt"],
     listSearchableFields: ["author", "city", "text"],

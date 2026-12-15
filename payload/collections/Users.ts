@@ -21,7 +21,7 @@ export const Users: CollectionConfig = {
   },
   auth: true,
   admin: {
-    group: ADMIN_GROUP.MANAGEMENT,
+    group: ADMIN_GROUP.SYSTEM,
     useAsTitle: "email",
     description:
       "Роли: Владелец (admin), Контент-редактор (editor), Разработчик (developer). Не удаляйте последнего владельца/разработчика.",

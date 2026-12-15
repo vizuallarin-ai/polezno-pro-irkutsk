@@ -135,33 +135,10 @@ export function resolvePublicMainCta(input: {
   href?: string | null;
   description?: string | null;
 }): { label: string; href: string; description?: string } {
-  const raw = (input.href ?? "").trim() || CTA.discovery.href;
-  const unsafe =
-    /^javascript:/i.test(raw) ||
-    /^data:/i.test(raw) ||
-    /^vbscript:/i.test(raw);
-  const href = unsafe ? CTA.discovery.href : raw;
-
-  if (href === "/business" || href.startsWith("/business?")) {
-    return {
-      label: CTA.discovery.label,
-      href: CTA.discovery.href,
-      description: input.description ?? undefined,
-    };
-  }
-
-  // Legacy CMS contact-first primary → discovery browse
-  if (href === "/contact" || href.startsWith("/contact?")) {
-    return {
-      label: CTA.discovery.label,
-      href: CTA.discovery.href,
-      description: input.description ?? undefined,
-    };
-  }
-
+  // The navigation action is a protected contract; CMS changes its label only.
   return {
     label: (input.label ?? "").trim() || CTA.discovery.label,
-    href,
+    href: CTA.discovery.href,
     description: input.description ?? undefined,
   };
 }

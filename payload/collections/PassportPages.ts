@@ -8,7 +8,7 @@ export const PassportPages: CollectionConfig = {
   slug: "passport-pages",
   labels: { singular: "Страница паспорта", plural: "Страницы паспорта" },
   admin: {
-    group: ADMIN_GROUP.PRODUCT, useAsTitle: "title", defaultColumns: ["title", "key", "status", "updatedAt"],
+    group: ADMIN_GROUP.TOURISM, useAsTitle: "title", defaultColumns: ["title", "key", "status", "updatedAt"],
     description: "Проект и две версии редактируются отдельно. Все страницы доступны только сотрудникам до запуска.",
     preview: (doc) => `${process.env.NEXT_PUBLIC_SERVER_URL}/passport-preview${doc?.key === "child" ? "?version=child" : ""}`,
   },

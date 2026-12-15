@@ -9,7 +9,7 @@ export const Partners: CollectionConfig = {
   slug: "partners",
   labels: { singular: "Партнёр паспорта", plural: "Партнёры паспорта" },
   admin: {
-    useAsTitle: "name", group: ADMIN_GROUP.PRODUCT,
+    useAsTitle: "name", group: ADMIN_GROUP.COMMERCIAL,
     defaultColumns: ["name", "category", "status", "updatedAt"],
     description: "Закрытый реестр для предпросмотра. Добавляйте только согласованные сведения.",
     preview: () => `${process.env.NEXT_PUBLIC_SERVER_URL}/passport-preview#partners`,

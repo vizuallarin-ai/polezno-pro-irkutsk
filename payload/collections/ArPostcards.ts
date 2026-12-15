@@ -52,7 +52,7 @@ export const ArPostcards: CollectionConfig = {
     plural: "AR-открытки",
   },
   admin: {
-    group: ADMIN_GROUP.PRODUCT,
+    group: ADMIN_GROUP.EDITORIAL,
     useAsTitle: "title",
     defaultColumns: [
       "title",

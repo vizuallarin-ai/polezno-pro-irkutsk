@@ -1,8 +1,10 @@
 import * as migration_20261127_160900_phase_a_content from './20261127_160900_phase_a_content';
+import * as migration_20261128_090000_phase_a_excursion_formats from './20261128_090000_phase_a_excursion_formats';
 import * as migration_20261128_100000_phase_b_passport from './20261128_100000_phase_b_passport';
 import * as migration_20261128_110000_phase_b_partner_program_enum from './20261128_110000_phase_b_partner_program_enum';
-import * as migration_20261128_090000_phase_a_excursion_formats from './20261128_090000_phase_a_excursion_formats';
 import * as migration_20261129_150000_article_version_status_enum from './20261129_150000_article_version_status_enum';
+import * as migration_20261215_064106_cms_owner_experience from './20261215_064106_cms_owner_experience';
+import * as migration_20261215_070445_cms_owner_topic_content from './20261215_070445_cms_owner_topic_content';
 
 export const migrations = [
   {
@@ -13,7 +15,7 @@ export const migrations = [
   {
     up: migration_20261128_090000_phase_a_excursion_formats.up,
     down: migration_20261128_090000_phase_a_excursion_formats.down,
-    name: '20261128_090000_phase_a_excursion_formats'
+    name: '20261128_090000_phase_a_excursion_formats',
   },
   {
     up: migration_20261128_100000_phase_b_passport.up,
@@ -29,5 +31,15 @@ export const migrations = [
     up: migration_20261129_150000_article_version_status_enum.up,
     down: migration_20261129_150000_article_version_status_enum.down,
     name: '20261129_150000_article_version_status_enum',
+  },
+  {
+    up: migration_20261215_064106_cms_owner_experience.up,
+    down: migration_20261215_064106_cms_owner_experience.down,
+    name: '20261215_064106_cms_owner_experience',
+  },
+  {
+    up: migration_20261215_070445_cms_owner_topic_content.up,
+    down: migration_20261215_070445_cms_owner_topic_content.down,
+    name: '20261215_070445_cms_owner_topic_content',
   },
 ];

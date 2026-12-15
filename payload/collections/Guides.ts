@@ -24,7 +24,7 @@ export const Guides: CollectionConfig = {
     plural: "Гиды / профили",
   },
   admin: {
-    group: ADMIN_GROUP.PROJECT,
+    group: ADMIN_GROUP.EDITORIAL,
     useAsTitle: "name",
     defaultColumns: ["name", "specialization", "isActive", "updatedAt"],
     listSearchableFields: ["name", "slug", "bio"],

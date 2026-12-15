@@ -8,8 +8,25 @@ import {
 } from "@/lib/leads-constants";
 import { BOOSTY_URL, TELEGRAM_URL } from "@/lib/site-links";
 import { resolvePublicMainCta } from "@/lib/cta-constants";
-import { isDisplayablePhone } from "@/lib/contact-display";
+import {
+  isDisplayablePhone,
+  normalizePublicEmail,
+  normalizePublicHttpsUrl,
+} from "@/lib/contact-display";
 import { formatPublicTextFields } from "@/lib/typography/russian";
+import {
+  HOME_COPY_DEFAULTS,
+  resolveAboutCopy,
+  resolveHomeCopy,
+  resolveHomeScenarios,
+  resolveHomeTopics,
+  type AboutCopy,
+  type HomeCopy,
+  type HomeScenario,
+  type HomeTopic,
+} from "@/lib/home-content";
+import { resolveHomeCtaOverrides, type HomeCtaOverrides } from "@/lib/home-ctas";
+import type { SerializedEditorState } from "@payloadcms/richtext-lexical/lexical";
 
 export type SiteContacts = {
   phone?: string;
@@ -41,6 +58,13 @@ export type SiteSettingsData = {
   heroTitle: string;
   heroSubtitle: string;
   heroBadge: string;
+  heroDescription: string;
+  homeCopy: HomeCopy;
+  homeScenarios: HomeScenario[];
+  homeTopics: Record<HomeTopic["id"], HomeTopic>;
+  homeCtas: HomeCtaOverrides;
+  aboutCopy: AboutCopy;
+  aboutManifesto?: SerializedEditorState | null;
   authorName: string;
   authorRole: string;
   authorShortText: string;
@@ -55,6 +79,8 @@ export type SiteSettingsData = {
   socialDisclaimerText: string;
   legacyProjectName: string;
   metaDescription: string;
+  aboutSeoTitle: string;
+  aboutSeoDescription: string;
   ogImageUrl?: string;
 };
 
@@ -63,9 +89,16 @@ const DEFAULTS: SiteSettingsData = {
   projectDescriptor: BRAND.projectDescriptor,
   description: BRAND.projectDescriptor,
   city: "Иркутск",
-  heroTitle: BRAND.slogan,
-  heroSubtitle: BRAND.heroSubtitle,
+  heroTitle: "Здесь про любовь к Иркутску",
+  heroSubtitle: "Всё, чтобы влюбиться в этот город с великой историей",
   heroBadge: BRAND.heroBadge,
+  heroDescription: HOME_COPY_DEFAULTS.heroDescription,
+  homeCopy: resolveHomeCopy(undefined),
+  homeScenarios: resolveHomeScenarios(undefined),
+  homeTopics: resolveHomeTopics(undefined),
+  homeCtas: {},
+  aboutCopy: resolveAboutCopy(undefined),
+  aboutManifesto: null,
   authorName: BRAND.authorName,
   authorRole: BRAND.authorRole,
   authorShortText: BRAND.authorShortText,
@@ -94,6 +127,9 @@ const DEFAULTS: SiteSettingsData = {
   socialDisclaimerText: DEFAULT_SOCIAL_DISCLAIMER,
   legacyProjectName: BRAND.legacyName,
   metaDescription: BRAND.projectDescriptor,
+  aboutSeoTitle: "О проекте - манифест «Полезно про Иркутск»",
+  aboutSeoDescription:
+    "История и философия «Полезно про Иркутск». Почему мы создаём авторский навигатор по Иркутску и Байкалу.",
 };
 
 function mediaUrl(field: unknown): string | undefined {
@@ -113,6 +149,16 @@ function mediaId(field: unknown): string | number | undefined {
   return undefined;
 }
 
+function recordValue(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? value as Record<string, unknown>
+    : {};
+}
+
+const LEGACY_HERO_TITLE = "Иркутск без штампов";
+const LEGACY_HERO_SUBTITLE =
+  "Полезно про Иркутск - авторский навигатор Алёны Ямщиковой по Иркутску: самостоятельные маршруты, экскурсии с гидом и программы для бизнеса.";
+
 export const getSiteSettings = cache(async (): Promise<SiteSettingsData> => {
   if (!process.env.DATABASE_URL) return formatPublicTextFields(DEFAULTS);
 
@@ -125,6 +171,20 @@ export const getSiteSettings = cache(async (): Promise<SiteSettingsData> => {
       overrideAccess: true,
     });
 
+    const homeContent = recordValue(raw.homeContent);
+    const scenarios = recordValue(homeContent.scenarios);
+    const sections = recordValue(homeContent.sections);
+    const trust = recordValue(sections.trust);
+    const trustHighlights = recordValue(trust.highlights);
+    const photos = recordValue(sections.photos);
+    const explore = recordValue(sections.explore);
+    const souvenirs = recordValue(sections.souvenirs);
+    const business = recordValue(sections.business);
+    const baikal = recordValue(sections.baikal);
+    const finalCta = recordValue(sections.finalCta);
+    const rawHeroTitle = String(raw.heroTitle ?? "").trim();
+    const rawHeroSubtitle = String(raw.heroSubtitle ?? "").trim();
+
     const contactRaw = (raw.contact || {}) as Record<string, string | undefined>;
     const socialRaw = (raw.socialLinks || {}) as Record<string, string | undefined>;
     const leadRaw = (raw.leadSettings || {}) as Record<string, string | boolean | undefined>;
@@ -133,7 +193,8 @@ export const getSiteSettings = cache(async (): Promise<SiteSettingsData> => {
       string,
       string | undefined
     >;
-    const publicContactEmail = process.env.PUBLIC_CONTACT_EMAIL?.trim() || undefined;
+    const publicContactEmail = normalizePublicEmail(contactRaw.email) ||
+      normalizePublicEmail(process.env.PUBLIC_CONTACT_EMAIL);
     const notificationEmail = process.env.EMAIL_TO?.trim() || undefined;
 
     const authorName = String(
@@ -164,9 +225,55 @@ export const getSiteSettings = cache(async (): Promise<SiteSettingsData> => {
       ),
       description: String(raw.description || DEFAULTS.description),
       city: String(raw.city || DEFAULTS.city),
-      heroTitle: String(raw.heroTitle || DEFAULTS.heroTitle),
-      heroSubtitle: String(raw.heroSubtitle || DEFAULTS.heroSubtitle),
+      heroTitle: rawHeroTitle === LEGACY_HERO_TITLE
+        ? DEFAULTS.heroTitle
+        : rawHeroTitle || DEFAULTS.heroTitle,
+      heroSubtitle: rawHeroSubtitle === LEGACY_HERO_SUBTITLE
+        ? DEFAULTS.heroSubtitle
+        : rawHeroSubtitle || DEFAULTS.heroSubtitle,
       heroBadge: String(raw.heroBadge || DEFAULTS.heroBadge),
+      heroDescription: typeof raw.heroDescription === "string"
+        ? raw.heroDescription
+        : DEFAULTS.heroDescription,
+      homeCopy: resolveHomeCopy({
+        heroDescription: raw.heroDescription,
+        scenariosEyebrow: scenarios.eyebrow,
+        scenariosTitle: scenarios.title,
+        trustReviewsTitle: trust.reviewsTitle,
+        trustApproachTitle: trust.approachTitle,
+        trustHighlights,
+        photosEyebrow: photos.eyebrow,
+        photosTitle: photos.title,
+        photosDescription: photos.description,
+        photosCtaLabel: photos.ctaLabel,
+        exploreEyebrow: explore.eyebrow,
+        exploreTitle: explore.title,
+        exploreDescription: explore.description,
+        exploreCtaLabel: explore.ctaLabel,
+        souvenirsEyebrow: souvenirs.eyebrow,
+        souvenirsTitle: souvenirs.title,
+        souvenirsDescription: souvenirs.description,
+        souvenirsCtaLabel: souvenirs.ctaLabel,
+        businessEyebrow: business.eyebrow,
+        businessTitle: business.title,
+        businessDescription: business.description,
+        businessCtaLabel: business.ctaLabel,
+        baikalTitle: baikal.title,
+        baikalDescription: baikal.description,
+        baikalCtaLabel: baikal.ctaLabel,
+        finalEyebrow: finalCta.eyebrow,
+        finalTitle: finalCta.title,
+        finalDescription: finalCta.description,
+        finalCatalogDescription: homeContent.finalCatalogDescription,
+        finalCatalogEmptyDescription: homeContent.finalCatalogEmptyDescription,
+      }),
+      homeScenarios: resolveHomeScenarios(scenarios),
+      homeTopics: resolveHomeTopics(sections),
+      homeCtas: resolveHomeCtaOverrides(homeContent.ctaCopy),
+      aboutCopy: resolveAboutCopy(raw.aboutCopy),
+      aboutManifesto: raw.manifesto && typeof raw.manifesto === "object"
+        ? raw.manifesto as SerializedEditorState
+        : null,
       authorName,
       authorRole: String(raw.authorRole || DEFAULTS.authorRole),
       authorShortText: String(raw.authorShortText || DEFAULTS.authorShortText),
@@ -189,17 +296,14 @@ export const getSiteSettings = cache(async (): Promise<SiteSettingsData> => {
           ? contactRaw.phone
           : undefined,
         email: publicContactEmail,
-        telegram:
-          contactRaw.telegram || socialRaw.telegram || DEFAULTS.contact.telegram,
-        max: contactRaw.max || contactRaw.maxUrl,
-        whatsapp: contactRaw.whatsapp,
-        vk: contactRaw.vk || socialRaw.vk,
-        boosty: contactRaw.boosty || DEFAULTS.contact.boosty,
-        youtube: contactRaw.youtube,
-        instagram:
-          contactRaw.instagram ||
-          socialRaw.instagram ||
-          DEFAULTS.contact.instagram,
+        telegram: normalizePublicHttpsUrl(contactRaw.telegram || socialRaw.telegram) ||
+          normalizePublicHttpsUrl(DEFAULTS.contact.telegram),
+        max: normalizePublicHttpsUrl(contactRaw.max || contactRaw.maxUrl),
+        whatsapp: normalizePublicHttpsUrl(contactRaw.whatsapp),
+        vk: normalizePublicHttpsUrl(contactRaw.vk || socialRaw.vk),
+        boosty: normalizePublicHttpsUrl(contactRaw.boosty || DEFAULTS.contact.boosty),
+        youtube: normalizePublicHttpsUrl(contactRaw.youtube),
+        instagram: normalizePublicHttpsUrl(contactRaw.instagram || socialRaw.instagram || DEFAULTS.contact.instagram),
       },
       leadSettings: {
         consentText: String(leadRaw.consentText || DEFAULTS.leadSettings.consentText),
@@ -231,6 +335,10 @@ export const getSiteSettings = cache(async (): Promise<SiteSettingsData> => {
         raw.defaultSeo?.metaDescription ||
           raw.metaDescription ||
           DEFAULTS.metaDescription
+      ),
+      aboutSeoTitle: String(raw.aboutSeoTitle || DEFAULTS.aboutSeoTitle),
+      aboutSeoDescription: String(
+        raw.aboutSeoDescription || DEFAULTS.aboutSeoDescription
       ),
       ogImageUrl:
         mediaUrl(raw.defaultSeo?.ogImage) || mediaUrl(raw.ogImage),

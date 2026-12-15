@@ -2,46 +2,25 @@
 
 import { useRef } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { CITY_HISTORY_HREF } from "@/lib/brand-constants";
-import { CTA } from "@/lib/cta-constants";
+import { HOME_COPY_DEFAULTS, HOME_SCENARIO_DEFAULTS, type HomeScenario } from "@/lib/home-content";
 
-const scenarios = [
-  {
-    id: "guest",
-    title: "Приехать в гости",
-    description: "Маршруты и программа на 2–5 дней без штампов.",
-    href: "/map",
-    cta: CTA.discovery.label,
-  },
-  {
-    id: "local",
-    title: "Живу в Иркутске",
-    description: "Дворы, гиды и места, которые пропускают в путеводителях.",
-    href: "/explore",
-    cta: "Исследовать",
-  },
-  {
-    id: "team",
-    title: "Для команды",
-    description: "Корпоративы, делегации и программы под вашу задачу.",
-    href: CTA.b2bNav.href,
-    cta: CTA.b2bPrimary.label,
-  },
-  {
-    id: "learn",
-    title: "Узнать город",
-    description: "История, контекст и неочевидные факты об Иркутске.",
-    href: CITY_HISTORY_HREF,
-    cta: "Читать",
-  },
-] as const;
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-export function ScenarioPicker() {
+export function ScenarioPicker({
+  scenarios = [...HOME_SCENARIO_DEFAULTS],
+  eyebrow = HOME_COPY_DEFAULTS.scenariosEyebrow,
+  title = HOME_COPY_DEFAULTS.scenariosTitle,
+}: {
+  scenarios?: HomeScenario[];
+  eyebrow?: string;
+  title?: string;
+}) {
   const sectionRef = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -88,13 +67,13 @@ export function ScenarioPicker() {
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <div className="scenario-header mb-14 lg:mb-16">
           <p className="type-eyebrow text-muted-foreground mb-4">
-            С чего начать
+            {eyebrow}
           </p>
           <h2
             id="scenario-heading"
             className="type-section-title text-foreground max-w-xl"
           >
-            Что вы хотите сделать
+            {title}
           </h2>
         </div>
 
@@ -104,49 +83,76 @@ export function ScenarioPicker() {
               "scenario-card group flex flex-col gap-4 pb-2 border-b border-border/70 transition-colors duration-200",
               "hover:border-foreground/35"
             );
-            const content = (
-              <>
-                <div className="flex flex-col gap-3 flex-1">
-                  <h3 className="type-h3 text-foreground">
-                    {scenario.title}
-                  </h3>
-                  <p className="type-body-sm text-muted-foreground text-pretty">
-                    {scenario.description}
-                  </p>
-                </div>
-                <span className="inline-flex items-center gap-2 type-ui-label text-foreground mt-auto pt-2">
-                  {scenario.cta}
-                  <ArrowRight
-                    size={14}
-                    className="transition-transform duration-200 group-hover:translate-x-1"
-                  />
-                </span>
-              </>
-            );
-
-            if ("external" in scenario && scenario.external) {
-              return (
-                <a
-                  key={scenario.id}
+            return (
+              <article key={scenario.id} className="flex min-w-0 flex-col">
+                {scenario.photo ? (
+                  <figure className="mb-3">
+                    <div className="relative aspect-[16/10] overflow-hidden rounded-sm bg-muted">
+                      <Image
+                        src={scenario.photo.url}
+                        alt={scenario.photo.alt}
+                        fill
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                        className="object-cover"
+                      />
+                    </div>
+                    <figcaption className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+                      {scenario.photo.credit && (
+                        scenario.photo.creditHref ? (
+                          <a href={scenario.photo.creditHref} target="_blank" rel="noopener noreferrer">
+                            Автор фото: {scenario.photo.credit}
+                          </a>
+                        ) : `Автор фото: ${scenario.photo.credit}`
+                      )}
+                      {scenario.photo.credit && scenario.photo.licenseText ? " · " : ""}
+                      {scenario.photo.licenseText && (
+                        scenario.photo.licenseHref ? (
+                          <a href={scenario.photo.licenseHref} target="_blank" rel="license noreferrer">
+                            {scenario.photo.licenseText}
+                          </a>
+                        ) : scenario.photo.licenseText
+                      )}
+                    </figcaption>
+                  </figure>
+                ) : null}
+                <Link
+                  id={`scenario-${scenario.id}`}
                   href={scenario.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
                   className={className}
                 >
-                  {content}
-                </a>
-              );
-            }
-
-            return (
-              <Link
-                key={scenario.id}
-                id={`scenario-${scenario.id}`}
-                href={scenario.href}
-                className={className}
-              >
-                {content}
-              </Link>
+                  <div className="flex flex-col gap-3 flex-1">
+                    <h3 className="type-h3 text-foreground">
+                      {scenario.title}
+                    </h3>
+                    <p className="type-body-sm text-muted-foreground text-pretty">
+                      {scenario.description}
+                    </p>
+                    {scenario.body ? (
+                      <p className="type-body-sm whitespace-pre-line text-muted-foreground text-pretty">
+                        {scenario.body}
+                      </p>
+                    ) : null}
+                  </div>
+                  <span className="inline-flex items-center gap-2 type-ui-label text-foreground mt-auto pt-2">
+                    {scenario.ctaLabel}
+                    <ArrowRight
+                      size={14}
+                      className="transition-transform duration-200 group-hover:translate-x-1"
+                    />
+                  </span>
+                </Link>
+                {scenario.relatedMaterials?.length ? (
+                  <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2 border-b border-border/70 pb-3 text-xs">
+                    {scenario.relatedMaterials.map((material) => (
+                      <li key={`${material.type}:${material.href}`}>
+                        <Link className="text-muted-foreground underline underline-offset-2 hover:text-foreground" href={material.href}>
+                          {material.title}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </article>
             );
           })}
         </div>

@@ -94,7 +94,7 @@ export const Routes: CollectionConfig = {
     plural: "Маршруты",
   },
   admin: {
-    group: ADMIN_GROUP.OPERATIONS,
+    group: ADMIN_GROUP.TOURISM,
     useAsTitle: "title",
     defaultColumns: ["title", "category", "format", "type", "status", "updatedAt"],
     description:

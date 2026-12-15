@@ -94,7 +94,7 @@ export const Leads: CollectionConfig = {
     plural: "Заявки",
   },
   admin: {
-    group: ADMIN_GROUP.OPERATIONS,
+    group: ADMIN_GROUP.CRM,
     useAsTitle: "name",
     defaultColumns: [
       "name",

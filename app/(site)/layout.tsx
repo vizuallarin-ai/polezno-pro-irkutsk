@@ -19,43 +19,33 @@ import "../globals.css";
 
 const siteUrl = getSiteUrl();
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: {
-    default: "Полезно про Иркутск - авторский навигатор по Иркутску",
-    template: "%s | Полезно про Иркутск",
-  },
-  description:
-    "Полезно про Иркутск: авторские маршруты, экскурсии и материалы об Иркутске без туристических штампов.",
-  openGraph: {
-    type: "website",
-    locale: "ru_RU",
-    url: siteUrl,
-    siteName: "Полезно про Иркутск",
-    images: [
-      {
-        url: "/og-default.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Полезно про Иркутск",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Полезно про Иркутск - авторский навигатор по Иркутску",
-    description:
-      "Полезно про Иркутск: авторские маршруты, экскурсии и материалы об Иркутске без туристических штампов.",
-    images: ["/og-default.jpg"],
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-  verification: {
-    google: "LLEp_6ENwdLy4ubS0_YoCB6e4J0xmz5IoGs2iJHrQTk",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  const title = `${settings.projectName} - ${settings.footerTagline}`;
+  const description = settings.metaDescription || settings.description;
+  const image = settings.ogImageUrl || "/og-default.jpg";
+
+  return {
+    metadataBase: new URL(siteUrl),
+    title: { default: title, template: `%s | ${settings.projectName}` },
+    description,
+    openGraph: {
+      type: "website",
+      locale: "ru_RU",
+      url: siteUrl,
+      siteName: settings.projectName,
+      images: [{ url: image, width: 1200, height: 630, alt: settings.projectName }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [image],
+    },
+    robots: { index: true, follow: true },
+    verification: { google: "LLEp_6ENwdLy4ubS0_YoCB6e4J0xmz5IoGs2iJHrQTk" },
+  };
+}
 
 export default async function SiteLayout({
   children,
@@ -115,7 +105,12 @@ export default async function SiteLayout({
             contact={contact}
           />
           <main id="main-content">{children}</main>
-          <Footer settings={settings} contact={contact} />
+          <Footer
+            settings={settings}
+            contact={contact}
+            primaryLinks={nav.primaryLinks}
+            moreLinks={nav.moreLinks}
+          />
           <FloatingContact
             contact={contact}
             label={settings.leadSettings.contactCtaLabel}

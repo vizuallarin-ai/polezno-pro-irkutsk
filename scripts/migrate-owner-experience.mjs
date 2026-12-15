@@ -1,0 +1,256 @@
+#!/usr/bin/env node
+import os from "node:os";
+import { execFileSync } from "node:child_process";
+import pg from "pg";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { assertProductionTarget } from "../lib/phase-a-production-safety.mjs";
+import { up as cmsOwnerExperienceUp } from "../payload/migrations/20261215_064106_cms_owner_experience.ts";
+import { up as cmsOwnerTopicContentUp } from "../payload/migrations/20261215_070445_cms_owner_topic_content.ts";
+
+const args = new Map();
+for (let index = 2; index < process.argv.length; index += 1) {
+  if (!process.argv[index].startsWith("--")) continue;
+  const value = process.argv[index + 1] && !process.argv[index + 1].startsWith("--")
+    ? process.argv[++index]
+    : true;
+  args.set(process.argv[index - (value === true ? 0 : 1)], value);
+}
+
+const MIGRATIONS = [
+  {
+    name: "20261215_064106_cms_owner_experience",
+    up: cmsOwnerExperienceUp,
+    tables: [
+      "_places_v",
+      "_places_v_version_photos",
+      "site_settings_rels",
+      "_site_settings_v_rels",
+      "_navigation_v",
+      "_navigation_v_version_main_nav",
+    ],
+    columns: [
+      ["site_settings", "hero_description"],
+      ["site_settings", "home_content_scenarios_guest_destination_id"],
+      ["site_settings", "home_content_sections_baikal_title"],
+      ["navigation_main_nav", "item_id"],
+      ["navigation_main_nav", "placement"],
+      ["navigation_main_nav", "external_url"],
+      ["_site_settings_v", "version_home_content_scenarios_guest_destination_id"],
+    ],
+  },
+  {
+    name: "20261215_070445_cms_owner_topic_content",
+    up: cmsOwnerTopicContentUp,
+    tables: [],
+    columns: [
+      ["site_settings", "home_content_sections_baikal_body"],
+      ["site_settings", "home_content_sections_baikal_photo_id"],
+      ["site_settings", "home_content_sections_baikal_visible"],
+      ["site_settings", "home_content_sections_club_title"],
+      ["site_settings", "home_content_sections_club_photo_id"],
+      ["site_settings", "home_content_sections_club_visible"],
+      ["_site_settings_v", "version_home_content_sections_baikal_body"],
+      ["_site_settings_v", "version_home_content_sections_club_title"],
+    ],
+  },
+];
+
+function dropProductionProcessPrivileges() {
+  if (process.getuid?.() !== 0) return;
+  const readIdList = (args) => execFileSync("id", args, { encoding: "utf8" }).trim()
+    .split(/\s+/u)
+    .map(Number);
+  const [uid] = readIdList(["-u", "deploy"]);
+  const [gid] = readIdList(["-g", "deploy"]);
+  const groups = readIdList(["-G", "deploy"]);
+  if (!Number.isSafeInteger(uid) || !Number.isSafeInteger(gid) || groups.length === 0 ||
+      groups.some((group) => !Number.isSafeInteger(group))) {
+    throw new Error("Unable to resolve the unprivileged deploy runtime identity.");
+  }
+  process.setgroups(groups);
+  process.setgid(gid);
+  process.setuid(uid);
+  if (process.getuid?.() !== uid) throw new Error("Production migration did not drop root privileges.");
+}
+
+function safeErrorMessage(error) {
+  const message = error instanceof Error ? error.message : String(error);
+  return message.replace(/(postgres(?:ql)?:\/\/)[^\s@]+@/giu, "$1[redacted]@");
+}
+
+function readTarget() {
+  const connectionString = process.env.DATABASE_URL || "";
+  const expectedDatabase = String(args.get("--expected-database") || "");
+  if (!connectionString || !expectedDatabase) {
+    throw new Error("DATABASE_URL and --expected-database are required.");
+  }
+
+  const parsed = new URL(connectionString);
+  const databaseName = decodeURIComponent(parsed.pathname.replace(/^\//u, ""));
+  if (databaseName !== expectedDatabase) {
+    throw new Error("Connected database name differs from --expected-database.");
+  }
+
+  const rehearsal = args.has("--rehearsal") &&
+    ["127.0.0.1", "localhost", "::1", "[::1]"].includes(parsed.hostname) &&
+    /^irkportal_phase15_rel\d{14}[a-f0-9]{6}$/u.test(databaseName);
+  const production = args.has("--allow-production") && databaseName === "polezno_production";
+  if (!rehearsal && !production) {
+    throw new Error("Refusing database target; use the isolated release rehearsal DB or production guard flags.");
+  }
+
+  if (production) {
+    if (process.env.NODE_ENV !== "production" || os.hostname() !== "cv8301755.novalocal") {
+      throw new Error("Production migration hostname/runtime guard failed.");
+    }
+    if (!["127.0.0.1", "localhost", "::1", "[::1]"].includes(parsed.hostname)) {
+      throw new Error("Production migration requires the PostgreSQL service on this host.");
+    }
+    assertProductionTarget({
+      root: process.cwd(),
+      expectedDatabase,
+      expectedHostname: String(args.get("--expected-hostname") || ""),
+      expectedSha: String(args.get("--expected-sha") || ""),
+      backupId: String(args.get("--backup-id") || ""),
+      databaseName,
+    });
+    dropProductionProcessPrivileges();
+  }
+
+  return { connectionString, databaseName, rehearsal, production };
+}
+
+async function readSchemaMarkers(client, migration) {
+  const tables = await client.query(
+    "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE' AND table_name = ANY($1::text[])",
+    [migration.tables],
+  );
+  const columns = await client.query(
+    "SELECT table_name, column_name FROM information_schema.columns WHERE table_schema = 'public' AND (table_name, column_name) IN (SELECT * FROM unnest($1::text[], $2::text[]))",
+    [migration.columns.map(([table]) => table), migration.columns.map(([, column]) => column)],
+  );
+  const presentTables = new Set(tables.rows.map((row) => row.table_name));
+  const presentColumns = new Set(columns.rows.map((row) => `${row.table_name}.${row.column_name}`));
+  const markers = [
+    ...migration.tables.map((table) => ({ name: table, present: presentTables.has(table) })),
+    ...migration.columns.map(([table, column]) => ({ name: `${table}.${column}`, present: presentColumns.has(`${table}.${column}`) })),
+  ];
+  return {
+    complete: markers.every((marker) => marker.present),
+    any: markers.some((marker) => marker.present),
+    missing: markers.filter((marker) => !marker.present).map((marker) => marker.name),
+  };
+}
+
+async function readTableCounts(client) {
+  const tableResult = await client.query(
+    "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE' AND table_name <> 'payload_migrations' ORDER BY table_name",
+  );
+  const counts = {};
+  for (const { table_name: table } of tableResult.rows) {
+    if (!/^[a-z0-9_]+$/u.test(table)) throw new Error("Unexpected public table identifier in database.");
+    const result = await client.query(`SELECT count(*)::text AS count FROM public."${table}"`);
+    counts[table] = result.rows[0].count;
+  }
+  return counts;
+}
+
+function assertExistingRowsUnchanged(before, after) {
+  for (const [table, count] of Object.entries(before)) {
+    if (after[table] !== count) {
+      throw new Error(`Migration changed row count for existing table ${table}.`);
+    }
+  }
+}
+
+async function migrationLedger(client, name) {
+  const result = await client.query("SELECT 1 FROM public.payload_migrations WHERE name = $1 LIMIT 1", [name]);
+  return result.rowCount > 0;
+}
+
+async function run() {
+  const target = readTarget();
+  const apply = args.has("--apply");
+  const client = new pg.Client({ connectionString: target.connectionString, connectionTimeoutMillis: 8000 });
+  await client.connect();
+
+  try {
+    const identity = await client.query("SELECT current_database() AS database");
+    if (identity.rows[0]?.database !== target.databaseName) {
+      throw new Error("PostgreSQL connection identity differs from the requested database.");
+    }
+
+    const beforeCounts = await readTableCounts(client);
+    const plan = [];
+
+    for (const migration of MIGRATIONS) {
+      if (!apply) {
+        const applied = await migrationLedger(client, migration.name);
+        const schema = await readSchemaMarkers(client, migration);
+        if (applied && !schema.complete) {
+          throw new Error(`Migration ledger says ${migration.name} is applied, but its schema is incomplete.`);
+        }
+        if (!applied && schema.any) {
+          throw new Error(`Schema markers exist without the ${migration.name} ledger entry; refusing to infer state.`);
+        }
+        plan.push({ name: migration.name, action: applied ? "already-applied" : "apply" });
+        continue;
+      }
+
+      await client.query("BEGIN");
+      try {
+        await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [migration.name]);
+        const applied = await migrationLedger(client, migration.name);
+        const schema = await readSchemaMarkers(client, migration);
+        if (applied) {
+          if (!schema.complete) throw new Error(`Migration ledger says ${migration.name} is applied, but its schema is incomplete.`);
+          await client.query("COMMIT");
+          plan.push({ name: migration.name, action: "already-applied" });
+          continue;
+        }
+        if (schema.any) {
+          throw new Error(`Schema markers exist without the ${migration.name} ledger entry; refusing partial migration.`);
+        }
+
+        await migration.up({ db: drizzle(client) });
+        const nextBatch = await client.query("SELECT COALESCE(MAX(batch), 0) + 1 AS next FROM public.payload_migrations");
+        await client.query(
+          "INSERT INTO public.payload_migrations (name, batch, created_at, updated_at) VALUES ($1, $2, now(), now())",
+          [migration.name, nextBatch.rows[0].next],
+        );
+        await client.query("COMMIT");
+        plan.push({ name: migration.name, action: "applied" });
+      } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+      }
+
+      const schema = await readSchemaMarkers(client, migration);
+      if (!schema.complete) throw new Error(`Schema verification failed for ${migration.name}: ${schema.missing.join(", ")}.`);
+    }
+
+    const afterCounts = await readTableCounts(client);
+    assertExistingRowsUnchanged(beforeCounts, afterCounts);
+    const ledger = await client.query(
+      "SELECT name FROM public.payload_migrations WHERE name = ANY($1::text[]) ORDER BY name",
+      [MIGRATIONS.map(({ name }) => name)],
+    );
+    const result = {
+      status: apply ? "CMS_OWNER_MIGRATION_APPLY_PASS" : "CMS_OWNER_MIGRATION_DRY_RUN_PASS",
+      target: target.production ? "production" : "isolated-rehearsal",
+      database: target.databaseName,
+      migrations: plan,
+      existingTableCountsPreserved: true,
+      appliedLedgerEntries: ledger.rows.map((row) => row.name),
+    };
+    console.log(JSON.stringify(result));
+    return result;
+  } finally {
+    await client.end();
+  }
+}
+
+run().catch((error) => {
+  console.error(JSON.stringify({ status: "CMS_OWNER_MIGRATION_FAILED", message: safeErrorMessage(error) }));
+  process.exitCode = 1;
+});

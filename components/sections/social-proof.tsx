@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import { HOME_COPY_DEFAULTS } from "@/lib/home-content";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -17,19 +18,21 @@ export type Review = {
 };
 
 /** Trust without reviews: product approach, not invented guest quotes. */
-const APPROACH_HIGHLIGHTS = [
-  "Маршруты без «топ-10» и сувенирных штампов",
-  "Живые истории за фасадами деревянных домов",
-  "Программы под даты, темп и состав группы",
-  "Материалы о городе, которые остаются после визита",
-];
-
 interface SocialProofProps {
   stats?: Stat[];
   reviews?: Review[];
+  reviewsTitle?: string;
+  approachTitle?: string;
+  approachHighlights?: string[];
 }
 
-export function SocialProof({ stats, reviews }: SocialProofProps) {
+export function SocialProof({
+  stats,
+  reviews,
+  reviewsTitle = HOME_COPY_DEFAULTS.trustReviewsTitle,
+  approachTitle = HOME_COPY_DEFAULTS.trustApproachTitle,
+  approachHighlights = [...HOME_COPY_DEFAULTS.trustHighlights],
+}: SocialProofProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const hasReviews = reviews && reviews.length > 0;
   const displayStats = stats && stats.length > 0 ? stats : [];
@@ -84,7 +87,7 @@ export function SocialProof({ stats, reviews }: SocialProofProps) {
           id="social-proof-heading"
           className="type-section-title text-foreground mb-8 lg:mb-10"
         >
-          {hasReviews ? "Отзывы гостей" : "Как устроен подход"}
+          {hasReviews ? reviewsTitle : approachTitle}
         </h2>
 
         <div
@@ -128,7 +131,7 @@ export function SocialProof({ stats, reviews }: SocialProofProps) {
         ) : (
           <div>
             <ul className="highlights-grid grid grid-cols-1 md:grid-cols-2 gap-x-12 lg:gap-x-20 gap-y-8">
-              {APPROACH_HIGHLIGHTS.map((item) => (
+              {approachHighlights.map((item) => (
                 <li
                   key={item}
                   className="highlight-item flex items-start gap-4 type-body text-muted-foreground text-pretty"

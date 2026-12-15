@@ -54,9 +54,15 @@ export function pathsForRevalidate(input: RevalidateRequest): string[] {
       break;
 
     case "photos":
+      paths.add("/");
       paths.add("/explore/photos");
       paths.add("/explore");
       if (slug) paths.add(`/explore/photos/${slug}`);
+      break;
+
+    case "places":
+      paths.add("/passport");
+      paths.add("/passport-preview");
       break;
 
     case "ar-postcards":
