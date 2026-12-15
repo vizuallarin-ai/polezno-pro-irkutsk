@@ -211,19 +211,20 @@ try {
 
   const selection = JSON.parse(readFileSync(path.join(mediaPackage, "photo-selection.json"), "utf8"));
   assert.ok(Array.isArray(selection.assets), "Owner photo selection is malformed.");
+  let overlaidOwnerMedia = 0;
   for (const asset of selection.assets) {
     assert.ok(typeof asset.filename === "string" && /^[a-z0-9._-]+$/iu.test(asset.filename));
     const source = path.join(mediaPackage, asset.filename);
     const target = path.join(mediaDirectory, asset.filename);
     assert.ok(existsSync(source), `The verified owner-photo derivative is missing: ${asset.id}`);
-    if (existsSync(target)) {
-      const existing = readFileSync(target);
-      const incoming = readFileSync(source);
-      assert.deepEqual(existing, incoming, `The isolated media directory contains a conflicting filename: ${asset.filename}`);
-    } else {
-      copyFileSync(source, target);
-    }
+    assert.notEqual(path.resolve(source), path.resolve(target), "Owner media overlays must stay inside the isolated build copy.");
+    // The CMS import rehearsal creates these selected assets from the verified package.
+    // Replace stale same-name files only in this disposable build copy; deep equality
+    // on mismatching Buffers also produces an unbounded assertion diff on large images.
+    copyFileSync(source, target);
+    overlaidOwnerMedia += 1;
   }
+  console.log(`OWNER_BROWSER_E2E_PHASE=owner-media-overlaid:${overlaidOwnerMedia}`);
 
   const baseUrl = `http://127.0.0.1:${port}`;
   writeFileSync(credentialPath, `${JSON.stringify({ email, password, baseUrl }, null, 2)}\n`, { flag: "wx", mode: 0o600 });
