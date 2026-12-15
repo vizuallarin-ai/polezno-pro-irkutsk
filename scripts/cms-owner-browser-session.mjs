@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { execFileSync, spawn } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 import { getPayload } from "payload";
 import { assertDisposableDatabaseUrl } from "../lib/build-database-guard.ts";
@@ -26,14 +26,13 @@ assert.ok(controlRootValue, "A dedicated QA control directory is required.");
 const controlRoot = path.resolve(controlRootValue);
 assert.ok(!controlRoot.startsWith(`${path.resolve(process.cwd())}${path.sep}`), "QA credentials must be stored outside the build source.");
 const controlDirectory = path.join(controlRoot, `${expectedSha}-${randomBytes(6).toString("hex")}`);
-const credentialPath = path.join(controlDirectory, "browser-login.json");
-const resultPath = path.join(controlDirectory, "result");
 const projectRoot = process.cwd();
 const mediaArchive = path.resolve(process.env.IRKPORTAL_OWNER_E2E_MEDIA_ARCHIVE || "");
-const mediaPackage = path.resolve(process.env.IRKPORTAL_OWNER_E2E_MEDIA_PACKAGE || "");
+const mediaPackageValue = process.env.IRKPORTAL_OWNER_E2E_MEDIA_PACKAGE?.trim() || "";
+const mediaPackage = mediaPackageValue ? path.resolve(mediaPackageValue) : null;
 
 assert.ok(existsSync(mediaArchive), "The verified production media archive is unavailable.");
-assert.ok(existsSync(path.join(mediaPackage, "photo-selection.json")), "The verified owner-photo selection is unavailable.");
+if (mediaPackage) assert.ok(existsSync(path.join(mediaPackage, "photo-selection.json")), "The verified owner-photo selection is unavailable.");
 process.env.DATABASE_URL = databaseUrl;
 process.env.PAYLOAD_SECRET = payloadSecret;
 process.env.PAYLOAD_ROOT = projectRoot;
@@ -165,20 +164,6 @@ async function stopServer() {
   }
 }
 
-async function waitForBrowserResult() {
-  const deadline = Date.now() + 30 * 60 * 1000;
-  while (Date.now() < deadline) {
-    if (serverExit) throw new Error(`The isolated preview process exited during browser acceptance (${serverExit}).`);
-    if (existsSync(resultPath)) {
-      const result = readFileSync(resultPath, "utf8").trim();
-      if (result === "PASS") return;
-      throw new Error("The browser acceptance did not report PASS; the disposable database will be discarded.");
-    }
-    await delay(1_000);
-  }
-  throw new Error("The isolated browser acceptance session expired; no deployment action was taken.");
-}
-
 try {
   createdControlRoot = !existsSync(controlRoot);
   mkdirSync(controlRoot, { recursive: true, mode: 0o700 });
@@ -193,7 +178,7 @@ try {
   assert.equal(users.totalDocs, 0, "The sanitized rehearsal database must contain no pre-existing users.");
   console.log("OWNER_BROWSER_E2E_PHASE=empty-test-user-table-confirmed");
 
-  const email = `owner-e2e-${randomBytes(8).toString("hex")}@example.invalid`;
+  const email = `owner-e2e-${randomBytes(8).toString("hex")}@example.test`;
   const password = randomBytes(32).toString("base64url");
   await payload.create({
     collection: "users",
@@ -211,26 +196,24 @@ try {
   const mediaReport = materializeRequiredMedia(mediaDirectory);
   console.log("OWNER_BROWSER_E2E_PHASE=required-media-ready");
 
-  const selection = JSON.parse(readFileSync(path.join(mediaPackage, "photo-selection.json"), "utf8"));
-  assert.ok(Array.isArray(selection.assets), "Owner photo selection is malformed.");
   let overlaidOwnerMedia = 0;
-  for (const asset of selection.assets) {
-    assert.ok(typeof asset.filename === "string" && /^[a-z0-9._-]+$/iu.test(asset.filename));
-    const source = path.join(mediaPackage, asset.filename);
-    const target = path.join(mediaDirectory, asset.filename);
-    assert.ok(existsSync(source), `The verified owner-photo derivative is missing: ${asset.id}`);
-    assert.notEqual(path.resolve(source), path.resolve(target), "Owner media overlays must stay inside the isolated build copy.");
-    // The CMS import rehearsal creates these selected assets from the verified package.
-    // Replace stale same-name files only in this disposable build copy; deep equality
-    // on mismatching Buffers also produces an unbounded assertion diff on large images.
-    copyFileSync(source, target);
-    overlaidOwnerMedia += 1;
+  if (mediaPackage) {
+    const selection = JSON.parse(readFileSync(path.join(mediaPackage, "photo-selection.json"), "utf8"));
+    assert.ok(Array.isArray(selection.assets), "Owner photo selection is malformed.");
+    for (const asset of selection.assets) {
+      assert.ok(typeof asset.filename === "string" && /^[a-z0-9._-]+$/iu.test(asset.filename));
+      const source = path.join(mediaPackage, asset.filename);
+      const target = path.join(mediaDirectory, asset.filename);
+      assert.ok(existsSync(source), `The verified owner-photo derivative is missing: ${asset.id}`);
+      assert.notEqual(path.resolve(source), path.resolve(target), "Owner media overlays must stay inside the isolated build copy.");
+      copyFileSync(source, target);
+      overlaidOwnerMedia += 1;
+    }
   }
   console.log(`OWNER_BROWSER_E2E_PHASE=owner-media-overlaid:${overlaidOwnerMedia}`);
 
   const baseUrl = `http://127.0.0.1:${port}`;
   assert.equal(process.env.REVALIDATE_BASE_URL, baseUrl, "The isolated app must revalidate its own public preview.");
-  writeFileSync(credentialPath, `${JSON.stringify({ email, password, baseUrl }, null, 2)}\n`, { flag: "wx", mode: 0o600 });
   server = spawn(process.execPath, [
     "node_modules/next/dist/bin/next",
     "start",
@@ -258,14 +241,22 @@ try {
   console.log("OWNER_BROWSER_E2E_PHASE=next-start-requested");
   await waitForApplication(baseUrl);
   console.log("OWNER_BROWSER_E2E_PHASE=health-ready");
-
-  console.log(`OWNER_BROWSER_E2E_READY=${baseUrl}`);
   console.log(`OWNER_BROWSER_E2E_MEDIA=${mediaReport.referencedFiles} referenced, ${mediaReport.extractedFiles} extracted`);
-  console.log(`OWNER_BROWSER_E2E_CREDENTIAL_FILE=${credentialPath}`);
-  console.log("Use the disposable CMS login, complete the browser acceptance, log out, then write PASS to the exact result file.");
-  console.log(`OWNER_BROWSER_E2E_RESULT_FILE=${resultPath}`);
-  await waitForBrowserResult();
-  console.log("OWNER_BROWSER_E2E PASS; temporary account and media existed only in the sanitized disposable snapshot.");
+  const browserTest = spawnSync(process.execPath, ["--import", "tsx/esm", "scripts/test-passport-owner-cms.mjs"], {
+    cwd: projectRoot,
+    env: { ...process.env, PREVIEW_BASE_URL: baseUrl, PREVIEW_ADMIN_EMAIL: email, PREVIEW_ADMIN_PASSWORD: password },
+    encoding: "utf8",
+    timeout: 90_000,
+    maxBuffer: 32 * 1024 * 1024,
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  const redactTemporaryPassword = (output) => String(output || "").split(password).join("[REDACTED]");
+  if (browserTest.stdout) process.stdout.write(redactTemporaryPassword(browserTest.stdout));
+  if (browserTest.error || browserTest.status !== 0) {
+    const detail = redactTemporaryPassword(browserTest.stderr).trim();
+    throw new Error(`Automated isolated CMS browser acceptance failed (${browserTest.status ?? browserTest.signal ?? browserTest.error?.code ?? "unknown"}).${detail ? ` ${detail}` : ""}`);
+  }
+  console.log("OWNER_BROWSER_E2E_RESULT=PASS; existing Playwright CMS scenario completed without a manual result file.");
 } finally {
   await stopServer();
   if (payload) await payload.destroy();

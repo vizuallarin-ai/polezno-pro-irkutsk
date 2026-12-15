@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import assert from "node:assert/strict";
@@ -17,6 +17,14 @@ import {
   validateBuildDiskSpace,
   validateBackupMetadata,
   calculateMinimumStageFreeBytes,
+  planReleaseArchiveTransfer,
+  shouldIncludeOwnerMediaImport,
+  migrationNeedsApply,
+  isValidWindowsSshKeyPath,
+  snapshotDataDumpArgs,
+  snapshotsHaveCompatibleContent,
+  canReuseNodeRuntime,
+  validateReleaseTransferSpace,
   waitForHealthyRelease,
   nodeRuntimePath,
   validateReleaseArtifact,
@@ -94,6 +102,31 @@ test("release pruning resolves npm and its node interpreter from the Linux runti
   );
 });
 
+test("installed Node runtime is reused only when type, executable, version and fingerprint all match", () => {
+  const expectedFingerprint = "d".repeat(64);
+  const validRuntime = {
+    runtimeExists: true,
+    runtimeIsSymlink: false,
+    runtimeIsDirectory: true,
+    runtimeHasExecutable: true,
+    installedVersion: "v22.23.5",
+    expectedVersion: "v22.23.5",
+    installedFingerprint: expectedFingerprint,
+    expectedFingerprint,
+  };
+  assert.equal(canReuseNodeRuntime(validRuntime), true);
+  for (const mismatch of [
+    { runtimeExists: false },
+    { runtimeIsSymlink: true },
+    { runtimeIsDirectory: false },
+    { runtimeHasExecutable: false },
+    { installedVersion: "v22.23.4" },
+    { installedFingerprint: "e".repeat(64) },
+  ]) {
+    assert.equal(canReuseNodeRuntime({ ...validRuntime, ...mismatch }), false);
+  }
+});
+
 test("release artifact requires exact clean SHA and matching archive checksum", () => {
   assert.equal(validateReleaseArtifact({
     expectedSha: sha,
@@ -163,6 +196,24 @@ test("sanitized rehearsal excludes private and Payload relation data with their 
   assert.equal(shouldExcludeSnapshotTableData("media"), false);
 });
 
+test("build snapshot compatibility compares sanitized CMS data and refuses missing or changed fingerprints", () => {
+  const source = {
+    pgDumpVersion: "pg_dump (PostgreSQL) 16.15",
+    dataFingerprint: checksum,
+  };
+  assert.equal(snapshotsHaveCompatibleContent(source, { ...source }), true);
+  assert.equal(snapshotsHaveCompatibleContent(source, { ...source, dataFingerprint: "d".repeat(64) }), false);
+  assert.equal(snapshotsHaveCompatibleContent(source, { ...source, pgDumpVersion: "pg_dump (PostgreSQL) 17.2" }), false);
+  assert.equal(snapshotsHaveCompatibleContent(source, { pgDumpVersion: source.pgDumpVersion }), false);
+  assert.throws(() => snapshotDataDumpArgs("unsafe;drop_database"), /safe database identifier/);
+  const args = snapshotDataDumpArgs("polezno_production");
+  assert.ok(args.includes("--exclude-table-data=public.users"));
+  assert.ok(args.includes("--exclude-table-data=public.leads"));
+  assert.ok(args.includes("--dbname"));
+  assert.ok(args.includes("polezno_production"));
+  assert.equal(args.includes("--table-data=public.articles"), false);
+});
+
 test("build disk-space preflight requires safe headroom on C: and D:", () => {
   const requiredFreeBytes = { "C:": 8, "D:": 20 };
   assert.equal(validateBuildDiskSpace({
@@ -182,6 +233,85 @@ test("build disk-space preflight requires safe headroom on C: and D:", () => {
 test("stage preflight counts expanded payload after compressed uploads are already on the server", () => {
   assert.equal(calculateMinimumStageFreeBytes({ artifactExpandedBytes: 900, runtimeBytes: 200 }), 1610613836);
   assert.throws(() => calculateMinimumStageFreeBytes({ artifactExpandedBytes: 0, runtimeBytes: 200 }), /valid expanded artifact/);
+  assert.equal(calculateMinimumStageFreeBytes({
+    artifactExpandedBytes: 900,
+    runtimeBytes: 200,
+    ownerMediaExpandedBytes: 100,
+    transferBytes: 50,
+    includeRuntime: false,
+  }), 1610613786);
+});
+
+test("insufficient remote storage is rejected by the pre-transfer guard", () => {
+  assert.equal(validateReleaseTransferSpace({ freeBytes: 101, requiredBytes: 100 }), true);
+  assert.throws(() => validateReleaseTransferSpace({ freeBytes: 99, requiredBytes: 100 }), /before upload/);
+  assert.throws(() => validateReleaseTransferSpace({ freeBytes: Number.NaN, requiredBytes: 100 }), /could not verify/);
+});
+
+test("Windows SSH key paths fail closed before any transfer can be attempted", () => {
+  assert.equal(isValidWindowsSshKeyPath("C:\\Users\\owner\\.ssh\\irkportal_ed25519"), true);
+  assert.equal(isValidWindowsSshKeyPath("D:/keys/irkportal"), true);
+  for (const invalid of ["", "/home/owner/.ssh/key", "C:relative\\key", "C:\\bad\npath", "C:\\"]) {
+    assert.equal(isValidWindowsSshKeyPath(invalid), false, invalid);
+  }
+});
+
+test("release archive transfer reuses exact files, resumes matching prefixes and preserves conflicts", () => {
+  const localSha256 = "a".repeat(64);
+  const prefixSha256 = "b".repeat(64);
+  assert.deepEqual(planReleaseArchiveTransfer({
+    localBytes: 100,
+    localSha256,
+    remoteFinal: { exists: true, bytes: 100, sha256: localSha256 },
+    remotePartial: { exists: false },
+    localPrefixSha256: null,
+  }), { action: "reuse", offset: 100, target: "final" });
+  assert.deepEqual(planReleaseArchiveTransfer({
+    localBytes: 100,
+    localSha256,
+    remoteFinal: { exists: false },
+    remotePartial: { exists: true, bytes: 40, sha256: prefixSha256 },
+    localPrefixSha256: prefixSha256,
+  }), { action: "resume", offset: 40, target: "partial" });
+  assert.deepEqual(planReleaseArchiveTransfer({
+    localBytes: 100,
+    localSha256,
+    remoteFinal: { exists: false },
+    remotePartial: { exists: false },
+    localPrefixSha256: null,
+  }), { action: "upload", offset: 0, target: "partial" });
+  assert.throws(() => planReleaseArchiveTransfer({
+    localBytes: 100,
+    localSha256,
+    remoteFinal: { exists: false },
+    remotePartial: { exists: true, bytes: 40, sha256: "c".repeat(64) },
+    localPrefixSha256: prefixSha256,
+  }), /refusing overwrite/);
+  assert.throws(() => planReleaseArchiveTransfer({
+    localBytes: 100,
+    localSha256,
+    remoteFinal: { exists: true, bytes: 100, sha256: "c".repeat(64) },
+    remotePartial: { exists: false },
+    localPrefixSha256: null,
+  }), /refusing overwrite/);
+  assert.throws(() => planReleaseArchiveTransfer({
+    localBytes: 100,
+    localSha256,
+    remoteFinal: { exists: true, bytes: 100, sha256: localSha256 },
+    remotePartial: { exists: true, bytes: 40, sha256: prefixSha256 },
+    localPrefixSha256: prefixSha256,
+  }), /refusing ambiguity/);
+});
+
+test("owner media import is opt-in and requires its verified package", () => {
+  assert.equal(shouldIncludeOwnerMediaImport({ requested: false, manifestHasOwnerMedia: true }), false);
+  assert.equal(shouldIncludeOwnerMediaImport({ requested: true, manifestHasOwnerMedia: true }), true);
+  assert.throws(() => shouldIncludeOwnerMediaImport({ requested: true, manifestHasOwnerMedia: false }), /no owner media package/);
+});
+
+test("already-applied migrations produce a no-op gate", () => {
+  assert.equal(migrationNeedsApply({ migrations: [{ action: "already-applied" }, { action: "already-applied" }] }), false);
+  assert.equal(migrationNeedsApply({ migrations: [{ action: "apply" }, { action: "already-applied" }] }), true);
 });
 
 test("the pipeline rejects a sequence that could activate before backup", () => {
@@ -279,12 +409,121 @@ test("a competing release lock prevents every pipeline step", async () => {
   assert.equal(ran, false);
 });
 
+test("the production activation lock is acquired only after local build, artifact QA, and push", async () => {
+  const calls = [];
+  const stepNames = ["preflight", "backup", "restore", "build", "artifact", "qa", "push", "deploy-preflight", "deploy-backup", "stage", "migration", "activate", "acceptance"];
+  const result = await executeReleasePipeline({
+    steps: stepNames.map((name) => ({
+      name,
+      run: async () => {
+        calls.push(name);
+        return name === "deploy-preflight" ? { alreadyActive: false } : undefined;
+      },
+    })),
+    lockAt: "deploy-preflight",
+    acquireLock: async () => { calls.push("lock:acquire"); return { id: "production-lock" }; },
+    releaseLock: async () => calls.push("lock:release"),
+    rollback: async () => assert.fail("successful activation must not roll back"),
+    releaseId: "release-20261215-test",
+    targetSha: sha,
+  });
+  assert.equal(result.status, "complete");
+  assert.ok(calls.indexOf("lock:acquire") > calls.indexOf("push"));
+  assert.ok(calls.indexOf("lock:acquire") < calls.indexOf("deploy-preflight"));
+  assert.equal(calls.at(-1), "lock:release");
+});
+
+test("a build-only QA run never acquires the production activation lock", async () => {
+  const calls = [];
+  const result = await executeReleasePipeline({
+    steps: ["preflight", "backup", "restore", "build", "artifact", "qa"]
+      .map((name) => ({ name, run: async () => calls.push(name) })),
+    lockAt: null,
+    acquireLock: async () => { calls.push("lock:acquire"); return { id: "unexpected" }; },
+    releaseLock: async () => calls.push("lock:release"),
+    rollback: async () => assert.fail("build-only QA must not roll back production"),
+  });
+  assert.equal(result.status, "complete");
+  assert.deepEqual(calls, ["preflight", "backup", "restore", "build", "artifact", "qa"]);
+});
+
+test("QA failure leaves the already verified artifact intact and prevents push or staging", async () => {
+  const directory = mkdtempSync(path.join(os.tmpdir(), "irkportal-release-artifact-retain-"));
+  const artifactPath = path.join(directory, "verified-release.tar.gz");
+  writeFileSync(artifactPath, "verified-artifact-bytes", { flag: "wx" });
+  const calls = [];
+  try {
+    await assert.rejects(executeReleasePipeline({
+      steps: ["preflight", "backup", "restore", "build", "artifact", "qa", "push", "deploy-preflight", "stage"]
+        .map((name) => ({ name, run: async () => {
+          calls.push(name);
+          if (name === "qa") throw new Error("browser harness unavailable");
+        } })),
+      lockAt: "deploy-preflight",
+      acquireLock: async () => ({ id: "lock" }),
+      releaseLock: async () => {},
+      rollback: async () => assert.fail("QA failed before any activation"),
+    }), (error) => error.step === "qa");
+    assert.equal(existsSync(artifactPath), true);
+    assert.equal(readFileSync(artifactPath, "utf8"), "verified-artifact-bytes");
+    assert.equal(calls.includes("push"), false);
+    assert.equal(calls.includes("stage"), false);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("a deployment lock refusal happens after reusable build work and before staging", async () => {
+  const calls = [];
+  await assert.rejects(executeReleasePipeline({
+    steps: ["preflight", "backup", "restore", "build", "artifact", "qa", "push", "deploy-preflight", "stage"]
+      .map((name) => ({ name, run: async () => calls.push(name) })),
+    lockAt: "deploy-preflight",
+    acquireLock: async () => { calls.push("lock:refused"); return null; },
+    releaseLock: async () => calls.push("lock:release"),
+    rollback: async () => assert.fail("staging has not started"),
+  }), (error) => error.step === "deploy-preflight" && /activation lock was not acquired/.test(error.message));
+  assert.ok(calls.includes("qa"));
+  assert.ok(calls.includes("push"));
+  assert.ok(calls.includes("lock:refused"));
+  assert.equal(calls.includes("stage"), false);
+  assert.equal(calls.includes("lock:release"), false);
+});
+
+test("step telemetry includes release identity and deterministic duration", async () => {
+  let time = 0;
+  const events = [];
+  await executeReleasePipeline({
+    steps: [{ name: "preflight", run: async () => ({ alreadyActive: false }) }],
+    lockAt: null,
+    acquireLock: async () => null,
+    releaseLock: async () => {},
+    rollback: async () => {},
+    releaseId: "release-telemetry-test",
+    targetSha: sha,
+    now: () => { time += 5; return time; },
+    onStep: (name, status, details) => events.push({ name, status, details }),
+  });
+  assert.deepEqual(events.map(({ status }) => status), ["started", "complete"]);
+  for (const { details } of events) {
+    assert.equal(details.releaseId, "release-telemetry-test");
+    assert.equal(details.targetSha, sha);
+  }
+  assert.equal(events[0].details.durationMs, 0);
+  assert.equal(events[1].details.durationMs, 5);
+});
+
 test("filesystem lock is exclusive and is released only by its owner token", () => {
   const directory = mkdtempSync(path.join(os.tmpdir(), "irkportal-release-lock-"));
   const lockPath = path.join(directory, "release.lock");
   try {
-    const first = acquireExclusiveReleaseLock(lockPath, sha);
+    const first = acquireExclusiveReleaseLock(lockPath, sha, "release-lock-test");
     assert.ok(first);
+    const metadata = JSON.parse(readFileSync(lockPath, "utf8"));
+    assert.equal(metadata.targetSha, sha);
+    assert.equal(metadata.releaseId, "release-lock-test");
+    assert.equal(Number.isInteger(metadata.pid), true);
+    assert.equal(typeof metadata.startedAt, "string");
     assert.equal(acquireExclusiveReleaseLock(lockPath, previousSha), null);
     assert.equal(releaseExclusiveReleaseLock({ ...first, token: "wrong-token" }), false);
     assert.equal(releaseExclusiveReleaseLock(first), true);
