@@ -1,1 +1,7 @@
 /* Custom Payload admin styles */
+
+@media (max-width: 768px) {
+  .template-default--nav-open .template-default__wrap {
+    display: none;
+  }
+}
