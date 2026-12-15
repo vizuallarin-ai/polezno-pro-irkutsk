@@ -6,7 +6,7 @@ async function triggerRevalidate(collection: string, slug?: string) {
   if (!baseUrl || !secret) return;
 
   try {
-    await fetch(`${baseUrl}/api/revalidate`, {
+    const response = await fetch(`${baseUrl}/api/revalidate`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -14,23 +14,25 @@ async function triggerRevalidate(collection: string, slug?: string) {
       },
       body: JSON.stringify({ collection, slug }),
     });
+    if (!response.ok) {
+      console.error("[revalidate] request failed", collection, slug, response.status);
+    }
   } catch (err) {
     console.error("[revalidate]", collection, slug, err);
   }
 }
 
-export const revalidateAfterChange: CollectionAfterChangeHook = ({
+export const revalidateAfterChange: CollectionAfterChangeHook = async ({
   doc,
   collection,
 }) => {
-  void triggerRevalidate(collection.slug, doc.slug as string | undefined);
+  await triggerRevalidate(collection.slug, doc.slug as string | undefined);
 };
 
-export const revalidateGlobalAfterChange: GlobalAfterChangeHook = ({
-  doc,
+export const revalidateGlobalAfterChange: GlobalAfterChangeHook = async ({
   global,
 }) => {
-  void triggerRevalidate(global.slug);
+  await triggerRevalidate(global.slug);
 };
 
 /** Revalidate public paths when published CMS content is removed. */

@@ -17,6 +17,8 @@ const expectedSha = process.env.IRKPORTAL_RELEASE_SHA?.trim() || "";
 assert.match(expectedSha, /^[0-9a-f]{40}$/u);
 const payloadSecret = process.env.PAYLOAD_SECRET?.trim() || "";
 assert.ok(payloadSecret.length >= 32, "A temporary Payload secret is required.");
+const revalidateSecret = process.env.REVALIDATE_SECRET?.trim() || "";
+assert.ok(revalidateSecret.length >= 32, "A temporary revalidation secret is required for the isolated browser acceptance.");
 const port = Number(process.env.IRKPORTAL_OWNER_E2E_PORT || 0);
 assert.ok(Number.isInteger(port) && port >= 1024 && port <= 65535);
 const controlRootValue = process.env.IRKPORTAL_OWNER_E2E_CONTROL_ROOT?.trim() || "";
@@ -241,6 +243,7 @@ try {
       ...process.env,
       DATABASE_URL: databaseUrl,
       PAYLOAD_SECRET: payloadSecret,
+      REVALIDATE_SECRET: revalidateSecret,
       PAYLOAD_ROOT: projectRoot,
       NEXT_PUBLIC_SERVER_URL: baseUrl,
       NODE_ENV: "production",
