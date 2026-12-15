@@ -1,7 +1,7 @@
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, GlobalAfterChangeHook } from "payload";
 
 async function triggerRevalidate(collection: string, slug?: string) {
-  const baseUrl = process.env.NEXT_PUBLIC_SERVER_URL;
+  const baseUrl = process.env.REVALIDATE_BASE_URL?.trim() || process.env.NEXT_PUBLIC_SERVER_URL;
   const secret = process.env.REVALIDATE_SECRET;
   if (!baseUrl || !secret) return;
 

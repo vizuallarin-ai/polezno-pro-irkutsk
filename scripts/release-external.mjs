@@ -678,6 +678,7 @@ function runBuild(buildDatabaseUrl, buildRoot, expectedSha, ownerMediaPackage, m
         PAYLOAD_ROOT: buildRoot,
         NODE_ENV: "production",
         NEXT_PUBLIC_SERVER_URL: "http://127.0.0.1:3339",
+        REVALIDATE_BASE_URL: "http://127.0.0.1:3339",
         IRKPORTAL_RELEASE_SHA: expectedSha,
         IRKPORTAL_OWNER_E2E_CONTROL_ROOT: path.join(artifactDirectory, "qa-owner-browser"),
         IRKPORTAL_OWNER_E2E_MEDIA_ARCHIVE: mediaArchive,

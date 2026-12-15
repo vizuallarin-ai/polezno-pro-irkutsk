@@ -229,6 +229,7 @@ try {
   console.log(`OWNER_BROWSER_E2E_PHASE=owner-media-overlaid:${overlaidOwnerMedia}`);
 
   const baseUrl = `http://127.0.0.1:${port}`;
+  assert.equal(process.env.REVALIDATE_BASE_URL, baseUrl, "The isolated app must revalidate its own public preview.");
   writeFileSync(credentialPath, `${JSON.stringify({ email, password, baseUrl }, null, 2)}\n`, { flag: "wx", mode: 0o600 });
   server = spawn(process.execPath, [
     "node_modules/next/dist/bin/next",
@@ -246,6 +247,7 @@ try {
       REVALIDATE_SECRET: revalidateSecret,
       PAYLOAD_ROOT: projectRoot,
       NEXT_PUBLIC_SERVER_URL: baseUrl,
+      REVALIDATE_BASE_URL: baseUrl,
       NODE_ENV: "production",
       PORT: String(port),
     },
