@@ -665,12 +665,16 @@ function runBuild(buildDatabaseUrl, buildRoot, expectedSha, ownerMediaPackage, m
   });
   if (process.env.IRKPORTAL_OWNER_BROWSER_ACCEPTANCE === "1") {
     const artifactDirectory = process.env.IRKPORTAL_ARTIFACT_DIR || path.join("/mnt/d", "AI_WORKSPACE", "Artifacts", "irkportal-releases");
+    // The isolated browser rehearsal must exercise the same CMS -> revalidation -> public page flow
+    // as production, but it must never inherit or require the production revalidation secret.
+    const ownerBrowserRevalidateSecret = randomBytes(32).toString("hex");
     run(process.execPath, ["--import", "tsx/esm", "scripts/cms-owner-browser-session.mjs"], {
       cwd: buildRoot,
       env: {
         ...env,
         DATABASE_URL: buildDatabaseUrl,
         PAYLOAD_SECRET: randomBytes(32).toString("hex"),
+        REVALIDATE_SECRET: ownerBrowserRevalidateSecret,
         PAYLOAD_ROOT: buildRoot,
         NODE_ENV: "production",
         NEXT_PUBLIC_SERVER_URL: "http://127.0.0.1:3339",
