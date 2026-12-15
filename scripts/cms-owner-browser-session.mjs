@@ -181,11 +181,15 @@ try {
   createdControlRoot = !existsSync(controlRoot);
   mkdirSync(controlRoot, { recursive: true, mode: 0o700 });
   mkdirSync(controlDirectory, { recursive: false, mode: 0o700 });
+  console.log("OWNER_BROWSER_E2E_PHASE=control-ready");
 
   const { default: config } = await import("../payload.config.ts");
+  console.log("OWNER_BROWSER_E2E_PHASE=payload-config-loaded");
   payload = await getPayload({ config });
+  console.log("OWNER_BROWSER_E2E_PHASE=payload-connected");
   const users = await payload.find({ collection: "users", limit: 1, overrideAccess: true });
   assert.equal(users.totalDocs, 0, "The sanitized rehearsal database must contain no pre-existing users.");
+  console.log("OWNER_BROWSER_E2E_PHASE=empty-test-user-table-confirmed");
 
   const email = `owner-e2e-${randomBytes(8).toString("hex")}@example.invalid`;
   const password = randomBytes(32).toString("base64url");
@@ -195,12 +199,15 @@ try {
     context: { bypassDeleteGuards: true },
     data: { email, password, role: "admin", name: "Временный редактор приёмки" },
   });
+  console.log("OWNER_BROWSER_E2E_PHASE=temporary-admin-created");
   await payload.destroy();
   payload = undefined;
+  console.log("OWNER_BROWSER_E2E_PHASE=payload-connection-closed");
 
   const mediaDirectory = path.join(projectRoot, "public/media");
   mkdirSync(mediaDirectory, { recursive: true });
   const mediaReport = materializeRequiredMedia(mediaDirectory);
+  console.log("OWNER_BROWSER_E2E_PHASE=required-media-ready");
 
   const selection = JSON.parse(readFileSync(path.join(mediaPackage, "photo-selection.json"), "utf8"));
   assert.ok(Array.isArray(selection.assets), "Owner photo selection is malformed.");
@@ -238,10 +245,13 @@ try {
       NODE_ENV: "production",
       PORT: String(port),
     },
-    stdio: "ignore",
+    stdio: ["ignore", "ignore", "ignore"],
   });
+  server.once("error", (error) => { serverExit = `spawn-error:${error.code || "unknown"}`; });
   server.once("exit", (code, signal) => { serverExit = code ?? signal ?? "unknown"; });
+  console.log("OWNER_BROWSER_E2E_PHASE=next-start-requested");
   await waitForApplication(baseUrl);
+  console.log("OWNER_BROWSER_E2E_PHASE=health-ready");
 
   console.log(`OWNER_BROWSER_E2E_READY=${baseUrl}`);
   console.log(`OWNER_BROWSER_E2E_MEDIA=${mediaReport.referencedFiles} referenced, ${mediaReport.extractedFiles} extracted`);
