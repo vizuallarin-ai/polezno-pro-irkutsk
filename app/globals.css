@@ -207,6 +207,18 @@ body {
   text-wrap: balance;
 }
 
+/* A narrow phone needs a slightly smaller display size to keep the Hero title
+   in two deliberate lines without forcing a hard break into the copy. */
+.city-hero-title {
+  max-width: min(100%, 42rem);
+}
+
+@media (max-width: 430px) {
+  .city-hero-title {
+    font-size: clamp(1.75rem, calc(7.5vw + 0.25rem), 2.25rem);
+  }
+}
+
 .type-display-l {
   font-family: var(--font-display);
   font-size: var(--text-display-l);
@@ -668,11 +680,9 @@ figcaption {
   text-align: center;
 }
 
-/* Desktop nav CTA stays single-line when width allows */
-@media (min-width: 1024px) {
-  .cta-label:not(.cta-label-wrap-sm) {
-    white-space: nowrap;
-  }
+/* Opt in only for controls with a deliberately allocated single-line width. */
+.cta-label-nowrap {
+  white-space: nowrap;
 }
 
 /* ─── Smooth scrolling (Lenis overrides default scroll-behavior) ── */

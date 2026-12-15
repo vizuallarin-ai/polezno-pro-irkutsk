@@ -162,6 +162,14 @@ type LexicalNode = {
   [key: string]: unknown;
 };
 
+const INLINE_TEXT_CONTAINERS = new Set([
+  "paragraph",
+  "heading",
+  "link",
+  "autolink",
+  "listitem",
+]);
+
 function getEdgeTextNode(
   node: unknown,
   edge: "first" | "last",
@@ -217,10 +225,16 @@ function keepInlineServiceWordsTogether(children: unknown[]): void {
   }
 }
 
-function formatNode(node: unknown, insideCode = false): unknown {
+function formatNode(
+  node: unknown,
+  insideCode = false,
+  joinAdjacentInlineTextNodes = false,
+): unknown {
   if (Array.isArray(node)) {
     const result = node.map((child) => formatNode(child, insideCode));
-    if (!insideCode) keepInlineServiceWordsTogether(result);
+    if (!insideCode && joinAdjacentInlineTextNodes) {
+      keepInlineServiceWordsTogether(result);
+    }
     return result;
   }
   if (!node || typeof node !== "object") return node;
@@ -230,12 +244,17 @@ function formatNode(node: unknown, insideCode = false): unknown {
   const result: LexicalNode = {};
 
   for (const [key, value] of Object.entries(source)) {
+    const childType = typeof source.type === "string" ? source.type : "";
     result[key] =
       (key === "text" || DISPLAY_TEXT_FIELDS.has(key)) &&
       typeof value === "string" &&
       !isCode
       ? formatRussianText(value)
-      : formatNode(value, isCode);
+      : formatNode(
+          value,
+          isCode,
+          key === "children" && INLINE_TEXT_CONTAINERS.has(childType),
+        );
   }
 
   return result;
@@ -256,15 +275,28 @@ export function formatPublicTextFields<T>(value: T): T {
   return formatPublicValue(value, "", false) as T;
 }
 
-function formatPublicValue(value: unknown, fieldName: string, insideCode: boolean): unknown {
+function formatPublicValue(
+  value: unknown,
+  fieldName: string,
+  insideCode: boolean,
+  parentType = "",
+): unknown {
   if (typeof value === "string") {
     return !insideCode && DISPLAY_TEXT_FIELDS.has(fieldName)
       ? formatRussianText(value)
       : value;
   }
   if (Array.isArray(value)) {
-    const result = value.map((child) => formatPublicValue(child, fieldName, insideCode));
-    if (!insideCode && fieldName === "children") keepInlineServiceWordsTogether(result);
+    const result = value.map((child) =>
+      formatPublicValue(child, fieldName, insideCode, parentType),
+    );
+    if (
+      !insideCode &&
+      fieldName === "children" &&
+      INLINE_TEXT_CONTAINERS.has(parentType)
+    ) {
+      keepInlineServiceWordsTogether(result);
+    }
     return result;
   }
   if (!value || typeof value !== "object") return value;
@@ -276,7 +308,12 @@ function formatPublicValue(value: unknown, fieldName: string, insideCode: boolea
 
   const result: Record<string, unknown> = {};
   for (const [key, child] of Object.entries(source)) {
-    result[key] = formatPublicValue(child, key, isCode);
+    result[key] = formatPublicValue(
+      child,
+      key,
+      isCode,
+      typeof source.type === "string" ? source.type : "",
+    );
   }
   return result;
 }

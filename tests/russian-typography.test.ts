@@ -108,6 +108,46 @@ test("joins service words across adjacent Lexical text nodes without flattening 
   assert.deepEqual(source.root.children[0].children[0], { type: "text", text: "В " });
 });
 
+test("does not join Russian service words across separate Lexical block nodes", () => {
+  const source = {
+    root: {
+      type: "root",
+      children: [
+        { type: "paragraph", children: [{ type: "text", text: "к " }] },
+        { type: "paragraph", children: [{ type: "text", text: "Иркутску" }] },
+      ],
+    },
+  };
+
+  const result = formatLexicalTypography(
+    source as unknown as SerializedEditorState,
+  ) as unknown as {
+    root: { children: Array<{ children: Array<{ text: string }> }> };
+  };
+
+  assert.equal(result.root.children[0].children[0].text, "к ");
+  assert.equal(result.root.children[1].children[0].text, "Иркутску");
+});
+
+test("does not join public text across separate Lexical blocks", () => {
+  const source = {
+    content: {
+      root: {
+        type: "root",
+        children: [
+          { type: "paragraph", children: [{ type: "text", text: "к " }] },
+          { type: "paragraph", children: [{ type: "text", text: "Иркутску" }] },
+        ],
+      },
+    },
+  };
+
+  const result = formatPublicTextFields(source) as typeof source;
+
+  assert.equal(result.content.root.children[0].children[0].text, "к ");
+  assert.equal(result.content.root.children[1].children[0].text, "Иркутску");
+});
+
 test("formats only allowlisted public copy fields and preserves IDs, URLs and stored source", () => {
   const source = {
     id: "route-12",

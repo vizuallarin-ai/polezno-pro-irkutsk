@@ -53,7 +53,7 @@ function renderTitle(title: string) {
   if (title.trim().replace(/\s+/g, " ") === "Здесь про любовь к Иркутску") {
     return (
       <>
-        Здесь про любовь к{" "}
+        Здесь про любовь к{"\u00a0"}
         <Link href={CITY_HISTORY_HREF} className="underline-offset-4 hover:underline">
           Иркутску
         </Link>
@@ -132,7 +132,7 @@ export function CityHeroVisual({
           <p className="mb-6 type-eyebrow text-primary-foreground/55">
             {badge}
           </p>
-          <h1 className="type-display-xl text-primary-foreground max-w-[var(--measure-display)] sm:max-w-[16ch] md:max-w-[18ch]">
+          <h1 className="city-hero-title type-display-xl text-primary-foreground">
             {renderTitle(title)}
           </h1>
           <p className="mt-8 max-w-lg type-lead text-primary-foreground/75">

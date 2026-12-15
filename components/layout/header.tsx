@@ -453,7 +453,7 @@ export function Header({
             <div className="flex items-center gap-1 sm:gap-2 shrink-0">
               <Link
                 href={headerCta.href}
-                className="cta-label hidden xl:inline-flex type-button px-5 xl:px-6 bg-baikal text-white hover:bg-baikal/90"
+                className="cta-label cta-label-nowrap hidden xl:inline-flex type-button px-5 xl:px-6 bg-baikal text-white hover:bg-baikal/90"
               >
                 {formatRussianText(headerCta.label)}
               </Link>
