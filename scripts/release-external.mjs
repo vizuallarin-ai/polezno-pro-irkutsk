@@ -411,7 +411,7 @@ function remoteBackup(targetSha) {
     expectedHost: HOSTNAME,
     expectedDatabase: PRODUCTION_DB,
   });
-  const fingerprintScript = `set -euo pipefail\npg_dump_version="$(runuser -u postgres -- pg_dump --version)"\ndata_fingerprint="$(runuser -u postgres -- pg_dump ${snapshotDataDumpArgs(PRODUCTION_DB).join(" ")} | sed -E '1,20{/^-- Dumped (from database|by pg_dump) version /d;}' | sha256sum | awk '{print $1}')"\nprintf 'PG_DUMP_VERSION=%s\\nDATABASE_FINGERPRINT=%s\\n' "$pg_dump_version" "$data_fingerprint"\n`;
+  const fingerprintScript = `set -euo pipefail\npg_dump_version="$(runuser -u postgres -- pg_dump --version)"\ndata_fingerprint="$(runuser -u postgres -- env PGOPTIONS='-c timezone=UTC' pg_dump ${snapshotDataDumpArgs(PRODUCTION_DB).join(" ")} | sed -E '1,20{/^-- Dumped (from database|by pg_dump) version /d;}' | sha256sum | awk '{print $1}')"\nprintf 'PG_DUMP_VERSION=%s\\nDATABASE_FINGERPRINT=%s\\n' "$pg_dump_version" "$data_fingerprint"\n`;
   const fingerprintOutput = remoteScript(fingerprintScript).stdout;
   const fingerprint = Object.fromEntries(fingerprintOutput.split(/\r?\n/).filter(Boolean).map((line) => {
     const separator = line.indexOf("=");
@@ -485,7 +485,7 @@ async function fingerprintRestoredSnapshot(database) {
     throw new Error("Disposable snapshot cannot be fingerprinted with a recognized pg_dump version.");
   }
   const dataFingerprint = await hashCommandOutput("bash", ["-o", "pipefail", "-c",
-    `sudo -n -u postgres pg_dump ${snapshotDataDumpArgs(database).join(" ")} | sed -E '1,20{/^-- Dumped (from database|by pg_dump) version /d;}'`,
+    `sudo -n -u postgres env PGOPTIONS='-c timezone=UTC' pg_dump ${snapshotDataDumpArgs(database).join(" ")} | sed -E '1,20{/^-- Dumped (from database|by pg_dump) version /d;}'`,
   ]);
   return { pgDumpVersion, dataFingerprint };
 }
