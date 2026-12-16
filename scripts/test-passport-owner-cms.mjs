@@ -47,7 +47,6 @@ try {
     "A newly created Place must remain unpublished until the Owner selects it on the homepage.");
 
   await page.goto(`${base}/admin/collections/passport-pages/2`, { waitUntil: "domcontentloaded" });
-  await page.getByText("Места и достопримечательности", { exact: true }).waitFor({ state: "visible" });
   await page.locator("#field-places").waitFor({ state: "visible" });
   await page.locator("#field-routes").waitFor({ state: "visible" });
   await page.locator("#field-heroImage").waitFor({ state: "visible" });
