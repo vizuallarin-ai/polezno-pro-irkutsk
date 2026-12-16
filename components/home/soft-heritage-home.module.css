@@ -10,7 +10,6 @@
   font-family: var(--font-golos), sans-serif;
   overflow: clip;
 }
-:global(body:has(.creative-foundation-page)) { background: var(--paper); }
 .creativeRoot :global(a) { color: inherit; text-decoration: none; }
 .creativeRoot :global(a.cta-primary) { color: white !important; }
 .creativeRoot :global(a.cta-secondary) { color: var(--wave) !important; }
