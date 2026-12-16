@@ -19,6 +19,7 @@ import {
   ExploreSimilarMaterials,
 } from "@/components/explore/explore-breadcrumbs";
 import { ExploreMaterialCard } from "@/components/explore/explore-material-card";
+import { PublicPageFrame } from "@/components/layout/public-page-frame";
 import { JsonLd } from "@/components/seo/json-ld";
 import {
   categoryPageTitle,
@@ -196,7 +197,7 @@ export default async function ExploreSlugPage({ params }: PageProps) {
   ]);
 
   return (
-    <article className="pt-24">
+    <PublicPageFrame kind="article-detail"><article className="pt-24">
       <JsonLd data={[articleJsonLd, breadcrumb]} />
       <div className="mx-auto max-w-3xl px-6 lg:px-8 py-12">
         <ExploreBreadcrumbs
@@ -337,6 +338,6 @@ export default async function ExploreSlugPage({ params }: PageProps) {
           title: String(article.title),
         }}
       />
-    </article>
+    </article></PublicPageFrame>
   );
 }

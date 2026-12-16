@@ -8,6 +8,7 @@ import { getPublishedPhotos } from "@/lib/photos";
 import type { PhotoCategory, PhotoType } from "@/types/photos";
 import { PhotosPageClient } from "@/components/photos/photos-page-client";
 import { ContactCtaSection } from "@/components/contact/contact-cta-section";
+import { PublicPageFrame } from "@/components/layout/public-page-frame";
 import { robotsForContentPresence } from "@/lib/seo/robots-policy";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -53,11 +54,11 @@ export default async function PhotosPage({ searchParams }: PageProps) {
   const catalogEmpty = unfiltered.length === 0;
 
   return (
-    <>
+    <PublicPageFrame kind="photo-archive">
       <Suspense>
         <PhotosPageClient photos={photos} catalogEmpty={catalogEmpty} />
       </Suspense>
       <ContactCtaSection variant="photo" sourceType="photos" sourceBlock="photos-index" />
-    </>
+    </PublicPageFrame>
   );
 }

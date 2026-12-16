@@ -43,7 +43,7 @@ export default async function SouvenirsPage() {
   const ownMerch = products.filter((p) => p.isOwnMerch);
 
   return (
-    <div className="pt-24">
+    <div className="pt-24 sh-template" data-sh-template="souvenirs">
       <section className="border-b border-border py-16 lg:py-24">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-4">

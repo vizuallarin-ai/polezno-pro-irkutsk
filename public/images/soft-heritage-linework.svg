@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <!-- Abstract editorial linework derived from the photographed carved timber detail in the approved project media set; not a historic reproduction. -->
+  <g opacity=".24">
+    <path d="M13 105V46c0-18 12-32 28-32s28 14 28 32v59M25 105V49c0-10 7-18 16-18s16 8 16 18v56" stroke="#205B5B" stroke-width="2"/>
+    <path d="M69 105c0-16 7-24 19-30 11-6 19-13 19-27 0-13-8-22-20-22-10 0-18 7-19 18M73 105c0-12 5-18 14-23 13-7 24-17 24-34 0-17-11-29-28-29-15 0-26 10-28 25" stroke="#8B6F47" stroke-width="1.5"/>
+    <path d="M8 106h104M8 112h104M80 10h32M88 16h24" stroke="#984F3A" stroke-width="1"/>
+  </g>
+</svg>

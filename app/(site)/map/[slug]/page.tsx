@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { RouteDetailClient } from "@/components/routes/route-detail-client";
+import { PublicPageFrame } from "@/components/layout/public-page-frame";
 import { ContactCtaSection } from "@/components/contact/contact-cta-section";
 import { RouteViewTracker } from "@/components/analytics/view-trackers";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -58,7 +59,7 @@ export default async function RouteDetailPage({ params }: PageProps) {
     : undefined;
 
   return (
-    <>
+    <PublicPageFrame kind="route-detail">
       <JsonLd
         data={[
           touristTripSchema({
@@ -94,6 +95,6 @@ export default async function RouteDetailPage({ params }: PageProps) {
         showForm
         formId="lead-form"
       />
-    </>
+    </PublicPageFrame>
   );
 }

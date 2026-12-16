@@ -74,6 +74,10 @@ function NavLink({
   className: string;
   onClick?: () => void;
 }) {
+  const pathname = usePathname();
+  const route = link.href.split(/[?#]/, 1)[0];
+  const active = Boolean(route && route !== "/" && (pathname === route || pathname.startsWith(`${route}/`)));
+  const resolvedClassName = cn(className, active && "text-baikal bg-baikal/5");
   const label = (
     <>
       {formatRussianText(link.label)}
@@ -87,7 +91,7 @@ function NavLink({
         href={link.href}
         target="_blank"
         rel="noopener noreferrer"
-        className={className}
+        className={resolvedClassName}
         onClick={onClick}
       >
         {label}
@@ -96,7 +100,7 @@ function NavLink({
   }
 
   return (
-    <Link href={link.href} className={className} onClick={onClick}>
+    <Link href={link.href} className={resolvedClassName} onClick={onClick} aria-current={active ? "page" : undefined}>
       {label}
     </Link>
   );
@@ -199,7 +203,7 @@ function ContactDropdown({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="hidden md:inline-flex min-h-[44px] h-10 items-center gap-1.5 px-3 type-button text-muted-foreground hover:text-foreground transition-colors duration-200"
+        className="hidden md:inline-flex min-h-11 items-center gap-2 rounded-[12px] px-3 text-sm font-medium text-foreground/80 hover:bg-muted/70 hover:text-foreground transition-colors duration-200"
         aria-expanded={open}
         aria-haspopup="menu"
         {...leadAnalyticsProps("contact_click", {
@@ -221,7 +225,7 @@ function ContactDropdown({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
             transition={{ duration: 0.15 }}
-            className="absolute right-0 top-full z-50 mt-2 min-w-[11rem] border border-border bg-background py-2 shadow-lg"
+            className="sh-menu-panel absolute right-0 top-full z-50 mt-2 min-w-[14rem] overflow-hidden p-2"
           >
             {items.map((item) =>
               item.external ? (
@@ -231,7 +235,7 @@ function ContactDropdown({
                   href={item.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="block px-4 py-2 type-body-sm text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                  className="block rounded-[10px_5px_10px_5px] px-4 py-3 text-sm text-foreground/80 hover:bg-muted hover:text-foreground transition-colors"
                   onClick={() => {
                     trackLeadEvent("messenger_click", {
                       sourceType: "header",
@@ -248,7 +252,7 @@ function ContactDropdown({
                   key={item.label}
                   role="menuitem"
                   href={item.href}
-                  className="block px-4 py-2 type-body-sm text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                  className="block rounded-[10px_5px_10px_5px] px-4 py-3 text-sm text-foreground/80 hover:bg-muted hover:text-foreground transition-colors"
                   onClick={() => {
                     trackLeadEvent(
                       item.label === "Email" ? "email_click" : "cta_click",
@@ -295,7 +299,7 @@ function MoreDropdown({ links }: { links: NavItem[] }) {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="relative inline-flex items-center gap-1 type-nav-secondary text-muted-foreground hover:text-foreground transition-colors group"
+        className="relative inline-flex min-h-11 items-center gap-2 rounded-[12px] px-3 text-sm font-medium text-foreground/80 hover:bg-muted/70 hover:text-foreground transition-colors group"
         aria-expanded={open}
         aria-haspopup="menu"
       >
@@ -314,7 +318,7 @@ function MoreDropdown({ links }: { links: NavItem[] }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
             transition={{ duration: 0.15 }}
-            className="absolute right-0 top-full z-50 mt-3 min-w-[12rem] border border-border bg-background py-2 shadow-lg"
+            className="sh-menu-panel absolute right-0 top-full z-50 mt-3 min-w-[15rem] overflow-hidden p-2"
           >
             {links.map((link) => (
               <div key={`${link.href}-${link.label}`}>
@@ -324,7 +328,7 @@ function MoreDropdown({ links }: { links: NavItem[] }) {
                     target="_blank"
                     rel="noopener noreferrer"
                     role="menuitem"
-                    className="block px-4 py-2 type-body-sm text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                    className="block rounded-[10px_5px_10px_5px] px-4 py-3 text-sm text-foreground/80 hover:bg-muted hover:text-foreground transition-colors"
                     onClick={() => setOpen(false)}
                   >
                     {formatRussianText(link.label)}
@@ -333,7 +337,7 @@ function MoreDropdown({ links }: { links: NavItem[] }) {
                   <Link
                     href={link.href}
                     role="menuitem"
-                    className="block px-4 py-2 type-body-sm text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                    className="block rounded-[10px_5px_10px_5px] px-4 py-3 text-sm text-foreground/80 hover:bg-muted hover:text-foreground transition-colors"
                     onClick={() => setOpen(false)}
                   >
                     {formatRussianText(link.label)}
@@ -409,37 +413,35 @@ export function Header({
   }, [isOpen]);
 
   const navLinkClass =
-    "relative type-nav text-muted-foreground hover:text-foreground transition-colors duration-200 group";
+    "relative group inline-flex min-h-11 items-center rounded-[12px] px-3 text-[length:var(--sh-nav-size)] font-medium text-foreground/80 hover:bg-muted/70 hover:text-foreground transition-colors duration-200 focus-visible:outline-offset-2";
 
   return (
     <>
       <header
-        className={cn(
-          "fixed top-0 left-0 right-0 z-40 border-b border-border/40 bg-background/80 backdrop-blur-md transition-all duration-300"
-        )}
+        className="sh-site-header fixed top-0 left-0 right-0 z-40 transition-all duration-300"
       >
-        <div className="mx-auto max-w-7xl px-6 lg:px-8">
-          <div className="flex h-[4.25rem] lg:h-[4.5rem] items-center justify-between gap-4 lg:gap-8">
+        <div className="mx-auto max-w-[92rem] px-3 sm:px-5 lg:px-8">
+          <div className="flex h-[5rem] lg:h-[5.5rem] items-center justify-between gap-4 lg:gap-8 rounded-b-[22px] border-x border-b border-border/65 bg-background/95 px-4 sm:px-6 shadow-soft backdrop-blur-md">
             <div className="flex min-w-0 flex-col justify-center gap-1">
               <Link
                 href="/about"
-                className="type-brand shrink-0 text-foreground hover:text-foreground/75 transition-colors duration-200 whitespace-nowrap"
+                className="sh-wordmark shrink-0 text-foreground hover:text-baikal transition-colors duration-200 whitespace-nowrap"
                 aria-label={`${formatRussianText(projectName)} - о проекте`}
               >
                 {formatRussianText(projectName)}
               </Link>
-              <p className="text-[10px] md:text-xs text-muted-foreground leading-snug max-w-[18rem] text-pretty">
+              <p className="mt-1 text-[11px] md:text-xs text-muted-foreground leading-snug max-w-[19rem] text-pretty">
                 {formatRussianText(descriptor)}
               </p>
             </div>
 
             <nav
-              className="hidden xl:flex items-center gap-3 2xl:gap-5"
+              className="hidden xl:flex items-center gap-1 2xl:gap-2"
               aria-label="Основная навигация"
             >
               {primaryLinks.map((link) => (
                 <span key={link.id} className="contents">
-                  <NavLink link={link} className={link.id === "excursions" || link.id === "events" ? "inline-flex min-h-11 items-center border border-baikal px-3 type-button text-baikal hover:bg-baikal hover:text-white transition-colors" : navLinkClass} />
+                  <NavLink link={link} className={link.id === "excursions" || link.id === "events" ? cn(navLinkClass, "border border-baikal/25 text-baikal hover:border-baikal hover:bg-baikal hover:text-white") : navLinkClass} />
                   {link.id === "about" && (
                     <ContactDropdown contact={contact} label={contactCtaLabel} />
                   )}
@@ -451,14 +453,14 @@ export function Header({
             <div className="flex items-center gap-1 sm:gap-2 shrink-0">
               <Link
                 href={headerCta.href}
-                className="cta-label cta-label-nowrap hidden xl:inline-flex type-button px-5 xl:px-6 bg-baikal text-white hover:bg-baikal/90"
+                className="sh-button sh-button--primary hidden xl:inline-flex whitespace-nowrap px-5 xl:px-6"
               >
                 {formatRussianText(headerCta.label)}
               </Link>
 
               <button
                 onClick={() => setIsOpen(!isOpen)}
-                className="xl:hidden flex items-center justify-center w-10 h-10 text-foreground hover:text-muted-foreground transition-colors"
+                className="xl:hidden flex items-center justify-center w-12 h-12 rounded-[14px_8px_14px_8px] border border-border bg-background text-foreground hover:bg-muted transition-colors"
                 aria-label={isOpen ? "Закрыть меню" : "Открыть меню"}
                 aria-expanded={isOpen}
               >
@@ -477,18 +479,18 @@ export function Header({
             initial="closed"
             animate="open"
             exit="exit"
-            className="fixed inset-0 z-50 bg-background flex flex-col px-6 pt-20 pb-10 overflow-y-auto"
+            className="sh-mobile-menu fixed inset-0 z-50 bg-background flex flex-col px-6 pt-24 pb-10 overflow-y-auto"
           >
             <button
               onClick={() => setIsOpen(false)}
-              className="absolute top-5 right-6 flex items-center justify-center w-10 h-10 text-foreground"
+                className="absolute top-5 right-6 flex items-center justify-center w-12 h-12 rounded-[14px_8px_14px_8px] border border-border bg-card text-foreground"
               aria-label="Закрыть меню"
             >
               <X size={20} />
             </button>
 
             <nav
-              className="flex flex-col gap-5 mt-2"
+                className="flex flex-col gap-2 mt-2"
               aria-label="Основные разделы"
             >
               <p className="type-caption uppercase tracking-widest text-muted-foreground">
@@ -504,7 +506,7 @@ export function Header({
                 >
                   <NavLink
                     link={link}
-                    className="text-2xl sm:text-3xl font-medium tracking-tight text-foreground hover:text-baikal transition-colors duration-200 block"
+                    className="rounded-[14px_6px_14px_6px] border-b border-border/60 px-4 py-3 text-xl sm:text-2xl font-medium tracking-tight text-foreground hover:bg-muted/70 hover:text-baikal transition-colors duration-200 block"
                     onClick={() => setIsOpen(false)}
                   />
                   {link.id === "about" && <ContactDropdown contact={contact} label={contactCtaLabel} variant="list" onNavigate={() => setIsOpen(false)} />}
@@ -541,12 +543,12 @@ export function Header({
               variants={linkVariants}
               initial="closed"
               animate="open"
-              className="mt-10 flex flex-col gap-5 border-t border-border pt-8"
+                className="mt-10 flex flex-col gap-5 border-t border-border pt-8"
             >
               <Link
                 href={headerCta.href}
                 onClick={() => setIsOpen(false)}
-                className="cta-label cta-label-wrap-sm cta-primary type-button w-full sm:w-fit"
+                className="sh-button sh-button--primary w-full sm:w-fit"
               >
                 {formatRussianText(headerCta.label)}
               </Link>

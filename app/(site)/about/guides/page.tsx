@@ -76,7 +76,7 @@ export default async function GuidesPage() {
   const guides = await getGuides();
 
   return (
-    <div className="pt-24">
+    <div className="pt-24 sh-template" data-sh-template="guides">
       <div className="mx-auto max-w-7xl px-6 lg:px-8 py-16">
         <Link
           href="/about"

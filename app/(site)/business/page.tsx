@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { BusinessPageContent } from "@/components/business/business-page-content";
 import { ContactCtaSection } from "@/components/contact/contact-cta-section";
+import { PublicPageFrame } from "@/components/layout/public-page-frame";
 import { BUSINESS_SEO } from "@/lib/business-constants";
 import { getBusinessPageData } from "@/lib/business-data";
 import { getSiteSettings } from "@/lib/site-settings";
@@ -70,7 +71,7 @@ export default async function BusinessPage({ searchParams }: BusinessPageProps) 
   ]);
 
   return (
-    <>
+    <PublicPageFrame kind="business">
       <BusinessPageContent
         corporateRoutes={corporateRoutes}
         businessArticles={businessArticles}
@@ -92,6 +93,6 @@ export default async function BusinessPage({ searchParams }: BusinessPageProps) 
         sourceBlock="business-bottom"
         messengersOnly
       />
-    </>
+    </PublicPageFrame>
   );
 }

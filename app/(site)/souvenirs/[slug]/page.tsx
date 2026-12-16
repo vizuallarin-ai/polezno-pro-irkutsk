@@ -91,7 +91,7 @@ export default async function SouvenirProductPage({ params }: PageProps) {
   const firstRoute = product.relatedRoutes[0];
 
   return (
-    <article className="pt-24">
+    <article className="pt-24 sh-template" data-sh-template="product-detail">
       <JsonLd data={[productJsonLd, breadcrumb]} />
       <div className="mx-auto max-w-7xl px-6 lg:px-8 py-12">
         <Link

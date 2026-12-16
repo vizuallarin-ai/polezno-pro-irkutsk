@@ -14,6 +14,13 @@ test("formats Russian word groups without changing values", () => {
   );
 });
 
+test("keeps common prepositions, conjunctions and enclitic particles attached", () => {
+  assert.equal(
+    formatRussianText("Истории через судьбы людей, прогулки для гостей и между домами: хочется ли увидеть город, посмотреть бы на фасад."),
+    "Истории через судьбы людей, прогулки для гостей и между домами: хочется ли увидеть город, посмотреть бы на фасад.",
+  );
+});
+
 test("keeps identifiers, URLs, email, and empty values unchanged", () => {
   for (const value of ["", "https://example.test/v-3", "owner_id_12", "name@example.test"]) {
     assert.equal(formatRussianText(value), value);
@@ -106,6 +113,26 @@ test("joins service words across adjacent Lexical text nodes without flattening 
   assert.equal(children[3].children?.[0]?.text, "по");
   assert.equal(children[4].text, "\u00a0городу");
   assert.deepEqual(source.root.children[0].children[0], { type: "text", text: "В " });
+});
+
+test("keeps a particle and following preposition together across CMS inline nodes", () => {
+  const source = {
+    root: {
+      type: "root",
+      children: [{ type: "paragraph", children: [
+        { type: "text", text: "Она думает " },
+        { type: "text", text: "ли", format: 1 },
+        { type: "text", text: " о городе" },
+      ] }],
+    },
+  };
+  const result = formatLexicalTypography(source as unknown as SerializedEditorState) as unknown as {
+    root: { children: Array<{ children: Array<{ text?: string }> }> };
+  };
+  const nodes = result.root.children[0].children;
+  assert.equal(nodes[0].text, "Она думает\u00a0");
+  assert.equal(nodes[1].text, "ли");
+  assert.equal(nodes[2].text, " о\u00a0городе");
 });
 
 test("does not join Russian service words across separate Lexical block nodes", () => {

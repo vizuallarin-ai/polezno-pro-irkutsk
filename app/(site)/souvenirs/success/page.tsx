@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function SouvenirsSuccessPage() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center px-6 text-center">
+    <div className="min-h-screen flex flex-col items-center justify-center px-6 text-center sh-template" data-sh-template="submission">
       <div className="w-16 h-16 rounded-full bg-baikal/10 flex items-center justify-center mb-8">
         <Check size={26} className="text-baikal" />
       </div>

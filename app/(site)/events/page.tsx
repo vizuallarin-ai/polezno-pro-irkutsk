@@ -171,7 +171,7 @@ export default async function EventsPage() {
   const hasAny = upcoming.length > 0 || past.length > 0;
 
   return (
-    <div className="pt-24">
+    <div className="pt-24 sh-template" data-sh-template="events">
       <div className="mx-auto max-w-7xl px-6 lg:px-8 py-16">
         <div className="mb-16">
           <p className="type-caption uppercase tracking-[0.2em] text-muted-foreground mb-4">

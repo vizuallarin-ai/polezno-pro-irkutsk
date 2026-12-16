@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { RelatedRouteBlock } from "@/components/cms/related-blocks";
+import { PublicPageFrame } from "@/components/layout/public-page-frame";
 import {
   EXCURSION_FORMAT_LABELS,
   excursionCoverUrl,
@@ -74,7 +75,7 @@ export default async function ExcursionDetailPage({ params }: PageProps) {
     cover && (cover.startsWith("http") ? cover : `${siteUrl}${cover}`);
 
   return (
-    <article className="pt-24">
+    <PublicPageFrame kind="excursion-detail"><article className="pt-24">
       {isEnabled && <div className="mx-auto max-w-3xl px-6 lg:px-8"><div className="mb-4 flex flex-wrap items-center justify-between gap-3 border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"><span>Предпросмотр черновика - посетителям эта версия не видна.</span><Link href="/api/exit-preview" className="underline underline-offset-4">Выйти из предпросмотра</Link></div></div>}
       <JsonLd
         data={[
@@ -240,6 +241,6 @@ export default async function ExcursionDetailPage({ params }: PageProps) {
           <ArrowRight size={14} />
         </Link>
       </div>
-    </article>
+    </article></PublicPageFrame>
   );
 }

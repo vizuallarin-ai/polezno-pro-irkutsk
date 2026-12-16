@@ -72,7 +72,7 @@ export default async function ArPostcardsLandingPage() {
   const grid = featured.length > 0 ? featured : all;
 
   return (
-    <div>
+    <div className="sh-template" data-sh-template="ar-postcards">
       <CityHeroVisual
         badge="AR-открытки"
         title="Ожившие открытки Иркутска"

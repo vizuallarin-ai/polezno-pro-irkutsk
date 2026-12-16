@@ -1,15 +1,29 @@
 import { commercialInputFromDoc, isPublicPublishedReady } from "@/lib/content-readiness";
 
-type Place = { id: number | string; title: string; address?: string | null; description?: string | null };
+type PlacePhoto = { image?: number | string | { url?: string | null; alt?: string | null } | null; caption?: string | null };
+type Place = { id: number | string; title: string; slug?: string | null; address?: string | null; description?: string | null; category?: string | null; photos?: PlacePhoto[] | null };
 type Article = { title: string; slug: string; relatedPlaces?: (number | Place)[] | null; status?: string | null; _status?: string | null };
-export type HomePlace = { id: string; title: string; address: string; description: string; slug?: string; story?: string };
+export type HomePlace = { id: string; title: string; address: string; description: string; category?: string; photoUrl?: string; photoAlt?: string; photoCaption?: string; slug?: string; story?: string };
 
 /** Global settings selection is the publication decision; stories are optional. */
 export function selectHomePlaces(selected: (number | Place)[], articles: Article[]): HomePlace[] {
   const places = new Map<string, HomePlace>();
   for (const place of selected) {
     if (!place || typeof place !== "object" || !place.title) continue;
-    places.set(String(place.id), { id: String(place.id), title: place.title, address: place.address || "", description: place.description || "" });
+    const firstPhoto = place.photos?.find((item) => item && item.image);
+    const image = firstPhoto?.image;
+    const media = image && typeof image === "object" ? image : null;
+    const photoUrl = media?.url || undefined;
+    places.set(String(place.id), {
+      id: String(place.id),
+      title: place.title,
+      address: place.address || "",
+      description: place.description || "",
+      category: place.category || undefined,
+      photoUrl: photoUrl?.startsWith("/") ? photoUrl : undefined,
+      photoAlt: media?.alt || place.title,
+      photoCaption: firstPhoto?.caption || undefined,
+    });
   }
   for (const article of articles) {
     if (!article.slug || !Array.isArray(article.relatedPlaces) ||

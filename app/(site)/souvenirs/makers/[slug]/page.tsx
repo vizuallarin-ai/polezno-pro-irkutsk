@@ -59,7 +59,7 @@ export default async function MakerDetailPage({ params }: PageProps) {
   const cover = maker.coverUrl || maker.avatarUrl;
 
   return (
-    <article className="pt-24">
+    <article className="pt-24 sh-template" data-sh-template="maker-detail">
       <div className="mx-auto max-w-7xl px-6 lg:px-8 py-12">
         <Link
           href="/souvenirs"

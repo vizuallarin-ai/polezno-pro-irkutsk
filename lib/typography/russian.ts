@@ -4,12 +4,25 @@ const NBSP = "\u00a0";
 const NNBSP = "\u202f";
 const PROTECTED_TOKEN_PATTERN =
   /(?:\b(?:https?:\/\/|mailto:|tel:|www\.)[^\s<>"']+)|(?:[\p{L}\p{N}.!#$%&'*+/=?^_`{|}~-]+@[\p{L}\p{N}.-]+\.[\p{L}]{2,})/giu;
-const SERVICE_WORD_PATTERN =
-  /(^|[\s([{«„])((?:в|к|с|у|о|а|я|и|на|по|из|от|до|за|ко|со|во|об))[ \t]+(?=[\p{L}\p{N}])/giu;
-const SERVICE_WORD_AT_END_PATTERN =
-  /(?:^|[\s([{«„])(?:в|к|с|у|о|а|я|и|на|по|из|от|до|за|ко|со|во|об)$/iu;
-const SERVICE_WORD_AT_START_PATTERN =
-  /^(?:в|к|с|у|о|а|я|и|на|по|из|от|до|за|ко|со|во|об)(?=$|[ \t])/iu;
+const SERVICE_WORDS =
+  "в|во|к|ко|с|со|у|о|об|обо|а|и|но|да|не|ни|на|по|из|изо|от|ото|до|за|под|подо|над|надо|при|для|без|вне|через|между|перед|после|около|вокруг|среди|кроме|против|вдоль|или|либо";
+const SERVICE_WORD_PATTERN = new RegExp(
+  `(?<![\\p{L}\\p{N}_])(${SERVICE_WORDS})[ \\t]+(?=[\\p{L}\\p{N}])`,
+  "giu",
+);
+const SERVICE_WORD_AT_END_PATTERN = new RegExp(
+  `(?:^|[\\s([{«„])(?:${SERVICE_WORDS})$`,
+  "iu",
+);
+const SERVICE_WORD_AT_START_PATTERN = new RegExp(
+  `^(?:${SERVICE_WORDS})(?=$|[ \\t])`,
+  "iu",
+);
+const SUFFIX_PARTICLES = "ли|бы|же|б|ка|то";
+const SUFFIX_PARTICLE_AT_START_PATTERN = new RegExp(
+  `^(?:${SUFFIX_PARTICLES})(?=$|[ \\t,;:.!?…»])`,
+  "iu",
+);
 
 const DISPLAY_TEXT_FIELDS = new Set([
   "title",
@@ -144,11 +157,18 @@ function formatRussianProse(value: string): string {
     // Keep a spaced numeric range in its conventional en-dash form.
     .replace(/(\d)[ \u00a0\u202f]+-[ \u00a0\u202f]+(?=\d)/gu, "$1–")
     // Short service words stay attached to the following word.
-    .replace(SERVICE_WORD_PATTERN, (match, separator: string, word: string, offset: number, source: string) => {
+    .replace(SERVICE_WORD_PATTERN, (match, word: string, offset: number, source: string) => {
       const followingText = source.slice(offset + match.length);
-      if (SERVICE_WORD_AT_START_PATTERN.test(followingText)) return match;
-      return `${separator}${word}${NBSP}`;
+      if (SERVICE_WORD_AT_START_PATTERN.test(followingText)) {
+        return `${word}${NBSP}`;
+      }
+      return `${word}${NBSP}`;
     })
+    // Enclitic particles attach to the preceding word (e.g. "хочется ли").
+    .replace(
+      new RegExp(`([\\p{L}\\p{N}]+)[ \\t]+(${SUFFIX_PARTICLES})(?=$|[\\s,;:.!?…»)])`, "giu"),
+      `$1${NBSP}$2`,
+    )
     // Common Russian abbreviations and initials stay with the next word.
     .replace(/(^|[^\p{L}\p{N}_])(ул|г|д|стр|пл|им)\.[ \t]+(?=[\p{L}\p{N}])/giu, `$1$2.${NBSP}`)
     .replace(/(^|[^\p{L}\p{N}_])([А-ЯЁ])\.[ \t]+(?=[А-ЯЁ])/gu, `$1$2.${NBSP}`)
@@ -247,6 +267,10 @@ function keepInlineServiceWordsTogether(children: unknown[]): void {
         left.text = leftWithoutSpaces + NBSP.repeat(spaces.length);
         continue;
       }
+      if (SUFFIX_PARTICLE_AT_START_PATTERN.test(nextWord)) {
+        left.text = leftWithoutSpaces + NBSP.repeat(spaces.length);
+        continue;
+      }
     }
 
     // A CMS mark can move the separating space to the beginning of the next node.
@@ -255,7 +279,8 @@ function keepInlineServiceWordsTogether(children: unknown[]): void {
       const nextText = right.text.slice(leadingSpaces.length);
       if (
         /^[\p{L}\p{N}]/u.test(nextText) &&
-        SERVICE_WORD_AT_END_PATTERN.test(left.text)
+        (SERVICE_WORD_AT_END_PATTERN.test(left.text) ||
+          SUFFIX_PARTICLE_AT_START_PATTERN.test(nextText))
       ) {
         right.text = NBSP.repeat(leadingSpaces.length) + nextText;
       }

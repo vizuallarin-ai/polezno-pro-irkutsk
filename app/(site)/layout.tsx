@@ -94,28 +94,30 @@ export default async function SiteLayout({
         <YandexMetrikaHead />
         <YandexMetrikaNoscript />
         <LenisProvider>
-          <Header
-            primaryLinks={nav.primaryLinks}
-            moreLinks={nav.moreLinks}
-            ctaLabel={settings.mainCta.label}
-            ctaHref={settings.mainCta.href}
-            contactCtaLabel={settings.leadSettings.contactCtaLabel}
-            projectName={settings.projectName}
-            projectDescriptor={settings.projectDescriptor}
-            contact={contact}
-          />
-          <main id="main-content">{children}</main>
-          <Footer
-            settings={settings}
-            contact={contact}
-            primaryLinks={nav.primaryLinks}
-            moreLinks={nav.moreLinks}
-          />
-          <FloatingContact
-            contact={contact}
-            label={settings.leadSettings.contactCtaLabel}
-          />
-          <ScrollToTop />
+          <div className="sh-public">
+            <Header
+              primaryLinks={nav.primaryLinks}
+              moreLinks={nav.moreLinks}
+              ctaLabel={settings.mainCta.label}
+              ctaHref={settings.mainCta.href}
+              contactCtaLabel={settings.leadSettings.contactCtaLabel}
+              projectName={settings.projectName}
+              projectDescriptor={settings.projectDescriptor}
+              contact={contact}
+            />
+            <main id="main-content">{children}</main>
+            <Footer
+              settings={settings}
+              contact={contact}
+              primaryLinks={nav.primaryLinks}
+              moreLinks={nav.moreLinks}
+            />
+            <FloatingContact
+              contact={contact}
+              label={settings.leadSettings.contactCtaLabel}
+            />
+            <ScrollToTop />
+          </div>
         </LenisProvider>
       </body>
     </html>

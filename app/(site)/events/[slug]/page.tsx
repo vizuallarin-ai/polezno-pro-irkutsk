@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, MapPin, Calendar, ExternalLink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { PublicPageFrame } from "@/components/layout/public-page-frame";
 import { JsonLd } from "@/components/seo/json-ld";
 import { eventSchema, breadcrumbSchema } from "@/lib/jsonld";
 import { EVENT_CATEGORY_LABELS } from "@/lib/content-labels";
@@ -135,7 +136,7 @@ export default async function EventPage({ params }: PageProps) {
   ]);
 
   return (
-    <article className="pt-24">
+    <PublicPageFrame kind="event-detail"><article className="pt-24">
       <JsonLd data={[eventJsonLd, breadcrumbEvent]} />
       <div className="mx-auto max-w-3xl px-6 lg:px-8 py-12">
         <Link
@@ -201,6 +202,6 @@ export default async function EventPage({ params }: PageProps) {
           </a>
         )}
       </div>
-    </article>
+    </article></PublicPageFrame>
   );
 }

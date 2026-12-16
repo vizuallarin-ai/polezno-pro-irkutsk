@@ -6,6 +6,7 @@ import { getPhotoBySlug, getPublishedPhotoSlugs, getSimilarPhotos } from "@/lib/
 import { getArPostcardForPhoto } from "@/lib/ar-postcards";
 import { ContactCtaSection } from "@/components/contact/contact-cta-section";
 import { PhotoDetailClient } from "@/components/photos/photo-detail-client";
+import { PublicPageFrame } from "@/components/layout/public-page-frame";
 import { getPhotoArtifactAttribution } from "@/lib/photo-artifact-attribution";
 
 interface PageProps {
@@ -57,7 +58,7 @@ export default async function PhotoDetailPage({ params }: PageProps) {
   const arPostcard = await getArPostcardForPhoto(photo.id);
 
   return (
-    <>
+    <PublicPageFrame kind="photo-detail">
       <PhotoDetailClient
         photo={photo}
         similar={similar}
@@ -74,6 +75,6 @@ export default async function PhotoDetailPage({ params }: PageProps) {
         photoContext={{ id: photo.id, title: photo.title }}
         compact
       />
-    </>
+    </PublicPageFrame>
   );
 }

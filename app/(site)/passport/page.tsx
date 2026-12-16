@@ -30,7 +30,7 @@ export default async function PassportPage() {
   if (data) return <PassportExperience data={data} initialVersion="adult" preview={false} />;
 
   return (
-    <div className="pt-24">
+    <div className="pt-24 sh-template" data-sh-template="passport">
       <section className="mx-auto grid min-h-[calc(100svh-6rem)] max-w-7xl items-center gap-12 px-6 py-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20 lg:px-8 lg:py-24">
         <div className="max-w-2xl">
           <p className="type-eyebrow mb-6 text-muted-foreground">Новый проект «Полезно про Иркутск»</p>

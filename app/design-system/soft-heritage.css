@@ -1,0 +1,102 @@
+/* Soft Heritage UI — shared primitives. Semantic content and links stay owned by existing CMS adapters. */
+.sh-public {
+  --sh-paper: #F7F5F1;
+  --sh-stone: #E6E2DB;
+  --sh-ink: #1A1A1A;
+  --sh-wave: #205B5B;
+  --sh-deep-water: #0B3D5C;
+  --sh-wood: #8B6F47;
+  --sh-brick: #984F3A;
+  --sh-ice: #A8D4E6;
+  --sh-light: #FFFEFC;
+  --sh-font-editorial: var(--font-prata), Georgia, serif;
+  --sh-font-interface: var(--font-golos), Arial, sans-serif;
+  --sh-type-display: clamp(3rem, 6.4vw, 5.875rem);
+  --sh-type-section: clamp(2.5rem, 5vw, 4.1875rem);
+  --sh-type-body: clamp(1rem, 1.25vw, 1.1875rem);
+  --sh-nav-size: clamp(0.875rem, 1vw, 1rem);
+  --sh-control-min-height: 3rem;
+  --sh-motion-fast: 180ms;
+  --sh-motion-card: 240ms;
+  --sh-motion-panel: 320ms;
+  --sh-ring: 3px solid #984F3A;
+}
+
+@layer components {
+  .sh-public .sh-button {
+    min-height: var(--sh-control-min-height);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7rem;
+    border-radius: var(--sh-radius-control);
+    padding: 0.75rem 1.125rem;
+    font: 600 0.9375rem/1.35 var(--sh-font-interface);
+    text-wrap: pretty;
+    transition: color var(--sh-motion-fast) ease, background-color var(--sh-motion-fast) ease, border-color var(--sh-motion-fast) ease, box-shadow var(--sh-motion-fast) ease, transform var(--sh-motion-fast) ease;
+  }
+  .sh-public .sh-button--primary { color: var(--sh-light); background: var(--sh-wave); border: 1px solid var(--sh-wave); border-radius: 0.75rem 1.25rem 0.75rem 1.25rem; }
+  .sh-public .sh-button--secondary { color: var(--sh-wave); background: transparent; border: 1px solid color-mix(in srgb, var(--sh-wave) 34%, transparent); }
+  .sh-public .sh-button:hover { transform: translateY(-1px); box-shadow: var(--sh-shadow-rest); }
+  .sh-public .sh-button--primary:hover { background: #164949; }
+  .sh-public .sh-button--secondary:hover { background: color-mix(in srgb, var(--sh-wave) 8%, transparent); }
+  .sh-public .sh-card { border: 1px solid color-mix(in srgb, var(--sh-ink) 14%, transparent); border-radius: var(--sh-radius-card-a); background: var(--sh-light); box-shadow: var(--sh-shadow-rest); transition: transform var(--sh-motion-card) var(--ease-heritage), box-shadow var(--sh-motion-card) var(--ease-heritage), border-color var(--sh-motion-fast) ease; }
+  .sh-public .sh-card:nth-child(even) { border-radius: var(--sh-radius-card-b); }
+  .sh-public a.sh-card:hover { transform: translateY(-3px); box-shadow: var(--sh-shadow-hover); border-color: color-mix(in srgb, var(--sh-wave) 45%, transparent); }
+  .sh-public .sh-media { overflow: hidden; border-radius: var(--sh-radius-media); background: var(--sh-stone); }
+  .sh-public .sh-menu-panel { border: 1px solid var(--sh-border, #DDD8CF); border-radius: 1.25rem 0.5rem 1.25rem 0.5rem; background: var(--sh-light); box-shadow: var(--sh-shadow-hover); }
+  .sh-public .cta-primary, .sh-public .cta-secondary, .sh-public .cta-label, .sh-public .cta-ghost { border-radius: 0.75rem 1.25rem 0.75rem 1.25rem; }
+  .sh-public .city-card { border-radius: var(--sh-radius-card-a); box-shadow: var(--sh-shadow-rest); }
+  .sh-public .city-card:nth-child(even) { border-radius: var(--sh-radius-card-b); }
+}
+
+.sh-public :where(a, button, summary, input, select, textarea):focus-visible { outline: var(--sh-ring); outline-offset: 3px; }
+.sh-public :where(input, select, textarea) { border-radius: var(--sh-radius-control); border-color: color-mix(in srgb, var(--sh-ink) 22%, transparent); }
+.sh-public :where(.sh-button, .cta-primary, .cta-secondary, .cta-label, .cta-ghost, .city-card, .sh-menu-panel) { scroll-margin-block: 6rem; }
+.sh-public .sh-wordmark { font-family: var(--sh-font-editorial); font-size: clamp(1.05rem, 1.3vw, 1.3rem); font-weight: 400; line-height: 1.1; letter-spacing: -0.035em; text-transform: none; }
+.sh-public .sh-site-header { padding-top: max(0.35rem, env(safe-area-inset-top)); }
+.sh-public .sh-mobile-menu { border-radius: 0 0 0 2.5rem; box-shadow: var(--sh-shadow-hover); }
+.sh-public .sh-mobile-menu a:focus-visible { background: color-mix(in srgb, var(--sh-wave) 7%, transparent); }
+.sh-public .city-texture-pattern { background-image: url("/images/soft-heritage-linework.svg"); background-position: right -2rem center; background-repeat: no-repeat; background-size: min(32vw, 22rem); }
+.sh-public #main-content .type-page-title { font-family: var(--sh-font-editorial); font-weight: 400; letter-spacing: -0.035em; text-wrap: balance; }
+.sh-public #main-content :where(.type-lead, .type-body, .prose) { text-wrap: pretty; }
+.sh-public #main-content :where(.city-card, .sh-card, .cta-primary, .cta-secondary, .cta-label, .cta-ghost) { transition-timing-function: var(--ease-heritage); }
+.sh-public #main-content img { max-width: 100%; }
+.sh-public footer { border-top: 1px solid color-mix(in srgb, var(--sh-ink) 12%, transparent); }
+.sh-public footer :where(a, button) { min-height: 2.75rem; display: inline-flex; align-items: center; }
+.sh-public footer > div > div:first-child > div:first-child > a { align-items: flex-start; gap: 0.4rem; }
+.sh-public footer > div > div:first-child > div:first-child > a > span:first-child { font-family: var(--sh-font-editorial); font-size: 1.3rem; font-weight: 400; letter-spacing: -0.02em; text-transform: none; }
+.sh-public footer > div > div:first-child > div:first-child > a > span:last-child { color: color-mix(in srgb, white 68%, transparent); }
+.sh-public footer > div > div:first-child > div:not(:first-child) > p:first-child { color: color-mix(in srgb, white 78%, transparent); font-size: 0.7rem; letter-spacing: 0.12em; }
+.sh-public [data-sh-template] { min-width: 0; }
+.sh-public [data-sh-template] :where(h1, .type-display-l, .type-page-title) { font-family: var(--sh-font-editorial); font-weight: 400; letter-spacing: -0.035em; text-wrap: balance; }
+.sh-public [data-sh-template] :where(p, li, figcaption) { text-wrap: pretty; }
+.sh-public [data-sh-template="article-detail"] article > header { max-width: 48rem; }
+.sh-public [data-sh-template="article-detail"] article > header h1 { max-width: 18ch; font-size: clamp(2.6rem, 5.2vw, 4.8rem); line-height: 1.07; }
+.sh-public [data-sh-template="article-detail"] .prose { max-width: 68ch; margin-inline: auto; font-size: clamp(1.05rem, 1.2vw, 1.2rem); line-height: 1.82; }
+.sh-public [data-sh-template="article-detail"] .prose :where(h2, h3) { font-family: var(--sh-font-editorial); font-weight: 400; letter-spacing: -0.025em; text-wrap: balance; }
+.sh-public [data-sh-template="article-detail"] .prose blockquote { border-inline-start: 2px solid var(--sh-wood); padding-inline-start: 1.25rem; color: var(--sh-wave); }
+.sh-public [data-sh-template="event-detail"] article > div:first-of-type { border-radius: var(--sh-radius-card-a); }
+.sh-public [data-sh-template="events"] article { border-color: color-mix(in srgb, var(--sh-ink) 14%, transparent); border-radius: 1rem 0.4rem 1rem 0.4rem; }
+.sh-public [data-sh-template="events"] article:hover { background: color-mix(in srgb, var(--sh-wave) 4%, var(--sh-paper)); }
+.sh-public [data-sh-template="passport"] :where(section, article) { scroll-margin-top: 7rem; }
+.sh-public [data-sh-template="passport"] :where(.type-page-title, h1) { max-width: 13ch; }
+.sh-public [data-sh-template="contact"] :where(input, select, textarea) { min-height: 2.9rem; border-radius: 0.65rem 0.3rem 0.65rem 0.3rem; }
+.sh-public [data-sh-template="contact"] textarea { min-height: 8rem; }
+.sh-public [data-sh-template="souvenirs"] :where(article, .city-card) { border-radius: var(--sh-radius-card-a); }
+.sh-public [data-sh-template="souvenirs"] article:nth-child(even) :where(.city-card, img) { border-radius: var(--sh-radius-card-b); }
+.sh-public [data-sh-template="explorer"] .city-card { border-radius: var(--sh-radius-card-a); }
+.sh-public .sh-photo-gallery { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: clamp(5rem, 10vw, 8rem); gap: 1rem; }
+.sh-public .sh-photo-gallery > article:nth-child(6n + 1) { grid-column: span 2; grid-row: span 2; }
+.sh-public .sh-photo-gallery > article:nth-child(6n + 2), .sh-public .sh-photo-gallery > article:nth-child(6n + 3) { grid-column: span 2; grid-row: span 1; }
+.sh-public .sh-photo-gallery > article:nth-child(6n + 4), .sh-public .sh-photo-gallery > article:nth-child(6n + 5), .sh-public .sh-photo-gallery > article:nth-child(6n + 6) { grid-column: span 2; grid-row: span 2; }
+.sh-public .sh-photo-gallery > article { min-width: 0; height: 100%; overflow: hidden; border-radius: var(--sh-radius-card-a); }
+.sh-public .sh-photo-gallery > article:nth-child(even) { border-radius: var(--sh-radius-card-b); }
+.sh-public .sh-photo-gallery > article a, .sh-public .sh-photo-gallery > article a > div { height: 100%; }
+.sh-public .sh-photo-gallery > article figure { height: 100%; aspect-ratio: auto; }
+@media (max-width: 700px) {
+  .sh-public .sh-photo-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: clamp(5.5rem, 27vw, 7rem); gap: 0.65rem; }
+  .sh-public .sh-photo-gallery > article:nth-child(n) { grid-column: span 1; grid-row: span 1; }
+  .sh-public .sh-photo-gallery > article:nth-child(6n + 1) { grid-column: span 2; grid-row: span 2; }
+}
+@media (prefers-reduced-motion: reduce) { .sh-public *, .sh-public *::before, .sh-public *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }

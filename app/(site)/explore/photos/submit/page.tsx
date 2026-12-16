@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function PhotoSubmitPage() {
   return (
-    <div className="pt-24 lg:pt-28">
+    <div className="pt-24 lg:pt-28 sh-template" data-sh-template="submission">
       <div className="mx-auto max-w-7xl px-6 lg:px-8 py-10 lg:py-14">
         <Link
           href="/explore/photos"

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { RoutesPageClient } from "@/components/routes/routes-page-client";
 import { ContactCtaSection } from "@/components/contact/contact-cta-section";
+import { PublicPageFrame } from "@/components/layout/public-page-frame";
 import { getExperienceCatalog } from "@/lib/experiences";
 import { draftMode } from "next/headers";
 
@@ -27,13 +28,13 @@ export default async function MapPage({ searchParams }: MapPageProps) {
   const filterParam = Array.isArray(filter) ? filter[0] : filter;
 
   return (
-    <>
+    <PublicPageFrame kind="explorer">
       <RoutesPageClient
         experiences={experiences}
         filterParam={filterParam}
         isDraftPreview={isEnabled}
       />
       <ContactCtaSection variant="route" sourceType="routes" sourceBlock="map-index" />
-    </>
+    </PublicPageFrame>
   );
 }

@@ -8,6 +8,7 @@ import { RelatedRouteBlock } from "@/components/cms/related-blocks";
 import { ArPostcardPreorderForm } from "@/components/ar-postcards/ar-postcard-preorder-form";
 import { PostcardEffectPlayer } from "@/components/ar-postcards/postcard-effect-player";
 import { JsonLd } from "@/components/seo/json-ld";
+import { PublicPageFrame } from "@/components/layout/public-page-frame";
 import { breadcrumbSchema } from "@/lib/jsonld";
 import { PHOTO_RIGHTS_LABELS } from "@/lib/content-labels";
 import { buildPageMetadata } from "@/lib/seo-metadata";
@@ -70,7 +71,7 @@ export default async function ArPostcardDetailPage({ params }: PageProps) {
     .join(" · ");
 
   return (
-    <article className="pt-24">
+    <PublicPageFrame kind="ar-postcard-detail"><article className="pt-24">
       <JsonLd data={[breadcrumb]} />
       <div className="mx-auto max-w-7xl px-6 lg:px-8 py-12">
         <Link
@@ -246,6 +247,6 @@ export default async function ArPostcardDetailPage({ params }: PageProps) {
         }}
         messengersOnly
       />
-    </article>
+    </article></PublicPageFrame>
   );
 }

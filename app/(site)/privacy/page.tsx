@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <div className="pt-24 min-h-screen">
+    <div className="pt-24 min-h-screen sh-template" data-sh-template="policy">
       <div className="mx-auto max-w-3xl px-6 lg:px-8 py-16">
         <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-4">
           Документ
