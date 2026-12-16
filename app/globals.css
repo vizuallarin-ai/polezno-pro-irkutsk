@@ -628,6 +628,7 @@ body {
 #main-content h6 {
   text-wrap: balance;
   hyphens: manual;
+  overflow-wrap: break-word;
 }
 
 #main-content p,
@@ -919,9 +920,9 @@ html.lenis {
   color: var(--baikal);
 }
 
-/* ─── Scrollbar (minimal) ───────────────────────────────────────── */
+/* ─── Native scrollbar ──────────────────────────────────────────── */
 ::-webkit-scrollbar {
-  width: 4px;
+  width: 11px;
 }
 
 ::-webkit-scrollbar-track {
@@ -929,8 +930,9 @@ html.lenis {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--muted);
-  border-radius: 2px;
+  background: var(--foreground);
+  border: 3px solid var(--background);
+  border-radius: 999px;
 }
 
 /* ─── Yandex Maps ───────────────────────────────────────────────── */

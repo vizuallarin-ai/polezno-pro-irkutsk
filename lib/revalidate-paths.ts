@@ -61,6 +61,7 @@ export function pathsForRevalidate(input: RevalidateRequest): string[] {
       break;
 
     case "places":
+      paths.add("/");
       paths.add("/passport");
       paths.add("/passport-preview");
       break;

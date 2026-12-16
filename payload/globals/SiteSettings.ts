@@ -168,7 +168,7 @@ export const SiteSettings: GlobalConfig = {
               name: "projectDescriptor",
               type: "text",
               label: "Дескриптор бренда",
-              defaultValue: "Авторский навигатор по Иркутску от Алёны Ямщиковой",
+              defaultValue: "Авторский навигатор по городу от Алёны Ямщиковой",
             },
             {
               name: "legacyProjectName",
@@ -395,6 +395,14 @@ export const SiteSettings: GlobalConfig = {
                         { name: "description", type: "textarea", label: "Описание", defaultValue: HOME_COPY_DEFAULTS.photosDescription },
                         { name: "ctaLabel", type: "text", label: "Подпись ссылки", defaultValue: HOME_COPY_DEFAULTS.photosCtaLabel },
                       ],
+                    },
+                    {
+                      name: "places",
+                      type: "relationship",
+                      relationTo: "places",
+                      hasMany: true,
+                      label: "Достопримечательности на главной",
+                      admin: { description: "Выбранные места станут публичными после сохранения настроек. Убирайте из списка неподготовленные места; статья для показа не требуется." },
                     },
                     {
                       name: "explore",

@@ -14,7 +14,7 @@ export const NAVIGATION_ITEMS = [
   { id: "business", href: CTA.b2bNav.href, label: "Для бизнеса", placement: "more", required: false },
   { id: "local", href: "/#scenario-local", label: "Для иркутян", placement: "more", required: false },
   { id: "guest", href: "/#scenario-guest", label: "Для гостей города", placement: "more", required: false },
-  { id: "places", href: "/explore#places", label: "Достопримечательности", placement: "more", required: false },
+  { id: "places", href: "/#home-places", label: "Достопримечательности", placement: "more", required: false },
   { id: "articles", href: "/explore", label: "Статьи", placement: "more", required: false },
   { id: "club", href: BOOSTY_URL, label: "Клуб отчаянных краеведов", placement: "more", required: false, external: true },
   { id: "baikal", href: "/#baikal", label: "Байкал из Иркутска", placement: "more", required: false },

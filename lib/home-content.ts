@@ -99,7 +99,7 @@ export const HOME_COPY_DEFAULTS = {
   heroDescription:
     "Паспорт путешественника и штампы, экскурсии и исторические мероприятия, обучение и консалтинг, корпоративные программы и даже идеи, как отметить день рождения.",
   scenariosEyebrow: "С чего начать",
-  scenariosTitle: "Что вы хотите сделать",
+  scenariosTitle: "Что вы хотите сделать?",
   trustReviewsTitle: "Отзывы гостей",
   trustApproachTitle: "Как устроен подход",
   trustHighlights: [
@@ -406,7 +406,9 @@ export function resolveHomeCopy(value: unknown): HomeCopy {
     ...copy,
     heroDescription: text(source.heroDescription, copy.heroDescription),
     scenariosEyebrow: text(source.scenariosEyebrow, copy.scenariosEyebrow),
-    scenariosTitle: text(source.scenariosTitle, copy.scenariosTitle),
+    scenariosTitle: source.scenariosTitle === "Что вы хотите сделать"
+      ? copy.scenariosTitle
+      : text(source.scenariosTitle, copy.scenariosTitle),
     trustReviewsTitle: text(source.trustReviewsTitle, copy.trustReviewsTitle),
     trustApproachTitle: text(source.trustApproachTitle, copy.trustApproachTitle),
     trustHighlights: [0, 1, 2, 3].map((index) =>

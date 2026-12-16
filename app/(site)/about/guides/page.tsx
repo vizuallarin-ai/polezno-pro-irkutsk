@@ -94,8 +94,7 @@ export default async function GuidesPage() {
             Наши гиды
           </h1>
           <p className="mt-4 text-muted-foreground leading-relaxed max-w-md">
-            Автор проекта - {BRAND.authorName}. Дополнительные профили гидов
-            появятся здесь после публикации в CMS.
+            Автор проекта - {BRAND.authorName}. Узнайте больше о наших прогулках и гидах.
           </p>
         </div>
 

@@ -86,7 +86,7 @@ export type SiteSettingsData = {
 
 const DEFAULTS: SiteSettingsData = {
   projectName: BRAND.projectName,
-  projectDescriptor: BRAND.projectDescriptor,
+  projectDescriptor: "Авторский навигатор по городу от Алёны Ямщиковой",
   description: BRAND.projectDescriptor,
   city: "Иркутск",
   heroTitle: "Здесь про любовь к Иркутску",
@@ -158,6 +158,9 @@ function recordValue(value: unknown): Record<string, unknown> {
 const LEGACY_HERO_TITLE = "Иркутск без штампов";
 const LEGACY_HERO_SUBTITLE =
   "Полезно про Иркутск - авторский навигатор Алёны Ямщиковой по Иркутску: самостоятельные маршруты, экскурсии с гидом и программы для бизнеса.";
+const LEGACY_HERO_SUBTITLE_SHORT =
+  "Полезно про Иркутск - авторский навигатор Алёны Ямщиковой: маршруты для самостоятельных прогулок, экскурсии с гидом и программы для бизнеса.";
+const LEGACY_PROJECT_DESCRIPTOR = "Авторский навигатор Алёны Ямщиковой";
 
 export const getSiteSettings = cache(async (): Promise<SiteSettingsData> => {
   if (!process.env.DATABASE_URL) return formatPublicTextFields(DEFAULTS);
@@ -220,15 +223,15 @@ export const getSiteSettings = cache(async (): Promise<SiteSettingsData> => {
 
     return formatPublicTextFields({
       projectName: String(raw.projectName || DEFAULTS.projectName),
-      projectDescriptor: String(
-        raw.projectDescriptor || DEFAULTS.projectDescriptor
-      ),
+      projectDescriptor: raw.projectDescriptor === LEGACY_PROJECT_DESCRIPTOR
+        ? DEFAULTS.projectDescriptor
+        : String(raw.projectDescriptor || DEFAULTS.projectDescriptor),
       description: String(raw.description || DEFAULTS.description),
       city: String(raw.city || DEFAULTS.city),
       heroTitle: rawHeroTitle === LEGACY_HERO_TITLE
         ? DEFAULTS.heroTitle
         : rawHeroTitle || DEFAULTS.heroTitle,
-      heroSubtitle: rawHeroSubtitle === LEGACY_HERO_SUBTITLE
+      heroSubtitle: rawHeroSubtitle === LEGACY_HERO_SUBTITLE || rawHeroSubtitle === LEGACY_HERO_SUBTITLE_SHORT
         ? DEFAULTS.heroSubtitle
         : rawHeroSubtitle || DEFAULTS.heroSubtitle,
       heroBadge: String(raw.heroBadge || DEFAULTS.heroBadge),

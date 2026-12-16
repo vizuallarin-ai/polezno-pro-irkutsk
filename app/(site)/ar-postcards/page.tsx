@@ -180,8 +180,7 @@ export default async function ArPostcardsLandingPage() {
             <div>
               <h2 className="text-xl font-medium mb-2">Написать о направлении</h2>
               <p className="text-sm text-muted-foreground max-w-lg leading-relaxed">
-                Концепция AR-открыток сохраняется в проекте. Сообщим о публикации
-                готовых материалов - без обещания предзаказа несуществующих SKU.
+                Напишите нам, чтобы узнать больше об открытках и историях города.
               </p>
             </div>
             <Link

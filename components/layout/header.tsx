@@ -141,10 +141,10 @@ function ContactDropdown({
       : null,
     contact?.max ? { href: contact.max, label: "MAX", external: true } : null,
     contact?.whatsapp ? { href: contact.whatsapp, label: "WhatsApp", external: true } : null,
+    { href: "/contact#lead-form", label: "Форма на сайте", external: false },
     contact?.email
       ? { href: `mailto:${contact.email}`, label: "Email", external: false }
       : null,
-    { href: "/contact#lead-form", label: "Форма на сайте", external: false },
   ].filter(Boolean) as { href: string; label: string; external: boolean }[];
 
   if (items.length === 0) return null;
@@ -382,7 +382,7 @@ export function Header({
   ctaHref = DEFAULT_CTA.href,
   contactCtaLabel = "Связаться",
   projectName = "Полезно про Иркутск",
-  projectDescriptor = "Авторский навигатор по Иркутску от Алёны Ямщиковой",
+  projectDescriptor = "Авторский навигатор по городу от Алёны Ямщиковой",
   contact,
 }: HeaderProps) {
   const pathname = usePathname();
@@ -395,7 +395,7 @@ export function Header({
 
   const descriptor =
     projectDescriptor?.trim() ||
-    "Авторский навигатор по Иркутску от Алёны Ямщиковой";
+    "Авторский навигатор по городу от Алёны Ямщиковой";
 
   useEffect(() => {
     if (isOpen) {
@@ -420,7 +420,7 @@ export function Header({
       >
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="flex h-[4.25rem] lg:h-[4.5rem] items-center justify-between gap-4 lg:gap-8">
-            <div className="flex min-w-0 shrink-0 flex-col justify-center gap-1">
+            <div className="flex min-w-0 flex-col justify-center gap-1">
               <Link
                 href="/about"
                 className="type-brand shrink-0 text-foreground hover:text-foreground/75 transition-colors duration-200 whitespace-nowrap"
@@ -428,13 +428,9 @@ export function Header({
               >
                 {formatRussianText(projectName)}
               </Link>
-              <p className="hidden xl:block type-caption text-muted-foreground leading-snug max-w-[18rem] text-pretty">
-                Авторский навигатор по городу от Алёны Ямщиковой
+              <p className="text-[10px] md:text-xs text-muted-foreground leading-snug max-w-[18rem] text-pretty">
+                {formatRussianText(descriptor)}
               </p>
-              <p className="hidden md:block xl:hidden type-caption text-muted-foreground leading-snug max-w-[14rem] truncate">
-                Навигатор Алёны Ямщиковой
-              </p>
-              <span className="sr-only">{descriptor}</span>
             </div>
 
             <nav
@@ -443,7 +439,7 @@ export function Header({
             >
               {primaryLinks.map((link) => (
                 <span key={link.id} className="contents">
-                  <NavLink link={link} className={navLinkClass} />
+                  <NavLink link={link} className={link.id === "excursions" || link.id === "events" ? "inline-flex min-h-11 items-center border border-baikal px-3 type-button text-baikal hover:bg-baikal hover:text-white transition-colors" : navLinkClass} />
                   {link.id === "about" && (
                     <ContactDropdown contact={contact} label={contactCtaLabel} />
                   )}
@@ -511,6 +507,7 @@ export function Header({
                     className="text-2xl sm:text-3xl font-medium tracking-tight text-foreground hover:text-baikal transition-colors duration-200 block"
                     onClick={() => setIsOpen(false)}
                   />
+                  {link.id === "about" && <ContactDropdown contact={contact} label={contactCtaLabel} variant="list" onNavigate={() => setIsOpen(false)} />}
                 </motion.div>
               ))}
             </nav>
@@ -546,13 +543,6 @@ export function Header({
               animate="open"
               className="mt-10 flex flex-col gap-5 border-t border-border pt-8"
             >
-              <ContactDropdown
-                contact={contact}
-                label={contactCtaLabel}
-                variant="list"
-                onNavigate={() => setIsOpen(false)}
-              />
-
               <Link
                 href={headerCta.href}
                 onClick={() => setIsOpen(false)}

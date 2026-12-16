@@ -411,7 +411,7 @@ function remoteBackup(targetSha) {
     expectedHost: HOSTNAME,
     expectedDatabase: PRODUCTION_DB,
   });
-  const fingerprintScript = `set -euo pipefail\npg_dump_version="$(runuser -u postgres -- pg_dump --version)"\ndata_fingerprint="$(runuser -u postgres -- pg_dump ${snapshotDataDumpArgs(PRODUCTION_DB).join(" ")} | sha256sum | awk '{print $1}')"\nprintf 'PG_DUMP_VERSION=%s\\nDATABASE_FINGERPRINT=%s\\n' "$pg_dump_version" "$data_fingerprint"\n`;
+  const fingerprintScript = `set -euo pipefail\npg_dump_version="$(runuser -u postgres -- pg_dump --version)"\ndata_fingerprint="$(runuser -u postgres -- pg_dump ${snapshotDataDumpArgs(PRODUCTION_DB).join(" ")} | sed -E '1,20{/^-- Dumped (from database|by pg_dump) version /d;}' | sha256sum | awk '{print $1}')"\nprintf 'PG_DUMP_VERSION=%s\\nDATABASE_FINGERPRINT=%s\\n' "$pg_dump_version" "$data_fingerprint"\n`;
   const fingerprintOutput = remoteScript(fingerprintScript).stdout;
   const fingerprint = Object.fromEntries(fingerprintOutput.split(/\r?\n/).filter(Boolean).map((line) => {
     const separator = line.indexOf("=");
@@ -484,8 +484,8 @@ async function fingerprintRestoredSnapshot(database) {
   if (!/^pg_dump \(PostgreSQL\) [0-9]+(?:\.[0-9]+){1,2}(?: .+)?$/.test(pgDumpVersion)) {
     throw new Error("Disposable snapshot cannot be fingerprinted with a recognized pg_dump version.");
   }
-  const dataFingerprint = await hashCommandOutput("sudo", [
-    "-n", "-u", "postgres", "pg_dump", ...snapshotDataDumpArgs(database),
+  const dataFingerprint = await hashCommandOutput("bash", ["-o", "pipefail", "-c",
+    `sudo -n -u postgres pg_dump ${snapshotDataDumpArgs(database).join(" ")} | sed -E '1,20{/^-- Dumped (from database|by pg_dump) version /d;}'`,
   ]);
   return { pgDumpVersion, dataFingerprint };
 }
@@ -738,7 +738,7 @@ function runBuild(buildDatabaseUrl, buildRoot, expectedSha, ownerMediaPackage, m
   mkdirSync(path.join(buildRoot, "public/media"), { recursive: true });
   run("npm", ["run", "lint", "--", "scripts/release-external.mjs", "scripts/deploy-single-directory.mjs", "scripts/rollback-single-directory-production.mjs", "scripts/migrate-owner-experience.mjs", "lib/pm2-runtime-contract.mjs", "tests/pm2-runtime-contract.test.mjs"], { cwd: buildRoot, env: installEnv, stdio: "inherit" });
   const migrationReports = rehearseOwnerExperienceMigration(buildDatabaseUrl, buildRoot);
-  console.log(`Owner-experience migration rehearsal PASS (${migrationReports.applied.migrations.length} migrations; dry-run, apply, idempotency; existing table row counts preserved).`);
+  console.log(`Owner-experience migration rehearsal PASS (${migrationReports.applied.migrations.length} migrations; dry-run, apply, idempotency; only verified Places initialization may add rows).`);
   run("npm", ["run", "typecheck"], {
     cwd: buildRoot,
     env: { ...installEnv, PHASE15_DISPOSABLE_DATABASE_URL: buildDatabaseUrl, PHASE15_PAYLOAD_SECRET: randomBytes(32).toString("hex") },
@@ -990,7 +990,7 @@ function createArtifact(expectedSha, backup, tempDirectory, mediaArchive, buildR
   const bundleSha256 = sha256Sync(bundlePath);
   validateReleaseArtifact({ expectedSha, identity, expectedChecksum: bundleSha256, actualChecksum: sha256Sync(bundlePath) });
   const manifest = {
-    schemaVersion: 3,
+    schemaVersion: 4,
     project: "irkportal",
     commitSha: expectedSha,
     buildTimestamp: identity.buildTimestamp,
@@ -1033,7 +1033,7 @@ function readVerifiedArtifact(expectedSha, artifactDirectory) {
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
   const sourceSnapshot = manifest.sourceSnapshot;
   if (
-    manifest.schemaVersion !== 3 || manifest.project !== "irkportal" ||
+    manifest.schemaVersion !== 4 || manifest.project !== "irkportal" ||
     manifest.commitSha !== expectedSha || manifest.buildStatus !== "PASS" ||
     manifest.platform !== "linux" || manifest.architecture !== "x64" ||
     manifest.nodeVersion !== REQUIRED_NODE || !HASH_PATTERN.test(manifest.runtimeFingerprint || "") ||
@@ -1583,20 +1583,22 @@ function runOwnerExperienceMigration(databaseUrl, buildRoot, { apply = false } =
   return parseOwnerMigrationReport(output.stdout);
 }
 
+const OWNER_MIGRATION_COUNT = 3;
+
 function rehearseOwnerExperienceMigration(databaseUrl, buildRoot) {
   const before = runOwnerExperienceMigration(databaseUrl, buildRoot);
-  if (!hasMigrationActions(before, { status: "CMS_OWNER_MIGRATION_DRY_RUN_PASS", actions: ["apply", "already-applied"], expectedCount: 2 })) {
+  if (!hasMigrationActions(before, { status: "CMS_OWNER_MIGRATION_DRY_RUN_PASS", actions: ["apply", "already-applied"], expectedCount: OWNER_MIGRATION_COUNT })) {
     throw new Error("Owner-experience migration rehearsal found an inconsistent schema state.");
   }
   if (!migrationNeedsApply(before)) {
     return { before, applied: { migrations: [] }, after: before, status: "already-applied" };
   }
   const applied = runOwnerExperienceMigration(databaseUrl, buildRoot, { apply: true });
-  if (!hasMigrationActions(applied, { status: "CMS_OWNER_MIGRATION_APPLY_PASS", actions: ["applied", "already-applied"], expectedCount: 2 })) {
+  if (!hasMigrationActions(applied, { status: "CMS_OWNER_MIGRATION_APPLY_PASS", actions: ["applied", "already-applied"], expectedCount: OWNER_MIGRATION_COUNT })) {
     throw new Error("Owner-experience migration rehearsal did not apply or verify every migration.");
   }
   const after = runOwnerExperienceMigration(databaseUrl, buildRoot);
-  if (!hasMigrationActions(after, { status: "CMS_OWNER_MIGRATION_DRY_RUN_PASS", actions: ["already-applied"], expectedCount: 2 })) {
+  if (!hasMigrationActions(after, { status: "CMS_OWNER_MIGRATION_DRY_RUN_PASS", actions: ["already-applied"], expectedCount: OWNER_MIGRATION_COUNT })) {
     throw new Error("Owner-experience migration rehearsal did not pass its idempotent second dry-run.");
   }
   return { before, applied, after };
@@ -1612,7 +1614,7 @@ function runProductionOwnerExperienceMigration(expectedSha, backupId) {
   const firstOutput = remoteScript(command).stdout;
   const firstReportLine = firstOutput.split(/\r?\n/u).find((line) => line.startsWith("{\"status\":\"CMS_OWNER_MIGRATION_"));
   const firstReport = firstReportLine ? JSON.parse(firstReportLine) : null;
-  if (!hasMigrationActions(firstReport, { status: "CMS_OWNER_MIGRATION_DRY_RUN_PASS", actions: ["apply", "already-applied"], expectedCount: 2 })) {
+  if (!hasMigrationActions(firstReport, { status: "CMS_OWNER_MIGRATION_DRY_RUN_PASS", actions: ["apply", "already-applied"], expectedCount: OWNER_MIGRATION_COUNT })) {
     throw new Error("Guarded production owner-experience migration dry-run returned an inconsistent result.");
   }
   if (!migrationNeedsApply(firstReport)) {
@@ -1623,8 +1625,8 @@ function runProductionOwnerExperienceMigration(expectedSha, backupId) {
     .filter((line) => line.startsWith("{\"status\":\"CMS_OWNER_MIGRATION_"))
     .map((line) => JSON.parse(line));
   if (reports.length !== 2 ||
-      !hasMigrationActions(reports[0], { status: "CMS_OWNER_MIGRATION_APPLY_PASS", actions: ["applied", "already-applied"], expectedCount: 2 }) ||
-      !hasMigrationActions(reports[1], { status: "CMS_OWNER_MIGRATION_DRY_RUN_PASS", actions: ["already-applied"], expectedCount: 2 })) {
+      !hasMigrationActions(reports[0], { status: "CMS_OWNER_MIGRATION_APPLY_PASS", actions: ["applied", "already-applied"], expectedCount: OWNER_MIGRATION_COUNT }) ||
+      !hasMigrationActions(reports[1], { status: "CMS_OWNER_MIGRATION_DRY_RUN_PASS", actions: ["already-applied"], expectedCount: OWNER_MIGRATION_COUNT })) {
     throw new Error("Guarded production owner-experience migration did not pass apply/idempotency checks.");
   }
   return { status: "production-migration-pass", migrations: reports[0].appliedLedgerEntries };

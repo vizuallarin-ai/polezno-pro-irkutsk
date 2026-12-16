@@ -296,11 +296,10 @@ export const Articles: CollectionConfig = {
       name: "relatedPlaces",
       type: "relationship",
       relationTo: "places",
-      label: "Связанные места (system)",
+      label: "Связанные места",
       hasMany: true,
       admin: {
-        hidden: true,
-        description: "Коллекция places не используется публичным сайтом.",
+        description: "Свяжите опубликованную статью с достопримечательностями, о которых она рассказывает.",
       },
     },
     {

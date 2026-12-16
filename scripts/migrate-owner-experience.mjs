@@ -6,6 +6,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { assertProductionTarget } from "../lib/phase-a-production-safety.mjs";
 import { up as cmsOwnerExperienceUp } from "../payload/migrations/20261215_064106_cms_owner_experience.ts";
 import { up as cmsOwnerTopicContentUp } from "../payload/migrations/20261215_070445_cms_owner_topic_content.ts";
+import { up as homePlacesUp } from "../payload/migrations/20261216_120000_home_places.ts";
 
 const args = new Map();
 for (let index = 2; index < process.argv.length; index += 1) {
@@ -52,6 +53,12 @@ const MIGRATIONS = [
       ["_site_settings_v", "version_home_content_sections_baikal_body"],
       ["_site_settings_v", "version_home_content_sections_club_title"],
     ],
+  },
+  {
+    name: "20261216_120000_home_places",
+    up: homePlacesUp,
+    tables: [],
+    columns: [["site_settings_rels", "places_id"], ["_site_settings_v_rels", "places_id"]],
   },
 ];
 
@@ -155,9 +162,10 @@ async function readTableCounts(client) {
   return counts;
 }
 
-function assertExistingRowsUnchanged(before, after) {
+function assertExistingRowsUnchanged(before, after, addedHomePlaces) {
   for (const [table, count] of Object.entries(before)) {
-    if (after[table] !== count) {
+    const expected = BigInt(count) + (table === "site_settings_rels" ? BigInt(addedHomePlaces) : 0n);
+    if (BigInt(after[table]) !== expected) {
       throw new Error(`Migration changed row count for existing table ${table}.`);
     }
   }
@@ -182,6 +190,7 @@ async function run() {
 
     const beforeCounts = await readTableCounts(client);
     const plan = [];
+    let addedHomePlaces = 0;
 
     for (const migration of MIGRATIONS) {
       if (!apply) {
@@ -212,7 +221,32 @@ async function run() {
           throw new Error(`Schema markers exist without the ${migration.name} ledger entry; refusing partial migration.`);
         }
 
+        let oldRelations;
+        if (migration.name === "20261216_120000_home_places") {
+          const previous = await client.query(`SELECT COALESCE(max(id), 0)::int AS max_id,
+            md5(COALESCE(string_agg((to_jsonb(r) - 'places_id')::text, E'\\n' ORDER BY id), '')) AS digest
+            FROM public.site_settings_rels r`);
+          oldRelations = previous.rows[0];
+          const expected = await client.query(`SELECT count(*)::int AS count FROM public.site_settings s
+            CROSS JOIN (SELECT DISTINCT place.id FROM public.places place
+              JOIN public.passport_pages_rels rel ON rel.places_id = place.id AND rel.path = 'places'
+              JOIN public.passport_pages page ON page.id = rel.parent_id AND page.status = 'published') approved
+            WHERE NOT EXISTS (SELECT 1 FROM public.site_settings_rels existing
+              WHERE existing.parent_id = s.id AND existing.path = 'homeContent.sections.places')`);
+          addedHomePlaces = expected.rows[0].count;
+        }
         await migration.up({ db: drizzle(client) });
+        if (oldRelations) {
+          const preserved = await client.query(`SELECT md5(COALESCE(string_agg((to_jsonb(r) - 'places_id')::text, E'\\n' ORDER BY id), '')) AS digest
+            FROM public.site_settings_rels r WHERE id <= $1`, [oldRelations.max_id]);
+          if (preserved.rows[0].digest !== oldRelations.digest) throw new Error("Existing site settings relationships changed during Places initialization.");
+          const inserted = await client.query(`SELECT count(*)::int AS count FROM public.site_settings_rels r
+            WHERE r.id > $1 AND r.path = 'homeContent.sections.places'
+              AND EXISTS (SELECT 1 FROM public.passport_pages_rels rel
+                JOIN public.passport_pages page ON page.id = rel.parent_id AND page.status = 'published'
+                WHERE rel.path = 'places' AND rel.places_id = r.places_id)`, [oldRelations.max_id]);
+          if (inserted.rows[0].count !== addedHomePlaces) throw new Error("Places initialization differs from the published passport selection.");
+        }
         const nextBatch = await client.query("SELECT COALESCE(MAX(batch), 0) + 1 AS next FROM public.payload_migrations");
         await client.query(
           "INSERT INTO public.payload_migrations (name, batch, created_at, updated_at) VALUES ($1, $2, now(), now())",
@@ -230,7 +264,7 @@ async function run() {
     }
 
     const afterCounts = await readTableCounts(client);
-    assertExistingRowsUnchanged(beforeCounts, afterCounts);
+    assertExistingRowsUnchanged(beforeCounts, afterCounts, addedHomePlaces);
     const ledger = await client.query(
       "SELECT name FROM public.payload_migrations WHERE name = ANY($1::text[]) ORDER BY name",
       [MIGRATIONS.map(({ name }) => name)],
@@ -240,7 +274,8 @@ async function run() {
       target: target.production ? "production" : "isolated-rehearsal",
       database: target.databaseName,
       migrations: plan,
-      existingTableCountsPreserved: true,
+      existingTableCountsPreserved: addedHomePlaces === 0,
+      initializedHomePlaces: addedHomePlaces,
       appliedLedgerEntries: ledger.rows.map((row) => row.name),
     };
     console.log(JSON.stringify(result));

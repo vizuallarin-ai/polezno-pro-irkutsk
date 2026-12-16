@@ -21,8 +21,11 @@ export async function SouvenirsPreviewSection({
               {copy.souvenirsEyebrow}
             </p>
             <h2 className="type-section-title text-foreground mb-3">
-              {copy.souvenirsTitle}
+              Иркутский мерч и сувениры
             </h2>
+            {copy.souvenirsTitle && copy.souvenirsTitle !== "Иркутский мерч и сувениры" && (
+              <p className="type-editorial mb-3">{copy.souvenirsTitle}</p>
+            )}
             <p className="text-muted-foreground max-w-xl leading-relaxed">
               {copy.souvenirsDescription}
             </p>

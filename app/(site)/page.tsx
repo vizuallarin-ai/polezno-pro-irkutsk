@@ -23,6 +23,7 @@ import { absoluteTitle } from "@/lib/seo/title";
 import { canonicalAlternate } from "@/lib/seo/canonical";
 import { getPhotoArtPosition } from "@/lib/image-art-direction";
 import { getHomeCtas } from "@/lib/home-ctas";
+import { PlacesPreviewSection } from "@/components/sections/places-preview";
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
@@ -110,17 +111,18 @@ export default async function HomePage() {
         approachHighlights={settings.homeCopy.trustHighlights}
       />
       <PhotosPreviewSection photos={previewPhotos} copy={settings.homeCopy} />
-      <ExplorePreviewSection limit={3} copy={settings.homeCopy} />
+      <PlacesPreviewSection />
       <SouvenirsPreviewSection copy={settings.homeCopy} />
+      <HomeTopicSection
+        {...settings.homeTopics.baikal}
+        href="/contact?intent=walk&sourceBlock=baikal#lead-form"
+      />
+      <ExplorePreviewSection limit={3} copy={settings.homeCopy} />
       <BusinessPreviewSection copy={settings.homeCopy} />
       <ContactCtaSection
         variant="default"
         sourceType="home"
         sourceBlock="home-cta"
-      />
-      <HomeTopicSection
-        {...settings.homeTopics.baikal}
-        href="/contact?intent=walk&sourceBlock=baikal#lead-form"
       />
       {clubNavigation ? (
         <HomeTopicSection

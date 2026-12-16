@@ -204,9 +204,11 @@ test("build snapshot compatibility compares sanitized CMS data and refuses missi
   assert.equal(snapshotsHaveCompatibleContent(source, { ...source }), true);
   assert.equal(snapshotsHaveCompatibleContent(source, { ...source, dataFingerprint: "d".repeat(64) }), false);
   assert.equal(snapshotsHaveCompatibleContent(source, { ...source, pgDumpVersion: "pg_dump (PostgreSQL) 17.2" }), false);
+  assert.equal(snapshotsHaveCompatibleContent({ ...source, pgDumpVersion: "pg_dump (PostgreSQL) 16.15 (Ubuntu A)" }, { ...source, pgDumpVersion: "pg_dump (PostgreSQL) 16.15 (Ubuntu B)" }), true);
   assert.equal(snapshotsHaveCompatibleContent(source, { pgDumpVersion: source.pgDumpVersion }), false);
   assert.throws(() => snapshotDataDumpArgs("unsafe;drop_database"), /safe database identifier/);
   const args = snapshotDataDumpArgs("polezno_production");
+  assert.ok(args.includes("--restrict-key=IrkportalFingerprintV1"));
   assert.ok(args.includes("--exclude-table-data=public.users"));
   assert.ok(args.includes("--exclude-table-data=public.leads"));
   assert.ok(args.includes("--dbname"));

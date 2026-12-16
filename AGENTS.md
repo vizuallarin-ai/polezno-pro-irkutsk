@@ -7,3 +7,12 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Рабочее пространство ИркПортала
+
+- Основной рабочий каталог: `D:\AI_WORKSPACE\Projects\PoleznoProIrkutsk-engineering-closeout`.
+- Общая Git-база: `D:\AI_WORKSPACE\Projects\PoleznoProIrkutsk\.git`.
+- Временные worktree: `D:\AI_WORKSPACE\Worktrees\irkportal`; артефакты приёмки: `D:\AI_WORKSPACE\Artifacts\irkportal`; необходимые архивные копии: `D:\AI_WORKSPACE\Archive\irkportal`.
+- Согласованные продуктовые требования и последовательность пакетов: `docs/IRKPORTAL_MASTER_ROADMAP.md`.
+- Установленный WSL Node: `/opt/node-22.23.5/bin/node`.
+- Используй существующий оптимизированный release pipeline; не создавай параллельные копии проекта без обоснованной необходимости.
