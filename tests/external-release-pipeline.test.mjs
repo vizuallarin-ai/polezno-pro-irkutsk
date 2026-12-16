@@ -27,6 +27,7 @@ import {
   validateReleaseTransferSpace,
   waitForHealthyRelease,
   nodeRuntimePath,
+  fingerprintLockfileBytes,
   validateReleaseArtifact,
 } from "../lib/external-release-pipeline.mjs";
 import { partitionReleaseCleanupTargets } from "../lib/release-retention.mjs";
@@ -100,6 +101,12 @@ test("release pruning resolves npm and its node interpreter from the Linux runti
     nodeRuntimePath("/opt/node-22.23.5/bin/node", "/mnt/c/Windows/system32:/usr/bin", ":"),
     "/opt/node-22.23.5/bin:/mnt/c/Windows/system32:/usr/bin",
   );
+});
+
+test("lockfile fingerprint is stable across Git archive CRLF conversion", () => {
+  const lf = Buffer.from('{"name":"irkportal"}\n', "utf8");
+  const crlf = Buffer.from('{"name":"irkportal"}\r\n', "utf8");
+  assert.equal(fingerprintLockfileBytes(lf), fingerprintLockfileBytes(crlf));
 });
 
 test("installed Node runtime is reused only when type, executable, version and fingerprint all match", () => {

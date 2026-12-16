@@ -42,6 +42,7 @@ import {
   snapshotDataDumpArgs,
   snapshotsHaveCompatibleContent,
   canReuseNodeRuntime,
+  fingerprintLockfileBytes,
   isValidBackupId,
   nodeRuntimePath,
   validateBuildDiskSpace,
@@ -933,7 +934,7 @@ function validateMediaReferences(buildOutput, mediaArchive, ...rehearsalMediaDir
 function createArtifact(expectedSha, backup, tempDirectory, mediaArchive, buildRoot, ownerMediaPackage) {
   const identityPath = path.join(buildRoot, ".next", "release-identity.json");
   const identity = JSON.parse(readFileSync(identityPath, "utf8"));
-  const lockHash = sha256Sync(path.join(buildRoot, "package-lock.json"));
+  const lockHash = fingerprintLockfileBytes(readFileSync(path.join(buildRoot, "package-lock.json")));
   const runtimeVersion = run(path.join(RUNTIME_SOURCE_ROOT, "bin", "node"), ["--version"]).stdout.trim();
   if (runtimeVersion !== REQUIRED_NODE) throw new Error("The isolated release build runtime is incompatible.");
   const runtimeFingerprint = directoryFingerprint(RUNTIME_SOURCE_ROOT);
@@ -1038,7 +1039,7 @@ function readVerifiedArtifact(expectedSha, artifactDirectory) {
     manifest.platform !== "linux" || manifest.architecture !== "x64" ||
     manifest.nodeVersion !== REQUIRED_NODE || !HASH_PATTERN.test(manifest.runtimeFingerprint || "") ||
     !HASH_PATTERN.test(manifest.lockfileSha256 || "") ||
-    manifest.lockfileSha256 !== sha256Sync(path.join(root, "package-lock.json")) ||
+    manifest.lockfileSha256 !== fingerprintLockfileBytes(readFileSync(path.join(root, "package-lock.json"))) ||
     !HASH_PATTERN.test(manifest.artifactSha256 || "") ||
     !Number.isSafeInteger(manifest.artifactBytes) || manifest.artifactBytes < 1 ||
     !Number.isSafeInteger(manifest.artifactExpandedBytes) || manifest.artifactExpandedBytes < 1 ||
