@@ -42,7 +42,7 @@ const scenarios = [
 
 export default async function SoftHeritageHomePage() {
   const [settings, photo, cmsPhotos] = await Promise.all([
-    getSiteSettings(), getHomeHeroPhoto(), getFeaturedPhotos(4),
+    getSiteSettings(), getHomeHeroPhoto(), getFeaturedPhotos(12),
   ]);
   const heroCtas = getHomeCtas("home-hero", settings.homeCtas);
   const primaryHref = heroCtas.find((cta) => cta.label === "Выбрать экскурсию")?.href ?? "/map?filter=guided";
@@ -57,7 +57,11 @@ export default async function SoftHeritageHomePage() {
     !heroAssetUrls.has(item.imageUrl) &&
     !heroAssetUrls.has(item.thumbnailUrl)
   );
-  const galleryPhotos = (previewPhotos.length ? previewPhotos : approvedProjectPhotos).map((item) => ({
+  const gallerySource = previewPhotos.length ? previewPhotos : approvedProjectPhotos;
+  const uniqueGalleryPhotos = gallerySource.filter((item, index, list) =>
+    list.findIndex((candidate) => candidate.id === item.id || candidate.imageUrl === item.imageUrl || candidate.thumbnailUrl === item.thumbnailUrl) === index
+  ).slice(0, 5);
+  const galleryPhotos = uniqueGalleryPhotos.map((item) => ({
     ...item,
     title: formatRussianText(item.title),
     imageAlt: formatRussianText(item.imageAlt),
@@ -127,7 +131,7 @@ export default async function SoftHeritageHomePage() {
             <p>Городские виды, детали деревянной архитектуры и люди, которые создают его сегодняшний образ.</p>
           </div>
           {previewPhotos.length ? (
-            <EditorialPhotoGrid photos={galleryPhotos} columns={4} priorityCount={1} className={styles.gallery} />
+            <EditorialPhotoGrid photos={galleryPhotos} columns={4} priorityCount={1} homeComposition className={styles.gallery} />
           ) : (
             <div className={styles.gallery}>
               {galleryPhotos.map((item) => <figure className={styles.fallbackPhoto} key={item.id}>

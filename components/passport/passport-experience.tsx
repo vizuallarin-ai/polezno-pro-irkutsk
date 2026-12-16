@@ -47,7 +47,7 @@ export function PassportExperience({ data, initialVersion, preview = true }: { d
   const contact = `/contact?intent=passport&passport=${version}&sourceBlock=${preview ? "passport-preview" : "passport"}#lead-form`;
   const isCanonicalTitle = formattedData.project.title.trim().replace(/\s+/g, " ") === "Паспорт путешественника";
   return (
-    <div className="passport-atlas pt-20">
+    <div className="passport-atlas pt-20 sh-template" data-sh-template="passport">
       {preview && <div className="border-y border-baikal/20 bg-baikal px-5 py-3 text-center text-xs leading-relaxed text-white">Закрытый просмотр для команды · материалы и партнёры проекта ещё не опубликованы</div>}
       <section className="mx-auto grid max-w-7xl gap-10 px-6 pb-16 pt-14 md:gap-12 md:pt-20 lg:grid-cols-[1fr_1fr] lg:items-end lg:gap-20 lg:px-8 lg:pb-24">
         <div className="max-w-2xl">

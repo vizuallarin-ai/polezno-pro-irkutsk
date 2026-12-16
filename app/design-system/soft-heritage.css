@@ -165,6 +165,13 @@
 .sh-public [data-sh-template="events"] article:hover { background: color-mix(in srgb, var(--sh-wave) 4%, var(--sh-paper)); }
 .sh-public [data-sh-template="passport"] :where(section, article) { scroll-margin-top: 7rem; }
 .sh-public [data-sh-template="passport"] :where(.type-page-title, h1) { max-width: 13ch; }
+.sh-public [data-sh-template="passport"] :where([class*="aspect-"]) { overflow: hidden; border-radius: var(--sh-radius-card-a); background-clip: padding-box; }
+.sh-public [data-sh-template="passport"] :where(a, button, select, input) { border-radius: var(--sh-radius-control-a); }
+.sh-public [data-sh-template="passport"] :where(a.bg-foreground, a[class*="bg-foreground"]) { min-height: 3rem; padding-inline: 1.25rem; background: var(--sh-wave); color: var(--sh-light); }
+.sh-public [data-sh-template="passport"] :where(a.bg-foreground, a[class*="bg-foreground"]):hover { background: #164949; }
+.sh-public [data-sh-template="passport"] :where(input, select) { border-color: color-mix(in srgb, white 50%, transparent); }
+.sh-public [data-sh-template="passport"] [role="group"][aria-label="Версия паспорта"] { overflow: hidden; border: 1px solid color-mix(in srgb, var(--sh-wave) 18%, transparent); border-radius: var(--sh-radius-panel); background: color-mix(in srgb, var(--sh-paper) 70%, white); padding-inline: .5rem; }
+.sh-public [data-sh-template="passport"] [role="group"][aria-label="Версия паспорта"] button { border-radius: var(--sh-radius-control-a); }
 .sh-public [data-sh-template="contact"] :where(input, select, textarea) { min-height: 2.9rem; border-radius: 0.65rem 0.3rem 0.65rem 0.3rem; }
 .sh-public [data-sh-template="contact"] textarea { min-height: 8rem; }
 .sh-public [data-sh-template="souvenirs"] :where(article, .city-card) { border-radius: var(--sh-radius-card-a); }

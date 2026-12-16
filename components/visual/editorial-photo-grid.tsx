@@ -10,6 +10,7 @@ interface EditorialPhotoGridProps {
   columns?: 2 | 3 | 4;
   /** How many leading images get `priority` (0 for below-fold previews). */
   priorityCount?: number;
+  homeComposition?: boolean;
 }
 
 export function EditorialPhotoGrid({
@@ -17,6 +18,7 @@ export function EditorialPhotoGrid({
   className,
   columns = 4,
   priorityCount = 0,
+  homeComposition = false,
 }: EditorialPhotoGridProps) {
   if (photos.length === 0) return null;
 
@@ -26,9 +28,7 @@ export function EditorialPhotoGrid({
     4: "grid-cols-2 lg:grid-cols-4",
   };
 
-  return (
-    <div className={cn("grid gap-4", gridCols[columns], className)}>
-      {photos.map((photo, index) => (
+  const renderPhoto = (photo: PublicPhoto, index: number) => (
         <Link
           key={photo.id}
           href={`/explore/photos/${photo.slug}`}
@@ -55,7 +55,16 @@ export function EditorialPhotoGrid({
             objectPosition={getPhotoArtPosition(photo.slug)}
           />
         </Link>
-      ))}
+  );
+
+  return (
+    <div className={cn("grid gap-4", gridCols[columns], className)}>
+      {homeComposition && photos.length >= 5 ? <>
+        {renderPhoto(photos[0], 0)}
+        <div className="sh-home-gallery-secondary">
+          {photos.slice(1, 5).map((photo, index) => renderPhoto(photo, index + 1))}
+        </div>
+      </> : photos.map(renderPhoto)}
     </div>
   );
 }

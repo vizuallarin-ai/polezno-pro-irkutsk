@@ -90,7 +90,7 @@ export function MessengerLinks({
               rel="noopener noreferrer"
               onClick={onClick}
               {...analytics}
-              className="inline-flex items-center gap-2 text-sm border border-border px-4 py-2 hover:bg-muted transition-colors"
+              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--sh-radius-control-a)] border border-border bg-background/55 px-4 py-2 text-sm hover:bg-muted transition-colors"
               aria-label={`${item.label} - написать`}
             >
               <MessageCircle size={14} aria-hidden />
@@ -106,7 +106,7 @@ export function MessengerLinks({
               href={item.href}
               onClick={onClick}
               {...analytics}
-              className="inline-flex items-center gap-2 text-sm border border-border px-4 py-2 hover:bg-muted transition-colors"
+              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--sh-radius-control-a)] border border-border bg-background/55 px-4 py-2 text-sm hover:bg-muted transition-colors"
               aria-label="Написать на email"
             >
               <Mail size={14} aria-hidden />
@@ -121,7 +121,7 @@ export function MessengerLinks({
             href={item.href}
             onClick={onClick}
             {...analytics}
-            className="inline-flex items-center gap-2 text-sm border border-border px-4 py-2 hover:bg-muted transition-colors"
+            className="inline-flex min-h-11 items-center gap-2 rounded-[var(--sh-radius-control-a)] border border-border bg-background/55 px-4 py-2 text-sm hover:bg-muted transition-colors"
           >
             {item.label}
           </a>
@@ -137,7 +137,7 @@ export function MessengerLinks({
         onClick={() =>
           trackLeadEvent("cta_click", { sourceType, sourceBlock, cta: "form" })
         }
-        className="inline-flex items-center gap-2 text-sm bg-foreground text-primary-foreground px-4 py-2 hover:bg-foreground/90 transition-colors"
+        className="inline-flex min-h-11 items-center gap-2 rounded-[var(--sh-radius-control-a)] border border-foreground bg-foreground px-4 py-2 text-sm text-primary-foreground hover:bg-foreground/90 transition-colors"
       >
         Форма на сайте
       </Link>

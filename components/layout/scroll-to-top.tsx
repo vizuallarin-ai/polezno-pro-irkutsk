@@ -31,15 +31,14 @@ export function ScrollToTop() {
       onClick={scrollToTop}
       aria-label="Наверх"
       className={cn(
-        "fixed z-30 flex h-11 items-center gap-2 border border-border bg-background/90 px-4 text-sm text-foreground shadow-sm backdrop-blur-sm transition-all duration-300 hover:bg-background",
-        "bottom-6 right-6 md:bottom-8 md:right-8",
+        "fixed z-40 flex h-12 w-12 items-center justify-center rounded-full border border-white/70 bg-background/80 text-foreground shadow-[0_12px_30px_-18px_rgba(26,26,26,.6)] backdrop-blur-xl transition-all duration-300 hover:bg-background supports-[backdrop-filter]:bg-background/65",
+        "bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 md:bottom-8 md:right-8",
         visible
           ? "pointer-events-auto translate-y-0 opacity-100"
           : "pointer-events-none translate-y-2 opacity-0"
       )}
     >
-      <ArrowUp size={16} aria-hidden />
-      Наверх
+      <ArrowUp size={18} aria-hidden />
     </button>
   );
 }

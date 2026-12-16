@@ -32,14 +32,14 @@ export async function PlacesPreviewSection({ className = "" }: { className?: str
         {places.length ? <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {places.map((place) => (
             <article key={place.id} className="sh-place-card min-w-0 overflow-hidden rounded-[var(--sh-radius-card-a)] border border-border bg-card">
-              {place.photoUrl && <figure className="relative m-0 aspect-[16/10] overflow-hidden rounded-[var(--sh-radius-media)]">
+              {place.photoUrl && <figure className="relative m-0 aspect-[16/10] overflow-hidden">
                 <Image src={place.photoUrl} alt={formatRussianText(place.photoAlt || place.title)} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover" />
                 {place.photoCaption && <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-4 pb-3 pt-10 text-sm text-white">{formatRussianText(place.photoCaption)}</figcaption>}
               </figure>}
               <div className="p-5 md:p-6">
                 <h3 className="type-editorial">{formatRussianText(place.title)}</h3>
                 {place.address && <p className="mt-3 text-sm text-muted-foreground">{formatRussianText(place.address)}</p>}
-                {place.description && <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{formatRussianText(place.description)}</p>}
+                {place.description && <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{formatRussianText(place.description)}</p>}
                 {place.slug && <Link className="mt-5 inline-flex min-h-11 items-center gap-2 border-b border-foreground text-sm" href={`/explore/${encodeURIComponent(place.slug)}`}>
                   Читать историю места <span aria-hidden="true">↗</span>
                 </Link>}

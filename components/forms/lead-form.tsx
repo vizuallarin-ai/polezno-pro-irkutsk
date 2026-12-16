@@ -308,7 +308,7 @@ export function LeadForm({
       />
 
       {contextLabel && (
-        <p className="type-body-sm border border-border bg-muted/40 px-4 py-3 text-foreground text-pretty">
+        <p className="type-body-sm rounded-[var(--sh-radius-panel)] border border-border bg-muted/40 px-4 py-3 text-foreground text-pretty">
           Вы выбрали: <span className="font-medium">{contextLabel}</span>
         </p>
       )}
@@ -349,7 +349,7 @@ export function LeadForm({
           <Label htmlFor={`${id}-method`}>Как удобнее связаться</Label>
           <select
             id={`${id}-method`}
-            className="flex h-10 w-full border border-border bg-background px-3 text-sm"
+            className="flex h-11 w-full rounded-[var(--sh-radius-control-a)] border border-border bg-background/65 px-3 text-sm"
             {...form.register("preferredContactMethod")}
           >
             <option value="any">Любой</option>
@@ -361,11 +361,11 @@ export function LeadForm({
         </div>
       )}
 
-      <div className="border border-border">
+      <div className="overflow-hidden rounded-[var(--sh-radius-panel)] border border-border bg-background/35">
         <button
           type="button"
           onClick={() => setDetailsOpen((v) => !v)}
-          className="flex w-full items-center justify-between gap-3 px-4 py-3 type-ui-label text-foreground hover:bg-muted/50 transition-colors min-h-[44px]"
+          className="flex min-h-12 w-full items-center justify-between gap-3 px-4 py-3 type-ui-label text-foreground hover:bg-muted/50 transition-colors"
           aria-expanded={detailsOpen}
         >
           Уточнить детали
@@ -468,7 +468,7 @@ export function LeadForm({
 
       {serverError && (
         <div
-          className="flex flex-col gap-3 border border-destructive/30 bg-destructive/5 px-4 py-3"
+          className="flex flex-col gap-3 rounded-[var(--sh-radius-panel)] border border-destructive/30 bg-destructive/5 px-4 py-3"
           role="alert"
         >
           <p className="type-body-sm text-destructive">{serverError}</p>
