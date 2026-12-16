@@ -11,6 +11,7 @@ import {
 import { ExperienceFilters } from "@/components/experiences/experience-filters";
 import { ExperienceCard } from "@/components/experiences/experience-card";
 import { RouteIndexCtaBlock } from "@/components/routes/route-cta-block";
+import { PrelaunchState } from "@/components/prelaunch/prelaunch-state";
 import { trackAnalyticsEvent } from "@/lib/analytics-events";
 
 interface RoutesPageClientProps {
@@ -43,29 +44,20 @@ export function RoutesPageClient({
   if (isCatalogEmpty) {
     return (
       <>
-        <section className="border-b border-border bg-background pt-24 lg:pt-28">
-          <div className="mx-auto max-w-7xl px-6 lg:px-8 py-10 lg:py-14">
-            <h1 className="type-page-title text-foreground mb-3">
+        <section className="sh-route-index-hero border-b border-border bg-background pt-24 lg:pt-28">
+          <div className="mx-auto max-w-7xl px-6 lg:px-8 py-12 lg:py-20">
+            <p className="type-eyebrow text-muted-foreground mb-4">Город пешком</p>
+            <h1 className="type-page-title text-foreground mb-4">
               Маршруты по Иркутску
             </h1>
             <p className="type-lead text-muted-foreground max-w-2xl">
-              Авторские прогулки и экскурсии с Алёной. Каталог пополняется
-              после редакционной подготовки материалов.
+              Авторские прогулки с Алёной - чтобы увидеть архитектуру, истории и городские детали. Выберите самостоятельный формат или прогулку вместе с автором.
             </p>
           </div>
         </section>
 
         <section className="mx-auto max-w-7xl px-6 lg:px-8 py-8 lg:py-12">
-          <div className="max-w-3xl border-y border-border py-10 lg:py-14">
-            <p className="type-eyebrow text-muted-foreground mb-3">Каталог</p>
-            <h2 className="type-section-title text-foreground mb-4">
-              Экскурсии готовятся к публикации
-            </h2>
-            <p className="type-body text-muted-foreground">
-              Мы сверяем описания и условия с автором. Пока можно написать
-              Алёне и обсудить прогулку по Иркутску.
-            </p>
-          </div>
+          <PrelaunchState surface="map" />
         </section>
 
         <RouteIndexCtaBlock />

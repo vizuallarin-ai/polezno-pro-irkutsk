@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { PublicPhoto } from "@/types/photos";
 import { CityImage } from "./city-image";
 import { cn } from "@/lib/utils";
+import { getPhotoArtPosition } from "@/lib/image-art-direction";
 
 interface EditorialPhotoGridProps {
   photos: PublicPhoto[];
@@ -51,6 +52,7 @@ export function EditorialPhotoGrid({
             place={photo.place ?? photo.street}
             credit={photo.authorName}
             sourceLabel={photo.rightsType === "licensed" ? photo.licenseText : undefined}
+            objectPosition={getPhotoArtPosition(photo.slug)}
           />
         </Link>
       ))}

@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion, AnimatePresence, type Variants } from "framer-motion";
+import { motion, AnimatePresence, type Variants, useReducedMotion } from "framer-motion";
 import { Menu, X, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { NavItem } from "@/types/navigation";
@@ -20,6 +20,7 @@ import {
 import type { SiteContacts } from "@/lib/site-settings";
 import { leadAnalyticsProps, trackLeadEvent } from "@/lib/analytics-events";
 import { formatRussianText } from "@/lib/typography/russian";
+import { groupMoreNavigationItems } from "@/lib/navigation-presentation";
 
 function isExternalHref(href: string) {
   return href.startsWith("http://") || href.startsWith("https://");
@@ -150,8 +151,9 @@ function ContactDropdown({
       ? { href: `mailto:${contact.email}`, label: "Email", external: false }
       : null,
   ].filter(Boolean) as { href: string; label: string; external: boolean }[];
-
-  if (items.length === 0) return null;
+  const availableItems = items.length > 0
+    ? items
+    : [{ href: "/contact#lead-form", label: "Форма на сайте", external: false }];
 
   if (variant === "list") {
     return (
@@ -159,7 +161,7 @@ function ContactDropdown({
         <p className="type-caption uppercase tracking-widest text-muted-foreground">
           {formatRussianText(label)}
         </p>
-        {items.map((item) =>
+        {availableItems.map((item) =>
           item.external ? (
             <a
               key={item.label}
@@ -227,7 +229,7 @@ function ContactDropdown({
             transition={{ duration: 0.15 }}
             className="sh-menu-panel absolute right-0 top-full z-50 mt-2 min-w-[14rem] overflow-hidden p-2"
           >
-            {items.map((item) =>
+            {availableItems.map((item) =>
               item.external ? (
                 <a
                   key={item.label}
@@ -276,6 +278,9 @@ function ContactDropdown({
 function MoreDropdown({ links }: { links: NavItem[] }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const reducedMotion = useReducedMotion();
+  const { groups, baikal } = groupMoreNavigationItems(links);
 
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
@@ -284,7 +289,10 @@ function MoreDropdown({ links }: { links: NavItem[] }) {
       }
     };
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape" && open) {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
     };
     document.addEventListener("mousedown", handleClick);
     document.addEventListener("keydown", handleKey);
@@ -292,18 +300,19 @@ function MoreDropdown({ links }: { links: NavItem[] }) {
       document.removeEventListener("mousedown", handleClick);
       document.removeEventListener("keydown", handleKey);
     };
-  }, []);
+  }, [open]);
 
   return (
     <div ref={ref} className="relative">
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="relative inline-flex min-h-11 items-center gap-2 rounded-[12px] px-3 text-sm font-medium text-foreground/80 hover:bg-muted/70 hover:text-foreground transition-colors group"
+        className="sh-nav-disclosure relative inline-flex min-h-11 items-center gap-2 rounded-[12px] px-3 text-sm font-medium text-foreground/80 hover:bg-muted/70 hover:text-foreground transition-colors group"
         aria-expanded={open}
-        aria-haspopup="menu"
+        aria-controls="site-mega-menu"
       >
-        Ещё
+        Разделы
         <ChevronDown
           size={14}
           className={cn("transition-transform", open && "rotate-180")}
@@ -313,38 +322,30 @@ function MoreDropdown({ links }: { links: NavItem[] }) {
       <AnimatePresence>
         {open && (
           <motion.div
-            role="menu"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
-            transition={{ duration: 0.15 }}
-            className="sh-menu-panel absolute right-0 top-full z-50 mt-3 min-w-[15rem] overflow-hidden p-2"
+            transition={{ duration: reducedMotion ? 0.01 : 0.22, ease: [0.2, 0.7, 0.2, 1] }}
+            id="site-mega-menu"
+            className="sh-mega-panel absolute right-0 top-full z-50 mt-4 overflow-hidden"
           >
-            {links.map((link) => (
-              <div key={`${link.href}-${link.label}`}>
-                {isExternalHref(link.href) ? (
-                  <a
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    role="menuitem"
-                    className="block rounded-[10px_5px_10px_5px] px-4 py-3 text-sm text-foreground/80 hover:bg-muted hover:text-foreground transition-colors"
-                    onClick={() => setOpen(false)}
-                  >
-                    {formatRussianText(link.label)}
-                  </a>
-                ) : (
-                  <Link
-                    href={link.href}
-                    role="menuitem"
-                    className="block rounded-[10px_5px_10px_5px] px-4 py-3 text-sm text-foreground/80 hover:bg-muted hover:text-foreground transition-colors"
-                    onClick={() => setOpen(false)}
-                  >
-                    {formatRussianText(link.label)}
-                  </Link>
-                )}
-              </div>
-            ))}
+            <nav aria-label="Дополнительные разделы ИркПортала" className="sh-mega-grid">
+              {groups.map((group) => (
+                <section key={group.id} className={`sh-mega-group sh-mega-group--${group.id}`} aria-labelledby={`site-mega-${group.id}`}>
+                  <h2 id={`site-mega-${group.id}`}>{group.label}</h2>
+                  <ul>
+                    {group.items.map((link) => (
+                      <li key={link.id}>
+                        <NavLink link={link} className="sh-mega-link" onClick={() => setOpen(false)} />
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+              {baikal ? (
+                <NavLink link={baikal} className="sh-mega-baikal" onClick={() => setOpen(false)} />
+              ) : null}
+            </nav>
           </motion.div>
         )}
       </AnimatePresence>
@@ -391,6 +392,12 @@ export function Header({
 }: HeaderProps) {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const mobileMenuRef = useRef<HTMLDivElement>(null);
+  const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
+  const reducedMotion = useReducedMotion();
+  const menuPresentation = groupMoreNavigationItems(moreLinks);
 
   const headerCta = useMemo(
     () => resolveContextualCta(pathname, ctaLabel, ctaHref),
@@ -402,8 +409,61 @@ export function Header({
     "Авторский навигатор по городу от Алёны Ямщиковой";
 
   useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        setIsScrolled(window.scrollY > 24);
+        frame = 0;
+      });
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", update);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  useEffect(() => {
+    setIsOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = "hidden";
+      wasOpen.current = true;
+      mobileMenuRef.current?.querySelector<HTMLElement>("button, a")?.focus();
+      const handleKeys = (event: KeyboardEvent) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          setIsOpen(false);
+          return;
+        }
+        if (event.key !== "Tab" || !mobileMenuRef.current) return;
+        const focusable = [...mobileMenuRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), summary, input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        )].filter((element) => element.offsetParent !== null);
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      };
+      document.addEventListener("keydown", handleKeys);
+      return () => {
+        document.removeEventListener("keydown", handleKeys);
+        document.body.style.overflow = "";
+        if (wasOpen.current) {
+          wasOpen.current = false;
+          mobileMenuButtonRef.current?.focus();
+        }
+      };
     } else {
       document.body.style.overflow = "";
     }
@@ -417,16 +477,14 @@ export function Header({
 
   return (
     <>
-      <header
-        className="sh-site-header fixed top-0 left-0 right-0 z-40 transition-all duration-300"
-      >
-        <div className="mx-auto max-w-[92rem] px-3 sm:px-5 lg:px-8">
-          <div className="flex h-[5rem] lg:h-[5.5rem] items-center justify-between gap-4 lg:gap-8 rounded-b-[22px] border-x border-b border-border/65 bg-background/95 px-4 sm:px-6 shadow-soft backdrop-blur-md">
+      <header className="sh-site-header fixed inset-x-0 top-0 z-40" data-scrolled={isScrolled ? "true" : "false"}>
+        <div className="sh-header-shell mx-auto max-w-[92rem] px-3 sm:px-5 lg:px-8">
+          <div className="sh-header-panel flex items-center justify-between gap-4 lg:gap-8 px-4 sm:px-6">
             <div className="flex min-w-0 flex-col justify-center gap-1">
               <Link
-                href="/about"
+                href="/"
                 className="sh-wordmark shrink-0 text-foreground hover:text-baikal transition-colors duration-200 whitespace-nowrap"
-                aria-label={`${formatRussianText(projectName)} - о проекте`}
+                aria-label={`${formatRussianText(projectName)} - на главную`}
               >
                 {formatRussianText(projectName)}
               </Link>
@@ -459,10 +517,12 @@ export function Header({
               </Link>
 
               <button
+                ref={mobileMenuButtonRef}
                 onClick={() => setIsOpen(!isOpen)}
                 className="xl:hidden flex items-center justify-center w-12 h-12 rounded-[14px_8px_14px_8px] border border-border bg-background text-foreground hover:bg-muted transition-colors"
                 aria-label={isOpen ? "Закрыть меню" : "Открыть меню"}
                 aria-expanded={isOpen}
+                aria-controls="site-mobile-menu"
               >
                 {isOpen ? <X size={20} /> : <Menu size={20} />}
               </button>
@@ -475,15 +535,20 @@ export function Header({
         {isOpen && (
           <motion.div
             key="mobile-menu"
-            variants={menuVariants}
-            initial="closed"
-            animate="open"
-            exit="exit"
-            className="sh-mobile-menu fixed inset-0 z-50 bg-background flex flex-col px-6 pt-24 pb-10 overflow-y-auto"
+            id="site-mobile-menu"
+            ref={mobileMenuRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Навигация по сайту"
+            variants={reducedMotion ? undefined : menuVariants}
+            initial={reducedMotion ? { opacity: 0 } : "closed"}
+            animate={reducedMotion ? { opacity: 1, transition: { duration: 0.01 } } : "open"}
+            exit={reducedMotion ? { opacity: 0, transition: { duration: 0.01 } } : "exit"}
+            className="sh-mobile-menu fixed inset-0 z-50 flex flex-col overflow-y-auto px-6 pt-24 pb-10"
           >
             <button
               onClick={() => setIsOpen(false)}
-                className="absolute top-5 right-6 flex items-center justify-center w-12 h-12 rounded-[14px_8px_14px_8px] border border-border bg-card text-foreground"
+              className="absolute top-5 right-6 flex items-center justify-center w-12 h-12 rounded-[14px_8px_14px_8px] border border-border bg-card text-foreground"
               aria-label="Закрыть меню"
             >
               <X size={20} />
@@ -514,28 +579,22 @@ export function Header({
               ))}
             </nav>
 
-            <nav
-              className="flex flex-col gap-4 mt-10"
-              aria-label="Ещё разделы"
-            >
-              <p className="type-caption uppercase tracking-widest text-muted-foreground">
-                Ещё
-              </p>
-              {moreLinks.map((link, i) => (
-                <motion.div
-                  key={link.id}
-                  custom={primaryLinks.length + i}
-                  variants={linkVariants}
-                  initial="closed"
-                  animate="open"
-                >
-                  <NavLink
-                    link={link}
-                    className="text-lg font-normal text-foreground/85 hover:text-baikal transition-colors duration-200 block"
-                    onClick={() => setIsOpen(false)}
-                  />
-                </motion.div>
+            <nav className="sh-mobile-groups mt-8" aria-label="Дополнительные разделы">
+              {menuPresentation.groups.map((group) => (
+                <details key={group.id} className="sh-mobile-group" open={group.id === "explore"}>
+                  <summary>{group.label}<ChevronDown size={18} aria-hidden="true" /></summary>
+                  <ul>
+                    {group.items.map((link) => (
+                      <li key={link.id}>
+                        <NavLink link={link} className="sh-mobile-group-link" onClick={() => setIsOpen(false)} />
+                      </li>
+                    ))}
+                  </ul>
+                </details>
               ))}
+              {menuPresentation.baikal ? (
+                <NavLink link={menuPresentation.baikal} className="sh-mobile-baikal" onClick={() => setIsOpen(false)} />
+              ) : null}
             </nav>
 
             <motion.div

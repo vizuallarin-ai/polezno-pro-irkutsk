@@ -186,7 +186,7 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  overflow-wrap: break-word;
+  overflow-wrap: normal;
 }
 
 body {
@@ -516,7 +516,7 @@ body {
   font-size: var(--text-body-lg);
   line-height: 1.7;
   text-wrap: pretty;
-  overflow-wrap: break-word;
+  overflow-wrap: normal;
 }
 
 .lexical-content > * + * {
@@ -637,13 +637,13 @@ body {
 #main-content h6 {
   text-wrap: balance;
   hyphens: manual;
-  overflow-wrap: break-word;
+  overflow-wrap: normal;
 }
 
 #main-content p,
 #main-content li,
 #main-content dd {
-  overflow-wrap: break-word;
+  overflow-wrap: normal;
 }
 
 #main-content h1,

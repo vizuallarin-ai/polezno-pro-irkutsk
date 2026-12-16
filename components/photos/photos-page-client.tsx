@@ -74,25 +74,6 @@ export function PhotosPageClient({
         </section>
       )}
 
-      <section className="border-t border-border bg-card">
-        <div className="mx-auto max-w-7xl px-6 lg:px-8 py-10 lg:py-12 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-          <div>
-            <h2 className="text-xl font-medium mb-2">Есть фото Иркутска?</h2>
-            <p className="text-sm text-muted-foreground max-w-lg leading-relaxed">
-              Предложите снимок в архив - после проверки мы опубликуем его с
-              указанием авторства и вашего описания.
-            </p>
-          </div>
-          <Link
-            href="/explore/photos/submit"
-            className="inline-flex h-11 min-h-[44px] items-center gap-2 border border-border px-6 text-sm font-medium hover:bg-muted transition-colors shrink-0"
-          >
-            Предложить фото
-            <ArrowRight size={14} />
-          </Link>
-        </div>
-      </section>
-
       <section className="border-t border-border">
         <div className="mx-auto max-w-7xl px-6 lg:px-8 py-10 lg:py-12 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
           <div>

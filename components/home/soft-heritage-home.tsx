@@ -5,7 +5,7 @@ import { ActionLink } from "@/components/design-system/action-link";
 import { getSiteSettings } from "@/lib/site-settings";
 import { getHomeHeroPhoto } from "@/lib/photos";
 import { getFeaturedPhotos } from "@/lib/photos";
-import { getPhotoArtPosition } from "@/lib/image-art-direction";
+import { getPhotoArtPosition, imagePositionStyle } from "@/lib/image-art-direction";
 import { AuthorBlock } from "@/components/sections/author-block";
 import { HomeTopicSection } from "@/components/sections/home-topic-section";
 import { EditorialPhotoGrid } from "@/components/visual/editorial-photo-grid";
@@ -16,7 +16,7 @@ import { formatRussianText } from "@/lib/typography/russian";
 import type { PublicPhoto } from "@/types/photos";
 
 const approvedProjectPhotos: PublicPhoto[] = [
-  { id: "portfolio-angara-bridge", slug: "irkutsk-angara-bridge-ilya-kiselev", title: "Иркутский мост над Ангарой", description: "Панорамный вид на Ангару и город.", category: "modern-irkutsk", photoType: "modern", place: "Ангара, Иркутск", authorName: "Илья Киселёв", rightsType: "user_permission", imageUrl: "/media/irkutsk-angara-bridge-ilya-kiselev-1920x1080.webp", thumbnailUrl: "/media/irkutsk-angara-bridge-ilya-kiselev-800x600.webp", imageAlt: "Иркутский мост над Ангарой и панорама города", relatedArticles: [], relatedRoutes: [] },
+  { id: "portfolio-ornate-building", slug: "irkutsk-ornate-building-ilya-kiselev", title: "Декоративные детали фасада", description: "Архитектурный кадр с выразительными декоративными деталями.", category: "details", photoType: "detail", place: "Иркутск", authorName: "Илья Киселёв", rightsType: "user_permission", imageUrl: "/media/irkutsk-ornate-building-ilya-kiselev-1920x1080.webp", thumbnailUrl: "/media/irkutsk-ornate-building-ilya-kiselev-800x600.webp", imageAlt: "Декоративные детали фасада в Иркутске", relatedArticles: [], relatedRoutes: [] },
   { id: "portfolio-wood-carving", slug: "irkutsk-wood-carving-detail-ilya-kiselev", title: "Резная деталь деревянного Иркутска", description: "Архитектурная деталь, снятая в Иркутске.", category: "wooden", photoType: "detail", place: "Иркутск", authorName: "Илья Киселёв", rightsType: "user_permission", imageUrl: "/media/irkutsk-wood-carving-detail-ilya-kiselev-1920x1080.webp", thumbnailUrl: "/media/irkutsk-wood-carving-detail-ilya-kiselev-800x600.webp", imageAlt: "Резной деревянный архитектурный элемент в Иркутске", relatedArticles: [], relatedRoutes: [] },
   { id: "portfolio-classical-facade", slug: "irkutsk-classical-facade-ilya-kiselev", title: "Классический городской фасад", description: "Фасад в городской среде Иркутска.", category: "modern-irkutsk", photoType: "modern", place: "Иркутск", authorName: "Илья Киселёв", rightsType: "user_permission", imageUrl: "/media/irkutsk-classical-facade-ilya-kiselev-1920x1080.webp", thumbnailUrl: "/media/irkutsk-classical-facade-ilya-kiselev-800x600.webp", imageAlt: "Светлый фасад с колоннами в Иркутске", relatedArticles: [], relatedRoutes: [] },
   { id: "portfolio-alena-wooden-street", slug: "irkutsk-alena-wooden-street-anna-samoilova", title: "Алёна Ямщикова среди деревянной архитектуры", description: "Портрет автора проекта в городской среде.", category: "people", photoType: "modern", place: "Иркутск", authorName: "Анна Самойлова", rightsType: "user_permission", imageUrl: "/media/irkutsk-alena-wooden-street-anna-samoilova-1920x1080.webp", thumbnailUrl: "/media/irkutsk-alena-wooden-street-anna-samoilova-800x600.webp", imageAlt: "Алёна Ямщикова у деревянного фасада в Иркутске", relatedArticles: [], relatedRoutes: [] },
@@ -32,11 +32,11 @@ const verifiedHeroPhoto = {
 } as const;
 
 const scenarios = [
-  { title: "Пойти на экскурсию", description: "Авторские маршруты по городу", href: "/map?filter=guided", tag: "01" },
+  { title: "Пойти на экскурсию", description: "Авторские маршруты по городу", href: "/map?filter=guided", tag: "01", anchorId: "scenario-guest" },
   { title: "Посетить мероприятие", description: "Встречи и события об Иркутске", href: "/events", tag: "02" },
   { title: "Составить индивидуальную программу", description: "Город под ваш ритм и интерес", href: "/contact?intent=walk&sourceBlock=home-hero#lead-form", tag: "03" },
   { title: "Пройти обучение", description: "Знание города как профессиональный инструмент", href: "/business?taskType=training&sourceBlock=home-hero", tag: "04" },
-  { title: "Исследовать город", description: "Истории, места и фотографии", href: "/explore", tag: "05" },
+  { title: "Исследовать город", description: "Истории, места и фотографии", href: "/explore", tag: "05", anchorId: "scenario-local" },
   { title: "Паспорт путешественника", description: "Собирать Иркутск в собственном темпе", href: "/passport", tag: "06" },
 ];
 
@@ -48,7 +48,15 @@ export default async function SoftHeritageHomePage() {
   const primaryHref = heroCtas.find((cta) => cta.label === "Выбрать экскурсию")?.href ?? "/map?filter=guided";
   const hero = photo?.imageUrl && !photo.imageUrl.includes("map-preview.svg") ? photo : verifiedHeroPhoto;
   const image = hero.imageUrl;
-  const previewPhotos = cmsPhotos.filter((item) => item.imageUrl && !item.imageUrl.includes("map-preview.svg") && !item.thumbnailUrl.includes("map-preview.svg"));
+  const heroAssetUrls = new Set([hero.imageUrl, photo?.thumbnailUrl].filter(Boolean));
+  const previewPhotos = cmsPhotos.filter((item) =>
+    item.imageUrl &&
+    !item.imageUrl.includes("map-preview.svg") &&
+    !item.thumbnailUrl.includes("map-preview.svg") &&
+    item.slug !== hero.slug &&
+    !heroAssetUrls.has(item.imageUrl) &&
+    !heroAssetUrls.has(item.thumbnailUrl)
+  );
   const galleryPhotos = (previewPhotos.length ? previewPhotos : approvedProjectPhotos).map((item) => ({
     ...item,
     title: formatRussianText(item.title),
@@ -70,14 +78,14 @@ export default async function SoftHeritageHomePage() {
         <section className={styles.hero} aria-labelledby="hero-title">
           <div className={styles.heroCopy}>
             <h1 id="hero-title">{formatRussianText("Здесь про любовь к Иркутску")}</h1>
-            <p className={styles.heroLead}>{formatRussianText("Откройте город через судьбы людей, архитектуру, забытые истории и авторские экскурсии. Увидьте Иркутск, который не раскрывают обычные путеводители")}</p>
+            <p className={styles.heroLead}>{formatRussianText("Откройте город через судьбы людей, архитектуру, забытые истории и авторские экскурсии. Увидьте Иркутск, который не раскрывают обычные путеводители.")}</p>
             <div className={styles.heroActions}>
               <ActionLink className={styles.primaryButton} href={primaryHref} label="Выбрать экскурсию" icon="↗" />
               <ActionLink className={styles.secondaryButton} href="/explore" label="Исследовать город" icon="→" variant="secondary" />
             </div>
           </div>
           <figure className={styles.heroPhoto}>
-            <Image src={image} alt={hero.imageAlt} fill priority sizes="(max-width: 760px) 100vw, 58vw" style={{ objectPosition: getPhotoArtPosition(hero.slug) }} />
+            <Image src={image} alt={hero.imageAlt} fill priority sizes="(max-width: 760px) 100vw, 58vw" className="image-art-crop" style={imagePositionStyle(getPhotoArtPosition(hero.slug))} />
             <figcaption>
               <span>{formatRussianText(hero.title)}</span>
               {hero.authorName ? <span>Фото: {formatRussianText(hero.authorName)}{photo?.sourceUrl && hero === photo ? <> · <a href={photo.sourceUrl} target="_blank" rel="noreferrer">источник</a></> : null}</span> : null}
@@ -104,7 +112,7 @@ export default async function SoftHeritageHomePage() {
             <p>Один город - разные способы стать ближе.</p>
           </div>
           <div className={styles.scenarioGrid}>
-            {scenarios.map((scenario) => <Link className={`${styles.scenarioCard} sh-card`} href={scenario.href} key={scenario.tag}>
+            {scenarios.map((scenario) => <Link id={scenario.anchorId} className={`${styles.scenarioCard} sh-card`} href={scenario.href} key={scenario.tag}>
               <span className={styles.scenarioNumber}>{scenario.tag}</span>
               <span className={styles.scenarioText}><strong>{formatRussianText(scenario.title)}</strong><small>{formatRussianText(scenario.description)}</small></span>
               <span className={styles.scenarioArrow} aria-hidden="true">↗</span>

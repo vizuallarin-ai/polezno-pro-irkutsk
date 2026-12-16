@@ -45,7 +45,7 @@ export async function SouvenirsPreviewSection({
             ))}
           </div>
         ) : (
-          <PrelaunchState surface="souvenirs" compact headingLevel="h3" />
+          <PrelaunchState surface="souvenirs" compact headingLevel="h3" className="sh-store-empty sh-store-empty--preview" />
         )}
       </div>
     </section>

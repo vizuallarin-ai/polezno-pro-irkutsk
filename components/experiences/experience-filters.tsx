@@ -20,8 +20,7 @@ export function ExperienceFilters({
   return (
     <div
       className={cn(
-        "flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-none snap-x snap-mandatory",
-        "[&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]",
+        "flex flex-wrap gap-2 max-w-full pb-1 -mx-1 px-1",
         className
       )}
       role="tablist"

@@ -44,7 +44,7 @@ export default async function SouvenirsPage() {
 
   return (
     <div className="pt-24 sh-template" data-sh-template="souvenirs">
-      <section className="border-b border-border py-16 lg:py-24">
+      <section className="sh-store-hero border-b border-border py-16 lg:py-24">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-4">
             Сувениры
@@ -53,10 +53,7 @@ export default async function SouvenirsPage() {
             Память об&nbsp;Иркутске - не&nbsp;из&nbsp;сувенирной лавки
           </h1>
           <p className="text-muted-foreground max-w-2xl leading-relaxed mb-8">
-            Раздел сувениров и локальных изделий - часть архитектуры «Полезно про Иркутск».
-            Когда появятся подтверждённые позиции, каталог откроется здесь
-            автоматически. Сейчас можно написать о коллекции без обещания
-            предзаказа несуществующих товаров.
+            Вещи о городе, созданные проектом и иркутскими мастерами. Сейчас в каталоге нет опубликованных товаров - можно узнать о направлении или предложить свою работу.
           </p>
           <div className="flex flex-wrap gap-3">
             <Link
@@ -94,7 +91,7 @@ export default async function SouvenirsPage() {
               <p className="text-xs text-muted-foreground">
                 {ownMerch.length > 0
                   ? `${ownMerch.length} позиций в каталоге`
-                  : "Первые издания уже в работе"}
+                  : "Сейчас опубликованных изданий нет"}
               </p>
             </div>
             <div className="border border-border bg-background p-6 lg:p-8">
@@ -136,7 +133,7 @@ export default async function SouvenirsPage() {
           </div>
 
           {products.length === 0 ? (
-            <PrelaunchState surface="souvenirs" compact />
+            <PrelaunchState surface="souvenirs" compact className="sh-store-empty" />
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
               {products.map((product) => (

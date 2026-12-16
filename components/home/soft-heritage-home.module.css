@@ -12,6 +12,9 @@
 }
 :global(body:has(.creative-foundation-page)) { background: var(--paper); }
 .creativeRoot :global(a) { color: inherit; text-decoration: none; }
+.creativeRoot :global(a.cta-primary) { color: white !important; }
+.creativeRoot :global(a.cta-secondary) { color: var(--wave) !important; }
+.creativeRoot :global(a.bg-foreground) { color: var(--primary-foreground) !important; }
 .fullHome { display: flex; flex-direction: column; }
 .creativeRoot :global(a:focus-visible), .creativeRoot summary:focus-visible { outline: 3px solid var(--brick); outline-offset: 4px; }
 .hero { order: 1; min-height: 700px; padding: 132px clamp(22px, 7.3vw, 118px) 74px; display: grid; grid-template-columns: minmax(340px, .92fr) minmax(420px, 1.08fr); align-items: center; gap: clamp(42px, 7vw, 112px); }
@@ -47,9 +50,16 @@
 .scenarioText strong { max-width: 230px; font-family: var(--font-prata), Georgia, serif; font-size: 21px; font-weight: 400; line-height: 1.28; }
 .scenarioText small { color: #68645c; font-size: 13px; line-height: 1.55; }
 .scenarioArrow { justify-self: end; color: var(--wave); font-size: 18px; }
+.scenarioCard::after { content: ""; position: absolute; right: 12px; bottom: 10px; width: 3.8rem; height: 3.8rem; border: 1px solid color-mix(in srgb, var(--wave) 23%, transparent); border-radius: 50% 50% 0 50%; opacity: .7; pointer-events: none; }
+.scenarioCard:nth-child(2)::after { width: 3rem; height: 3rem; border-radius: 50%; border-style: dashed; }
+.scenarioCard:nth-child(3)::after { width: 4.8rem; height: 2rem; border: 0; border-top: 1px solid color-mix(in srgb, var(--brick) 42%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--brick) 42%, transparent); border-radius: 0; transform: rotate(-28deg); }
+.scenarioCard:nth-child(4)::after { border-radius: 0 50% 50% 50%; transform: rotate(45deg); background: repeating-linear-gradient(45deg, transparent 0 7px, color-mix(in srgb, var(--wave) 11%, transparent) 7px 8px); }
+.scenarioCard:nth-child(5)::after { width: 3.5rem; height: 3.5rem; border-radius: 50%; box-shadow: inset 0 0 0 6px var(--paper), inset 0 0 0 7px color-mix(in srgb, var(--wave) 30%, transparent); }
+.scenarioCard:nth-child(6)::after { width: 4rem; height: 2.8rem; border: 1px solid color-mix(in srgb, var(--brick) 35%, transparent); border-radius: 6px 6px 18px 18px; transform: rotate(-12deg); }
+.scenarioCard:nth-child(3n + 2) .scenarioText strong { color: var(--wave); }
 .places { order: 5; padding: 104px clamp(22px, 9vw, 144px); background: #eeece6; }
-.places > div { max-width: 1180px; }
-.places h2 { max-width: 15ch; font-family: var(--font-prata), Georgia, serif; font-size: clamp(40px, 5vw, 64px); font-weight: 400; line-height: 1.08; }
+.places > div { max-width: 1180px; padding-inline: 0; }
+.places h2 { max-width: none; width: 100%; font-family: var(--font-prata), Georgia, serif; font-size: clamp(1.3rem, 6.8vw, 4rem); font-weight: 400; line-height: 1.12; word-break: normal; overflow-wrap: normal; hyphens: manual; }
 .places :global(.sh-place-card) { box-shadow: 0 14px 36px -26px #1a1a1a55; }
 .places :global(.sh-place-card h3) { font-family: var(--font-prata), Georgia, serif; font-weight: 400; font-size: 24px; line-height: 1.2; }
 .places :global(.sh-place-card img) { transition: transform .5s ease; }
@@ -69,39 +79,47 @@
 .photos { order: 4; padding: 112px clamp(22px, 8vw, 128px); background: var(--paper); }
 .photos .sectionHeading { margin-bottom: 42px; }
 .photos .gallery { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: clamp(72px, 9.5vw, 126px); gap: 16px; }
-.photos .gallery > :nth-child(1) { grid-column: span 3; grid-row: span 4; }
-.photos .gallery > :nth-child(2) { grid-column: span 3; grid-row: span 2; }
-.photos .gallery > :nth-child(3) { grid-column: span 2; grid-row: span 2; }
-.photos .gallery > :nth-child(4) { grid-column: span 1; grid-row: span 2; }
+.photos .gallery > :nth-child(1) { grid-column: 1 / span 3; grid-row: 1 / span 4; }
+.photos .gallery > :nth-child(2) { grid-column: 4 / span 3; grid-row: 1 / span 2; }
+.photos .gallery > :nth-child(3) { grid-column: 4 / span 3; grid-row: 3 / span 1; }
+.photos .gallery > :nth-child(4) { grid-column: 4 / span 3; grid-row: 4 / span 1; }
 .photos .gallery :global(figure), .fallbackPhoto > div { height: 100%; aspect-ratio: auto; border-radius: 32px 10px 32px 10px; }
 .photos .gallery :global(a:nth-child(even) figure), .fallbackPhoto:nth-child(even) > div { border-radius: 10px 32px 10px 32px; }
-.photos .gallery :global(figure figcaption) { position: absolute; inset: auto 0 0; padding: 38px 14px 12px; color: white; background: linear-gradient(transparent, rgb(20 30 30 / .78)); }
-.photos .gallery :global(figure figcaption p) { color: white; }
+.photos .gallery :global(figure figcaption) { position: absolute; inset: 12px auto auto 12px; display: grid; min-width: 0; width: max-content; max-width: calc(100% - 24px); gap: 3px; padding: 9px 12px; color: white; border: 1px solid rgb(255 255 255 / .28); border-radius: 12px 4px 12px 4px; background: rgb(20 30 30 / .84); backdrop-filter: blur(8px); }
+.photos .gallery :global(figure figcaption p) { width: 100%; min-width: 0; max-width: 22ch; color: white; font-size: 11px; line-height: 1.4; white-space: normal; overflow-wrap: normal; text-wrap: pretty; }
 .fallbackPhoto { position: relative; min-width: 0; height: 100%; margin: 0; overflow: hidden; }
-.fallbackPhoto > div { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 32px 10px 32px 10px; background: var(--stone); }
+.fallbackPhoto > div { position: relative; width: 100%; height: 100%; aspect-ratio: auto; overflow: hidden; border-radius: 32px 10px 32px 10px; background: var(--stone); }
 .fallbackPhoto:nth-child(even) > div { border-radius: 10px 32px 10px 32px; }
 .fallbackPhoto img { object-fit: cover; }
-.fallbackPhoto figcaption { position: absolute; inset: auto 0 0; display: grid; gap: 5px; padding: 38px 14px 12px; color: white; background: linear-gradient(transparent, rgb(20 30 30 / .78)); }
-.fallbackPhoto figcaption strong { font-family: var(--font-prata), Georgia, serif; font-weight: 400; font-size: 15px; line-height: 1.4; }
+.fallbackPhoto figcaption { position: absolute; inset: 12px auto auto 12px; display: grid; min-width: 0; gap: 4px; width: max-content; max-width: calc(100% - 24px); padding: 9px 12px; color: white; border: 1px solid rgb(255 255 255 / .28); border-radius: 12px 4px 12px 4px; background: rgb(20 30 30 / .84); backdrop-filter: blur(8px); }
+.fallbackPhoto figcaption strong, .fallbackPhoto figcaption span { display: block; min-width: 0; max-width: 22ch; white-space: normal; overflow-wrap: normal; text-wrap: pretty; }
+.fallbackPhoto figcaption strong { font-family: var(--font-prata), Georgia, serif; font-weight: 400; font-size: 14px; line-height: 1.35; text-wrap: pretty; }
 .fallbackPhoto figcaption span { color: white; font-size: 11px; }
-.galleryLink { display: inline-flex; gap: 12px; margin-top: 32px; color: var(--wave) !important; border-bottom: 1px solid var(--wave); padding: 9px 0; }
+.galleryLink { position: relative; z-index: 1; display: flex; width: fit-content; gap: 12px; margin: 32px auto 0; color: var(--wave) !important; border-bottom: 1px solid var(--wave); padding: 9px 0; }
 .souvenirs { order: 6; background: #eeece6; }
-.baikal { order: 7; position: relative; isolation: isolate; overflow: hidden; background: radial-gradient(ellipse at 82% 18%, #a8d4e655, transparent 34%), linear-gradient(125deg, #0b3d5c 0%, #205b5b 100%); color: #fffefa; }
-.baikal::after { content: ""; position: absolute; z-index: -1; width: min(58vw, 46rem); aspect-ratio: 1; inset: auto -15% -64% auto; border: 1px solid #ffffff24; border-radius: 48% 52% 43% 57%; box-shadow: 0 0 0 2.4rem #ffffff08, 0 0 0 4.8rem #ffffff06; transform: rotate(-17deg); pointer-events: none; }
+.baikal { order: 7; position: relative; isolation: isolate; overflow: hidden; background: var(--sh-deep-water, #0b3d5c); color: #fffefa; }
+.baikal > * { position: relative; z-index: 1; }
+.baikal::after { content: "БАЙКАЛ"; position: absolute; z-index: 0; inset: auto -0.06em -0.27em auto; color: rgb(255 255 255 / .055); font-family: var(--font-prata), Georgia, serif; font-size: clamp(6rem, 19vw, 18rem); line-height: .8; letter-spacing: -.08em; pointer-events: none; }
 .baikal :global(h2) { color: inherit; }
 .baikal :global(p) { color: #f7f5f1d9; }
 .baikal :global(a.cta-label) { color: #fffefa; border-color: #fffefa88; }
 .baikal :global(a.cta-label:hover) { background: #fffefa18; }
 .businessLinks { order: 8; }
 .finalCta { order: 9; }
-.about :global(section.section-pad), .baikal :global(section.section-pad) { padding-block: clamp(4.5rem, 9vw, 8rem); }
-.about :global(.city-card), .baikal :global(figure > div) { border-radius: 100px 16px 16px 16px !important; }
+.about :global(section.section-pad), .baikal :global(section.section-pad) { padding-block: clamp(4rem, 5vw, 5rem); }
+.about :global(figure.city-card) { width: 100%; height: clamp(400px, 43vw, 610px); max-height: 610px; aspect-ratio: auto !important; border-radius: 100px 16px 16px 16px !important; }
+.about :global(figure.city-card img) { object-position: center 38%; }
+.about :global(section.section-pad > div > div > div) { max-width: 35rem; }
+.about :global(section.section-pad h2) { font-size: clamp(3rem, 5.3vw, 4.8rem); line-height: 1.05; text-wrap: balance; }
+.about :global(section.section-pad .type-eyebrow) { color: var(--wave); letter-spacing: .14em; }
+.about :global(section.section-pad .type-meta) { color: var(--brick); font-size: 1rem; font-weight: 600; }
+.about :global(section.section-pad .type-body) { font-size: clamp(1.05rem, 1.3vw, 1.2rem); line-height: 1.75; }
+.baikal :global(figure > div) { border-radius: 100px 16px 16px 16px !important; }
 .about :global(.cta-primary), .about :global(.cta-secondary), .souvenirs :global(a.inline-flex), .baikal :global(a.cta-label) { border-radius: 12px 24px 12px 24px !important; min-height: 48px; }
 .souvenirs :global(section) { border: 0; background: transparent; }
 .souvenirs :global(section > div) { padding-block: clamp(4.5rem, 8vw, 7rem); }
 .souvenirs :global(.city-card), .souvenirs :global(article img), .photos :global(.city-card) { border-radius: 28px 8px 28px 8px; }
 .souvenirs :global(article:nth-child(even) .city-card) { border-radius: 8px 28px 8px 28px; }
-.scenarios .scenarioCard::after { content: ""; width: 52px; height: 52px; position: absolute; right: 46px; bottom: 14px; opacity: .14; pointer-events: none; background: url("/images/soft-heritage-linework.svg") center / contain no-repeat; }
 .scenarios .scenarioCard { position: relative; overflow: hidden; }
 
 @media (max-width: 1000px) {
@@ -132,9 +150,10 @@
   .photos .gallery > :nth-child(1) { grid-column: span 2; grid-row: span 2; }
   .photos .gallery > :nth-child(2), .photos .gallery > :nth-child(3), .photos .gallery > :nth-child(4) { grid-column: span 1; grid-row: span 1; }
   .photos .gallery :global(figure), .fallbackPhoto > div { border-radius: 22px 7px 22px 7px; }
-  .photos .gallery :global(figure figcaption) { padding: 30px 9px 8px; }
-  .fallbackPhoto figcaption { padding: 30px 9px 8px; }
-  .fallbackPhoto figcaption strong { color: white; font-size: 13px; }
+  .photos .gallery :global(figure figcaption) { inset: 7px auto auto 7px; max-width: calc(100% - 14px); gap: 2px; padding: 6px 7px; border-radius: 9px 3px 9px 3px; backdrop-filter: none; }
+  .photos .gallery :global(figure figcaption p) { font-size: 9px; }
+  .fallbackPhoto figcaption { inset: 7px auto auto 7px; max-width: calc(100% - 14px); gap: 2px; padding: 6px 7px; border-radius: 9px 3px 9px 3px; backdrop-filter: none; }
+  .fallbackPhoto figcaption strong { color: white; font-size: 11px; }
   .fallbackPhoto figcaption span { color: white; font-size: 10px; }
   .about :global(section.section-pad), .baikal :global(section.section-pad) { padding-block: 4.5rem; }
   .about :global(section.section-pad > div > div) { gap: 32px; }
@@ -143,7 +162,7 @@
   .scenarioCard, .scenarioCard:nth-child(3n + 2) { min-height: 132px; padding: 19px 17px; border-radius: 19px 8px 19px 8px; }
   .scenarioText strong { font-size: 20px; }
   .places { padding: 78px 22px; }
-  .places h2 { font-size: 45px; }
+  .places h2 { font-size: clamp(1.3rem, 6.8vw, 4rem); }
   .businessLinks { padding: 28px 22px; display: block; }
   .businessLinks > div { margin-top: 17px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; line-height: 1.45; }
   .finalCta { padding: 80px 20px 86px; }

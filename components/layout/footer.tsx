@@ -5,6 +5,7 @@ import { CityTextureDivider } from "@/components/visual/city-texture-divider";
 import type { SiteSettingsData, SiteContacts } from "@/lib/site-settings";
 import { contactsForDisplay } from "@/lib/contact-display";
 import type { NavItem } from "@/types/navigation";
+import { groupMoreNavigationItems } from "@/lib/navigation-presentation";
 
 interface FooterProps {
   settings?: SiteSettingsData;
@@ -32,23 +33,23 @@ export function Footer({
   const disclaimer =
     settings?.socialDisclaimerText ||
     "* Instagram принадлежит компании Meta, признанной экстремистской организацией и запрещённой в РФ.";
+  const { groups: moreGroups, baikal } = groupMoreNavigationItems(moreLinks);
 
   return (
-    <footer className="relative bg-foreground text-primary-foreground city-texture-pattern" role="contentinfo">
-      <div className="absolute inset-0 bg-foreground/95" aria-hidden />
-      <div className="relative mx-auto max-w-7xl px-6 lg:px-8 py-16 lg:py-20">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8">
+    <footer className="sh-site-footer relative city-texture-pattern" role="contentinfo">
+      <div className="sh-site-footer__inner mx-auto max-w-7xl px-6 lg:px-8 py-16 lg:py-20">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-10 xl:gap-8">
           <div className="lg:col-span-2 flex flex-col gap-6">
             <div>
-              <Link href="/about" className="inline-flex flex-col gap-1 mb-4">
-                <span className="text-lg font-medium tracking-widest uppercase text-primary-foreground">
+              <Link href="/" className="inline-flex flex-col gap-1 mb-4">
+                <span className="text-2xl font-normal tracking-tight text-primary-foreground">
                   {projectName}
                 </span>
-                <span className="text-sm text-primary-foreground/50 font-light">
+                <span className="text-sm text-primary-foreground/75 font-light">
                   {tagline}
                 </span>
               </Link>
-              <p className="text-sm text-primary-foreground/60 leading-relaxed max-w-sm">
+              <p className="text-sm text-primary-foreground/80 leading-relaxed max-w-sm">
                 {footerText}
               </p>
               <div className="flex items-center gap-4 mt-6 flex-wrap">
@@ -57,7 +58,7 @@ export function Footer({
                     href={telegram}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs uppercase tracking-widest text-primary-foreground/50 hover:text-primary-foreground transition-colors duration-200"
+                    className="text-xs uppercase tracking-widest text-primary-foreground/80 hover:text-primary-foreground transition-colors duration-200"
                   >
                     Telegram
                   </a>
@@ -67,7 +68,7 @@ export function Footer({
                     href={max}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs uppercase tracking-widest text-primary-foreground/50 hover:text-primary-foreground transition-colors duration-200"
+                    className="text-xs uppercase tracking-widest text-primary-foreground/80 hover:text-primary-foreground transition-colors duration-200"
                   >
                     MAX
                   </a>
@@ -75,7 +76,7 @@ export function Footer({
                 {email && (
                   <a
                     href={`mailto:${email}`}
-                    className="text-xs uppercase tracking-widest text-primary-foreground/50 hover:text-primary-foreground transition-colors duration-200"
+                    className="text-xs uppercase tracking-widest text-primary-foreground/80 hover:text-primary-foreground transition-colors duration-200"
                   >
                     Email
                   </a>
@@ -85,7 +86,7 @@ export function Footer({
                     href={instagram}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs uppercase tracking-widest text-primary-foreground/50 hover:text-primary-foreground transition-colors duration-200"
+                    className="text-xs uppercase tracking-widest text-primary-foreground/80 hover:text-primary-foreground transition-colors duration-200"
                   >
                     Instagram*
                   </a>
@@ -95,7 +96,7 @@ export function Footer({
                     href={settings.contact.vk}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs uppercase tracking-widest text-primary-foreground/50 hover:text-primary-foreground transition-colors duration-200"
+                    className="text-xs uppercase tracking-widest text-primary-foreground/80 hover:text-primary-foreground transition-colors duration-200"
                   >
                     ВКонтакте
                   </a>
@@ -103,58 +104,73 @@ export function Footer({
               </div>
 
               {instagram && (
-                <p className="text-xs leading-relaxed text-primary-foreground/65 mt-4 max-w-md">
+                <p className="text-xs leading-relaxed text-primary-foreground/80 mt-4 max-w-md">
                   {disclaimer}
                 </p>
               )}
             </div>
           </div>
 
-          <div>
-            <p className="text-xs uppercase tracking-widest text-primary-foreground/65 mb-5">
-              Навигация
-            </p>
-            <ul className="flex flex-col gap-3">
+          <div className="xl:col-span-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <section>
+            <h2 className="text-xs uppercase tracking-[.15em] text-primary-foreground/80 mb-4">
+              Основные разделы
+            </h2>
+            <ul className="grid gap-1">
               {primaryLinks.map((link) => (
                 <li key={link.id}>
                   <Link
                     href={link.href}
-                    className="text-sm text-primary-foreground/60 hover:text-primary-foreground transition-colors duration-200"
+                    className="text-sm text-primary-foreground/85 hover:text-primary-foreground transition-colors duration-200"
                   >
                     {link.label}
                   </Link>
                 </li>
               ))}
             </ul>
-          </div>
-
-          <div>
-            <p className="text-xs uppercase tracking-widest text-primary-foreground/65 mb-5">
-              Ещё
-            </p>
-            <ul className="flex flex-col gap-3">
-              {[...moreLinks, { id: "contact", href: "/contact", label: "Контакты" }].map((link) => (
+            </section>
+            {moreGroups.map((group) => (
+              <section key={group.id}>
+                <h2 className="text-xs uppercase tracking-[.15em] text-primary-foreground/80 mb-4">
+                  {group.label}
+                </h2>
+                <ul className="grid gap-1">
+                  {group.items.map((link) => (
                 <li key={link.id}>
                   {link.external ? (
                     <a
                       href={link.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-sm text-primary-foreground/60 hover:text-primary-foreground transition-colors duration-200"
+                      className="text-sm text-primary-foreground/85 hover:text-primary-foreground transition-colors duration-200"
                     >
                       {link.label}
                     </a>
                   ) : (
                     <Link
                       href={link.href}
-                      className="text-sm text-primary-foreground/60 hover:text-primary-foreground transition-colors duration-200"
+                      className="text-sm text-primary-foreground/85 hover:text-primary-foreground transition-colors duration-200"
                     >
                       {link.label}
                     </Link>
                   )}
                 </li>
               ))}
-            </ul>
+                </ul>
+              </section>
+            ))}
+            {baikal ? (
+              <section className="rounded-[1rem_.4rem_1rem_.4rem] border border-white/20 bg-white/10 px-4 py-3">
+                <h2 className="text-xs uppercase tracking-[.15em] text-primary-foreground/80 mb-2">Байкал</h2>
+                {baikal.external ? (
+                  <a href={baikal.href} target="_blank" rel="noopener noreferrer" className="text-sm font-medium">{baikal.label}</a>
+                ) : <Link href={baikal.href} className="text-sm font-medium">{baikal.label}</Link>}
+              </section>
+            ) : null}
+            <section>
+              <h2 className="text-xs uppercase tracking-[.15em] text-primary-foreground/80 mb-4">Контакты</h2>
+              <Link href="/contact" className="text-sm">Связаться с Алёной</Link>
+            </section>
           </div>
         </div>
 
@@ -183,12 +199,6 @@ export function Footer({
             </a>
           </div>
           <div className="flex items-center gap-6 flex-wrap">
-            <Link
-              href="/contact"
-              className="text-xs text-primary-foreground/65 hover:text-primary-foreground transition-colors duration-200"
-            >
-              Контакты
-            </Link>
             <Link
               href={settings?.leadSettings.privacyPolicyUrl || "/privacy"}
               className="text-xs text-primary-foreground/65 hover:text-primary-foreground transition-colors duration-200"

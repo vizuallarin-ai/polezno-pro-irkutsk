@@ -30,7 +30,7 @@ export default async function AboutPage() {
   ]);
 
   const portrait = resolveVisualImage({
-    coverUrl: settings.authorPhotoUrl,
+    coverUrl: settings.authorPhotoUrl || "/media/irkutsk-alena-blue-sky-anna-samoilova-800x600.webp",
     fallback: "author",
     alt: settings.authorName || BRAND.authorName,
     place: "Иркутск",
@@ -53,7 +53,7 @@ export default async function AboutPage() {
                 className="border border-border city-card"
                 rounded
                 caption={authorName}
-                credit={settings.authorPhotoCredit}
+                credit={settings.authorPhotoCredit || (!settings.authorPhotoUrl ? "Анна Самойлова" : undefined)}
                 place="Иркутск"
               />
               <div className="mt-6">

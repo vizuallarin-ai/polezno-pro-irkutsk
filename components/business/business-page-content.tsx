@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { CityImage } from "@/components/visual/city-image";
-import { CURATED_FALLBACKS, resolveVisualImage } from "@/lib/visual-assets";
+import { resolveVisualImage } from "@/lib/visual-assets";
 import type { Route } from "@/lib/data/routes";
 import type { ExploreMaterialView } from "@/lib/explore";
 import {
@@ -97,16 +97,16 @@ export function BusinessPageContent({
                 />
               </Link>
             </div>
-            <CityImage
-              src={CURATED_FALLBACKS.business}
-              alt="Иркутск - деталь города для деловых программ"
-              aspectRatio="3/4"
-              sizes="(max-width: 1024px) 100vw, 50vw"
-              className="city-card overflow-hidden"
-              rounded
-              caption="Иркутск для делегаций и команд"
-              place="Иркутск"
-            />
+            <div className="sh-business-hero-panel" role="img" aria-label="Деловые программы в Иркутске: гости и делегации, сопровождение проектов, обучение команд">
+              <p className="sh-business-hero-panel__eyebrow">Иркутск · для команд</p>
+              <h2>История города — часть вашей программы</h2>
+              <div className="sh-business-hero-panel__list" aria-hidden="true">
+                <p><b>01</b><i /><span>Гости и делегации</span></p>
+                <p><b>02</b><i /><span>Сопровождение проектов</span></p>
+                <p><b>03</b><i /><span>Обучение команд</span></p>
+              </div>
+              <p className="sh-business-hero-panel__note">Авторский взгляд на город и его контекст</p>
+            </div>
           </div>
         </div>
       </section>

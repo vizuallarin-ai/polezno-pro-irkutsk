@@ -63,6 +63,32 @@ interface ExperienceCardProps {
   className?: string;
 }
 
+const APPROVED_ROUTE_VISUALS: Record<string, { src: string; alt: string; credit: string }> = {
+  "irkutsk-first-morning": {
+    src: "/media/irkutsk-ornate-building-ilya-kiselev-800x600.webp",
+    alt: "Декоративные детали фасада в Иркутске",
+    credit: "Фото: Илья Киселёв",
+  },
+  "wooden-irkutsk": {
+    src: "/media/irkutsk-wood-carving-detail-ilya-kiselev-800x600.webp",
+    alt: "Резной деревянный архитектурный элемент в Иркутске",
+    credit: "Фото: Илья Киселёв",
+  },
+  "not-for-postcards": {
+    src: "/media/irkutsk-classical-facade-ilya-kiselev-800x600.webp",
+    alt: "Светлый фасад с колоннами в Иркутске",
+    credit: "Фото: Илья Киселёв",
+  },
+};
+
+const ROUTE_VISUAL_LABELS: Record<string, string> = {
+  "irkutsk-first-morning": "Иркутск · утро",
+  "wooden-irkutsk": "Деревянное зодчество",
+  "not-for-postcards": "Городские детали",
+  "gastro-center": "Городские вкусы",
+  "irkutsk-to-baikal": "Иркутск → Байкал",
+};
+
 export function ExperienceCard({ experience, className }: ExperienceCardProps) {
   const primaryLabel =
     experience.kind === "route" ? "Открыть маршрут" : "Подробнее";
@@ -70,6 +96,9 @@ export function ExperienceCard({ experience, className }: ExperienceCardProps) {
     experience.bookingCta?.trim() || CTA.guided.label;
   const showGuided =
     experience.isGuidedAvailable || experience.kind === "excursion";
+  const isPlaceholderCover = experience.cover?.includes("map-preview.svg") ?? false;
+  const approvedVisual = experience.kind === "route" ? APPROVED_ROUTE_VISUALS[experience.slug] : undefined;
+  const cover = !isPlaceholderCover ? experience.cover : approvedVisual?.src;
 
   const metaParts: string[] = [];
   if (experience.durationLabel) metaParts.push(formatRussianText(experience.durationLabel));
@@ -88,15 +117,24 @@ export function ExperienceCard({ experience, className }: ExperienceCardProps) {
         className="editorial-card-media img-reveal aspect-[16/10] block"
         aria-label={`${primaryLabel}: ${experience.title}`}
       >
-        {experience.cover ? (
-          <Image
-            src={experience.cover}
-            alt=""
-            fill
-            className="object-cover image-art-crop"
-            style={imagePositionStyle(getExcursionCoverPosition(experience.slug))}
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          />
+        {cover ? (
+          <>
+            <Image
+              src={cover}
+              alt={approvedVisual?.alt ?? ""}
+              fill
+              className="object-cover image-art-crop"
+              style={imagePositionStyle(getExcursionCoverPosition(experience.slug))}
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            />
+            {approvedVisual ? <span className="sh-experience-credit">{approvedVisual.credit}</span> : null}
+          </>
+        ) : ROUTE_VISUAL_LABELS[experience.slug] ? (
+          <div className="sh-experience-visual" aria-hidden="true">
+            <span>Авторский маршрут</span>
+            <strong>{ROUTE_VISUAL_LABELS[experience.slug]}</strong>
+            <MapPin size={20} strokeWidth={1.2} />
+          </div>
         ) : (
           <div className="absolute inset-0 flex items-center justify-center bg-muted">
             <MapPin className="text-muted-foreground/60" size={22} strokeWidth={1.25} />
