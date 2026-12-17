@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
 import type { HomeTopic } from "@/lib/home-content";
 
 type HomeTopicSectionProps = HomeTopic & {
@@ -30,7 +29,6 @@ export function HomeTopicSection({
       className="cta-label type-button mt-6 inline-flex items-center gap-2"
     >
       {ctaLabel}
-      <ArrowUpRight size={16} aria-hidden="true" />
     </a>
   ) : (
     <Link
@@ -38,7 +36,6 @@ export function HomeTopicSection({
       className="cta-label type-button mt-6 inline-flex items-center gap-2"
     >
       {ctaLabel}
-      <ArrowRight size={16} aria-hidden="true" />
     </Link>
   );
 

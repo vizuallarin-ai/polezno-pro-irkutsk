@@ -43,14 +43,14 @@ export async function PlacesPreviewSection({ className = "" }: { className?: str
                 {place.address && <p className="mt-3 text-sm text-muted-foreground">{formatRussianText(place.address)}</p>}
                 {place.description && <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{formatRussianText(place.description)}</p>}
                 {place.slug && <Link className="mt-5 inline-flex min-h-11 items-center gap-2 border-b border-foreground text-sm" href={`/explore/${encodeURIComponent(place.slug)}`}>
-                  Читать историю места <span aria-hidden="true">↗</span>
+                  Читать историю места
                 </Link>}
               </div>
             </article>
           ))}
         </div> : <div className="mt-10 border-y border-border py-8 text-muted-foreground">
           <p>Подборка мест и историй Иркутска готовится к публикации.</p>
-          <Link className="mt-4 inline-flex min-h-11 items-center border-b border-foreground text-sm text-foreground" href="/explore">Исследовать город <span aria-hidden="true" className="ml-2">→</span></Link>
+          <Link className="mt-4 inline-flex min-h-11 items-center border-b border-foreground text-sm text-foreground" href="/explore">Исследовать город</Link>
         </div>}
       </div>
     </section>

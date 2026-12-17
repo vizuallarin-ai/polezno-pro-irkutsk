@@ -6,7 +6,6 @@ import Image from "next/image";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { HOME_COPY_DEFAULTS, HOME_SCENARIO_DEFAULTS, type HomeScenario } from "@/lib/home-content";
 
@@ -135,10 +134,6 @@ export function ScenarioPicker({
                   </div>
                   <span className="inline-flex items-center gap-2 type-ui-label text-foreground mt-auto pt-2">
                     {scenario.ctaLabel}
-                    <ArrowRight
-                      size={14}
-                      className="transition-transform duration-200 group-hover:translate-x-1"
-                    />
                   </span>
                 </Link>
                 {scenario.relatedMaterials?.length ? (

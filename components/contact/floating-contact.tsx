@@ -54,7 +54,7 @@ export function FloatingContact({
       )}
     >
       {open && (
-        <div className="flex flex-col gap-1 mb-1 rounded-[var(--sh-radius-panel)] border border-white/70 bg-background/90 p-2 shadow-[0_16px_40px_-24px_rgba(26,26,26,.55)] backdrop-blur-xl supports-[backdrop-filter]:bg-background/75">
+        <div className="sh-floating-contact-menu flex flex-col gap-1 mb-1 rounded-[var(--sh-radius-panel)] border border-white/70 bg-background/90 p-2 backdrop-blur-xl supports-[backdrop-filter]:bg-background/75">
           {items.map((item) => (
             <a
               key={item.label}
@@ -110,7 +110,7 @@ export function FloatingContact({
           sourceType: "floating_contact",
           cta: label,
         })}
-        className="inline-flex h-12 min-w-12 items-center justify-center gap-2 rounded-full border border-white/70 bg-background/80 px-4 text-sm text-foreground shadow-[0_12px_30px_-18px_rgba(26,26,26,.6)] backdrop-blur-xl transition-colors hover:bg-background supports-[backdrop-filter]:bg-background/65"
+        className="sh-floating-contact-button inline-flex h-12 min-w-12 items-center justify-center gap-2 rounded-full border border-white/70 bg-background/80 px-4 text-sm text-foreground backdrop-blur-xl transition-colors hover:bg-background supports-[backdrop-filter]:bg-background/65"
       >
         {open ? <X size={16} aria-hidden /> : <MessageCircle size={16} aria-hidden />}
         <span className="hidden sm:inline">{label}</span>

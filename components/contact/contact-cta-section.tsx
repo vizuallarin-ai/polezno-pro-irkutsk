@@ -125,13 +125,13 @@ export async function ContactCtaSection({
                 href="/explore/photos/submit"
                 className="inline-flex mt-6 type-body-sm underline underline-offset-4 hover:text-baikal transition-colors min-h-[44px] items-center"
               >
-                {primaryCtaLabel || copy.primaryCtaLabel} →
+                {primaryCtaLabel || copy.primaryCtaLabel}
               </Link>
             )}
           </div>
 
           {showLeadForm && (
-            <div className="bg-card/80 p-6 sm:p-8 lg:p-10">
+            <div className="sh-contact-card bg-card/80 p-6 sm:p-8 lg:p-10">
               <LeadForm
                 id={formId}
                 variant="compact"

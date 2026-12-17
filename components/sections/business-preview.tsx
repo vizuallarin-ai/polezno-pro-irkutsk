@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Building2 } from "lucide-react";
+import { Building2 } from "lucide-react";
 import { HOME_COPY_DEFAULTS, type HomeCopy } from "@/lib/home-content";
 
 export function BusinessPreviewSection({
@@ -40,10 +40,9 @@ export function BusinessPreviewSection({
           </div>
           <Link
             href="/business"
-            className="inline-flex h-11 items-center justify-center gap-2 border border-foreground px-6 text-sm font-medium hover:bg-foreground hover:text-primary-foreground transition-colors shrink-0"
+            className="sh-button sh-button--secondary shrink-0 text-sm font-medium transition-colors"
           >
             {copy.businessCtaLabel}
-            <ArrowRight size={14} />
           </Link>
         </div>
       </div>

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import {
   ArrowLeft,
-  ArrowRight,
   Clock,
   MapPin,
   Footprints,
@@ -126,14 +125,14 @@ function RoutePassageBlock({
                 href={variant.cta.href}
                 className="text-sm font-medium text-baikal hover:underline"
               >
-                {variant.cta.label} →
+                {variant.cta.label}
               </a>
             ) : (
               <Link
                 href={variant.cta.href}
                 className="text-sm font-medium text-baikal hover:underline"
               >
-                {variant.cta.label} →
+                {variant.cta.label}
               </Link>
             )
           ) : (
@@ -251,18 +250,16 @@ export function RouteDetailClient({
               guideHref.startsWith("#") ? (
                 <a
                   href={guideHref}
-                  className="inline-flex h-11 items-center justify-center gap-2 bg-foreground text-primary-foreground px-6 text-sm font-medium hover:bg-foreground/90 transition-colors duration-200"
+                  className="sh-button sh-button--primary text-sm font-medium transition-colors duration-200"
                 >
                   {route.bookingCta || "Пройти с Алёной"}
-                  <ArrowRight size={14} />
                 </a>
               ) : (
                 <Link
                   href={guideHref}
-                  className="inline-flex h-11 items-center justify-center gap-2 bg-foreground text-primary-foreground px-6 text-sm font-medium hover:bg-foreground/90 transition-colors duration-200"
+                  className="sh-button sh-button--primary text-sm font-medium transition-colors duration-200"
                 >
                   {route.bookingCta || "Пройти с Алёной"}
-                  <ArrowRight size={14} />
                 </Link>
               )
             )}

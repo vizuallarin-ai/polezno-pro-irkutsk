@@ -6,6 +6,7 @@ import * as migration_20261129_150000_article_version_status_enum from './202611
 import * as migration_20261215_064106_cms_owner_experience from './20261215_064106_cms_owner_experience';
 import * as migration_20261215_070445_cms_owner_topic_content from './20261215_070445_cms_owner_topic_content';
 import * as migration_20261216_120000_home_places from './20261216_120000_home_places';
+import * as migration_20261217_090000_premium_navigation from './20261217_090000_premium_navigation';
 
 export const migrations = [
   {
@@ -47,5 +48,10 @@ export const migrations = [
     up: migration_20261216_120000_home_places.up,
     down: migration_20261216_120000_home_places.down,
     name: '20261216_120000_home_places',
+  },
+  {
+    up: migration_20261217_090000_premium_navigation.up,
+    down: migration_20261217_090000_premium_navigation.down,
+    name: '20261217_090000_premium_navigation',
   },
 ];

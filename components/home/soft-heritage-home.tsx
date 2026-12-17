@@ -84,8 +84,8 @@ export default async function SoftHeritageHomePage() {
             <h1 id="hero-title">{formatRussianText("Здесь про любовь к Иркутску")}</h1>
             <p className={styles.heroLead}>{formatRussianText("Откройте город через судьбы людей, архитектуру, забытые истории и авторские экскурсии. Увидьте Иркутск, который не раскрывают обычные путеводители.")}</p>
             <div className={styles.heroActions}>
-              <ActionLink className={styles.primaryButton} href={primaryHref} label="Выбрать экскурсию" icon="↗" />
-              <ActionLink className={styles.secondaryButton} href="/explore" label="Исследовать город" icon="→" variant="secondary" />
+              <ActionLink className={styles.primaryButton} href={primaryHref} label="Выбрать экскурсию" />
+              <ActionLink className={styles.secondaryButton} href="/explore" label="Исследовать город" variant="secondary" />
             </div>
           </div>
           <figure className={styles.heroPhoto}>
@@ -118,7 +118,6 @@ export default async function SoftHeritageHomePage() {
             {scenarios.map((scenario) => <Link id={scenario.anchorId} className={`${styles.scenarioCard} sh-card`} href={scenario.href} key={scenario.tag}>
               <span className={styles.scenarioNumber}>{scenario.tag}</span>
               <span className={styles.scenarioText}><strong>{formatRussianText(scenario.title)}</strong><small>{formatRussianText(scenario.description)}</small></span>
-              <span className={styles.scenarioArrow} aria-hidden="true">↗</span>
             </Link>)}
           </div>
         </section>
@@ -139,7 +138,7 @@ export default async function SoftHeritageHomePage() {
               </figure>)}
             </div>
           )}
-          <Link className={styles.galleryLink} href="/explore/photos">Смотреть фотоархив <span aria-hidden="true">→</span></Link>
+          <Link className={styles.galleryLink} href="/explore/photos">Смотреть фотоархив</Link>
         </section>
 
         <PlacesPreviewSection className={styles.places} />
@@ -162,7 +161,7 @@ export default async function SoftHeritageHomePage() {
 
         <section className={styles.finalCta} aria-labelledby="final-title">
           <p className={styles.eyebrow}>До встречи в городе</p><h2 id="final-title">{formatRussianText("Готовы гулять и узнавать город?")}</h2>
-          <div><ActionLink className={styles.finalPrimary} href={primaryHref} label="Выбрать экскурсию" icon="↗" /><ActionLink className={styles.finalSecondary} href="/contact" label="Связаться с Алёной" icon="→" variant="secondary" /></div>
+          <div><ActionLink className={styles.finalPrimary} href={primaryHref} label="Выбрать экскурсию" /><ActionLink className={styles.finalSecondary} href="/contact" label="Связаться с Алёной" variant="secondary" /></div>
         </section>
       </div>
     </div>

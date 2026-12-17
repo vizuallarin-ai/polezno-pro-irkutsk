@@ -147,7 +147,8 @@ test("navigation editor defaults from the stable allowlist and maps legacy hrefs
   assert.equal(rows[1]?.label, "Legacy row");
   assert.ok(rows.some((row) => row.itemId === "passport"));
   assert.ok(rows.some((row) => row.itemId === "club"));
-  assert.equal(rows.length, 16, "legacy rows are preserved and all known destinations are available");
+  assert.equal(rows.length, 17, "legacy rows are preserved and all known destinations are available");
+  assert.ok(rows.some((row) => row.itemId === "contact"), "contact navigation remains available");
 });
 
 test("changing a published photo invalidates the homepage hero and gallery", () => {

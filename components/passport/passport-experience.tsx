@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowDown, ArrowRight, ArrowUpRight, Search } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Search } from "lucide-react";
 import { TELEGRAM_URL } from "@/lib/site-links";
 import { getPhotoLicenseHref } from "@/lib/photo-license";
 import { formatPublicTextFields } from "@/lib/typography/russian";
@@ -52,11 +52,11 @@ export function PassportExperience({ data, initialVersion, preview = true }: { d
       <section className="passport-hero mx-auto grid max-w-7xl gap-8 px-6 pb-14 pt-10 md:gap-12 lg:grid-cols-[.92fr_1.08fr] lg:items-center lg:gap-14 lg:px-8 lg:pb-16">
         <div className="max-w-2xl">
           <p className="type-eyebrow text-baikal">Авторский проект Алёны Ямщиковой · Иркутск</p>
-          <h1 className={`type-page-title mt-6 ${isCanonicalTitle ? "" : "text-balance"}`} style={isCanonicalTitle ? { fontSize: "clamp(1.75rem, 6vw, 4rem)", lineHeight: 1.04 } : undefined}>
+          <h1 className={`type-page-title mt-6 ${isCanonicalTitle ? "" : "text-balance"}`}>
             {isCanonicalTitle ? <><span className="block">Паспорт</span><span className="block">путешественника</span></> : formattedData.project.title}
           </h1>
           <p className="type-lead mt-7 max-w-xl text-muted-foreground">{formattedData.project.summary || "Физический паспорт и городской путеводитель для тех, кто хочет открыть Иркутск внимательнее."}</p>
-          <div className="mt-9 flex flex-wrap gap-x-8 gap-y-4"><a href="#versions" className="inline-flex min-h-12 items-center gap-3 bg-foreground px-6 text-sm text-background hover:bg-baikal focus-visible:outline-2 focus-visible:outline-offset-4">Выбрать паспорт <ArrowDown size={16} /></a><a href="#route" className="inline-flex min-h-12 items-center gap-2 border-b border-foreground text-sm">Маршрут путешественника <ArrowDown size={15} /></a></div>
+          <div className="mt-9 flex flex-wrap gap-x-4 gap-y-4"><a href="#versions" className="sh-button sh-button--primary">Выбрать паспорт</a><a href="#route" className="sh-button sh-button--secondary">Маршрут путешественника</a></div>
         </div>
         <div className="passport-hero-image relative aspect-[4/3] overflow-hidden bg-muted sm:aspect-[5/4] lg:aspect-[5/4]">
           {hero ? <Image src={hero} alt={formattedData.project.hero ? formattedData.project.heroAlt || "Городская фотография Иркутска" : formattedData.heroAlt || "Городская фотография Иркутска"} fill priority sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" /> : null}

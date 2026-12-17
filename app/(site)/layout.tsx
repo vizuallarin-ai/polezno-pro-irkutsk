@@ -96,14 +96,9 @@ export default async function SiteLayout({
         <LenisProvider>
           <div className="sh-public">
             <Header
-              primaryLinks={nav.primaryLinks}
-              moreLinks={nav.moreLinks}
-              ctaLabel={settings.mainCta.label}
-              ctaHref={settings.mainCta.href}
-              contactCtaLabel={settings.leadSettings.contactCtaLabel}
+              allLinks={nav.allLinks}
               projectName={settings.projectName}
               projectDescriptor={settings.projectDescriptor}
-              contact={contact}
             />
             <main id="main-content">{children}</main>
             <Footer

@@ -10,17 +10,9 @@ import type { NavItem } from "@/types/navigation";
 import {
   PRIMARY_NAV_LINKS,
   MORE_NAV_LINKS,
-  DEFAULT_CTA,
 } from "@/lib/navigation-constants";
-import {
-  CTA,
-  assistWalkHref,
-  buildContactHref,
-} from "@/lib/cta-constants";
-import type { SiteContacts } from "@/lib/site-settings";
-import { leadAnalyticsProps, trackLeadEvent } from "@/lib/analytics-events";
 import { formatRussianText } from "@/lib/typography/russian";
-import { groupMoreNavigationItems } from "@/lib/navigation-presentation";
+import { buildTopNavigationEntries, groupMoreNavigationItems, type NavigationGroupId } from "@/lib/navigation-presentation";
 
 function isExternalHref(href: string) {
   return href.startsWith("http://") || href.startsWith("https://");
@@ -29,9 +21,8 @@ function isExternalHref(href: string) {
 function navigationDestinationKey(href: string): string {
   try {
     const url = new URL(href, "https://irkportal.invalid");
-    url.searchParams.sort();
     const pathname = url.pathname.length > 1 ? url.pathname.replace(/\/+$/u, "") : "/";
-    return `${url.origin}${pathname}?${url.searchParams.toString()}${url.hash}`;
+    return `${url.origin}${pathname}${url.hash}`;
   } catch {
     return href.trim();
   }
@@ -69,12 +60,9 @@ const linkVariants: Variants = {
 interface HeaderProps {
   primaryLinks?: NavItem[];
   moreLinks?: NavItem[];
-  ctaLabel?: string;
-  ctaHref?: string;
-  contactCtaLabel?: string;
+  allLinks?: NavItem[];
   projectName?: string;
   projectDescriptor?: string;
-  contact?: SiteContacts;
 }
 
 function NavLink({
@@ -118,189 +106,19 @@ function NavLink({
   );
 }
 
-function ContactDropdown({
-  contact,
-  label = "Связаться",
-  onNavigate,
-  variant = "dropdown",
-}: {
-  contact?: SiteContacts;
-  label?: string;
-  onNavigate?: () => void;
-  variant?: "dropdown" | "list";
-}) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (variant !== "dropdown") return;
-    const handleClick = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    };
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("mousedown", handleClick);
-    document.addEventListener("keydown", handleKey);
-    return () => {
-      document.removeEventListener("mousedown", handleClick);
-      document.removeEventListener("keydown", handleKey);
-    };
-  }, [variant]);
-
-  const items = [
-    contact?.phone ? { href: `tel:${contact.phone.replace(/[^+\d]/g, "")}`, label: contact.phone, external: false } : null,
-    contact?.telegram
-      ? { href: contact.telegram, label: "Telegram", external: true }
-      : null,
-    contact?.max ? { href: contact.max, label: "MAX", external: true } : null,
-    contact?.whatsapp ? { href: contact.whatsapp, label: "WhatsApp", external: true } : null,
-    { href: "/contact#lead-form", label: "Форма на сайте", external: false },
-    contact?.email
-      ? { href: `mailto:${contact.email}`, label: "Email", external: false }
-      : null,
-  ].filter(Boolean) as { href: string; label: string; external: boolean }[];
-  const availableItems = items.length > 0
-    ? items
-    : [{ href: "/contact#lead-form", label: "Форма на сайте", external: false }];
-
-  if (variant === "list") {
-    return (
-      <div className="flex flex-col gap-3">
-        <p className="type-caption uppercase tracking-widest text-muted-foreground">
-          {formatRussianText(label)}
-        </p>
-        {availableItems.map((item) =>
-          item.external ? (
-            <a
-              key={item.label}
-              href={item.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="type-body text-foreground hover:text-baikal transition-colors"
-              onClick={() => {
-                trackLeadEvent("messenger_click", {
-                  sourceType: "header",
-                  cta: item.label,
-                });
-                onNavigate?.();
-              }}
-            >
-              {formatRussianText(item.label)}
-            </a>
-          ) : (
-            <Link
-              key={item.label}
-              href={item.href}
-              className="type-body text-foreground hover:text-baikal transition-colors"
-              onClick={() => {
-                trackLeadEvent("cta_click", {
-                  sourceType: "header",
-                  cta: item.label,
-                });
-                onNavigate?.();
-              }}
-            >
-              {formatRussianText(item.label)}
-            </Link>
-          )
-        )}
-      </div>
-    );
-  }
-
-  return (
-    <div ref={ref} className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        className="hidden md:inline-flex min-h-11 items-center gap-2 px-2 text-sm font-medium text-foreground/80 hover:text-foreground transition-colors duration-200"
-        aria-expanded={open}
-        aria-haspopup="menu"
-        {...leadAnalyticsProps("contact_click", {
-          sourceType: "header",
-          cta: label,
-        })}
-      >
-        {formatRussianText(label)}
-        <ChevronDown
-          size={14}
-          className={cn("transition-transform", open && "rotate-180")}
-        />
-      </button>
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            role="menu"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 8 }}
-            transition={{ duration: 0.15 }}
-            className="sh-menu-panel absolute right-0 top-full z-50 mt-2 min-w-[14rem] overflow-hidden p-2"
-          >
-            {availableItems.map((item) =>
-              item.external ? (
-                <a
-                  key={item.label}
-                  role="menuitem"
-                  href={item.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block rounded-[10px_5px_10px_5px] px-4 py-3 text-sm text-foreground/80 hover:bg-muted hover:text-foreground transition-colors"
-                  onClick={() => {
-                    trackLeadEvent("messenger_click", {
-                      sourceType: "header",
-                      cta: item.label,
-                    });
-                    setOpen(false);
-                    onNavigate?.();
-                  }}
-                >
-                  {formatRussianText(item.label)}
-                </a>
-              ) : (
-                <Link
-                  key={item.label}
-                  role="menuitem"
-                  href={item.href}
-                  className="block rounded-[10px_5px_10px_5px] px-4 py-3 text-sm text-foreground/80 hover:bg-muted hover:text-foreground transition-colors"
-                  onClick={() => {
-                    trackLeadEvent(
-                      item.label === "Email" ? "email_click" : "cta_click",
-                      { sourceType: "header", cta: item.label }
-                    );
-                    setOpen(false);
-                    onNavigate?.();
-                  }}
-                >
-                  {formatRussianText(item.label)}
-                </Link>
-              )
-            )}
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
-}
-
-function MoreDropdown({ links }: { links: NavItem[] }) {
+function NavigationDropdown({ groupId, label, links }: { groupId: NavigationGroupId; label: string; links: NavItem[] }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const reducedMotion = useReducedMotion();
-  const { groups, baikal } = groupMoreNavigationItems(links);
+  const group = groupMoreNavigationItems(links).groups.find((item) => item.id === groupId);
 
   useEffect(() => {
-    const handleClick = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
+    const handleClick = (event: MouseEvent) => {
+      if (ref.current && !ref.current.contains(event.target as Node)) setOpen(false);
     };
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && open) {
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && open) {
         setOpen(false);
         triggerRef.current?.focus();
       }
@@ -318,17 +136,14 @@ function MoreDropdown({ links }: { links: NavItem[] }) {
       <button
         ref={triggerRef}
         type="button"
-        onClick={() => setOpen((v) => !v)}
-        className="sh-nav-disclosure relative inline-flex min-h-11 items-center gap-2 px-2 text-sm font-medium text-foreground/80 hover:text-foreground transition-colors group"
+        onClick={() => setOpen((value) => !value)}
+        className="sh-nav-disclosure inline-flex min-h-12 items-center gap-2 px-3 font-semibold text-foreground/85 transition-colors hover:text-foreground"
         aria-expanded={open}
-        aria-controls="site-mega-menu"
+        aria-haspopup="true"
+        aria-controls={`site-mega-menu-${groupId}`}
       >
-        Ещё
-        <ChevronDown
-          size={14}
-          className={cn("transition-transform", open && "rotate-180")}
-        />
-        <span className="absolute -bottom-0.5 left-0 h-px w-0 bg-foreground transition-all duration-300 group-hover:w-full" />
+        {label}
+        <ChevronDown size={15} aria-hidden="true" className={cn("transition-transform", open && "rotate-180")} />
       </button>
       <AnimatePresence>
         {open && (
@@ -336,14 +151,13 @@ function MoreDropdown({ links }: { links: NavItem[] }) {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
-            transition={{ duration: reducedMotion ? 0.01 : 0.22, ease: [0.2, 0.7, 0.2, 1] }}
-            id="site-mega-menu"
-            className="sh-mega-panel absolute right-0 top-full z-50 mt-4 overflow-hidden"
+            transition={{ duration: reducedMotion ? 0.01 : 0.2, ease: [0.2, 0.7, 0.2, 1] }}
+            id={`site-mega-menu-${groupId}`}
+            className="sh-mega-panel sh-mega-panel--single absolute left-0 top-full z-50 mt-3 overflow-hidden"
           >
-            <nav aria-label="Дополнительные разделы ИркПортала" className="sh-mega-grid">
-              {groups.map((group) => (
-                <section key={group.id} className={`sh-mega-group sh-mega-group--${group.id}`} aria-labelledby={`site-mega-${group.id}`}>
-                  <h2 id={`site-mega-${group.id}`}>{group.label}</h2>
+            <nav aria-label={`${label}: разделы ИркПортала`}>
+              {group ? (
+                <section className={`sh-mega-group sh-mega-group--${group.id}`} aria-label={group.label}>
                   <ul>
                     {group.items.map((link) => (
                       <li key={link.id}>
@@ -352,9 +166,6 @@ function MoreDropdown({ links }: { links: NavItem[] }) {
                     ))}
                   </ul>
                 </section>
-              ))}
-              {baikal ? (
-                <NavLink link={baikal} className="sh-mega-baikal" onClick={() => setOpen(false)} />
               ) : null}
             </nav>
           </motion.div>
@@ -363,43 +174,12 @@ function MoreDropdown({ links }: { links: NavItem[] }) {
     </div>
   );
 }
-
-function resolveContextualCta(
-  pathname: string | null,
-  fallbackLabel: string,
-  fallbackHref: string
-): { label: string; href: string } {
-  if (pathname?.startsWith("/business")) {
-    return { label: CTA.b2bPrimary.label, href: CTA.b2bPrimary.href };
-  }
-  if (pathname?.match(/^\/map\/[^/]+/) || pathname?.match(/^\/excursions\//)) {
-    const slug =
-      pathname?.split("/")[2] ??
-      pathname?.replace(/^\/(map|excursions)\//, "") ??
-      "";
-    const isExcursion = pathname?.startsWith("/excursions/");
-    return {
-      label: CTA.guided.label,
-      href: buildContactHref({
-        intent: isExcursion ? "excursion" : "route",
-        productType: isExcursion ? "excursion" : "route",
-        slug,
-        sourceBlock: "header-contextual",
-      }),
-    };
-  }
-  return { label: fallbackLabel, href: fallbackHref };
-}
-
 export function Header({
   primaryLinks = PRIMARY_NAV_LINKS,
   moreLinks = MORE_NAV_LINKS,
-  ctaLabel = DEFAULT_CTA.label,
-  ctaHref = DEFAULT_CTA.href,
-  contactCtaLabel = "Связаться",
+  allLinks,
   projectName = "Полезно про Иркутск",
   projectDescriptor = "Авторский навигатор по городу от Алёны Ямщиковой",
-  contact,
 }: HeaderProps) {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
@@ -408,29 +188,18 @@ export function Header({
   const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
   const wasOpen = useRef(false);
   const reducedMotion = useReducedMotion();
-  const headerCta = useMemo(
-    () => resolveContextualCta(pathname, ctaLabel, ctaHref),
-    [pathname, ctaLabel, ctaHref]
-  );
-
-  const { visiblePrimaryLinks, visibleMoreLinks } = useMemo(() => {
-    const ctaKey = navigationDestinationKey(headerCta.href);
-    const seen = new Set([ctaKey]);
-    const visiblePrimaryLinks = primaryLinks.filter((link) => {
+  const visibleLinks = useMemo(() => {
+    const seen = new Set<string>();
+    return (allLinks ?? [...primaryLinks, ...moreLinks]).filter((link) => {
       const key = navigationDestinationKey(link.href);
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
     });
-    const visibleMoreLinks = moreLinks.filter((link) => {
-      const key = navigationDestinationKey(link.href);
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-    return { visiblePrimaryLinks, visibleMoreLinks };
-  }, [primaryLinks, moreLinks, headerCta.href]);
-  const menuPresentation = groupMoreNavigationItems(visibleMoreLinks);
+  }, [allLinks, primaryLinks, moreLinks]);
+  const menuLinks = visibleLinks.filter((link) => link.placement !== "main");
+  const menuPresentation = groupMoreNavigationItems(menuLinks);
+  const navEntries = buildTopNavigationEntries(visibleLinks);
 
   const descriptor =
     projectDescriptor?.trim() ||
@@ -516,38 +285,27 @@ export function Header({
               >
                 {formatRussianText(projectName)}
               </Link>
-              <p className="mt-1 text-[11px] md:text-xs text-muted-foreground leading-snug max-w-[19rem] text-pretty">
+              <p className="mt-0 text-[11px] md:text-xs text-muted-foreground leading-snug max-w-[19rem] text-pretty">
                 {formatRussianText(descriptor)}
               </p>
             </div>
 
             <nav
-              className="hidden xl:flex items-center gap-1 2xl:gap-2"
+              className="hidden min-[1440px]:flex items-center gap-1"
               aria-label="Основная навигация"
             >
-              {visiblePrimaryLinks.map((link) => (
-                <span key={link.id} className="contents">
-                  <NavLink link={link} className={navLinkClass} />
-                  {link.id === "about" && (
-                    <ContactDropdown contact={contact} label={contactCtaLabel} />
-                  )}
-                </span>
+              {navEntries.map((entry) => entry.kind === "link" ? (
+                <NavLink key={entry.link.id} link={entry.link} className={navLinkClass} />
+              ) : (
+                <NavigationDropdown key={entry.group.id} groupId={entry.group.id} label={entry.group.label} links={menuLinks} />
               ))}
-              <MoreDropdown links={visibleMoreLinks} />
             </nav>
 
             <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-              <Link
-                href={headerCta.href}
-                className="sh-button sh-button--primary hidden xl:inline-flex whitespace-nowrap px-5 xl:px-6"
-              >
-                {formatRussianText(headerCta.label)}
-              </Link>
-
               <button
                 ref={mobileMenuButtonRef}
                 onClick={() => setIsOpen(!isOpen)}
-                className="xl:hidden flex items-center justify-center w-12 h-12 rounded-[14px_8px_14px_8px] border border-border bg-background text-foreground hover:bg-muted transition-colors"
+                className="min-[1440px]:hidden flex items-center justify-center w-12 h-12 rounded-[14px_8px_14px_8px] border border-border bg-background text-foreground hover:bg-muted transition-colors"
                 aria-label={isOpen ? "Закрыть меню" : "Открыть меню"}
                 aria-expanded={isOpen}
                 aria-controls="site-mobile-menu"
@@ -582,37 +340,26 @@ export function Header({
               <X size={20} />
             </button>
 
-            <nav
-                className="flex flex-col gap-2 mt-2"
-              aria-label="Основные разделы"
-            >
-              <p className="type-caption uppercase tracking-widest text-muted-foreground">
-                Главное
-              </p>
-              {visiblePrimaryLinks.map((link, i) => (
+            <nav className="sh-mobile-navigation mt-2" aria-label="Основная навигация">
+              {navEntries.map((entry, i) => entry.kind === "link" ? (
                 <motion.div
-                  key={link.id}
+                  key={entry.link.id}
                   custom={i}
                   variants={linkVariants}
                   initial="closed"
                   animate="open"
                 >
                   <NavLink
-                    link={link}
+                    link={entry.link}
                     className="rounded-[14px_6px_14px_6px] border-b border-border/60 px-4 py-3 text-xl sm:text-2xl font-medium tracking-tight text-foreground hover:bg-muted/70 hover:text-baikal transition-colors duration-200 block"
                     onClick={() => setIsOpen(false)}
                   />
-                  {link.id === "about" && <ContactDropdown contact={contact} label={contactCtaLabel} variant="list" onNavigate={() => setIsOpen(false)} />}
                 </motion.div>
-              ))}
-            </nav>
-
-            <nav className="sh-mobile-groups mt-8" aria-label="Дополнительные разделы">
-              {menuPresentation.groups.map((group) => (
-                <details key={group.id} className="sh-mobile-group" open={group.id === "explore"}>
-                  <summary>{group.label}<ChevronDown size={18} aria-hidden="true" /></summary>
+              ) : (
+                <details key={entry.group.id} className="sh-mobile-group" open={entry.group.id === "explore"}>
+                  <summary>{entry.group.label}<ChevronDown size={18} aria-hidden="true" /></summary>
                   <ul>
-                    {group.items.map((link) => (
+                    {entry.group.items.map((link) => (
                       <li key={link.id}>
                         <NavLink link={link} className="sh-mobile-group-link" onClick={() => setIsOpen(false)} />
                       </li>
@@ -620,34 +367,7 @@ export function Header({
                   </ul>
                 </details>
               ))}
-              {menuPresentation.baikal ? (
-                <NavLink link={menuPresentation.baikal} className="sh-mobile-baikal" onClick={() => setIsOpen(false)} />
-              ) : null}
             </nav>
-
-            <motion.div
-              custom={visiblePrimaryLinks.length + visibleMoreLinks.length}
-              variants={linkVariants}
-              initial="closed"
-              animate="open"
-                className="mt-10 flex flex-col gap-5 border-t border-border pt-8"
-            >
-              <Link
-                href={headerCta.href}
-                onClick={() => setIsOpen(false)}
-                className="sh-button sh-button--primary w-full sm:w-fit"
-              >
-                {formatRussianText(headerCta.label)}
-              </Link>
-
-              <Link
-                href={assistWalkHref("mobile-menu")}
-                onClick={() => setIsOpen(false)}
-                className="type-body-sm text-muted-foreground hover:text-foreground transition-colors"
-              >
-                {CTA.assist.label}
-              </Link>
-            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>

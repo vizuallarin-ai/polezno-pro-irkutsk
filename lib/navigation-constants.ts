@@ -7,21 +7,22 @@ import { CTA } from "@/lib/cta-constants";
  * optional entries; internal destinations and required entries stay in code.
  */
 export const NAVIGATION_ITEMS = [
-  { id: "passport", href: "/passport", label: "Паспорт путешественника", placement: "main", required: true },
-  { id: "about", href: "/about", label: "О проекте", placement: "main", required: true },
-  { id: "excursions", href: "/map?filter=guided", label: "Экскурсии", placement: "main", required: false },
-  { id: "events", href: "/events", label: "Мероприятия", placement: "main", required: false },
-  { id: "business", href: CTA.b2bNav.href, label: "Для бизнеса", placement: "more", required: false },
-  { id: "local", href: "/#scenario-local", label: "Для иркутян", placement: "more", required: false },
-  { id: "guest", href: "/#scenario-guest", label: "Для гостей города", placement: "more", required: false },
-  { id: "places", href: "/#home-places", label: "Достопримечательности", placement: "more", required: false },
-  { id: "articles", href: "/explore", label: "Статьи", placement: "more", required: false },
-  { id: "club", href: BOOSTY_URL, label: "Клуб отчаянных краеведов", placement: "more", required: false, external: true },
-  { id: "baikal", href: "/#baikal", label: "Байкал из Иркутска", placement: "more", required: false },
-  { id: "photos", href: "/explore/photos", label: "Фото Иркутска", placement: "more", required: false },
-  { id: "ar-postcards", href: "/ar-postcards", label: "AR-открытки", placement: "more", required: false },
-  { id: "guides", href: "/about/guides", label: "Гайды", placement: "more", required: false },
-  { id: "souvenirs", href: "/souvenirs", label: "Иркутский мерч и сувениры", placement: "more", required: false },
+  { id: "passport", href: "/passport", label: "Паспорт", placement: "main", required: true },
+  { id: "excursions", href: "/map?filter=all", label: "Экскурсии", placement: "main", required: true },
+  { id: "events", href: "/events", label: "Мероприятия", placement: "main", required: true },
+  { id: "articles", href: "/explore", label: "Статьи", placement: "explore", required: false },
+  { id: "places", href: "/#home-places", label: "Достопримечательности", placement: "explore", required: false },
+  { id: "photos", href: "/explore/photos", label: "Фото Иркутска", placement: "explore", required: false },
+  { id: "guides", href: "/about/guides", label: "Гайды", placement: "explore", required: false },
+  { id: "about", href: "/about", label: "О проекте", placement: "explore", required: true },
+  { id: "business", href: CTA.b2bNav.href, label: "Для бизнеса", placement: "opportunities", required: false },
+  { id: "local", href: "/#scenario-local", label: "Для иркутян", placement: "opportunities", required: false },
+  { id: "guest", href: "/#scenario-guest", label: "Для гостей города", placement: "opportunities", required: false },
+  { id: "club", href: BOOSTY_URL, label: "Клуб отчаянных краеведов", placement: "opportunities", required: false, external: true },
+  { id: "contact", href: "/contact", label: "Контакты", placement: "opportunities", required: true },
+  { id: "souvenirs", href: "/souvenirs", label: "Иркутский мерч и сувениры", placement: "keepsakes", required: false },
+  { id: "ar-postcards", href: "/ar-postcards", label: "AR-открытки", placement: "keepsakes", required: false },
+  { id: "baikal", href: "/#baikal", label: "Байкал", placement: "main", required: true },
 ] as const satisfies readonly (NavItem & { required: boolean })[];
 
 export type NavDestinationId = (typeof NAVIGATION_ITEMS)[number]["id"];
@@ -62,9 +63,13 @@ export function resolveNavigationEditorRows(value: unknown): Array<Record<string
     return {
       ...row,
       itemId: definition.id,
-      placement: row.placement === "main" || row.placement === "more"
+      placement: definition.placement === "main"
+        ? "main"
+        : row.placement === "explore" || row.placement === "opportunities" || row.placement === "keepsakes"
         ? row.placement
-        : definition.placement,
+        : row.placement === "main" || row.placement === "more"
+          ? definition.placement
+          : definition.placement,
       visible: typeof row.visible === "boolean" ? row.visible : true,
       ...(isExternalItem(definition)
         ? { externalUrl: row.externalUrl || definition.href }
@@ -93,8 +98,7 @@ export function resolveNavigationEditorRows(value: unknown): Array<Record<string
   return [...rows, ...defaults];
 }
 
-export const PRIMARY_NAV_LINKS: NavItem[] = NAVIGATION_ITEMS
-  .filter((item) => item.placement === "main")
+export const ALL_NAV_LINKS: NavItem[] = NAVIGATION_ITEMS
   .map((item) => ({
     id: item.id,
     href: item.href,
@@ -103,15 +107,11 @@ export const PRIMARY_NAV_LINKS: NavItem[] = NAVIGATION_ITEMS
     external: isExternalItem(item),
   }));
 
-export const MORE_NAV_LINKS: NavItem[] = NAVIGATION_ITEMS
-  .filter((item) => item.placement === "more")
-  .map((item) => ({
-    id: item.id,
-    href: item.href,
-    label: item.label,
-    placement: item.placement,
-    external: isExternalItem(item),
-  }));
+export const PRIMARY_NAV_LINKS: NavItem[] = ALL_NAV_LINKS
+  .filter((item) => item.placement === "main");
+
+export const MORE_NAV_LINKS: NavItem[] = ALL_NAV_LINKS
+  .filter((item) => item.placement !== "main");
 
 /** @deprecated Use PRIMARY_NAV_LINKS — kept for CMS fallback compatibility */
 export const DEFAULT_NAV_LINKS = PRIMARY_NAV_LINKS;

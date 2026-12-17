@@ -5,7 +5,6 @@ import Link from "next/link";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { ArrowRight } from "lucide-react";
 import { getHomeCtas, type HomeCtaOverrides } from "@/lib/home-ctas";
 import { trackAnalyticsEvent } from "@/lib/analytics-events";
 import { HOME_COPY_DEFAULTS } from "@/lib/home-content";
@@ -99,7 +98,7 @@ export function FinalCta({
                 }}
                 className={`cta-label cta-label-wrap-sm type-button ${index === 0 ? "cta-on-dark-primary" : "cta-on-dark-secondary"}`}
               >
-                {cta.label}<ArrowRight size={14} />
+                {cta.label}
               </Link>
             ))}
           </div>

@@ -56,8 +56,12 @@
   --sh-radius-card-b: 0.5rem 1.5rem 0.5rem 1.5rem;
   --sh-radius-media: 6rem 1rem 1rem 1rem;
   --sh-space-unit: 0.25rem;
-  --sh-shadow-rest: 0 8px 32px -18px rgb(26 26 26 / 0.18);
-  --sh-shadow-hover: 0 18px 40px -20px rgb(26 26 26 / 0.28);
+  --sh-shadow-media: 0 16px 38px -28px rgb(26 26 26 / 0.24), 0 2px 8px -6px rgb(26 26 26 / 0.12);
+  --sh-shadow-card: 0 10px 28px -22px rgb(26 26 26 / 0.2), 0 1px 3px rgb(26 26 26 / 0.035);
+  --sh-shadow-control: 0 5px 16px -13px rgb(26 26 26 / 0.24), 0 1px 2px rgb(26 26 26 / 0.04);
+  --sh-shadow-nav: 0 16px 42px -30px rgb(26 26 26 / 0.28), inset 0 1px rgb(255 255 255 / 0.82);
+  --sh-shadow-rest: var(--sh-shadow-card);
+  --sh-shadow-hover: 0 18px 40px -26px rgb(26 26 26 / 0.26), 0 3px 8px -6px rgb(26 26 26 / 0.08);
 
   /* City visual system */
   --color-city-paper: #F7F5F1;

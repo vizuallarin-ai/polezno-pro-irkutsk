@@ -2,6 +2,7 @@ import { cache } from "react";
 import type { NavItem } from "@/types/navigation";
 import {
   NAVIGATION_ITEMS,
+  ALL_NAV_LINKS,
   PRIMARY_NAV_LINKS,
   MORE_NAV_LINKS,
   DEFAULT_CTA,
@@ -70,9 +71,11 @@ export function resolveNavigationItems(value: unknown): NavItem[] {
     const override = overrides.get(id);
     const required = definition.required;
     if (!required && override?.visible === false) return [];
-    const placement = override?.placement === "main" || override?.placement === "more"
-      ? override.placement
-      : definition.placement;
+    const placement = definition.placement === "main"
+      ? "main"
+      : override?.placement === "explore" || override?.placement === "opportunities" || override?.placement === "keepsakes"
+        ? override.placement
+        : definition.placement;
     const isExternal = "external" in definition && definition.external === true;
     const href = isExternal
       ? safeExternalHref(override?.externalUrl, definition.href)
@@ -90,10 +93,12 @@ export function resolveNavigationItems(value: unknown): NavItem[] {
 export function splitNavigationItems(items: NavItem[]): {
   primaryLinks: NavItem[];
   moreLinks: NavItem[];
+  allLinks: NavItem[];
 } {
   return {
     primaryLinks: items.filter((item) => item.placement === "main"),
-    moreLinks: items.filter((item) => item.placement === "more"),
+    moreLinks: items.filter((item) => item.placement !== "main"),
+    allLinks: items,
   };
 }
 
@@ -135,6 +140,7 @@ export async function getSecondaryCatalogFlags(): Promise<{
 export const getNavigation = cache(async (): Promise<{
   primaryLinks: NavItem[];
   moreLinks: NavItem[];
+  allLinks: NavItem[];
   ctaLabel: string;
   ctaHref: string;
 }> => {
@@ -144,6 +150,7 @@ export const getNavigation = cache(async (): Promise<{
     return {
       primaryLinks: PRIMARY_NAV_LINKS,
       moreLinks,
+      allLinks: ALL_NAV_LINKS,
       ctaLabel: DEFAULT_CTA.label,
       ctaHref: DEFAULT_CTA.href,
     };
@@ -157,6 +164,7 @@ export const getNavigation = cache(async (): Promise<{
 
     return {
       ...items,
+      allLinks: resolveNavigationItems(nav.mainNav),
       ctaLabel: (nav.ctaLabel as string) || DEFAULT_CTA.label,
       ctaHref: (nav.ctaHref as string) || DEFAULT_CTA.href,
     };
@@ -164,6 +172,7 @@ export const getNavigation = cache(async (): Promise<{
     return {
       primaryLinks: PRIMARY_NAV_LINKS,
       moreLinks,
+      allLinks: ALL_NAV_LINKS,
       ctaLabel: DEFAULT_CTA.label,
       ctaHref: DEFAULT_CTA.href,
     };
