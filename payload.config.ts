@@ -7,6 +7,7 @@ import { ru } from "payload/i18n/ru";
 import path from "path";
 
 import { Users } from "./payload/collections/Users";
+import { recoveryEmail } from "./payload/recovery";
 import { Media } from "./payload/collections/Media";
 import { Routes } from "./payload/collections/Routes";
 import { Places } from "./payload/collections/Places";
@@ -31,6 +32,7 @@ import { DEFAULT_SITE_HOST } from "./lib/site-url";
 const projectRoot = path.resolve(process.env.PAYLOAD_ROOT?.trim() || process.cwd());
 
 export default buildConfig({
+  email: recoveryEmail,
   sharp,
   admin: {
     user: Users.slug,

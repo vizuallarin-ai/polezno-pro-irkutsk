@@ -12,6 +12,7 @@ import {
   usersBeforeDeleteGuard,
 } from "../hooks/delete-guards";
 import { ROLE_OPTIONS } from "../roles";
+import { forgotPassword, guardRecovery, takeRecoveryUpdate } from "../recovery";
 
 export const Users: CollectionConfig = {
   slug: "users",
@@ -19,7 +20,7 @@ export const Users: CollectionConfig = {
     singular: "Пользователь",
     plural: "Пользователи",
   },
-  auth: true,
+  auth: { forgotPassword },
   admin: {
     group: ADMIN_GROUP.SYSTEM,
     useAsTitle: "email",
@@ -34,7 +35,14 @@ export const Users: CollectionConfig = {
     delete: usersDeleteAccess,
   },
   hooks: {
-    beforeChange: [usersBeforeChangeGuard],
+    beforeOperation: [guardRecovery],
+    beforeChange: [(args) => {
+      if (args.operation === "update") {
+        const reset = takeRecoveryUpdate(args.req, args.originalDoc, args.data);
+        if (reset) return reset;
+      }
+      return usersBeforeChangeGuard(args);
+    }],
     beforeDelete: [usersBeforeDeleteGuard],
   },
   fields: [
