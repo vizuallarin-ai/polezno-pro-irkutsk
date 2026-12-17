@@ -85,7 +85,7 @@ export function SocialProof({
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <h2
           id="social-proof-heading"
-          className="type-section-title text-foreground mb-8 lg:mb-10"
+          className="sh-section-heading type-section-title text-foreground mb-8 text-center lg:mb-10"
         >
           {hasReviews ? reviewsTitle : approachTitle}
         </h2>

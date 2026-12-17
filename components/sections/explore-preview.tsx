@@ -26,8 +26,8 @@ export async function ExplorePreviewSection({
       id="discover"
     >
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 lg:mb-12">
-          <div className="max-w-2xl">
+        <div className="sh-section-heading mx-auto mb-10 flex max-w-3xl flex-col items-center text-center lg:mb-12">
+          <div className="flex flex-col items-center">
             <p className="type-eyebrow text-muted-foreground mb-3">
               {copy.exploreEyebrow}
             </p>
@@ -43,7 +43,7 @@ export async function ExplorePreviewSection({
           </div>
           <Link
             href={CTA.mapExplore.href}
-            className="cta-ghost type-button shrink-0 self-start md:self-auto"
+            className="cta-ghost type-button mt-3 inline-flex items-center justify-center self-center"
           >
             {copy.exploreCtaLabel || CTA.mapExplore.label}
             <ArrowRight size={14} />

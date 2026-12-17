@@ -45,10 +45,13 @@ export function HomeTopicSection({
   return (
     <section
       id={id}
-      className="section-pad mx-auto grid max-w-7xl gap-8 px-6 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,0.9fr)] lg:items-center lg:gap-16 lg:px-8"
+      className={photo
+        ? "section-pad mx-auto grid max-w-7xl gap-8 px-6 text-left lg:grid-cols-[minmax(0,1fr)_minmax(20rem,0.9fr)] lg:items-center lg:gap-16 lg:px-8"
+        : "section-pad mx-auto flex max-w-4xl flex-col items-center gap-6 px-6 text-center"
+      }
       aria-labelledby={`${id}-heading`}
     >
-      <div className="min-w-0">
+      <div className={photo ? "min-w-0" : "min-w-0 w-full max-w-3xl"}>
         <h2 id={`${id}-heading`} className="type-section-title text-balance">
           {title}
         </h2>
@@ -61,7 +64,7 @@ export function HomeTopicSection({
           </p>
         ) : null}
         {relatedMaterials.length > 0 ? (
-          <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2">
+          <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 max-lg:justify-center">
             {relatedMaterials.map((material) => (
               <li key={`${material.type}:${material.href}`}>
                 <Link

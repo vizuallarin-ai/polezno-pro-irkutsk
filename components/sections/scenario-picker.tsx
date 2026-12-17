@@ -65,7 +65,7 @@ export function ScenarioPicker({
       aria-labelledby="scenario-heading"
     >
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
-        <div className="scenario-header mb-14 lg:mb-16">
+        <div className="scenario-header sh-collection-heading mx-auto mb-14 max-w-3xl text-center lg:mb-16">
           <p className="type-eyebrow text-muted-foreground mb-4">
             {eyebrow}
           </p>

@@ -59,7 +59,7 @@
 .scenarioCard:nth-child(3n + 2) .scenarioText strong { color: var(--wave); }
 .places { order: 5; padding: 104px clamp(22px, 9vw, 144px); background: #eeece6; }
 .places > div { max-width: 1180px; padding-inline: 0; }
-.places h2 { max-width: none; width: 100%; font-family: var(--font-prata), Georgia, serif; font-size: clamp(1.3rem, 6.8vw, 4rem); font-weight: 400; line-height: 1.12; word-break: normal; overflow-wrap: normal; hyphens: manual; }
+.places h2 { max-width: none; width: 100%; margin-inline: auto; text-align: center; font-family: var(--font-prata), Georgia, serif; font-size: clamp(1.3rem, 6.8vw, 4rem); font-weight: 400; line-height: 1.12; word-break: normal; overflow-wrap: normal; hyphens: manual; }
 .places :global(.sh-place-card) { box-shadow: 0 14px 36px -26px #1a1a1a55; }
 .places :global(.sh-place-card h3) { font-family: var(--font-prata), Georgia, serif; font-weight: 400; font-size: 24px; line-height: 1.2; }
 .places :global(.sh-place-card img) { transition: transform .5s ease; }
@@ -142,7 +142,7 @@
   .heroPhoto figcaption { bottom: 19px; left: 19px; }
   .photoIndex { top: 16px; right: 15px; }
   .scenarios { padding: 76px 20px 82px; }
-  .sectionHeading { margin-bottom: 32px; text-align: left; }
+  .sectionHeading { margin-bottom: 32px; text-align: center; }
   .sectionHeading h2 { font-size: 44px; }
   .scenarioGrid { grid-template-columns: 1fr; gap: 10px; }
   .photos { padding: 78px 20px; }

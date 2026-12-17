@@ -501,7 +501,7 @@ export function Header({
   }, [isOpen]);
 
   const navLinkClass =
-    "relative group inline-flex min-h-11 items-center px-2 text-[length:var(--sh-nav-size)] font-medium text-foreground/80 hover:text-foreground transition-colors duration-200 focus-visible:outline-offset-2";
+    "relative group inline-flex min-h-12 items-center px-3 text-[length:var(--sh-nav-size)] font-semibold text-foreground/85 hover:text-foreground transition-colors duration-200 focus-visible:outline-offset-2";
 
   return (
     <>
@@ -533,7 +533,7 @@ export function Header({
                   )}
                 </span>
               ))}
-              <MoreDropdown links={moreLinks} />
+              <MoreDropdown links={visibleMoreLinks} />
             </nav>
 
             <div className="flex items-center gap-1 sm:gap-2 shrink-0">

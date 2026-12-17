@@ -17,6 +17,7 @@
   --sh-type-section: clamp(2.5rem, 5vw, 4.1875rem);
   --sh-type-body: clamp(1rem, 1.25vw, 1.1875rem);
   --sh-nav-size: clamp(0.875rem, 1vw, 1rem);
+  --sh-container-wide: 80rem;
   --sh-control-min-height: 3rem;
   --sh-motion-fast: 180ms;
   --sh-motion-card: 240ms;
@@ -67,6 +68,8 @@
 .sh-public .sh-header-panel :where(a, button) { min-height: 2.85rem; }
 .sh-public .sh-header-panel :where(a, button):focus-visible { outline: var(--sh-ring); outline-offset: 2px; }
 .sh-public .sh-nav-disclosure { font-size: var(--sh-nav-size); font-weight: 600; }
+.sh-public .sh-header-panel nav[aria-label="Основная навигация"] { gap: .5rem; }
+.sh-public .sh-header-panel nav[aria-label="Основная навигация"] :where(a, .sh-nav-disclosure) { min-height: 3rem; padding-inline: .75rem; font-size: clamp(.95rem, 1.05vw, 1.05rem); }
 .sh-public .sh-mega-panel { width: min(66rem, calc(100vw - 2rem)); padding: 1.25rem; border: 1px solid rgb(255 254 252 / .85); border-radius: 1.6rem 0.65rem 1.6rem 0.65rem; background: rgb(255 254 252 / .94); box-shadow: 0 24px 70px -35px rgb(19 37 40 / .5), inset 0 1px white; backdrop-filter: blur(24px) saturate(150%); -webkit-backdrop-filter: blur(24px) saturate(150%); }
 .sh-public .sh-mega-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 .sh-public .sh-mega-group { padding: .8rem 1rem 1rem; border-radius: 1rem .35rem 1rem .35rem; background: color-mix(in srgb, var(--sh-paper) 72%, white); }
@@ -145,6 +148,14 @@
 .sh-public .sh-mobile-menu a:focus-visible { background: color-mix(in srgb, var(--sh-wave) 7%, transparent); }
 .sh-public .city-texture-pattern { background-image: url("/images/soft-heritage-linework.svg"); background-position: right -2rem center; background-repeat: no-repeat; background-size: min(32vw, 22rem); }
 .sh-public #main-content .type-page-title { font-family: var(--sh-font-editorial); font-weight: 400; letter-spacing: -0.035em; text-wrap: balance; }
+.sh-public #main-content :where(.sh-collection-heading, .sh-section-heading) { text-align: center; }
+.sh-public #main-content :where(.sh-collection-heading, .sh-section-heading) > :where(h1, h2, h3, p) { margin-inline: auto; }
+.sh-public #main-content :where(.sh-card, .city-card, .sh-place-card, .editorial-card, .passport-place-card, .passport-story-card) :where(h2, h3, h4, p, li, blockquote) { text-align: left; }
+.sh-public #main-content :where(form, form fieldset, form legend, form label, form p, form .type-eyebrow) { text-align: left; }
+.sh-public #main-content :where(a, button)[class*="inline-flex"]:not(.sh-card) { justify-content: center; text-align: center; }
+.sh-public [data-sh-template] :where(.mx-auto.max-w-7xl) { max-width: var(--sh-container-wide); }
+.sh-public #main-content .sh-store-empty--preview { display: flex; max-width: 66rem; flex-direction: column; align-items: center; margin: clamp(1.5rem, 3vw, 2.5rem) auto 0; padding: clamp(1.5rem, 4vw, 2.5rem); border: 1px solid color-mix(in srgb, var(--sh-wood) 28%, transparent); border-radius: var(--sh-radius-card-b); background: color-mix(in srgb, var(--sh-paper) 72%, white); text-align: center; }
+.sh-public #main-content .sh-store-empty--preview > :where(h2, h3, p, div) { margin-inline: auto; }
 .sh-public #main-content :where(.type-lead, .type-body, .prose) { text-wrap: pretty; }
 .sh-public #main-content :where(.city-card, .sh-card, .cta-primary, .cta-secondary, .cta-label, .cta-ghost) { transition-timing-function: var(--ease-heritage); }
 .sh-public #main-content img { max-width: 100%; }

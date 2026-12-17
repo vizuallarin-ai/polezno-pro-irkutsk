@@ -111,7 +111,6 @@ export default async function SoftHeritageHomePage() {
 
         <section className={styles.scenarios} id="scenarios" aria-labelledby="scenario-title">
           <div className={styles.sectionHeading}>
-            <p className={styles.eyebrow}>Выберите свой путь</p>
             <h2 id="scenario-title">{formatRussianText("Что вы хотите сделать?")}</h2>
             <p>Один город - разные способы стать ближе.</p>
           </div>

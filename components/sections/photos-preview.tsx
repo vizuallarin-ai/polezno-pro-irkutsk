@@ -18,8 +18,8 @@ export async function PhotosPreviewSection({
   return (
     <section className="border-t border-border bg-background">
       <div className="mx-auto max-w-7xl px-6 lg:px-8 py-14 lg:py-20">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
-          <div>
+        <div className="sh-section-heading mx-auto mb-8 flex max-w-3xl flex-col items-center text-center">
+          <div className="flex flex-col items-center">
             <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-3">
               {copy.photosEyebrow}
             </p>
@@ -32,7 +32,7 @@ export async function PhotosPreviewSection({
           </div>
           <Link
             href="/explore/photos"
-            className="inline-flex h-11 items-center gap-2 border border-border px-6 text-sm font-medium hover:bg-muted transition-colors shrink-0"
+            className="sh-button sh-button--secondary mt-2 inline-flex min-h-12 items-center gap-2 px-6 text-sm font-medium transition-colors"
           >
             {copy.photosCtaLabel}
             <ArrowRight size={14} />
