@@ -79,7 +79,7 @@
 .photos { order: 4; padding: clamp(72px, 7vw, 94px) clamp(22px, 8vw, 128px); background: var(--paper); }
 .photos .sectionHeading { margin-bottom: 42px; }
 .photos .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(10px, 1.25vw, 18px); }
-.photos .gallery :global(> a:first-child), .photos .gallery :global(.sh-home-gallery-secondary) { min-width: 0; min-height: 0; aspect-ratio: 1; }
+.photos .gallery > a:first-child, .photos .gallery :global(.sh-home-gallery-secondary) { min-width: 0; min-height: 0; aspect-ratio: 1; }
 .photos .gallery :global(.sh-home-gallery-secondary) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: clamp(10px, 1.25vw, 18px); }
 .photos .gallery :global(.sh-home-gallery-secondary > a) { min-width: 0; min-height: 0; height: 100%; }
 .photos .gallery :global(.sh-home-gallery-secondary figure) { height: 100%; aspect-ratio: auto; }
@@ -148,7 +148,7 @@
   .photos { padding: 78px 20px; }
   .photos .sectionHeading { margin-bottom: 28px; }
   .photos .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .photos .gallery :global(> a:first-child) { grid-column: 1 / span 2; grid-row: 1; }
+  .photos .gallery > a:first-child { grid-column: 1 / span 2; grid-row: 1; }
   .photos .gallery :global(.sh-home-gallery-secondary) { grid-column: 1 / span 2; grid-row: 2; gap: 10px; }
   .photos .gallery :global(.sh-home-gallery-secondary > a) { aspect-ratio: 1; }
   .photos .gallery :global(figure), .fallbackPhoto > div { border-radius: 22px 7px 22px 7px; }
