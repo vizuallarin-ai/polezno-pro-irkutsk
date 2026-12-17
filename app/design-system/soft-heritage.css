@@ -60,25 +60,26 @@
 .sh-public :where(input, select, textarea) { border-radius: var(--sh-radius-control); border-color: color-mix(in srgb, var(--sh-ink) 22%, transparent); }
 .sh-public :where(.sh-button, .cta-primary, .cta-secondary, .cta-label, .cta-ghost, .city-card, .sh-menu-panel) { scroll-margin-block: 6rem; }
 .sh-public .sh-wordmark { display: block; font-family: var(--sh-font-editorial); font-size: clamp(1.25rem, 1.55vw, 1.55rem); font-weight: 400; line-height: 1.08; letter-spacing: -0.035em; text-transform: none; }
-.sh-public .sh-header-panel > div:first-child { gap: .1rem; }
+.sh-public .sh-header-panel > div:first-child { gap: .3rem; }
 .sh-public .sh-header-panel > div:first-child p { margin-top: 0; font-size: .75rem; line-height: 1.25; }
 .sh-public .sh-site-header { padding-top: max(0.35rem, env(safe-area-inset-top)); }
 .sh-public .sh-site-header { padding-inline: max(0.5rem, env(safe-area-inset-left)); transition: padding 260ms var(--ease-heritage); pointer-events: none; }
 .sh-public .sh-header-shell { pointer-events: none; }
-.sh-public .sh-header-panel { pointer-events: auto; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); height: 5.6rem; border: 1px solid rgb(255 254 252 / .76); border-radius: 1.5rem 0.65rem 1.5rem 0.65rem; background: rgb(255 254 252 / .86); box-shadow: var(--sh-shadow-nav); backdrop-filter: blur(20px) saturate(145%); -webkit-backdrop-filter: blur(20px) saturate(145%); transition: height 260ms var(--ease-heritage), border-radius 260ms var(--ease-heritage), background 260ms ease, box-shadow 260ms ease; }
+.sh-public .sh-header-panel { pointer-events: auto; display: flex; align-items: center; justify-content: space-between; gap: 2rem; height: 5.6rem; border: 1px solid rgb(255 254 252 / .76); border-radius: 1.5rem 0.65rem 1.5rem 0.65rem; background: rgb(255 254 252 / .86); box-shadow: var(--sh-shadow-nav); backdrop-filter: blur(20px) saturate(145%); -webkit-backdrop-filter: blur(20px) saturate(145%); transition: height 260ms var(--ease-heritage), border-radius 260ms var(--ease-heritage), background 260ms ease, box-shadow 260ms ease; }
 .sh-public .sh-site-header[data-scrolled="true"] { padding-top: max(0.2rem, env(safe-area-inset-top)); }
 .sh-public .sh-site-header[data-scrolled="true"] .sh-header-panel { height: 4.65rem; border-radius: 1.15rem 0.5rem 1.15rem 0.5rem; background: rgb(255 254 252 / .93); box-shadow: var(--sh-shadow-nav); }
 .sh-public .sh-header-panel :where(a, button) { min-height: 2.85rem; }
 .sh-public .sh-header-panel :where(a, button):focus-visible { outline: var(--sh-ring); outline-offset: 2px; }
 .sh-public .sh-nav-disclosure { font-size: var(--sh-nav-size); font-weight: 600; }
-.sh-public .sh-header-panel nav[aria-label="Основная навигация"] { justify-self: center; gap: .15rem; white-space: nowrap; }
+.sh-public .sh-header-panel nav[aria-label="Основная навигация"] { align-items: center; justify-self: auto; margin-left: auto; gap: .15rem; white-space: nowrap; }
 .sh-public .sh-header-panel nav[aria-label="Основная навигация"] :where(a, .sh-nav-disclosure) { min-height: 3.15rem; padding-inline: .75rem; font-size: clamp(1rem, 1.05vw, 1.075rem); }
-.sh-public .sh-header-panel > div:first-child { justify-self: start; }
-.sh-public .sh-header-panel > div:last-child { justify-self: end; }
+.sh-public .sh-header-panel > div:first-child { flex: 0 1 auto; min-width: max-content; justify-self: start; }
+.sh-public .sh-header-panel > div:last-child { display: flex; flex: 0 0 auto; justify-self: end; }
 .sh-public .sh-wordmark { font-size: clamp(1.42rem, 1.7vw, 1.65rem); }
 .sh-public .sh-header-panel > div:first-child p { max-width: 20rem; font-size: .8125rem; line-height: 1.3; }
 .sh-public .sh-mega-panel { width: min(66rem, calc(100vw - 2rem)); padding: 1.25rem; border: 1px solid rgb(255 254 252 / .88); border-radius: 1.6rem 0.65rem 1.6rem 0.65rem; background: rgb(255 254 252 / .95); box-shadow: var(--sh-shadow-nav); backdrop-filter: blur(24px) saturate(150%); -webkit-backdrop-filter: blur(24px) saturate(150%); }
 .sh-public .sh-mega-panel--single { width: min(26rem, calc(100vw - 2rem)); padding: .65rem; }
+.sh-public .sh-mega-panel--edge-right { right: 0; left: auto; }
 .sh-public .sh-mega-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 .sh-public .sh-mega-group { padding: .8rem 1rem 1rem; border-radius: 1rem .35rem 1rem .35rem; background: color-mix(in srgb, var(--sh-paper) 72%, white); }
 .sh-public .sh-mega-group h2 { margin: 0 0 .65rem; color: var(--sh-wave); font: 400 1.2rem/1.3 var(--sh-font-editorial); }
@@ -211,10 +212,10 @@
 .sh-public [data-sh-template="passport"] [role="group"][aria-label="Версия паспорта"] button { border-radius: var(--sh-radius-control-a); }
 .sh-public .passport-atlas { --passport-space-section: clamp(3.75rem, 6vw, 5.5rem); }
 .sh-public .passport-atlas > .passport-hero { width: min(100% - 2rem, 88rem); padding-block: clamp(2.5rem, 5vw, 4.5rem); }
-.sh-public .passport-atlas .passport-hero h1 { max-width: 11ch; font-size: clamp(2.85rem, 5vw, 4.5rem); line-height: 1.02; }
+.sh-public .passport-atlas .passport-hero h1 { max-width: 100%; font-size: clamp(2.85rem, 3.8vw, 3.75rem); line-height: 1.02; }
 .sh-public .passport-atlas .passport-hero .type-lead { max-width: 38rem; line-height: 1.65; }
-.sh-public .passport-atlas .passport-hero-image { min-height: 22rem; border: 1px solid rgb(255 255 255 / .76); border-radius: var(--sh-radius-media);  }
-.sh-public .passport-atlas .passport-hero-image > span:first-of-type { border: 1px solid color-mix(in srgb, var(--sh-ink) 12%, transparent); border-radius: var(--sh-radius-control-a); }
+.sh-public .passport-atlas .passport-hero-image { min-height: 22rem; border: 1px solid rgb(255 255 255 / .76); border-radius: .75rem 5rem .75rem .75rem; }
+.sh-public .passport-atlas .passport-hero-image > span:last-of-type { border: 1px solid color-mix(in srgb, var(--sh-ink) 12%, transparent); border-radius: var(--sh-radius-control-a); }
 .sh-public .passport-atlas .passport-hero-image > div { left: 1rem; bottom: 1rem; max-width: min(34rem, calc(100% - 2rem)); padding: .5rem .7rem; border: 1px solid rgb(255 255 255 / .72); border-radius: var(--sh-radius-control-a); background: rgb(255 254 252 / .88); box-shadow: var(--sh-shadow-control); line-height: 1.45; }
 .sh-public .passport-atlas .passport-section-nav { position: sticky; top: 4.75rem; z-index: 20; background: color-mix(in srgb, var(--sh-paper) 90%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
 .sh-public .passport-atlas .passport-section-nav nav { scrollbar-width: thin; }
@@ -255,8 +256,8 @@
 @media (max-width: 767px) {
   .sh-public .passport-atlas { --passport-space-section: 3.5rem; }
   .sh-public .passport-atlas > .passport-hero { width: 100%; padding: 2rem 1.25rem 3rem; }
-  .sh-public .passport-atlas .passport-hero h1 { font-size: clamp(2.5rem, 10.5vw, 3.5rem); }
-  .sh-public .passport-atlas .passport-hero-image { min-height: 0; border-radius: 4.5rem .6rem .6rem .6rem; }
+  .sh-public .passport-atlas .passport-hero h1 { font-size: clamp(2.35rem, 9.5vw, 3.35rem); }
+  .sh-public .passport-atlas .passport-hero-image { min-height: 0; border-radius: .6rem 4.5rem .6rem .6rem; }
   .sh-public .passport-atlas .passport-about,
   .sh-public .passport-atlas .passport-versions > div,
   .sh-public .passport-atlas .passport-route-section,
@@ -293,5 +294,13 @@
   .sh-public .sh-business-hero-panel::before { inset: .55rem; background-size: min(58%, 15rem); }
   .sh-public .sh-business-hero-panel h2 { max-width: 11ch; font-size: clamp(2.1rem, 10vw, 3rem); }
   .sh-public .sh-business-hero-panel__list p { grid-template-columns: 1.7rem minmax(1rem, .3fr) 1fr; gap: .5rem; font-size: .82rem; }
+}
+@media (min-width: 701px) and (max-width: 1365px) {
+  .sh-public .sh-header-panel { gap: 1rem; }
+  .sh-public .sh-header-panel > div:first-child { min-width: 0; max-width: calc(100% - 4.5rem); }
+  .sh-public .sh-header-panel > div:first-child p { max-width: 19rem; }
+}
+@media (min-width: 1366px) {
+  .sh-public .sh-header-panel nav[aria-label="Основная навигация"] { display: flex; }
 }
 @media (prefers-reduced-motion: reduce) { .sh-public *, .sh-public *::before, .sh-public *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }

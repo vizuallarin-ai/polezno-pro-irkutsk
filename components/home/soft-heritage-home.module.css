@@ -29,13 +29,13 @@
 .primaryButton:hover, .finalPrimary:hover { background: #164949; transform: translateY(-2px); }
 .secondaryButton, .finalSecondary { display: inline-flex; gap: 12px; align-items: center; min-height: 48px; border-bottom: 1px solid var(--wave); color: var(--wave) !important; font-size: 14px; }
 .heroNote { margin: 36px 0 0; color: #777168; font-family: var(--font-prata), Georgia, serif; font-size: 15px; font-style: italic; }
-.heroPhoto { position: relative; height: clamp(430px, 47vw, 620px); margin: 0; overflow: hidden; border-radius: 160px 18px 18px 18px; background: var(--stone); }
+.heroPhoto { position: relative; height: clamp(430px, 47vw, 620px); margin: 0; overflow: hidden; border-radius: 18px 160px 18px 18px; background: var(--stone); }
 .heroPhoto::after { position: absolute; content: ""; inset: 52% 0 0; background: linear-gradient(transparent, #121b1ad9); pointer-events: none; }
 .heroPhoto img { object-fit: cover; }
 .heroPhoto figcaption { position: absolute; z-index: 1; bottom: 24px; left: 28px; display: grid; gap: 5px; color: white; font-size: 12px; }
 .heroPhoto figcaption span:first-child { font-family: var(--font-prata), Georgia, serif; font-size: 17px; }
 .heroPhoto figcaption a { text-decoration: underline; text-underline-offset: 3px; }
-.photoIndex { position: absolute; z-index: 1; top: 24px; right: 24px; padding: 9px 12px; border: 1px solid #ffffff99; border-radius: 99px; color: white; font-size: 10px; letter-spacing: .1em; backdrop-filter: blur(8px); }
+.photoIndex { position: absolute; z-index: 1; top: 24px; left: 24px; right: auto; padding: 9px 12px; border: 1px solid #ffffff99; border-radius: 99px; color: white; font-size: 10px; letter-spacing: .1em; backdrop-filter: blur(8px); }
 .scenarios { order: 3; padding: clamp(72px, 7vw, 94px) clamp(22px, 8vw, 128px); background: #eeece6; }
 .sectionHeading { max-width: 760px; margin: 0 auto 42px; text-align: center; }
 .sectionHeading .eyebrow { margin-bottom: 14px; }
@@ -138,9 +138,9 @@
   .heroActions { margin-top: 25px; gap: 11px 20px; }
   .primaryButton { width: 100%; }
   .heroNote { margin-top: 22px; }
-  .heroPhoto { height: 430px; border-radius: 100px 14px 14px 14px; }
+  .heroPhoto { height: 430px; border-radius: 14px 100px 14px 14px; }
   .heroPhoto figcaption { bottom: 19px; left: 19px; }
-  .photoIndex { top: 16px; right: 15px; }
+  .photoIndex { top: 16px; left: 15px; right: auto; }
   .scenarios { padding: 76px 20px 82px; }
   .sectionHeading { margin-bottom: 32px; text-align: center; }
   .sectionHeading h2 { font-size: 44px; }

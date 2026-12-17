@@ -153,7 +153,7 @@ function NavigationDropdown({ groupId, label, links }: { groupId: NavigationGrou
             exit={{ opacity: 0, y: 8 }}
             transition={{ duration: reducedMotion ? 0.01 : 0.2, ease: [0.2, 0.7, 0.2, 1] }}
             id={`site-mega-menu-${groupId}`}
-            className="sh-mega-panel sh-mega-panel--single absolute left-0 top-full z-50 mt-3 overflow-hidden"
+            className={cn("sh-mega-panel sh-mega-panel--single absolute left-0 top-full z-50 mt-3 overflow-hidden", groupId === "keepsakes" && "sh-mega-panel--edge-right")}
           >
             <nav aria-label={`${label}: разделы ИркПортала`}>
               {group ? (
@@ -183,6 +183,7 @@ export function Header({
 }: HeaderProps) {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
+  const [mobileGroup, setMobileGroup] = useState<string | null>("explore");
   const [isScrolled, setIsScrolled] = useState(false);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
@@ -291,7 +292,7 @@ export function Header({
             </div>
 
             <nav
-              className="hidden min-[1440px]:flex items-center gap-1"
+              className="hidden min-[1366px]:flex items-center gap-1"
               aria-label="Основная навигация"
             >
               {navEntries.map((entry) => entry.kind === "link" ? (
@@ -305,7 +306,7 @@ export function Header({
               <button
                 ref={mobileMenuButtonRef}
                 onClick={() => setIsOpen(!isOpen)}
-                className="min-[1440px]:hidden flex items-center justify-center w-12 h-12 rounded-[14px_8px_14px_8px] border border-border bg-background text-foreground hover:bg-muted transition-colors"
+                className="min-[1366px]:hidden ml-auto flex items-center justify-center w-12 h-12 rounded-[14px_8px_14px_8px] border border-border bg-background text-foreground hover:bg-muted transition-colors"
                 aria-label={isOpen ? "Закрыть меню" : "Открыть меню"}
                 aria-expanded={isOpen}
                 aria-controls="site-mobile-menu"
@@ -334,7 +335,7 @@ export function Header({
           >
             <button
               onClick={() => setIsOpen(false)}
-              className="absolute top-5 right-6 flex items-center justify-center w-12 h-12 rounded-[14px_8px_14px_8px] border border-border bg-card text-foreground"
+              className="sticky top-0 z-10 ml-auto -mr-2 mb-3 flex h-12 w-12 shrink-0 items-center justify-center self-end rounded-[14px_8px_14px_8px] border border-border bg-card text-foreground shadow-sm"
               aria-label="Закрыть меню"
             >
               <X size={20} />
@@ -356,8 +357,8 @@ export function Header({
                   />
                 </motion.div>
               ) : (
-                <details key={entry.group.id} className="sh-mobile-group" open={entry.group.id === "explore"}>
-                  <summary>{entry.group.label}<ChevronDown size={18} aria-hidden="true" /></summary>
+                <details key={entry.group.id} className="sh-mobile-group" open={mobileGroup === entry.group.id}>
+                  <summary onClick={(event) => { event.preventDefault(); setMobileGroup((current) => current === entry.group.id ? null : entry.group.id); }}>{entry.group.label}<ChevronDown size={18} aria-hidden="true" /></summary>
                   <ul>
                     {entry.group.items.map((link) => (
                       <li key={link.id}>
