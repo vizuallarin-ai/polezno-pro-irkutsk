@@ -60,8 +60,10 @@
 .sh-public :where(input, select, textarea) { border-radius: var(--sh-radius-control); border-color: color-mix(in srgb, var(--sh-ink) 22%, transparent); }
 .sh-public :where(.sh-button, .cta-primary, .cta-secondary, .cta-label, .cta-ghost, .city-card, .sh-menu-panel) { scroll-margin-block: 6rem; }
 .sh-public .sh-wordmark { display: block; font-family: var(--sh-font-editorial); font-size: clamp(1.25rem, 1.55vw, 1.55rem); font-weight: 400; line-height: 1.08; letter-spacing: -0.035em; text-transform: none; }
-.sh-public .sh-header-panel > div:first-child { gap: .3rem; }
-.sh-public .sh-header-panel > div:first-child p { margin-top: 0; font-size: .75rem; line-height: 1.25; }
+.sh-public .sh-header-brand { display: flex; flex: 0 1 auto; min-width: 0; height: auto; min-height: 0; flex-direction: column; justify-content: center; align-self: center; gap: 5px; margin: 0; }
+.sh-public .sh-header-brand a, .sh-public .sh-header-brand p { margin-block: 0; }
+.sh-public .sh-header-brand a { min-height: 0; }
+.sh-public .sh-header-brand p { font-size: .75rem; line-height: 1.25; }
 .sh-public .sh-site-header { padding-top: max(0.35rem, env(safe-area-inset-top)); }
 .sh-public .sh-site-header { padding-inline: max(0.5rem, env(safe-area-inset-left)); transition: padding 260ms var(--ease-heritage); pointer-events: none; }
 .sh-public .sh-header-shell { pointer-events: none; }
@@ -73,10 +75,10 @@
 .sh-public .sh-nav-disclosure { font-size: var(--sh-nav-size); font-weight: 600; }
 .sh-public .sh-header-panel nav[aria-label="Основная навигация"] { align-items: center; justify-self: auto; margin-left: auto; gap: .15rem; white-space: nowrap; }
 .sh-public .sh-header-panel nav[aria-label="Основная навигация"] :where(a, .sh-nav-disclosure) { min-height: 3.15rem; padding-inline: .75rem; font-size: clamp(1rem, 1.05vw, 1.075rem); }
-.sh-public .sh-header-panel > div:first-child { flex: 0 1 auto; min-width: max-content; justify-self: start; }
+.sh-public .sh-header-panel > .sh-header-brand { justify-self: start; }
 .sh-public .sh-header-panel > div:last-child { display: flex; flex: 0 0 auto; justify-self: end; }
 .sh-public .sh-wordmark { font-size: clamp(1.42rem, 1.7vw, 1.65rem); }
-.sh-public .sh-header-panel > div:first-child p { max-width: 20rem; font-size: .8125rem; line-height: 1.3; }
+.sh-public .sh-header-brand p { max-width: 20rem; font-size: .8125rem; line-height: 1.3; }
 .sh-public .sh-mega-panel { width: min(66rem, calc(100vw - 2rem)); padding: 1.25rem; border: 1px solid rgb(255 254 252 / .88); border-radius: 1.6rem 0.65rem 1.6rem 0.65rem; background: rgb(255 254 252 / .95); box-shadow: var(--sh-shadow-nav); backdrop-filter: blur(24px) saturate(150%); -webkit-backdrop-filter: blur(24px) saturate(150%); }
 .sh-public .sh-mega-panel--single { width: min(26rem, calc(100vw - 2rem)); padding: .65rem; }
 .sh-public .sh-mega-panel--edge-right { right: 0; left: auto; }
@@ -97,13 +99,16 @@
 .sh-public main :is(a, button)[class*="inline-flex"] > svg[class*="lucide-arrow"]:not([data-ui-icon]) { display: none; }
 .sh-public .sh-mega-baikal { grid-column: 1 / -1; display: flex; min-height: 3.25rem; align-items: center; justify-content: space-between; padding: .7rem 1rem; border: 1px solid rgb(255 255 255 / .24); border-radius: .75rem 1.25rem .75rem 1.25rem; background: var(--sh-deep-water); color: var(--sh-light); font: 400 1.2rem/1.3 var(--sh-font-editorial); }
 .sh-public .sh-mobile-menu { background: var(--sh-paper); box-shadow: var(--sh-shadow-nav); }
+.sh-public .sh-mobile-menu-toolbar { background: var(--sh-paper); border-bottom: 1px solid color-mix(in srgb, var(--sh-ink) 12%, transparent); }
 .sh-public .sh-mobile-navigation { display: flex; flex-direction: column; gap: .45rem; }
 .sh-public .sh-mobile-navigation > div > a { display: flex; min-height: 3.5rem; align-items: center; }
+.sh-public .sh-mobile-navigation > div > a,
+.sh-public .sh-mobile-group summary { padding-inline: 1rem; color: var(--sh-ink); font-family: var(--sh-font-interface); font-size: 1.125rem; font-weight: 600; line-height: 1.35; letter-spacing: 0; }
 .sh-public .sh-mobile-group { border-bottom: 1px solid color-mix(in srgb, var(--sh-ink) 14%, transparent); }
-.sh-public .sh-mobile-group summary { display: flex; min-height: 3.5rem; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; color: var(--sh-wave); font: 400 1.2rem/1.3 var(--sh-font-editorial); }
+.sh-public .sh-mobile-group summary { display: flex; min-height: 3.5rem; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; color: var(--sh-ink); }
 .sh-public .sh-mobile-group summary::-webkit-details-marker { display: none; }
 .sh-public .sh-mobile-group[open] summary svg { transform: rotate(180deg); }
-.sh-public .sh-mobile-group-link { display: flex; min-height: 3rem; align-items: center; padding-inline: .75rem; color: var(--sh-ink); font-size: 1.05rem; }
+.sh-public .sh-mobile-group-link { display: flex; min-height: 3rem; align-items: center; padding: .55rem 1rem .55rem 2rem; color: var(--sh-ink); font-family: var(--sh-font-interface); font-size: 1rem; line-height: 1.4; }
 .sh-public .sh-mobile-baikal { display: flex; min-height: 3.5rem; align-items: center; margin-top: .75rem; padding-inline: 1rem; border-radius: .75rem 1.25rem .75rem 1.25rem; background: var(--sh-deep-water); color: white; font: 400 1.2rem/1.3 var(--sh-font-editorial); }
 .sh-public .sh-site-footer { color: #fffefa; background: var(--sh-deep-water); }
 .sh-public .sh-site-footer__inner { position: relative; z-index: 1; }
@@ -284,8 +289,11 @@
 .sh-public .sh-photo-gallery > article figure { height: 100%; aspect-ratio: auto; }
 @media (max-width: 700px) {
   .sh-public .sh-header-panel { height: 4.5rem; border-radius: 1.1rem .45rem 1.1rem .45rem; }
-  .sh-public .sh-wordmark { font-size: clamp(1.2rem, 4vw, 1.42rem); }
-  .sh-public .sh-header-panel > div:first-child p { max-width: 15rem; font-size: .72rem; }
+  .sh-public .sh-header-panel { gap: .75rem; }
+  .sh-public .sh-wordmark { font-size: clamp(1.05rem, 4vw, 1.22rem); white-space: nowrap; }
+  .sh-public .sh-header-brand { max-width: calc(100% - 4.25rem); gap: 5px; }
+  .sh-public .sh-header-brand .sh-wordmark { max-width: 100%; flex-shrink: 1; font-size: clamp(1.05rem, 4vw, 1.22rem); white-space: nowrap; }
+  .sh-public .sh-header-brand p { max-width: 15rem; font-size: .72rem; }
   .sh-public .sh-site-footer__groups { grid-template-columns: 1fr; gap: 1rem; }
   .sh-public .sh-photo-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: clamp(5.5rem, 27vw, 7rem); gap: 0.65rem; }
   .sh-public .sh-photo-gallery > article:nth-child(n) { grid-column: span 1; grid-row: span 1; }
@@ -297,10 +305,20 @@
 }
 @media (min-width: 701px) and (max-width: 1365px) {
   .sh-public .sh-header-panel { gap: 1rem; }
-  .sh-public .sh-header-panel > div:first-child { min-width: 0; max-width: calc(100% - 4.5rem); }
-  .sh-public .sh-header-panel > div:first-child p { max-width: 19rem; }
+  .sh-public .sh-header-brand { min-width: 0; max-width: calc(100% - 4.5rem); }
+  .sh-public .sh-header-brand p { max-width: 19rem; }
 }
 @media (min-width: 1366px) {
   .sh-public .sh-header-panel nav[aria-label="Основная навигация"] { display: flex; }
+}
+.sh-public .sh-mobile-navigation > div > a:hover,
+.sh-public .sh-mobile-group summary:hover { background: color-mix(in srgb, var(--sh-wave) 7%, transparent); color: var(--sh-wave); }
+.sh-public .passport-atlas .passport-hero-actions { display: flex; align-items: stretch; }
+.sh-public .passport-atlas .passport-hero-actions > .sh-button { min-width: 0; }
+@media (max-width: 767px) {
+  .sh-public .sh-header-brand .sh-wordmark { flex-shrink: 1; }
+  .sh-public .passport-atlas .passport-hero-actions { flex-direction: column; gap: .75rem; }
+  .sh-public .passport-atlas .passport-hero-actions > .sh-button { box-sizing: border-box; width: 100%; min-height: 3.25rem; padding-inline: 1.25rem; justify-content: center; text-align: center; }
+  .sh-public .passport-atlas .passport-hero-credit { right: .75rem; bottom: .75rem; left: .75rem; width: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .sh-public *, .sh-public *::before, .sh-public *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }

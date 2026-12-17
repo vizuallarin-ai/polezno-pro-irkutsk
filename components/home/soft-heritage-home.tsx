@@ -6,6 +6,7 @@ import { getSiteSettings } from "@/lib/site-settings";
 import { getHomeHeroPhoto } from "@/lib/photos";
 import { getFeaturedPhotos } from "@/lib/photos";
 import { getPhotoArtPosition, imagePositionStyle } from "@/lib/image-art-direction";
+import { getPhotoLicenseHref } from "@/lib/photo-license";
 import { AuthorBlock } from "@/components/sections/author-block";
 import { HomeTopicSection } from "@/components/sections/home-topic-section";
 import { EditorialPhotoGrid } from "@/components/visual/editorial-photo-grid";
@@ -131,11 +132,15 @@ export default async function SoftHeritageHomePage() {
           {previewPhotos.length ? (
             <EditorialPhotoGrid photos={galleryPhotos} columns={4} priorityCount={1} homeComposition className={styles.gallery} />
           ) : (
-            <div className={styles.gallery}>
+            <div className={styles.galleryFallback}>
+              <div className={styles.gallery}>
               {galleryPhotos.map((item) => <figure className={styles.fallbackPhoto} key={item.id}>
                 <div><Image src={item.thumbnailUrl} alt={item.imageAlt} fill sizes="(max-width: 700px) 50vw, 25vw" /></div>
-                <figcaption><strong>{item.title}</strong><span>Фото: {item.authorName}</span></figcaption>
               </figure>)}
+              </div>
+              <ul className="sh-home-gallery-attributions" aria-label="Авторство и условия использования фотографий">
+                {galleryPhotos.slice(0, 5).map((item) => <li key={item.id}><strong>{item.title}</strong><span>{item.authorName ? <>Фото: {item.sourceUrl ? <a href={item.sourceUrl} target="_blank" rel="noreferrer">{item.authorName}</a> : item.authorName}</> : item.sourceName ? `Источник: ${item.sourceName}` : "Авторство не указано"}</span>{item.authorName && item.sourceName && <span>Источник: {item.sourceUrl ? <a href={item.sourceUrl} target="_blank" rel="noreferrer">{item.sourceName}</a> : item.sourceName}</span>}{item.rightsType === "licensed" && item.licenseText && <span>Лицензия: {getPhotoLicenseHref(item.licenseText) ? <a href={getPhotoLicenseHref(item.licenseText)} target="_blank" rel="license noreferrer">{item.licenseText}</a> : item.licenseText}</span>}</li>)}
+              </ul>
             </div>
           )}
           <Link className={styles.galleryLink} href="/explore/photos">Смотреть фотоархив</Link>

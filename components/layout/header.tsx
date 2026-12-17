@@ -278,7 +278,7 @@ export function Header({
       <header className="sh-site-header fixed inset-x-0 top-0 z-40" data-scrolled={isScrolled ? "true" : "false"}>
         <div className="sh-header-shell mx-auto max-w-[92rem] px-3 sm:px-5 lg:px-8">
           <div className="sh-header-panel flex items-center justify-between gap-4 lg:gap-8 px-4 sm:px-6">
-            <div className="flex min-w-0 flex-col justify-center gap-1">
+            <div className="sh-header-brand flex min-w-0 flex-col justify-center gap-1">
               <Link
                 href="/"
                 className="sh-wordmark shrink-0 text-foreground hover:text-baikal transition-colors duration-200 whitespace-nowrap"
@@ -331,17 +331,19 @@ export function Header({
             initial={reducedMotion ? { opacity: 0 } : "closed"}
             animate={reducedMotion ? { opacity: 1, transition: { duration: 0.01 } } : "open"}
             exit={reducedMotion ? { opacity: 0, transition: { duration: 0.01 } } : "exit"}
-            className="sh-mobile-menu fixed inset-0 z-50 flex flex-col overflow-y-auto px-6 pt-24 pb-10"
+            className="sh-mobile-menu fixed inset-0 z-50 flex flex-col overflow-y-auto px-6 pb-10"
           >
-            <button
-              onClick={() => setIsOpen(false)}
-              className="sticky top-0 z-10 ml-auto -mr-2 mb-3 flex h-12 w-12 shrink-0 items-center justify-center self-end rounded-[14px_8px_14px_8px] border border-border bg-card text-foreground shadow-sm"
-              aria-label="Закрыть меню"
-            >
-              <X size={20} />
-            </button>
+            <div className="sh-mobile-menu-toolbar sticky top-0 z-20 -mx-6 mb-3 flex shrink-0 justify-end px-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2">
+              <button
+                onClick={() => setIsOpen(false)}
+                className="flex h-12 w-12 items-center justify-center rounded-[14px_8px_14px_8px] border border-border bg-card text-foreground shadow-sm"
+                aria-label="Закрыть меню"
+              >
+                <X size={20} />
+              </button>
+            </div>
 
-            <nav className="sh-mobile-navigation mt-2" aria-label="Основная навигация">
+            <nav className="sh-mobile-navigation" aria-label="Основная навигация">
               {navEntries.map((entry, i) => entry.kind === "link" ? (
                 <motion.div
                   key={entry.link.id}
