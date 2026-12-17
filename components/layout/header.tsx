@@ -26,6 +26,17 @@ function isExternalHref(href: string) {
   return href.startsWith("http://") || href.startsWith("https://");
 }
 
+function navigationDestinationKey(href: string): string {
+  try {
+    const url = new URL(href, "https://irkportal.invalid");
+    url.searchParams.sort();
+    const pathname = url.pathname.length > 1 ? url.pathname.replace(/\/+$/u, "") : "/";
+    return `${url.origin}${pathname}?${url.searchParams.toString()}${url.hash}`;
+  } catch {
+    return href.trim();
+  }
+}
+
 const easeInOut: [number, number, number, number] = [0.76, 0, 0.24, 1];
 
 const menuVariants: Variants = {
@@ -78,11 +89,11 @@ function NavLink({
   const pathname = usePathname();
   const route = link.href.split(/[?#]/, 1)[0];
   const active = Boolean(route && route !== "/" && (pathname === route || pathname.startsWith(`${route}/`)));
-  const resolvedClassName = cn(className, active && "text-baikal bg-baikal/5");
+  const resolvedClassName = cn(className, active && "text-baikal");
   const label = (
     <>
       {formatRussianText(link.label)}
-      <span className="absolute -bottom-0.5 left-0 h-px w-0 bg-foreground transition-all duration-300 group-hover:w-full" />
+      <span className={cn("absolute -bottom-0.5 left-0 h-px w-0 bg-foreground transition-all duration-300 group-hover:w-full", active && "w-full")} />
     </>
   );
 
@@ -205,7 +216,7 @@ function ContactDropdown({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="hidden md:inline-flex min-h-11 items-center gap-2 rounded-[12px] px-3 text-sm font-medium text-foreground/80 hover:bg-muted/70 hover:text-foreground transition-colors duration-200"
+        className="hidden md:inline-flex min-h-11 items-center gap-2 px-2 text-sm font-medium text-foreground/80 hover:text-foreground transition-colors duration-200"
         aria-expanded={open}
         aria-haspopup="menu"
         {...leadAnalyticsProps("contact_click", {
@@ -308,11 +319,11 @@ function MoreDropdown({ links }: { links: NavItem[] }) {
         ref={triggerRef}
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="sh-nav-disclosure relative inline-flex min-h-11 items-center gap-2 rounded-[12px] px-3 text-sm font-medium text-foreground/80 hover:bg-muted/70 hover:text-foreground transition-colors group"
+        className="sh-nav-disclosure relative inline-flex min-h-11 items-center gap-2 px-2 text-sm font-medium text-foreground/80 hover:text-foreground transition-colors group"
         aria-expanded={open}
         aria-controls="site-mega-menu"
       >
-        Разделы
+        Ещё
         <ChevronDown
           size={14}
           className={cn("transition-transform", open && "rotate-180")}
@@ -397,12 +408,29 @@ export function Header({
   const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
   const wasOpen = useRef(false);
   const reducedMotion = useReducedMotion();
-  const menuPresentation = groupMoreNavigationItems(moreLinks);
-
   const headerCta = useMemo(
     () => resolveContextualCta(pathname, ctaLabel, ctaHref),
     [pathname, ctaLabel, ctaHref]
   );
+
+  const { visiblePrimaryLinks, visibleMoreLinks } = useMemo(() => {
+    const ctaKey = navigationDestinationKey(headerCta.href);
+    const seen = new Set([ctaKey]);
+    const visiblePrimaryLinks = primaryLinks.filter((link) => {
+      const key = navigationDestinationKey(link.href);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    const visibleMoreLinks = moreLinks.filter((link) => {
+      const key = navigationDestinationKey(link.href);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    return { visiblePrimaryLinks, visibleMoreLinks };
+  }, [primaryLinks, moreLinks, headerCta.href]);
+  const menuPresentation = groupMoreNavigationItems(visibleMoreLinks);
 
   const descriptor =
     projectDescriptor?.trim() ||
@@ -473,7 +501,7 @@ export function Header({
   }, [isOpen]);
 
   const navLinkClass =
-    "relative group inline-flex min-h-11 items-center rounded-[12px] px-3 text-[length:var(--sh-nav-size)] font-medium text-foreground/80 hover:bg-muted/70 hover:text-foreground transition-colors duration-200 focus-visible:outline-offset-2";
+    "relative group inline-flex min-h-11 items-center px-2 text-[length:var(--sh-nav-size)] font-medium text-foreground/80 hover:text-foreground transition-colors duration-200 focus-visible:outline-offset-2";
 
   return (
     <>
@@ -497,9 +525,9 @@ export function Header({
               className="hidden xl:flex items-center gap-1 2xl:gap-2"
               aria-label="Основная навигация"
             >
-              {primaryLinks.map((link) => (
+              {visiblePrimaryLinks.map((link) => (
                 <span key={link.id} className="contents">
-                  <NavLink link={link} className={link.id === "excursions" || link.id === "events" ? cn(navLinkClass, "border border-baikal/25 text-baikal hover:border-baikal hover:bg-baikal hover:text-white") : navLinkClass} />
+                  <NavLink link={link} className={navLinkClass} />
                   {link.id === "about" && (
                     <ContactDropdown contact={contact} label={contactCtaLabel} />
                   )}
@@ -561,7 +589,7 @@ export function Header({
               <p className="type-caption uppercase tracking-widest text-muted-foreground">
                 Главное
               </p>
-              {primaryLinks.map((link, i) => (
+              {visiblePrimaryLinks.map((link, i) => (
                 <motion.div
                   key={link.id}
                   custom={i}
@@ -598,7 +626,7 @@ export function Header({
             </nav>
 
             <motion.div
-              custom={primaryLinks.length + moreLinks.length}
+              custom={visiblePrimaryLinks.length + visibleMoreLinks.length}
               variants={linkVariants}
               initial="closed"
               animate="open"

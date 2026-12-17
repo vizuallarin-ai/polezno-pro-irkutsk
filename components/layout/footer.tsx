@@ -38,8 +38,8 @@ export function Footer({
   return (
     <footer className="sh-site-footer relative city-texture-pattern" role="contentinfo">
       <div className="sh-site-footer__inner mx-auto max-w-7xl px-6 lg:px-8 py-16 lg:py-20">
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-10 xl:gap-8">
-          <div className="lg:col-span-2 flex flex-col gap-6">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+          <div className="flex flex-col gap-6 lg:col-span-4">
             <div>
               <Link href="/" className="inline-flex flex-col gap-1 mb-4">
                 <span className="text-2xl font-normal tracking-tight text-primary-foreground">
@@ -111,7 +111,7 @@ export function Footer({
             </div>
           </div>
 
-          <div className="xl:col-span-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:col-span-8 lg:gap-x-8 lg:gap-y-10">
             <section>
             <h2 className="text-xs uppercase tracking-[.15em] text-primary-foreground/80 mb-4">
               Основные разделы

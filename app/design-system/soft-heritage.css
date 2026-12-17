@@ -1,5 +1,7 @@
 /* Soft Heritage UI — shared primitives. Semantic content and links stay owned by existing CMS adapters. */
 .sh-public {
+  --primary: var(--sh-wave);
+  --primary-foreground: var(--sh-light);
   --sh-paper: #F7F5F1;
   --sh-stone: #E6E2DB;
   --sh-ink: #1A1A1A;
@@ -153,6 +155,11 @@
 .sh-public footer > div > div:first-child > div:first-child > a > span:last-child { color: color-mix(in srgb, white 68%, transparent); }
 .sh-public footer > div > div:first-child > div:not(:first-child) > p:first-child { color: color-mix(in srgb, white 78%, transparent); font-size: 0.7rem; letter-spacing: 0.12em; }
 .sh-public [data-sh-template] { min-width: 0; }
+.sh-public [data-sh-template] :where(a.bg-foreground, button.bg-foreground) { border-color: var(--sh-wave); border-radius: var(--sh-radius-control-a); background-color: var(--sh-wave); color: var(--sh-light); box-shadow: 0 8px 20px -16px color-mix(in srgb, var(--sh-wave) 70%, transparent); }
+.sh-public [data-sh-template] :where(a.bg-foreground, button.bg-foreground):hover:not(:disabled) { border-color: #164949; background-color: #164949; color: var(--sh-light); }
+.sh-public [data-sh-template="explorer"] [role="tablist"] [role="tab"] { min-height: 2.5rem; border-radius: .75rem .3rem .75rem .3rem; padding-inline: .85rem; }
+.sh-public [data-sh-template="explorer"] [role="tablist"] [role="tab"][aria-selected="true"] { border-color: var(--sh-wave); background: var(--sh-wave); color: var(--sh-light); }
+.sh-public [data-sh-template="explorer"] [role="tablist"] [role="tab"]:focus-visible { outline: 2px solid var(--sh-wood); outline-offset: 2px; }
 .sh-public [data-sh-template] :where(h1, .type-display-l, .type-page-title) { font-family: var(--sh-font-editorial); font-weight: 400; letter-spacing: -0.035em; text-wrap: balance; }
 .sh-public [data-sh-template] :where(p, li, figcaption) { text-wrap: pretty; }
 .sh-public [data-sh-template="article-detail"] article > header { max-width: 48rem; }
@@ -172,6 +179,65 @@
 .sh-public [data-sh-template="passport"] :where(input, select) { border-color: color-mix(in srgb, white 50%, transparent); }
 .sh-public [data-sh-template="passport"] [role="group"][aria-label="Версия паспорта"] { overflow: hidden; border: 1px solid color-mix(in srgb, var(--sh-wave) 18%, transparent); border-radius: var(--sh-radius-panel); background: color-mix(in srgb, var(--sh-paper) 70%, white); padding-inline: .5rem; }
 .sh-public [data-sh-template="passport"] [role="group"][aria-label="Версия паспорта"] button { border-radius: var(--sh-radius-control-a); }
+.sh-public .passport-atlas { --passport-space-section: clamp(3.75rem, 6vw, 5.5rem); }
+.sh-public .passport-atlas > .passport-hero { width: min(100% - 2rem, 88rem); padding-block: clamp(2.5rem, 5vw, 4.5rem); }
+.sh-public .passport-atlas .passport-hero h1 { max-width: 11ch; font-size: clamp(3.2rem, 6.5vw, 6rem); line-height: 1.02; }
+.sh-public .passport-atlas .passport-hero .type-lead { max-width: 38rem; line-height: 1.65; }
+.sh-public .passport-atlas .passport-hero-image { min-height: 22rem; border: 1px solid rgb(255 255 255 / .76); border-radius: var(--sh-radius-media); box-shadow: 0 24px 60px -42px rgb(26 26 26 / .42); }
+.sh-public .passport-atlas .passport-hero-image > span:first-of-type { border: 1px solid color-mix(in srgb, var(--sh-ink) 12%, transparent); border-radius: var(--sh-radius-control-a); }
+.sh-public .passport-atlas .passport-hero-image > div { left: 1rem; bottom: 1rem; max-width: min(34rem, calc(100% - 2rem)); padding: .5rem .7rem; border: 1px solid rgb(255 255 255 / .72); border-radius: var(--sh-radius-control-a); background: rgb(255 254 252 / .88); box-shadow: 0 8px 26px -18px rgb(26 26 26 / .6); line-height: 1.45; }
+.sh-public .passport-atlas .passport-section-nav { position: sticky; top: 4.75rem; z-index: 20; background: color-mix(in srgb, var(--sh-paper) 90%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.sh-public .passport-atlas .passport-section-nav nav { scrollbar-width: thin; }
+.sh-public .passport-atlas .passport-section-nav a { min-height: 2.75rem; display: inline-flex; align-items: center; }
+.sh-public .passport-atlas .passport-about,
+.sh-public .passport-atlas .passport-versions > div,
+.sh-public .passport-atlas .passport-route-section,
+.sh-public .passport-atlas .passport-stories { width: min(100% - 2rem, 88rem); }
+.sh-public .passport-atlas .passport-version-tabs { padding: .35rem; gap: .35rem; border: 1px solid color-mix(in srgb, var(--sh-wave) 18%, transparent); border-radius: var(--sh-radius-panel); background: color-mix(in srgb, var(--sh-paper) 75%, white); }
+.sh-public .passport-atlas .passport-version-tabs button { border: 0; border-radius: var(--sh-radius-control-a); font-weight: 600; }
+.sh-public .passport-atlas .passport-version-tabs button[aria-pressed="true"] { background: white; box-shadow: 0 4px 16px -12px rgb(26 26 26 / .55); }
+.sh-public .passport-atlas .passport-version-story { align-items: start; }
+.sh-public .passport-atlas .passport-edition-details { padding: clamp(1.1rem, 2.4vw, 2rem); border: 1px solid color-mix(in srgb, var(--sh-wood) 22%, transparent); border-radius: var(--sh-radius-card-b); background: color-mix(in srgb, var(--sh-paper) 76%, white); }
+.sh-public .passport-atlas .passport-edition-image,
+.sh-public .passport-atlas .passport-place-image,
+.sh-public .passport-atlas .passport-story-image { border-radius: var(--sh-radius-card-a); }
+.sh-public .passport-atlas .passport-route-heading { align-items: end; }
+.sh-public .passport-atlas .passport-route-list { border-radius: var(--sh-radius-panel); overflow: hidden; }
+.sh-public .passport-atlas .passport-route-list li { padding: clamp(1rem, 2.3vw, 1.75rem); background: color-mix(in srgb, var(--sh-paper) 68%, white); }
+.sh-public .passport-atlas .passport-place-grid,
+.sh-public .passport-atlas .passport-story-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.85rem, 1.8vw, 1.5rem); }
+.sh-public .passport-atlas .passport-story-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sh-public .passport-atlas .passport-place-card,
+.sh-public .passport-atlas .passport-story-card { min-width: 0; overflow: hidden; border: 1px solid color-mix(in srgb, var(--sh-ink) 12%, transparent); border-radius: var(--sh-radius-card-a); background: var(--sh-light); box-shadow: var(--sh-shadow-rest); }
+.sh-public .passport-atlas .passport-place-card:nth-child(even),
+.sh-public .passport-atlas .passport-story-card:nth-child(even) { border-radius: var(--sh-radius-card-b); }
+.sh-public .passport-atlas .passport-place-copy,
+.sh-public .passport-atlas .passport-story-copy { display: flex; min-height: 100%; flex-direction: column; align-items: flex-start; padding: clamp(1rem, 1.8vw, 1.4rem); }
+.sh-public .passport-atlas .passport-place-copy h4,
+.sh-public .passport-atlas .passport-story-copy h3 { margin: 0; font-size: clamp(1.25rem, 1.8vw, 1.65rem); line-height: 1.2; text-wrap: pretty; }
+.sh-public .passport-atlas .passport-place-story { display: flex; width: 100%; min-height: 2.8rem; align-items: center; justify-content: space-between; gap: .65rem; margin-top: .75rem; padding-top: .7rem; border-top: 1px solid color-mix(in srgb, var(--sh-ink) 12%, transparent); color: var(--sh-wave); font-size: .9rem; line-height: 1.4; }
+.sh-public .passport-atlas .passport-place-story:first-of-type { margin-top: auto; }
+.sh-public .passport-atlas .passport-story-copy > p { line-height: 1.65; }
+.sh-public .passport-atlas .passport-story-copy > a { margin-top: auto; padding-top: 1rem; }
+.sh-public .passport-atlas .passport-route-empty { padding: 1.5rem; border: 1px solid color-mix(in srgb, var(--sh-wave) 18%, transparent); border-radius: var(--sh-radius-panel); background: color-mix(in srgb, var(--sh-paper) 75%, white); }
+.sh-public .passport-atlas #partners > div { width: min(100% - 2rem, 88rem); padding-block: clamp(2.5rem, 4vw, 4rem); }
+.sh-public .passport-atlas #buy > div { width: min(100% - 2rem, 88rem); padding-block: var(--passport-space-section); }
+@media (max-width: 767px) {
+  .sh-public .passport-atlas { --passport-space-section: 3.5rem; }
+  .sh-public .passport-atlas > .passport-hero { width: 100%; padding: 2rem 1.25rem 3rem; }
+  .sh-public .passport-atlas .passport-hero h1 { font-size: clamp(2.85rem, 12vw, 4rem); }
+  .sh-public .passport-atlas .passport-hero-image { min-height: 0; border-radius: 4.5rem .6rem .6rem .6rem; }
+  .sh-public .passport-atlas .passport-about,
+  .sh-public .passport-atlas .passport-versions > div,
+  .sh-public .passport-atlas .passport-route-section,
+  .sh-public .passport-atlas .passport-stories { width: 100%; padding-inline: 1.25rem; }
+  .sh-public .passport-atlas .passport-place-grid,
+  .sh-public .passport-atlas .passport-story-grid { grid-template-columns: 1fr; gap: 1rem; }
+  .sh-public .passport-atlas .passport-place-copy,
+  .sh-public .passport-atlas .passport-story-copy { padding: 1rem; }
+  .sh-public .passport-atlas #partners > div,
+  .sh-public .passport-atlas #buy > div { width: 100%; padding-inline: 1.25rem; }
+}
 .sh-public [data-sh-template="contact"] :where(input, select, textarea) { min-height: 2.9rem; border-radius: 0.65rem 0.3rem 0.65rem 0.3rem; }
 .sh-public [data-sh-template="contact"] textarea { min-height: 8rem; }
 .sh-public [data-sh-template="souvenirs"] :where(article, .city-card) { border-radius: var(--sh-radius-card-a); }
