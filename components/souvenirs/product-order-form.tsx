@@ -54,7 +54,7 @@ export function ProductOrderForm({
       sourceType,
       source: "souvenirs",
       sourceBlock,
-      personalDataConsent: undefined,
+      personalDataConsent: false,
     },
   });
 
@@ -72,6 +72,10 @@ export function ProductOrderForm({
     try {
       const payload = {
         ...values,
+        sourceSlug: product.slug,
+        sourceTitle: product.title,
+        sourceId: product.id,
+        consentAccepted: values.personalDataConsent,
         email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.contact)
           ? values.contact
           : values.email,
@@ -82,8 +86,7 @@ export function ProductOrderForm({
         body: JSON.stringify(payload),
       });
       if (!res.ok) {
-        const data = (await res.json()) as { error?: string };
-        throw new Error(data.error || "Не удалось отправить заявку");
+        throw new Error(res.status === 429 ? "Слишком много попыток. Повторите через минуту." : "Не удалось отправить заявку. Проверьте данные и повторите попытку.");
       }
       trackLeadEvent("lead_form_success", {
         sourceType,
@@ -122,7 +125,7 @@ export function ProductOrderForm({
   return (
     <form
       onSubmit={onSubmit}
-      className={compact ? "space-y-4" : "space-y-5 border border-border p-6 lg:p-8"}
+      className={compact ? "space-y-4" : "space-y-5 sh-contact-card rounded-[var(--sh-radius-panel)] shadow-[var(--sh-shadow-card)] border border-border p-6 lg:p-8"}
     >
       {!compact && (
         <div>
@@ -163,7 +166,7 @@ export function ProductOrderForm({
             min={1}
             max={99}
             inputMode="numeric"
-            {...form.register("quantity", { valueAsNumber: true })}
+            {...form.register("quantity", { setValueAs: (value) => value === "" ? undefined : Number(value) })}
           />
         </div>
       </div>
@@ -183,7 +186,7 @@ export function ProductOrderForm({
           id="order-consent"
           checked={form.watch("personalDataConsent") === true}
           onCheckedChange={(v) =>
-            form.setValue("personalDataConsent", v === true ? true : (undefined as never), {
+            form.setValue("personalDataConsent", v === true, {
               shouldValidate: true,
             })
           }
@@ -200,7 +203,7 @@ export function ProductOrderForm({
 
       {serverError && <p className="text-sm text-destructive" role="alert">{serverError}</p>}
 
-      <Button type="submit" disabled={loading} className="w-full sm:w-auto">
+      <Button type="submit" disabled={loading} className="w-full sm:w-auto rounded-[var(--sh-radius-control-a)] shadow-[var(--sh-shadow-control)]">
         {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
         {loading ? "Отправляем…" : product.orderCtaLabel || "Уточнить наличие"}
       </Button>

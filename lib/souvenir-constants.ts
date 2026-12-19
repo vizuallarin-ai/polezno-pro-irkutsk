@@ -16,7 +16,7 @@ export const productOrderLeadSchema = z.object({
   phone: z.string().optional(),
   telegram: z.string().optional(),
   message: z.string().optional(),
-  quantity: z.number().min(1).max(99).optional(),
+  quantity: z.number().int().min(1).max(99).optional(),
   productId: z.string().optional(),
   productSlug: z.string().optional(),
   productTitle: z.string().optional(),
@@ -27,7 +27,7 @@ export const productOrderLeadSchema = z.object({
   sourceType: z.enum(["product_order", "product_question", "souvenir_general"]),
   source: z.string().optional(),
   sourceBlock: z.string().optional(),
-  personalDataConsent: z.boolean().refine((v) => v === true, {
+  personalDataConsent: z.boolean({ error: "Подтвердите согласие" }).refine((v) => v === true, {
     message: "Нужно согласие на обработку данных",
   }),
 });
@@ -48,13 +48,13 @@ export const makerPlacementLeadSchema = z.object({
   sourceType: z.literal("maker_placement"),
   source: z.string().optional(),
   sourceBlock: z.string().optional(),
-  placementConsent: z.boolean().refine((v) => v === true, {
+  placementConsent: z.boolean({ error: "Подтвердите согласие" }).refine((v) => v === true, {
     message: "Нужно подтвердить достоверность",
   }),
-  advertisingConsent: z.boolean().refine((v) => v === true, {
+  advertisingConsent: z.boolean({ error: "Подтвердите согласие" }).refine((v) => v === true, {
     message: "Нужно подтвердить понимание пометки",
   }),
-  personalDataConsent: z.boolean().refine((v) => v === true, {
+  personalDataConsent: z.boolean({ error: "Подтвердите согласие" }).refine((v) => v === true, {
     message: "Нужно согласие на обработку данных",
   }),
 });

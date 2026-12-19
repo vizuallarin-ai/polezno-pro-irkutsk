@@ -1,9 +1,10 @@
 import Link from "next/link";
+import { SiteFormLink } from "@/components/contact/messenger-links";
 import { YANDEX_MAPS_TERMS_URL } from "@/lib/map-config";
 import { YANDEX_IKS_COUNTER_URL, YANDEX_WEBMASTER_INFO_URL } from "@/lib/site-links";
 import { CityTextureDivider } from "@/components/visual/city-texture-divider";
 import type { SiteSettingsData, SiteContacts } from "@/lib/site-settings";
-import { contactsForDisplay } from "@/lib/contact-display";
+import { contactsForDisplay, primaryContactLinks } from "@/lib/contact-display";
 import type { NavItem } from "@/types/navigation";
 import { groupMoreNavigationItems } from "@/lib/navigation-presentation";
 
@@ -26,9 +27,7 @@ export function Footer({
     settings?.footerText ||
     "Маршруты, экскурсии и материалы о городе - без туристических штампов.";
   const contact = contactProp ?? contactsForDisplay(settings?.contact ?? {});
-  const telegram = contact.telegram;
-  const max = contact.max;
-  const instagram = settings?.contact.instagram;
+  const instagram = contact.instagram;
   const email = contact.email;
   const disclaimer =
     settings?.socialDisclaimerText ||
@@ -53,34 +52,14 @@ export function Footer({
                 {footerText}
               </p>
               <div className="flex items-center gap-4 mt-6 flex-wrap">
-                {telegram && (
-                  <a
-                    href={telegram}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs uppercase tracking-widest text-primary-foreground/80 hover:text-primary-foreground transition-colors duration-200"
-                  >
-                    Telegram
+                {primaryContactLinks(contact).map(({ href, label, external }) => (
+                  <a key={label} href={href} target={external ? "_blank" : undefined}
+                    rel={external ? "noopener noreferrer" : undefined}
+                    className="text-xs uppercase tracking-widest text-primary-foreground/80 hover:text-primary-foreground">
+                    {label}
                   </a>
-                )}
-                {max && (
-                  <a
-                    href={max}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs uppercase tracking-widest text-primary-foreground/80 hover:text-primary-foreground transition-colors duration-200"
-                  >
-                    MAX
-                  </a>
-                )}
-                {email && (
-                  <a
-                    href={`mailto:${email}`}
-                    className="text-xs uppercase tracking-widest text-primary-foreground/80 hover:text-primary-foreground transition-colors duration-200"
-                  >
-                    Email
-                  </a>
-                )}
+                ))}
+                <SiteFormLink className="text-xs uppercase tracking-widest" />
                 {instagram && (
                   <a
                     href={instagram}

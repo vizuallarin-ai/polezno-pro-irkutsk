@@ -1,3 +1,4 @@
+import { getSiteSettings } from "@/lib/site-settings";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -27,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function PassportPage() {
   const data = await getPublishedPassportData();
-  if (data) return <PassportExperience data={data} initialVersion="adult" preview={false} />;
+  if (data) return <PassportExperience telegram={(await getSiteSettings()).contact.telegram} data={data} initialVersion="adult" preview={false} />;
 
   return (
     <div className="pt-24 sh-template" data-sh-template="passport">

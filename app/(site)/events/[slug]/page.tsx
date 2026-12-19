@@ -107,6 +107,8 @@ export default async function EventPage({ params }: PageProps) {
 
   if (!event) notFound();
 
+  const start = formatDate(event.startDate);
+  const end = event.endDate ? formatDate(event.endDate) : null;
   const cover = event.coverImage as { url?: string; alt?: string } | undefined;
 
   const { getSiteUrl } = await import("@/lib/site-url");
@@ -161,8 +163,7 @@ export default async function EventPage({ params }: PageProps) {
         <div className="flex flex-wrap gap-4 text-sm text-muted-foreground mb-8">
           <span className="inline-flex items-center gap-1.5">
             <Calendar size={14} />
-            {formatDate(String(event.startDate))}
-            {event.endDate ? ` - ${formatDate(String(event.endDate))}` : ""}
+            {start}{end && end !== start ? ` – ${end}` : ""}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <MapPin size={14} />
@@ -190,6 +191,21 @@ export default async function EventPage({ params }: PageProps) {
           </p>
         )}
 
+        {!event.isPast && (
+          <div className="mb-6">
+            <Link
+              className="cta-label cta-primary type-button"
+              href={`/contact?${new URLSearchParams({
+                intent: "event",
+                slug: event.slug,
+                sourceTitle: event.title,
+                sourceBlock: "event-detail",
+              })}#lead-form`}
+            >
+              Спросить о мероприятии
+            </Link>
+          </div>
+        )}
         {event.ticketUrl && (
           <a
             href={String(event.ticketUrl)}

@@ -1,5 +1,7 @@
 "use client";
 
+import { primaryContactLinks } from "@/lib/contact-display";
+import type { SiteContacts } from "@/lib/site-settings";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -28,9 +30,7 @@ export interface BusinessFormProps {
   initialMessage?: string;
   initialSourceTitle?: string;
   id?: string;
-  fallbackTelegram?: string | null;
-  fallbackMax?: string | null;
-  fallbackEmail?: string | null;
+  fallbackContact?: SiteContacts;
 }
 
 export function BusinessForm({
@@ -41,9 +41,7 @@ export function BusinessForm({
   initialMessage = "",
   initialSourceTitle,
   id = "business-form",
-  fallbackTelegram,
-  fallbackMax,
-  fallbackEmail,
+  fallbackContact,
 }: BusinessFormProps) {
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -93,7 +91,7 @@ export function BusinessForm({
           ...data,
           source: "business",
           sourceType: "business",
-          sourceTitle: initialSourceTitle || "Для бизнеса",
+          sourceTitle: initialSourceTitle || BUSINESS_TASK_TYPE_OPTIONS.find(({ value }) => value === data.taskType)?.label || "Для бизнеса",
           sourceBlock: initialSourceBlock,
           requestType: "business_request",
           ...(initialRouteSlug && { routeSlug: initialRouteSlug }),
@@ -169,7 +167,7 @@ export function BusinessForm({
         defaultValue=""
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-6">
         <div className="flex flex-col gap-2">
           <Label htmlFor={`${id}-name`}>Имя *</Label>
           <Input
@@ -190,7 +188,7 @@ export function BusinessForm({
           <Input
             id={`${id}-company`}
             autoComplete="organization"
-            placeholder="Отель, агентство, компания"
+            placeholder="Компания или проект"
             {...register("company")}
           />
           {errors.company && (
@@ -220,6 +218,7 @@ export function BusinessForm({
         <select
           id={`${id}-taskType`}
           className="flex h-10 w-full border border-input bg-background px-3 py-2 text-sm"
+          defaultValue={initialTaskType || (initialRouteSlug ? "route_program" : "")}
           {...register("taskType")}
         >
           <option value="">Выберите направление</option>
@@ -265,7 +264,7 @@ export function BusinessForm({
       </button>
 
       {showOptional && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2 border-t border-border">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-6 pt-2 border-t border-border">
           <div className="flex flex-col gap-2">
             <Label htmlFor={`${id}-email`}>Email</Label>
             <Input id={`${id}-email`} type="email" {...register("email")} />
@@ -301,7 +300,7 @@ export function BusinessForm({
               type="number"
               min={1}
               inputMode="numeric"
-              {...register("peopleCount", { valueAsNumber: true })}
+              {...register("peopleCount", { setValueAs: (value) => value === "" ? undefined : Number(value) })}
             />
           </div>
           <div className="flex flex-col gap-2">
@@ -363,31 +362,15 @@ export function BusinessForm({
             >
               Повторить отправку
             </button>
-            {fallbackTelegram && (
-              <a
-                href={fallbackTelegram}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="type-ui-label text-baikal hover:underline min-h-[44px] inline-flex items-center"
-              >
-                Telegram
+            {primaryContactLinks(fallbackContact ?? {}).map(({ href, label, external }) => (
+              <a key={label} href={href} target={external ? "_blank" : undefined}
+                rel={external ? "noopener noreferrer" : undefined}
+                className="type-ui-label text-baikal hover:underline min-h-11 inline-flex items-center">
+                {label}
               </a>
-            )}
-            {fallbackMax && (
-              <a
-                href={fallbackMax}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="type-ui-label text-baikal hover:underline min-h-[44px] inline-flex items-center"
-              >
-                MAX
-              </a>
-            )}
-            {fallbackEmail && (
-              <a
-                href={`mailto:${fallbackEmail}`}
-                className="type-ui-label text-baikal hover:underline min-h-[44px] inline-flex items-center"
-              >
+            ))}
+            {fallbackContact?.email && (
+              <a href={`mailto:${fallbackContact.email}`} className="type-ui-label text-baikal hover:underline min-h-11 inline-flex items-center">
                 Email
               </a>
             )}

@@ -67,6 +67,8 @@ export const CTA = {
 } as const;
 
 export type ContactIntent =
+  | "event"
+  | "baikal"
   | "walk"
   | "route"
   | "excursion"

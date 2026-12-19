@@ -77,15 +77,13 @@ export default async function BusinessPage({ searchParams }: BusinessPageProps) 
         businessArticles={businessArticles}
         businessDirections={businessDirections}
         isPreview={isEnabled && Boolean(params.previewService)}
-        initialTaskType={params.taskType}
+        initialTaskType={params.taskType === "training" ? "staff_training" : params.taskType}
         initialRouteSlug={params.route}
         initialExcursionSlug={params.excursion}
         initialSourceBlock={params.sourceBlock || "hero"}
         initialMessage={buildInitialMessage(params)}
         initialSourceTitle={params.sourceTitle || (params.taskType === "partner_program" ? "Паспорт путешественника - партнёрство" : undefined)}
-        fallbackTelegram={settings.contact.telegram}
-        fallbackMax={settings.contact.max}
-        fallbackEmail={settings.contact.email}
+        fallbackContact={settings.contact}
       />
       <ContactCtaSection
         variant="business"

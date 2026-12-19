@@ -192,7 +192,7 @@ export default async function SouvenirProductPage({ params }: PageProps) {
                 <ExternalLink size={13} />
               </a>
             ) : (
-              <div className="mb-10">
+              <div id="product-order" className="mb-10 scroll-mt-28">
                 <ProductOrderForm product={product} />
               </div>
             )}
@@ -264,6 +264,7 @@ export default async function SouvenirProductPage({ params }: PageProps) {
         sourceTitle={product.title}
         sourceId={product.id}
         sourceBlock="product-bottom"
+        formId={product.externalLink ? undefined : "product-order"}
         productContext={{
           id: product.id,
           slug: product.slug,

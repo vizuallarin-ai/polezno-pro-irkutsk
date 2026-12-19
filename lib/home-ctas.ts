@@ -2,7 +2,7 @@ export const HOME_CTA_ITEMS = [
   { key: "excursion", label: "Пойти на экскурсию", href: "/map?filter=guided", sourceBlock: "home-hero" },
   { key: "event", label: "Посетить мероприятие", href: "/events", sourceBlock: "home-hero" },
   { key: "program", label: "Составить индивидуальную программу", href: "/contact?intent=walk&sourceBlock=home-hero#lead-form", sourceBlock: "home-hero" },
-  { key: "training", label: "Пройти обучение", href: "/business?taskType=training&sourceBlock=home-hero", sourceBlock: "home-hero" },
+  { key: "training", label: "Пройти обучение", href: "/business?taskType=staff_training&sourceBlock=home-hero#business-form", sourceBlock: "home-hero" },
   { key: "more", label: "А что ещё есть?", href: "/#scenarios", sourceBlock: "home-hero" },
 ] as const;
 

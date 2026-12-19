@@ -40,6 +40,32 @@ function resolveContactChrome(input: {
 } {
   const { intent, productType, articleSlug, passportVersion } = input;
 
+  if (intent === "event") {
+    return {
+      eyebrow: "Мероприятия",
+      title: "Обсудить мероприятие",
+      description: "Задайте вопрос о встрече или предложите событие в Иркутске.",
+      requestType: "event_interest",
+      submitLabel: "Написать о мероприятии",
+      showDate: true,
+      showPeople: true,
+      showFormat: false,
+    };
+  }
+
+  if (intent === "baikal") {
+    return {
+      eyebrow: "Байкал из Иркутска",
+      title: "Обсудить поездку на Байкал",
+      description: "Укажите удобные даты, сколько вас будет и что вы хотите увидеть. Алёна свяжется с вами, чтобы обсудить программу.",
+      requestType: "route_request",
+      submitLabel: "Обсудить поездку",
+      showDate: true,
+      showPeople: true,
+      showFormat: false,
+    };
+  }
+
   if (intent === "passport") {
     const versionLabel = passportVersion === "child" ? "детском" : "взрослом";
     return {
@@ -153,12 +179,12 @@ function resolveContactChrome(input: {
   }
 
   return {
-    eyebrow: CTA.assist.label,
+    eyebrow: "Контакты",
     title: "Напишите Алёне",
     description:
-      "Оставьте имя и контакт - подберём самостоятельный маршрут или формат с Алёной. Длинное сообщение не обязательно.",
+      "Оставьте контакт и расскажите, чем вам помочь.",
     requestType: "general_contact",
-    submitLabel: CTA.assist.label,
+    submitLabel: "Отправить сообщение",
     showDate: false,
     showPeople: false,
     showFormat: false,
@@ -172,12 +198,12 @@ export default async function ContactPage({
 }) {
   const settings = await getSiteSettings();
   const sp = await searchParams;
-  const intent = first(sp.intent);
+  const intent = first(sp.sourceBlock) === "baikal" ? "baikal" : first(sp.intent);
   const productType = first(sp.productType);
   const slug = first(sp.slug);
   const articleSlug = first(sp.article);
   const passportVersion = first(sp.passport);
-  const sourceBlock = first(sp.sourceBlock) ?? "contact-page";
+  const sourceBlock = intent === "baikal" ? "baikal" : first(sp.sourceBlock) ?? "contact-page";
   const { isEnabled } = await draftMode();
   const isExcursionRequest = productType === "excursion" || intent === "excursion";
   const excursionContext = isExcursionRequest && slug
@@ -207,7 +233,13 @@ export default async function ContactPage({
         ? { slug, title: slug.replace(/-/g, " ") }
         : undefined;
 
-  const sourceTitle = intent === "passport"
+  const sourceTitle = intent === "event" && slug ? first(sp.sourceTitle) || slug
+    : intent === "baikal" ? "Байкал из Иркутска"
+    : intent === "souvenir" && !slug ? "Сувениры"
+    : intent === "ar" && !slug ? "AR-открытки"
+    : intent === "walk" && sourceBlock === "home-birthday" ? "День рождения в Иркутске"
+    : intent === "walk" && ["home-hero", "home-final"].includes(sourceBlock) ? "Индивидуальная программа"
+    : intent === "passport"
     ? `Паспорт путешественника - ${passportVersion === "child" ? "детская" : "взрослая"} версия`
     : excursionContext?.title
     ? excursionContext.title
@@ -217,7 +249,7 @@ export default async function ContactPage({
       ? `Статья: ${articleSlug}`
       : slug
         ? `${productType ?? intent ?? "request"}:${slug}`
-        : undefined;
+        : chrome.title;
 
   return (
     <div className="pt-24 min-h-screen sh-template" data-sh-template="contact">
@@ -228,8 +260,8 @@ export default async function ContactPage({
               <p className="type-eyebrow text-muted-foreground mb-4">
                 {chrome.eyebrow}
               </p>
-              <h1 className="type-page-title text-foreground mb-6 max-w-[14ch]">
-                {chrome.title}
+              <h1 className="type-page-title text-foreground mb-6 max-w-[14ch] leading-[1.14]!">
+                {intent === "event" && slug ? sourceTitle : chrome.title}
               </h1>
               <p className="type-lead text-muted-foreground mb-4 max-w-sm text-pretty">
                 {chrome.description}
@@ -246,7 +278,7 @@ export default async function ContactPage({
               </p>
               <div className="flex flex-col gap-3">
                 <p className="type-eyebrow text-muted-foreground">
-                  Или напишите напрямую
+                  Способы связи
                 </p>
                 <MessengerLinks
                   contact={settings.contact}
@@ -276,11 +308,15 @@ export default async function ContactPage({
             </div>
           </div>
 
-          <div id="lead-form">
+          <div id="lead-form" className="scroll-mt-28">
+            <h2 className="type-section-title mb-6 lg:hidden leading-[1.14]!">{intent === "event" && slug ? sourceTitle : chrome.title}</h2>
             <ContactForm
+              key={JSON.stringify([sourceBlock, sourceTitle, slug])}
               consentText={settings.leadSettings.consentText}
               consentVersion={settings.leadSettings.consentVersion}
               privacyPolicyUrl={settings.leadSettings.privacyPolicyUrl}
+              serviceType={isExcursionRequest ? "excursion" : intent === "walk" || intent === "baikal" ? "individual_tour" : "general"}
+              eventSlug={intent === "event" ? slug : undefined}
               sourceSlug={slug}
               sourceTitle={sourceTitle}
               excursionSlug={isExcursionRequest ? slug : undefined}
@@ -298,9 +334,7 @@ export default async function ContactPage({
                   : undefined
               }
               routeContext={routeContext}
-              fallbackTelegram={settings.contact.telegram}
-              fallbackMax={settings.contact.max}
-              fallbackEmail={settings.contact.email}
+              fallbackContact={settings.contact}
             />
           </div>
         </div>

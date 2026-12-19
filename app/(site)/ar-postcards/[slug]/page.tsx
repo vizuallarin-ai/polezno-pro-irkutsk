@@ -19,7 +19,6 @@ import {
 } from "@/lib/ar-postcards";
 import { ContactCtaSection } from "@/components/contact/contact-cta-section";
 import { effectTypeLabel } from "@/lib/ar-postcard-adapter";
-import { CTA, buildContactHref } from "@/lib/cta-constants";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -204,7 +203,7 @@ export default async function ArPostcardDetailPage({ params }: PageProps) {
           </div>
         )}
 
-        <div className="mt-16 pt-10 border-t border-border">
+        <div id="postcard-question" className="mt-16 pt-10 border-t border-border scroll-mt-24">
           <h2 className="text-lg font-medium mb-4">Вопрос по открытке?</h2>
           <ArPostcardPreorderForm
             postcard={postcard}
@@ -213,24 +212,6 @@ export default async function ArPostcardDetailPage({ params }: PageProps) {
           />
         </div>
 
-        <div className="mt-16 bg-card p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div>
-            <p className="text-sm font-medium mb-1">Хотите пройти этим маршрутом?</p>
-            <p className="text-sm text-muted-foreground">
-              Спланируем прогулку или программу для вас и гостей.
-            </p>
-          </div>
-          <Link
-            href={buildContactHref({
-              intent: "ar",
-              slug: postcard.slug,
-              sourceBlock: "ar-postcard-detail",
-            })}
-            className="inline-flex h-10 items-center gap-2 bg-foreground text-primary-foreground px-6 text-sm font-medium hover:bg-foreground/90 shrink-0"
-          >
-            {CTA.b2cPrimary.label}
-          </Link>
-        </div>
       </div>
 
       <ContactCtaSection
@@ -240,6 +221,7 @@ export default async function ArPostcardDetailPage({ params }: PageProps) {
         sourceTitle={postcard.title}
         sourceId={postcard.id}
         sourceBlock="ar-detail"
+        formId="postcard-question"
         arPostcardContext={{
           id: postcard.id,
           slug: postcard.slug,

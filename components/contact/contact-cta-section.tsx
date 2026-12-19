@@ -79,6 +79,7 @@ export async function ContactCtaSection({
         "border-t border-border/70 surface-quiet section-pad",
         className
       )}
+      data-contact-options={showMessengers || undefined}
       aria-labelledby={`cta-${resolvedSourceType}`}
     >
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
@@ -94,6 +95,8 @@ export async function ContactCtaSection({
                 ? "Для бизнеса"
                 : variant === "route" || variant === "route_detail"
                   ? "Пройти с Алёной"
+                  : variant === "ar_postcard" ? "AR-открытки"
+                  : variant === "souvenir" ? "Сувениры"
                   : "Подобрать мне прогулку"}
             </p>
             <h2
@@ -109,9 +112,10 @@ export async function ContactCtaSection({
             {showMessengers && (
               <div className="flex flex-col gap-3">
                 <p className="type-eyebrow text-muted-foreground">
-                  Или напишите напрямую
+                  Способы связи
                 </p>
                 <MessengerLinks
+                  formHref={formId ? `#${formId}` : showLeadForm ? `#lead-${resolvedSourceType}` : variant === "business" ? "#business-form" : undefined}
                   contact={settings.contact}
                   sourceType={resolvedSourceType}
                   sourceBlock={sourceBlock}
@@ -133,7 +137,7 @@ export async function ContactCtaSection({
           {showLeadForm && (
             <div className="sh-contact-card bg-card/80 p-6 sm:p-8 lg:p-10">
               <LeadForm
-                id={formId}
+                id={formId || "lead-" + resolvedSourceType}
                 variant="compact"
                 sourceType={resolvedSourceType}
                 sourceSlug={sourceSlug}
@@ -141,7 +145,7 @@ export async function ContactCtaSection({
                   sourceTitle ||
                   routeContext?.title ||
                   productContext?.title ||
-                  arPostcardContext?.title
+                  arPostcardContext?.title || resolvedTitle
                 }
                 sourceId={sourceId}
                 sourceBlock={sourceBlock}
@@ -161,9 +165,7 @@ export async function ContactCtaSection({
                 consentVersion={settings.leadSettings.consentVersion}
                 privacyPolicyUrl={settings.leadSettings.privacyPolicyUrl}
                 requireConsent
-                fallbackTelegram={settings.contact.telegram}
-                fallbackMax={settings.contact.max}
-                fallbackEmail={settings.contact.email}
+                fallbackContact={settings.contact}
               />
             </div>
           )}

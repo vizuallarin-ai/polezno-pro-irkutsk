@@ -41,9 +41,9 @@ export function MakerPlacementForm() {
       sourceType: "maker_placement",
       source: "souvenirs",
       sourceBlock: "submit-maker",
-      placementConsent: undefined,
-      advertisingConsent: undefined,
-      personalDataConsent: undefined,
+      placementConsent: false,
+      advertisingConsent: false,
+      personalDataConsent: false,
     },
   });
 
@@ -54,11 +54,10 @@ export function MakerPlacementForm() {
       const res = await fetch("/api/public/leads", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
+        body: JSON.stringify({ ...values, sourceTitle: "Размещение мастера", consentAccepted: values.personalDataConsent }),
       });
       if (!res.ok) {
-        const data = (await res.json()) as { error?: string };
-        throw new Error(data.error || "Не удалось отправить заявку");
+        throw new Error(res.status === 429 ? "Слишком много попыток. Повторите через минуту." : "Не удалось отправить заявку. Проверьте данные и повторите попытку.");
       }
       setSuccess(true);
     } catch (err) {
@@ -81,7 +80,7 @@ export function MakerPlacementForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-5 max-w-2xl border border-border p-6 lg:p-8">
+    <form onSubmit={onSubmit} className="space-y-5 max-w-2xl sh-contact-card rounded-[var(--sh-radius-panel)] shadow-[var(--sh-shadow-card)] border border-border p-6 lg:p-8">
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="maker-name">Имя / мастерская</Label>
@@ -170,7 +169,7 @@ export function MakerPlacementForm() {
           label={MAKER_PLACEMENT_CONSENT}
           checked={form.watch("placementConsent") === true}
           onChange={(v) =>
-            form.setValue("placementConsent", v ? true : (undefined as never), {
+            form.setValue("placementConsent", v, {
               shouldValidate: true,
             })
           }
@@ -181,7 +180,7 @@ export function MakerPlacementForm() {
           label={MAKER_ADVERTISING_CONSENT}
           checked={form.watch("advertisingConsent") === true}
           onChange={(v) =>
-            form.setValue("advertisingConsent", v ? true : (undefined as never), {
+            form.setValue("advertisingConsent", v, {
               shouldValidate: true,
             })
           }
@@ -192,7 +191,7 @@ export function MakerPlacementForm() {
           label={SOUVENIR_PERSONAL_DATA_CONSENT}
           checked={form.watch("personalDataConsent") === true}
           onChange={(v) =>
-            form.setValue("personalDataConsent", v ? true : (undefined as never), {
+            form.setValue("personalDataConsent", v, {
               shouldValidate: true,
             })
           }
@@ -202,7 +201,7 @@ export function MakerPlacementForm() {
 
       {serverError && <p className="text-sm text-destructive">{serverError}</p>}
 
-      <Button type="submit" disabled={loading}>
+      <Button type="submit" disabled={loading} className="w-full sm:w-auto rounded-[var(--sh-radius-control-a)] shadow-[var(--sh-shadow-control)]">
         {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
         Отправить заявку на размещение
       </Button>

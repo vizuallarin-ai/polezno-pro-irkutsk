@@ -48,3 +48,24 @@ export function contactsForDisplay(contact: SiteContacts): SiteContacts {
     instagram: normalizePublicHttpsUrl(contact.instagram),
   };
 }
+
+export function primaryContactLinks(raw: SiteContacts) {
+  const { phone, telegram, max, whatsapp } = contactsForDisplay(raw);
+  const items: {
+    href: string;
+    label: string;
+    event: "contact_click" | "messenger_click";
+    external: boolean;
+  }[] = [];
+  if (phone) {
+    items.push({ href: `tel:${phone.replace(/[^+0-9]/g, "")}`, label: phone, event: "contact_click", external: false });
+  }
+  for (const [href, label] of [
+    [telegram, "Канал Telegram"],
+    [max, "Канал MAX"],
+    [whatsapp, "Написать в WhatsApp"],
+  ] as const) {
+    if (href) items.push({ href, label, event: "messenger_click", external: true });
+  }
+  return items;
+}

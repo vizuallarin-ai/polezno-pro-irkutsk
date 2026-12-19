@@ -35,7 +35,7 @@ export const arPostcardPreorderLeadSchema = z.object({
   phone: z.string().optional(),
   telegram: z.string().optional(),
   message: z.string().optional(),
-  quantity: z.number().min(1).max(99).optional(),
+  quantity: z.number().int().min(1).max(99).optional(),
   arPostcardSlug: z.string().min(1),
   arPostcardTitle: z.string().min(1),
   relatedProductId: z.string().optional(),
@@ -44,7 +44,7 @@ export const arPostcardPreorderLeadSchema = z.object({
   sourceType: z.enum(["ar_postcard_preorder", "ar_postcard_question"]),
   source: z.string().optional(),
   sourceBlock: z.string().optional(),
-  personalDataConsent: z.boolean().refine((v) => v === true, {
+  personalDataConsent: z.boolean({ error: "Подтвердите согласие" }).refine((v) => v === true, {
     message: "Нужно согласие на обработку данных",
   }),
 });

@@ -271,7 +271,7 @@ export async function POST(request: NextRequest) {
             websiteUrl: data.websiteUrl || undefined,
             taskType: data.taskType,
             businessFormat: data.businessFormat || undefined,
-            serviceType: "corporate",
+            serviceType: data.taskType === "consulting" ? "consulting" : "corporate",
             dates: data.dates || undefined,
             groupSize: data.peopleCount || undefined,
             budget: data.budgetRange || undefined,
@@ -373,7 +373,7 @@ export async function POST(request: NextRequest) {
               telegram: data.telegram || undefined,
               websiteUrl: data.websiteUrl || undefined,
               message: sanitizeLeadText(
-                [data.shortDescription, data.message].filter(Boolean).join("\n\n"),
+                [data.city, data.district, data.shortDescription, data.message].filter(Boolean).join("\n\n"),
                 5000
               ),
               status: "new",

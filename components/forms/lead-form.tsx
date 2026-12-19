@@ -1,5 +1,7 @@
 "use client";
 
+import { primaryContactLinks } from "@/lib/contact-display";
+import type { SiteContacts } from "@/lib/site-settings";
 import { useState, useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -30,6 +32,8 @@ export type LeadFormVariant =
 
 export interface LeadFormProps {
   variant?: LeadFormVariant;
+  eventSlug?: string;
+  serviceType?: "general" | "excursion" | "individual_tour";
   sourceType?: string;
   sourceSlug?: string;
   sourceTitle?: string;
@@ -64,9 +68,7 @@ export interface LeadFormProps {
   className?: string;
   id?: string;
   /** Messenger fallbacks for error state */
-  fallbackTelegram?: string | null;
-  fallbackMax?: string | null;
-  fallbackEmail?: string | null;
+  fallbackContact?: SiteContacts;
 }
 
 export function LeadForm({
@@ -75,6 +77,8 @@ export function LeadForm({
   sourceSlug,
   sourceTitle,
   sourceId,
+  eventSlug,
+  serviceType,
   sourceBlock = "form",
   defaultRequestType = "general_contact",
   defaultMessage = "",
@@ -97,9 +101,7 @@ export function LeadForm({
   requireConsent = true,
   className,
   id = "lead-form",
-  fallbackTelegram,
-  fallbackMax,
-  fallbackEmail,
+  fallbackContact,
 }: LeadFormProps) {
   const needsQualification = showDate || showPeopleCount || showFormat;
   const [submitted, setSubmitted] = useState(false);
@@ -167,6 +169,8 @@ export function LeadForm({
     const payload: Record<string, unknown> = {
       ...values,
       ...utm,
+      eventSlug,
+      serviceType,
       sourceType,
       sourceSlug,
       sourceTitle,
@@ -287,8 +291,7 @@ export function LeadForm({
       ? CTA.guided.label
       : CTA.assist.label);
 
-  const hasMessengerFallback =
-    Boolean(fallbackTelegram) || Boolean(fallbackMax) || Boolean(fallbackEmail);
+
 
   return (
     <form
@@ -483,36 +486,15 @@ export function LeadForm({
             >
               Повторить отправку
             </button>
-            {hasMessengerFallback && (
-              <span className="type-caption text-muted-foreground self-center">
-                Или напишите напрямую:
-              </span>
-            )}
-            {fallbackTelegram && (
-              <a
-                href={fallbackTelegram}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="type-ui-label text-baikal hover:underline min-h-[44px] inline-flex items-center"
-              >
-                Telegram
+            {primaryContactLinks(fallbackContact ?? {}).map(({ href, label, external }) => (
+              <a key={label} href={href} target={external ? "_blank" : undefined}
+                rel={external ? "noopener noreferrer" : undefined}
+                className="type-ui-label text-baikal hover:underline min-h-11 inline-flex items-center">
+                {label}
               </a>
-            )}
-            {fallbackMax && (
-              <a
-                href={fallbackMax}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="type-ui-label text-baikal hover:underline min-h-[44px] inline-flex items-center"
-              >
-                MAX
-              </a>
-            )}
-            {fallbackEmail && (
-              <a
-                href={`mailto:${fallbackEmail}`}
-                className="type-ui-label text-baikal hover:underline min-h-[44px] inline-flex items-center"
-              >
+            ))}
+            {fallbackContact?.email && (
+              <a href={`mailto:${fallbackContact.email}`} className="type-ui-label text-baikal hover:underline min-h-11 inline-flex items-center">
                 Email
               </a>
             )}

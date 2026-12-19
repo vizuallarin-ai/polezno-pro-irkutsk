@@ -36,7 +36,7 @@ const scenarios = [
   { title: "Пойти на экскурсию", description: "Авторские маршруты по городу", href: "/map?filter=guided", tag: "01", anchorId: "scenario-guest" },
   { title: "Посетить мероприятие", description: "Встречи и события об Иркутске", href: "/events", tag: "02" },
   { title: "Составить индивидуальную программу", description: "Город под ваш ритм и интерес", href: "/contact?intent=walk&sourceBlock=home-hero#lead-form", tag: "03" },
-  { title: "Пройти обучение", description: "Знание города как профессиональный инструмент", href: "/business?taskType=training&sourceBlock=home-hero", tag: "04" },
+  { title: "Пройти обучение", description: "Знание города как профессиональный инструмент", href: "/business?taskType=staff_training&sourceBlock=home-hero#business-form", tag: "04" },
   { title: "Исследовать город", description: "Истории, места и фотографии", href: "/explore", tag: "05", anchorId: "scenario-local" },
   { title: "Паспорт путешественника", description: "Собирать Иркутск в собственном темпе", href: "/passport", tag: "06" },
 ];
@@ -155,13 +155,13 @@ export default async function SoftHeritageHomePage() {
         <section className={styles.baikal} aria-label="Байкал из Иркутска">
           <HomeTopicSection
             {...settings.homeTopics.baikal}
-            href="/contact?intent=walk&sourceBlock=baikal#lead-form"
+            href="/contact?intent=baikal&sourceBlock=baikal#lead-form"
           />
         </section>
 
         <section className={styles.businessLinks} aria-label="Другие направления">
           <p>Для особых задач</p>
-          <div><Link href="/business">Корпоративные программы</Link><Link href="/contact?intent=walk&sourceBlock=home-birthday#lead-form">День рождения в Иркутске</Link><Link href="/business?taskType=consulting">Консалтинг и обучение</Link><Link href="/passport">Паспорт путешественника</Link></div>
+          <div><Link href="/business?taskType=corporate_event&sourceBlock=home-business#business-form">Корпоративные программы</Link><Link href="/contact?intent=walk&sourceBlock=home-birthday#lead-form">День рождения в Иркутске</Link><Link href="/business?taskType=consulting&sourceBlock=home-business#business-form">Консалтинг и обучение</Link><Link href="/passport">Паспорт путешественника</Link></div>
         </section>
 
         <section className={styles.finalCta} aria-labelledby="final-title">

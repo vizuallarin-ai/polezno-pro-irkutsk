@@ -3,8 +3,9 @@
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { MessageCircle, X, Mail } from "lucide-react";
+import { MessageCircle, X, Phone } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { primaryContactLinks } from "@/lib/contact-display";
 import type { SiteContacts } from "@/lib/site-settings";
 import { leadAnalyticsProps, trackLeadEvent } from "@/lib/analytics-events";
 
@@ -25,26 +26,31 @@ export function FloatingContact({
   const isContactPage = pathname === "/contact";
 
   useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY > 300);
+    const onScroll = () => {
+      const covered = Array.from(document.querySelectorAll("[data-contact-options], footer.sh-site-footer"))
+        .some((section) => {
+          const { top, bottom } = section.getBoundingClientRect();
+          return top < window.innerHeight && bottom > window.innerHeight - 100;
+        });
+      setVisible(window.scrollY > 300 && !covered);
+      if (covered) setOpen(false);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [pathname]);
 
   if (isMapPage || isContactPage) return null;
 
-  const items = [
-    contact.telegram
-      ? { href: contact.telegram, label: "Telegram", external: true }
-      : null,
-    contact.max ? { href: contact.max, label: "MAX", external: true } : null,
-    contact.email
-      ? { href: `mailto:${contact.email}`, label: "Email", external: false }
-      : null,
-  ].filter(Boolean) as { href: string; label: string; external: boolean }[];
+  const items = primaryContactLinks(contact);
 
   return (
     <div
+      inert={!visible}
       className={cn(
         "fixed z-40 flex flex-col items-end gap-2 transition-all duration-300",
         "bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 md:bottom-8 md:left-8",
@@ -54,7 +60,7 @@ export function FloatingContact({
       )}
     >
       {open && (
-        <div className="sh-floating-contact-menu flex flex-col gap-1 mb-1 rounded-[var(--sh-radius-panel)] border border-white/70 bg-background/90 p-2 backdrop-blur-xl supports-[backdrop-filter]:bg-background/75">
+        <div className="sh-floating-contact-menu max-h-[70dvh] overflow-y-auto flex flex-col gap-1 mb-1 rounded-[var(--sh-radius-panel)] border border-white/70 bg-background/90 p-2 backdrop-blur-xl supports-[backdrop-filter]:bg-background/75">
           {items.map((item) => (
             <a
               key={item.label}
@@ -62,19 +68,19 @@ export function FloatingContact({
               target={item.external ? "_blank" : undefined}
               rel={item.external ? "noopener noreferrer" : undefined}
               {...leadAnalyticsProps(
-                item.label === "Email" ? "email_click" : "messenger_click",
+                item.event,
                 { sourceType: "floating_contact", cta: item.label }
               )}
               onClick={() =>
                 trackLeadEvent(
-                  item.label === "Email" ? "email_click" : "messenger_click",
+                  item.event,
                   { sourceType: "floating_contact", cta: item.label }
                 )
               }
               className="inline-flex min-h-11 items-center gap-2 rounded-[var(--sh-radius-control-a)] px-3 py-2 text-sm hover:bg-muted transition-colors whitespace-nowrap"
             >
-              {item.label === "Email" ? (
-                <Mail size={14} aria-hidden />
+              {item.event === "contact_click" ? (
+                <Phone size={14} aria-hidden />
               ) : (
                 <MessageCircle size={14} aria-hidden />
               )}
@@ -82,7 +88,7 @@ export function FloatingContact({
             </a>
           ))}
           <Link
-            href="/contact#lead-form"
+            href={pathname === "/business" ? "#business-form" : "/contact#lead-form"}
             {...leadAnalyticsProps("cta_click", {
               sourceType: "floating_contact",
               cta: "form",

@@ -22,7 +22,7 @@ const COPY: Record<
     body: string;
     formats?: string[];
     primary: "assist" | "discovery" | "contact" | "explore";
-    secondary?: "assist" | "discovery" | "explore" | "souvenir" | "contact";
+    secondary?: "assist" | "discovery" | "explore" | "contact";
   }
 > = {
   map: {
@@ -48,7 +48,6 @@ const COPY: Record<
     body: "Расскажем о сувенирах и работах иркутских мастеров. Напишите нам, чтобы узнать подробности.",
     formats: ["Открытки и карты", "Работы мастеров", "Связь с маршрутами"],
     primary: "contact",
-    secondary: "souvenir",
   },
   ar: {
     title: "Открытки, которые продолжаются в цифровом формате",
@@ -125,7 +124,7 @@ export function PrelaunchState({
   const assistHref = assistWalkHref(`prelaunch-${surface}`);
   const contactHref = buildContactHref({
     intent:
-      surface === "souvenirs"
+      surface === "events" ? "event" : surface === "souvenirs"
         ? "souvenir"
         : surface === "ar"
           ? "ar"
@@ -151,7 +150,7 @@ export function PrelaunchState({
         ? CTA.mapExplore.label
         : copy.primary === "assist"
           ? CTA.assist.label
-          : CTA.prelaunchContact.label;
+          : surface === "souvenirs" ? CTA.souvenirPrelaunch.label : CTA.prelaunchContact.label;
 
   return (
     <div
@@ -225,17 +224,6 @@ export function PrelaunchState({
             className="cta-label cta-label-wrap-sm inline-flex h-11 min-h-[44px] items-center justify-center border border-border px-6 type-button text-foreground hover:bg-muted transition-colors duration-200"
           >
             {CTA.assist.label}
-          </Link>
-        )}
-        {copy.secondary === "souvenir" && (
-          <Link
-            href={buildContactHref({
-              intent: "souvenir",
-              sourceBlock: "prelaunch-souvenirs",
-            })}
-            className="cta-label cta-label-wrap-sm inline-flex h-11 min-h-[44px] items-center justify-center border border-border px-6 type-button text-foreground hover:bg-muted transition-colors duration-200"
-          >
-            {CTA.souvenirPrelaunch.label}
           </Link>
         )}
         {copy.secondary === "contact" && copy.primary !== "contact" && (

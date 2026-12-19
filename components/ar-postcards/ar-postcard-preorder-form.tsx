@@ -41,7 +41,7 @@ export function ArPostcardPreorderForm({
       phone: "",
       telegram: "",
       message: "",
-      quantity: 1,
+      quantity: sourceType === "ar_postcard_preorder" ? 1 : undefined,
       arPostcardSlug: postcard.slug,
       arPostcardTitle: postcard.title,
       relatedProductId: postcard.relatedProduct?.id,
@@ -50,7 +50,7 @@ export function ArPostcardPreorderForm({
       sourceType,
       source: "ar_postcards",
       sourceBlock,
-      personalDataConsent: undefined,
+      personalDataConsent: false,
     },
   });
 
@@ -68,6 +68,12 @@ export function ArPostcardPreorderForm({
     try {
       const payload = {
         ...values,
+        sourceSlug: postcard.slug,
+        sourceTitle: postcard.title,
+        sourceId: postcard.id,
+        consentAccepted: values.personalDataConsent,
+        arPostcardId: postcard.id,
+        productId: values.relatedProductId,
         email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.contact)
           ? values.contact
           : values.email,
@@ -78,8 +84,7 @@ export function ArPostcardPreorderForm({
         body: JSON.stringify(payload),
       });
       if (!res.ok) {
-        const data = (await res.json()) as { error?: string };
-        throw new Error(data.error || "Не удалось отправить заявку");
+        throw new Error(res.status === 429 ? "Слишком много попыток. Повторите через минуту." : "Не удалось отправить заявку. Проверьте данные и повторите попытку.");
       }
       trackLeadEvent("lead_form_success", {
         sourceType,
@@ -125,7 +130,7 @@ export function ArPostcardPreorderForm({
   return (
     <form
       onSubmit={onSubmit}
-      className="space-y-5 border border-border p-6 lg:p-8"
+      className="space-y-5 sh-contact-card rounded-[var(--sh-radius-panel)] shadow-[var(--sh-shadow-card)] border border-border p-6 lg:p-8"
     >
       <div>
         <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">
@@ -139,8 +144,8 @@ export function ArPostcardPreorderForm({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label htmlFor="ar-name">Имя *</Label>
-          <Input id="ar-name" autoComplete="name" {...form.register("name")} />
+          <Label htmlFor={`${sourceType}-name`}>Имя *</Label>
+          <Input id={`${sourceType}-name`} autoComplete="name" {...form.register("name")} />
           {form.formState.errors.name && (
             <p className="text-xs text-destructive" role="alert">
               {form.formState.errors.name.message}
@@ -148,9 +153,9 @@ export function ArPostcardPreorderForm({
           )}
         </div>
         <div className="space-y-2 sm:col-span-2">
-          <Label htmlFor="ar-contact">Контакт для связи *</Label>
+          <Label htmlFor={`${sourceType}-contact`}>Контакт для связи *</Label>
           <Input
-            id="ar-contact"
+            id={`${sourceType}-contact`}
             placeholder="Telegram, телефон, MAX или email"
             {...form.register("contact")}
           />
@@ -162,25 +167,25 @@ export function ArPostcardPreorderForm({
         </div>
         {sourceType === "ar_postcard_preorder" && (
           <div className="space-y-2">
-            <Label htmlFor="ar-qty">Количество</Label>
+            <Label htmlFor={`${sourceType}-qty`}>Количество</Label>
             <Input
-              id="ar-qty"
+              id={`${sourceType}-qty`}
               type="number"
               min={1}
               max={99}
               inputMode="numeric"
-              {...form.register("quantity", { valueAsNumber: true })}
+              {...form.register("quantity", { setValueAs: (value) => value === "" ? undefined : Number(value) })}
             />
           </div>
         )}
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="ar-message">
+        <Label htmlFor={`${sourceType}-message`}>
           {sourceType === "ar_postcard_question" ? "Вопрос" : "Комментарий"}
         </Label>
         <Textarea
-          id="ar-message"
+          id={`${sourceType}-message`}
           rows={3}
           placeholder={
             sourceType === "ar_postcard_question"
@@ -193,18 +198,18 @@ export function ArPostcardPreorderForm({
 
       <div className="flex items-start gap-3">
         <Checkbox
-          id="ar-consent"
+          id={`${sourceType}-consent`}
           checked={form.watch("personalDataConsent") === true}
           onCheckedChange={(v) =>
             form.setValue(
               "personalDataConsent",
-              v === true ? true : (undefined as never),
+              v === true,
               { shouldValidate: true }
             )
           }
         />
         <Label
-          htmlFor="ar-consent"
+          htmlFor={`${sourceType}-consent`}
           className="text-xs leading-relaxed font-normal"
         >
           {AR_POSTCARD_PERSONAL_DATA_CONSENT}
@@ -222,7 +227,7 @@ export function ArPostcardPreorderForm({
         </p>
       )}
 
-      <Button type="submit" disabled={loading} className="w-full sm:w-auto">
+      <Button type="submit" disabled={loading} className="w-full sm:w-auto rounded-[var(--sh-radius-control-a)] shadow-[var(--sh-shadow-control)]">
         {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
         {loading ? "Отправляем…" : ctaLabel}
       </Button>

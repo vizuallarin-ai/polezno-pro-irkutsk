@@ -1,3 +1,4 @@
+import type { SiteContacts } from "@/lib/site-settings";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { CityImage } from "@/components/visual/city-image";
@@ -30,9 +31,7 @@ interface BusinessPageContentProps {
   initialSourceBlock?: string;
   initialMessage?: string;
   initialSourceTitle?: string;
-  fallbackTelegram?: string | null;
-  fallbackMax?: string | null;
-  fallbackEmail?: string | null;
+  fallbackContact?: SiteContacts;
 }
 
 function buildBusinessFormHref(taskType: string, sourceBlock: string) {
@@ -51,9 +50,7 @@ export function BusinessPageContent({
   initialSourceBlock,
   initialMessage,
   initialSourceTitle,
-  fallbackTelegram,
-  fallbackMax,
-  fallbackEmail,
+  fallbackContact,
 }: BusinessPageContentProps) {
   return (
     <div className="pt-24 min-h-screen">
@@ -375,15 +372,14 @@ export function BusinessPageContent({
               </Link>
             </div>
             <BusinessForm
+              key={JSON.stringify([initialTaskType, initialSourceBlock, initialRouteSlug, initialExcursionSlug])}
               initialTaskType={initialTaskType}
               initialRouteSlug={initialRouteSlug}
               initialExcursionSlug={initialExcursionSlug}
               initialSourceBlock={initialSourceBlock}
               initialMessage={initialMessage}
               initialSourceTitle={initialSourceTitle}
-              fallbackTelegram={fallbackTelegram}
-              fallbackMax={fallbackMax}
-              fallbackEmail={fallbackEmail}
+              fallbackContact={fallbackContact}
             />
           </div>
         </div>

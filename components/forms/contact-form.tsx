@@ -7,6 +7,8 @@ type ContactFormProps = Pick<
   | "consentText"
   | "consentVersion"
   | "privacyPolicyUrl"
+  | "eventSlug"
+  | "serviceType"
   | "sourceSlug"
   | "sourceTitle"
   | "sourceBlock"
@@ -23,15 +25,15 @@ type ContactFormProps = Pick<
   | "showPeopleCount"
   | "showFormat"
   | "submitLabel"
-  | "fallbackTelegram"
-  | "fallbackMax"
-  | "fallbackEmail"
+  | "fallbackContact"
 >;
 
 export function ContactForm({
   consentText,
   consentVersion,
   privacyPolicyUrl,
+  eventSlug,
+  serviceType,
   sourceSlug,
   sourceTitle,
   sourceBlock = "contact-page",
@@ -48,15 +50,15 @@ export function ContactForm({
   showPeopleCount = false,
   showFormat = false,
   submitLabel = "Подобрать мне прогулку",
-  fallbackTelegram,
-  fallbackMax,
-  fallbackEmail,
+  fallbackContact,
 }: ContactFormProps) {
   return (
     <LeadForm
       id="contact-lead-form"
       variant="contact"
       sourceType="contact"
+      eventSlug={eventSlug}
+      serviceType={serviceType}
       sourceSlug={sourceSlug}
       sourceTitle={sourceTitle}
       sourceBlock={sourceBlock}
@@ -77,9 +79,7 @@ export function ContactForm({
       consentVersion={consentVersion}
       privacyPolicyUrl={privacyPolicyUrl}
       requireConsent
-      fallbackTelegram={fallbackTelegram}
-      fallbackMax={fallbackMax}
-      fallbackEmail={fallbackEmail}
+      fallbackContact={fallbackContact}
     />
   );
 }

@@ -110,7 +110,6 @@ const DEFAULTS: SiteSettingsData = {
   secondaryCta: { label: "Подобрать мне прогулку", href: "/contact" },
   contact: {
     telegram: TELEGRAM_URL,
-    instagram: "https://instagram.com/polezno.irkutsk",
     boosty: BOOSTY_URL,
   },
   leadSettings: {
@@ -299,14 +298,13 @@ export const getSiteSettings = cache(async (): Promise<SiteSettingsData> => {
           ? contactRaw.phone
           : undefined,
         email: publicContactEmail,
-        telegram: normalizePublicHttpsUrl(contactRaw.telegram || socialRaw.telegram) ||
-          normalizePublicHttpsUrl(DEFAULTS.contact.telegram),
-        max: normalizePublicHttpsUrl(contactRaw.max || contactRaw.maxUrl),
+        telegram: normalizePublicHttpsUrl(contactRaw.telegram),
+        max: normalizePublicHttpsUrl(contactRaw.max),
         whatsapp: normalizePublicHttpsUrl(contactRaw.whatsapp),
         vk: normalizePublicHttpsUrl(contactRaw.vk || socialRaw.vk),
         boosty: normalizePublicHttpsUrl(contactRaw.boosty || DEFAULTS.contact.boosty),
         youtube: normalizePublicHttpsUrl(contactRaw.youtube),
-        instagram: normalizePublicHttpsUrl(contactRaw.instagram || socialRaw.instagram || DEFAULTS.contact.instagram),
+        instagram: normalizePublicHttpsUrl(contactRaw.instagram),
       },
       leadSettings: {
         consentText: String(leadRaw.consentText || DEFAULTS.leadSettings.consentText),

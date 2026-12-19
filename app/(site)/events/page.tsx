@@ -66,7 +66,8 @@ function formatEventDate(startDate: string, endDate?: string | null) {
   }
 
   const end = new Date(endDate);
-  if (start.getMonth() === end.getMonth()) {
+  if (start.toDateString() === end.toDateString()) return start.toLocaleDateString("ru-RU", options);
+  if (start.getFullYear() === end.getFullYear() && start.getMonth() === end.getMonth()) {
     return `${start.getDate()}–${end.toLocaleDateString("ru-RU", options)}`;
   }
 
