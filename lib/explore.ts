@@ -92,7 +92,8 @@ function mapCmsDoc(doc: CmsArticleDoc, allowDraft = false): ExploreMaterialView 
   if (!allowDraft && !isReadyCmsArticle(doc)) return null;
 
   const relatedRoute =
-    doc.relatedRoute && typeof doc.relatedRoute === "object" && "slug" in doc.relatedRoute
+    doc.relatedRoute && typeof doc.relatedRoute === "object" && "slug" in doc.relatedRoute &&
+    isPublicPublishedReady(commercialInputFromDoc("route", doc.relatedRoute))
       ? {
           slug: doc.relatedRoute.slug,
           title: doc.relatedRoute.title,
@@ -104,7 +105,8 @@ function mapCmsDoc(doc: CmsArticleDoc, allowDraft = false): ExploreMaterialView 
   const relatedExcursionSlug =
     doc.relatedExcursion &&
     typeof doc.relatedExcursion === "object" &&
-    "slug" in doc.relatedExcursion
+    "slug" in doc.relatedExcursion &&
+    isPublicPublishedReady(commercialInputFromDoc("excursion", doc.relatedExcursion))
       ? String(doc.relatedExcursion.slug)
       : null;
 
@@ -309,7 +311,7 @@ export async function getFeaturedExploreMaterials(
 
 /**
  * Related reading for article footers.
- * Prefer same category; if the cluster is thin, fill from other featured materials.
+ * Only recommend other materials in the same category.
  */
 export async function getSimilarExploreMaterials(
   slug: string,
@@ -319,20 +321,7 @@ export async function getSimilarExploreMaterials(
   const inCategory = (await getExploreMaterialsByCategory(category)).filter(
     (m) => m.slug !== slug
   );
-  if (inCategory.length >= limit) {
-    return inCategory.slice(0, limit);
-  }
-
-  const seen = new Set(inCategory.map((m) => m.slug));
-  seen.add(slug);
-  const filled = [...inCategory];
-  const pool = await getFeaturedExploreMaterials(Math.max(limit * 4, 12));
-  for (const item of pool) {
-    if (filled.length >= limit) break;
-    if (seen.has(item.slug)) continue;
-    seen.add(item.slug);
-    filled.push(item);
-  }
+  const filled = Array.from(new Map(inCategory.map(item => [item.slug, item])).values());
   return filled.slice(0, limit);
 }
 

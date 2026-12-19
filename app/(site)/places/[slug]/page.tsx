@@ -1,0 +1,70 @@
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { discovery, eventsAtPlace } from "@/lib/discovery";
+import { formatRussianText as ru } from "@/lib/typography/russian";
+
+type Props = { params: Promise<{ slug: string }> };
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: Props) {
+  const { slug } = await params;
+  const item = (await discovery()).find(row => row.place.slug === slug);
+  return { title: item?.place.title, alternates: { canonical: `/places/${slug}` } };
+}
+
+export default async function PlacePage({ params }: Props) {
+  const { slug } = await params;
+  const all = await discovery();
+  const item = all.find(row => row.place.slug === slug);
+  if (!item) notFound();
+  const { place, photos, articles, excursions, walks, versions } = item;
+  const { lat, lng } = place.coordinates;
+  const events = await eventsAtPlace(place);
+  const nearby = all.filter(other => other !== item && other.articles.some(a => articles.includes(a)));
+  const links = [
+    ...articles.slice(0, 2).map(a => ["История", a.title, "/explore/" + a.slug]),
+    ...events.map(e => ["Событие", e.title, "/events/" + e.slug]),
+    ...walks.slice(0, 2).map(r => ["Маршрут", r.title, "/map/" + r.slug]),
+    ...excursions.slice(0, 2).map(e => ["Экскурсия с Алёной", e.title, "/excursions/" + e.slug]),
+    ...nearby.slice(0, 2).map(({ place: p }) => ["Из той же истории", p.title, "/places/" + p.slug]),
+    ...versions.map(v => ["Паспорт путешественника", v === "child" ? "Детский паспорт" : "Взрослый паспорт", "/passport?version=" + v + "#route"]),
+  ];
+  return (
+    <article data-sh-template="place" className="mx-auto max-w-7xl px-6 pb-20 pt-32 lg:px-8">
+      <Link href="/#home-places" className="type-ui-label inline-flex min-h-11 items-center">← Достопримечательности</Link>
+      <h1 className="type-page-title my-8 max-w-5xl text-balance leading-[1.13]!">{ru(place.title.replace(" - ", "\u00a0— "))}</h1>
+      <div className="grid gap-10 lg:grid-cols-2">
+        <div>
+          {place.description && <p className="type-lead whitespace-pre-line text-pretty">{ru(place.description)}</p>}
+          {place.address && <p className="mt-8 text-muted-foreground">{ru(place.address)}</p>}
+          {Number.isFinite(lat) && Number.isFinite(lng) && <a className="sh-button sh-button--secondary mt-4" target="_blank" rel="noopener noreferrer"
+            href={`https://yandex.ru/maps/?pt=${lng},${lat}&z=17&l=map`}>Открыть на карте ↗</a>}
+        </div>
+        <div className="space-y-6">
+          {place.photos?.slice(0, 3).map(({ image }) => {
+            if (typeof image !== "object" || !image.url?.startsWith("/")) return null;
+            const photo = photos.find(p => p.image === image.id);
+            return <figure key={image.id}>
+              <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--sh-radius-card-a)] shadow-[var(--sh-shadow-card)]">
+                <Image src={image.url} alt={image.alt || place.title} fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" />
+              </div>
+              <figcaption className="mt-3 text-sm text-muted-foreground">
+                {photo ? <Link className="inline-flex min-h-11 items-center underline underline-offset-4" href={`/explore/photos/${photo.slug}`}>
+                  {photo.authorName ? "Фото: " + photo.authorName : "О фотографии"} →
+                </Link> : image.caption}
+              </figcaption>
+            </figure>;
+          })}
+        </div>
+      </div>
+      {links.length > 0 && <section className="mt-12">
+        <h2 className="type-section-title mb-6">Продолжить знакомство</h2>
+        {links.map(([kind, title, href]) => <Link key={href} href={href} className="grid gap-2 border-t border-border py-5 hover:text-baikal md:grid-cols-[1fr_2fr]">
+          <span className="type-eyebrow text-muted-foreground">{kind}</span>
+          <span className="type-editorial">{ru(title)} →</span>
+        </Link>)}
+      </section>}
+    </article>
+  );
+}

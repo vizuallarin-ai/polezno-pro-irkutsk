@@ -17,3 +17,11 @@ test("only a published ready article may add a link to a selected place", () => 
   ]);
   assert.deepEqual(places.map(({ id, slug }) => ({ id, slug })), [{ id: "1", slug: "story" }]);
 });
+
+test("a repeated place has one stable destination independent of its story", () => {
+  const place = { id: 8, slug: "museum", title: "Музей" };
+  const places = selectHomePlaces([place, place], [
+    { title: "История", slug: "history", status: "published", _status: "published", relatedPlaces: [place] },
+  ]);
+  assert.deepEqual(places.map(p => [p.placeSlug, p.slug]), [["museum", "history"]]);
+});

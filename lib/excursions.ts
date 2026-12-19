@@ -127,7 +127,7 @@ function mapExcursionDoc(input: object): ExcursionDoc {
   const doc = toUnknownRecord(input);
   const relatedRoutes = Array.isArray(doc.relatedRoutes)
     ? doc.relatedRoutes
-        .filter((r) => r && typeof r === "object" && "slug" in r)
+        .filter((r) => r && typeof r === "object" && "slug" in r && isPublicPublishedReady(commercialInputFromDoc("route", r)))
         .map((r) => ({
           slug: String((r as { slug: string }).slug),
           title: String((r as { title: string }).title),
@@ -142,19 +142,23 @@ function mapExcursionDoc(input: object): ExcursionDoc {
     slug: String(doc.slug),
     title: String(doc.title),
     shortDescription: String(doc.shortDescription),
-    fullDescription: doc.fullDescription ? String(doc.fullDescription) : null,
+    fullDescription: doc.fullDescription ? String(doc.fullDescription).replace("Маршрут по PDF:", "Маршрут:") : null,
     format: String(doc.format),
     price: doc.price != null ? Number(doc.price) : null,
     priceOnRequest: Boolean(doc.priceOnRequest),
     duration: doc.duration != null ? Number(doc.duration) : null,
-    durationText: doc.durationText ? String(doc.durationText) : null,
+    durationText: doc.durationText ? String(doc.durationText).split(/;[^;]*PDF/i)[0] : null,
     pricingDetails: doc.pricingDetails ? String(doc.pricingDetails) : null,
-    pricingOptions: Array.isArray(doc.pricingOptions) ? doc.pricingOptions as ExcursionDoc["pricingOptions"] : null,
+    pricingOptions: Array.isArray(doc.pricingOptions) ? (doc.pricingOptions as NonNullable<ExcursionDoc["pricingOptions"]>).map(option => ({
+      ...option,
+      groupSize: /PDF/i.test(option.groupSize ?? "") ? null : option.groupSize,
+      conditions: option.conditions?.replace(/;\s*в PDF .*$/i, ".").replace(/\s*В общем описании PDF .*$/i, ""),
+    })) : null,
     bookingCta: doc.bookingCta ? String(doc.bookingCta) : null,
     ownerTermsConfirmed: Boolean(doc.ownerTermsConfirmed),
-    groupSize: doc.groupSize ? String(doc.groupSize) : null,
-    meetingPoint: doc.meetingPoint ? String(doc.meetingPoint) : null,
-    transport: doc.transport ? String(doc.transport) : null,
+    groupSize: doc.groupSize && !/PDF/i.test(String(doc.groupSize)) ? String(doc.groupSize) : null,
+    meetingPoint: doc.meetingPoint ? String(doc.meetingPoint).split(/;[^;]*PDF/i)[0] : null,
+    transport: doc.transport ? String(doc.transport).replace(/ по PDF\./gi, ".") : null,
     coverUrl: doc.coverUrl ? String(doc.coverUrl) : null,
     cover: doc.cover as ExcursionDoc["cover"],
     includes: doc.includes as ExcursionDoc["includes"],

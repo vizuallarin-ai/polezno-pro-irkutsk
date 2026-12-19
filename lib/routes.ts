@@ -26,9 +26,9 @@ export function getDemoRouteBySlug(slug: string): Route | undefined {
 export function getSimilarRoutes(slug: string, limit = 3, pool?: Route[]): Route[] {
   const source = pool ?? getAllDemoRoutes();
   const current = source.find((r) => r.slug === slug) ?? getDemoRouteBySlug(slug);
-  if (!current) return source.slice(0, limit);
+  if (!current || !current.mapCategory) return [];
   return source
-    .filter((r) => r.slug !== slug)
+    .filter((r) => r.slug !== slug && r.mapCategory === current.mapCategory)
     .sort((a, b) => {
       const aScore =
         (a.mapCategory === current.mapCategory ? 2 : 0) +

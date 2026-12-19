@@ -79,7 +79,7 @@ function excursionFilters(excursion: ExcursionDoc): ExperienceFilterId[] {
   if (excursion.format === "baikal") filters.add("baikal-nearby");
 
   const duration = excursion.duration ?? 0;
-  if (duration > 0 && duration <= 150) filters.add("1-2h");
+  if (duration >= 60 && duration <= 120) filters.add("1-2h");
   if (duration >= 240) filters.add("half-day");
 
   if (

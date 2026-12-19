@@ -1,0 +1,77 @@
+import { cache } from "react";
+import { getPayloadClient } from "@/lib/payload";
+import { upcomingEventsWhere, PUBLISHED_STATUS_WHERE, ARTICLE_PUBLISHED_WHERE, PHOTO_PUBLISHED_WHERE } from "@/lib/cms-filters";
+import { isCmsDocPublicReady } from "@/lib/content-readiness";
+import type { Place } from "@/payload-types";
+
+const id = (v: number | { id: number } | null | undefined) => typeof v === "number" ? v : v?.id;
+
+// Places have no publication status. Only the owner's home selection is public.
+export const publicPlaces = cache(async () => {
+  if (!process.env.DATABASE_URL) return [];
+  const payload = await getPayloadClient();
+  const settings = await payload.findGlobal({ slug: "site-settings", depth: 0, select: { homeContent: true } });
+  const selected = settings.homeContent?.sections?.places ?? [];
+  const ids = [...new Set(selected.map(id))].filter((n): n is number => n != null);
+  if (!ids.length) return [];
+  const { docs } = await payload.find({ collection: "places", depth: 1, where: { id: { in: ids } }, limit: ids.length });
+  const byId = new Map(docs.map(p => [p.id, p]));
+  return ids.map(n => byId.get(n)).filter((p): p is Place =>
+    !!p?.slug && !!p.title && !!(p.address || p.description || p.photos?.length));
+});
+
+export const discovery = cache(async () => {
+  const places = await publicPlaces();
+  if (!places.length) return [];
+  const payload = await getPayloadClient();
+  const media = places.flatMap(p => p.photos?.map(f => id(f.image)) ?? []).filter(Boolean);
+  const [stories, images, editions, routes] = await Promise.all([
+    payload.find({ collection: "articles", depth: 0, draft: false, limit: 100,
+      where: { and: [ARTICLE_PUBLISHED_WHERE, { or: [
+        { relatedPlaces: { in: places.map(p => p.id) } },
+        ...(media.length ? [{ coverImage: { in: media } }] : []),
+      ] }] },
+      select: { slug: true, title: true, relatedPlaces: true, coverImage: true, status: true, _status: true, relatedRoute: true, relatedExcursion: true } }),
+    media.length ? payload.find({ collection: "photos", depth: 0, limit: media.length,
+      where: { and: [PHOTO_PUBLISHED_WHERE, { permissionConfirmed: { equals: true } }, { image: { in: media } }] },
+      select: { image: true, title: true, slug: true, authorName: true, sourceUrl: true, licenseText: true } }) : { docs: [] },
+    payload.find({ collection: "passport-pages", depth: 0, limit: 3, where: { status: { equals: "published" } }, select: { key: true, places: true } }),
+    payload.find({ collection: "routes", depth: 0, draft: false, limit: 100, where: PUBLISHED_STATUS_WHERE,
+      select: { title: true, slug: true, routePoints: true, status: true, description: true } }),
+  ]);
+  const articles = stories.docs.filter(a => isCmsDocPublicReady("article", a));
+  const excursionIds = articles.map(a => id(a.relatedExcursion)).filter(Boolean);
+  const tours = excursionIds.length ? (await payload.find({ collection: "excursions", depth: 0,
+    where: { and: [{ status: { equals: "published" } }, { id: { in: excursionIds } }] }, limit: excursionIds.length
+  })).docs.filter(e => isCmsDocPublicReady("excursion", e)) : [];
+  return places.map(place => {
+    const matches = (a: typeof articles[number]) => a.relatedPlaces?.some(p => id(p) === place.id);
+    // A shared cover is a fallback only for articles without editorial place links.
+    const linked = [...articles.filter(matches), ...articles.filter(a => !a.relatedPlaces?.length &&
+      place.photos?.some(f => id(f.image) === id(a.coverImage)))];
+    const photos = images.docs.filter(photo => place.photos?.some(f => id(f.image) === id(photo.image)));
+    const walks = routes.docs.filter(r => isCmsDocPublicReady("route", r) && (
+      linked.some(a => id(a.relatedRoute) === r.id) || r.routePoints?.some(point =>
+        point.title === place.title && Math.abs(point.lat - place.coordinates.lat) < 0.001 &&
+        Math.abs(point.lng - place.coordinates.lng) < 0.001)));
+    const excursions = tours.filter(e => linked.some(a => id(a.relatedExcursion) === e.id));
+    const versions = editions.docs.length === 3 ? editions.docs.filter(e =>
+      e.key !== "project" && e.places?.some(p => id(p) === place.id)).map(e => e.key) : [];
+    return { place, photos, articles: linked, walks, excursions, versions };
+  });
+});
+
+// A shared street address alone does not identify a venue.
+export function sameVenue(title: string, venue: string) {
+  const normalize = (s: string) => s.trim().replace(/\s+/g, " ").replace(/ [—–] /g, " - ").toLowerCase();
+  return !!title.trim() && normalize(title) === normalize(venue);
+}
+
+export async function eventsAtPlace(place: Place) {
+  const payload = await getPayloadClient();
+  const result = await payload.find({
+    collection: "events", depth: 0, where: upcomingEventsWhere(), sort: "startDate", limit: 100,
+  });
+  return result.docs.filter(event => sameVenue(place.title, event.venue) &&
+    isCmsDocPublicReady("event", event)).slice(0, 2);
+}

@@ -1,3 +1,4 @@
+import { PlaceLinks } from "@/components/sections/place-links";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -286,6 +287,7 @@ export default async function ExploreSlugPage({ params }: PageProps) {
           className="prose-editorial text-foreground"
         />
 
+      <PlaceLinks kind="articles" slug={slug} />
         {article.relatedRoute && (
           <RelatedRouteBlock route={article.relatedRoute} />
         )}

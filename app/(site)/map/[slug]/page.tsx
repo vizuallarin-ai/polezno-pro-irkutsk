@@ -1,3 +1,4 @@
+import { PlaceLinks } from "@/components/sections/place-links";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { RouteDetailClient } from "@/components/routes/route-detail-client";
@@ -83,6 +84,7 @@ export default async function RouteDetailPage({ params }: PageProps) {
         relatedExcursionSlug={relatedExcursion?.slug ?? null}
         relatedSouvenirs={relatedSouvenirs}
       />
+      <PlaceLinks kind="walks" slug={slug} />
       <ContactCtaSection
         variant="route_detail"
         sourceType="route"

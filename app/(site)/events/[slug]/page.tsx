@@ -1,3 +1,4 @@
+import { discovery, sameVenue } from "@/lib/discovery";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
@@ -118,6 +119,17 @@ export default async function EventPage({ params }: PageProps) {
     event.price != null && /^\d+([.,]\d+)?$/.test(String(event.price).trim())
       ? String(event.price).trim()
       : undefined;
+  const venue = (await discovery()).find(item => sameVenue(item.place.title, event.venue));
+  const route = event.relatedRoute;
+  const tour = event.relatedExcursion;
+  const links = [
+    ...(venue ? [[venue.place.title, "/places/" + venue.place.slug],
+      ...venue.articles.slice(0, 2).map(a => [a.title, "/explore/" + a.slug])] : []),
+    ...(route && typeof route === "object" && isPublicPublishedReady(commercialInputFromDoc("route", route))
+      ? [[route.title, "/map/" + route.slug]] : []),
+    ...(tour && typeof tour === "object" && isPublicPublishedReady(commercialInputFromDoc("excursion", tour))
+      ? [[tour.title, "/excursions/" + tour.slug]] : []),
+  ];
   const eventJsonLd = eventSchema({
     title: String(event.title),
     description: String(event.description || ""),
@@ -191,6 +203,14 @@ export default async function EventPage({ params }: PageProps) {
           </p>
         )}
 
+        {links.length > 0 && (
+          <section className="my-8">
+            <h2 className="type-editorial">По теме события</h2>
+            {links.map(([title, href]) => (
+              <Link key={href} href={href} className="flex min-h-11 items-center underline underline-offset-4">{title}</Link>
+            ))}
+          </section>
+        )}
         {!event.isPast && (
           <div className="mb-6">
             <Link

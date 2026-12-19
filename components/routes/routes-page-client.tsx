@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   filterExperiences,
@@ -25,9 +26,14 @@ export function RoutesPageClient({
   filterParam,
   isDraftPreview = false,
 }: RoutesPageClientProps) {
-  const [userFilter, setUserFilter] = useState<ExperienceFilterId>("all");
+  const router = useRouter();
+  function setUserFilter(filter: ExperienceFilterId) {
+    const params = new URLSearchParams(window.location.search);
+    params.set("filter", filter);
+    router.push("/map?" + params, { scroll: false });
+  }
   const activeFilter: ExperienceFilterId =
-    filterParam && isExperienceFilterId(filterParam) ? filterParam : userFilter;
+    filterParam && isExperienceFilterId(filterParam) ? filterParam : "all";
 
   const isCatalogEmpty = experiences.length === 0;
 
@@ -117,7 +123,7 @@ export function RoutesPageClient({
                 {filteredExperiences.map((experience) => (
                   <ExperienceCard
                     key={experience.id}
-                    experience={experience}
+                    experience={activeFilter === "all" ? experience : { ...experience, href: experience.href + "?filter=" + activeFilter }}
                   />
                 ))}
               </div>
@@ -127,7 +133,7 @@ export function RoutesPageClient({
         </div>
       </section>
 
-      {guidedExcursions.length > 0 && (
+      {activeFilter !== "guided" && guidedExcursions.length > 0 && (
         <section className="border-t border-border bg-muted/20">
           <div className="mx-auto max-w-7xl px-6 lg:px-8 py-12 lg:py-16">
             <p className="type-eyebrow text-muted-foreground mb-3">

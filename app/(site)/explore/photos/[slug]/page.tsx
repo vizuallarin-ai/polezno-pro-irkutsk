@@ -1,3 +1,4 @@
+import { PlaceLinks } from "@/components/sections/place-links";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { buildPageMetadata } from "@/lib/seo-metadata";
@@ -65,6 +66,7 @@ export default async function PhotoDetailPage({ params }: PageProps) {
         arPostcard={arPostcard}
         artifactAttribution={getPhotoArtifactAttribution(photo.slug)}
       />
+      <PlaceLinks kind="photos" slug={slug} />
       <ContactCtaSection
         variant="photo_detail"
         sourceType="photo"

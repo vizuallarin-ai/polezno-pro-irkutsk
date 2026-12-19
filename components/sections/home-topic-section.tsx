@@ -60,6 +60,12 @@ export function HomeTopicSection({
             {body}
           </p>
         ) : null}
+        {id === "baikal" && (
+          <div className="type-body mt-5 max-w-2xl space-y-3 text-pretty">
+            <p>Если хотите совместить знакомство с Иркутском и поездку к озеру, начните с дат. Сколько времени вы готовы провести в дороге, что важнее увидеть, будут ли с вами дети?</p>
+            <p>Укажите размер группы и пожелания в форме. Алёна свяжется с вами, чтобы обсудить программу и уточнить детали.</p>
+          </div>
+        )}
         {relatedMaterials.length > 0 ? (
           <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 max-lg:justify-center">
             {relatedMaterials.map((material) => (

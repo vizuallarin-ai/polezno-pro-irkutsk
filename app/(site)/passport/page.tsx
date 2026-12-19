@@ -1,3 +1,4 @@
+import { publicPlaces } from "@/lib/discovery";
 import { getSiteSettings } from "@/lib/site-settings";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -26,9 +27,19 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function PassportPage() {
+export default async function PassportPage({ searchParams }: { searchParams: Promise<{ version?: string }> }) {
   const data = await getPublishedPassportData();
-  if (data) return <PassportExperience telegram={(await getSiteSettings()).contact.telegram} data={data} initialVersion="adult" preview={false} />;
+  if (data) {
+    const version = (await searchParams).version === "child" ? "child" : "adult";
+    const places = await publicPlaces();
+    for (const edition of [data.adult, data.child]) {
+      edition.places = edition.places.map(place => ({
+        ...place,
+        publicHref: places.some(p => String(p.id) === place.id) ? "/places/" + place.slug : undefined,
+      }));
+    }
+    return <PassportExperience key={version} telegram={(await getSiteSettings()).contact.telegram} data={data} initialVersion={version} preview={false} />;
+  }
 
   return (
     <div className="pt-24 sh-template" data-sh-template="passport">

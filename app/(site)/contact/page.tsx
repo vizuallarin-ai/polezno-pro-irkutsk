@@ -23,6 +23,7 @@ function first(v: string | string[] | undefined): string | undefined {
 }
 
 function resolveContactChrome(input: {
+  sourceBlock?: string;
   intent?: string;
   productType?: string;
   slug?: string;
@@ -105,6 +106,22 @@ function resolveContactChrome(input: {
       showDate: true,
       showPeople: true,
       showFormat: true,
+    };
+  }
+
+  if (intent === "walk" && ["home-birthday", "home-hero", "home-final", "guest-program"].includes(input.sourceBlock || "")) {
+    const birthday = input.sourceBlock === "home-birthday";
+    return {
+      eyebrow: "Иркутск с Алёной",
+      title: birthday ? "День рождения в Иркутске" : "Составить индивидуальную программу",
+      description: birthday
+        ? "Расскажите о любимых местах и интересах именинника, дате и вашей компании."
+        : "Укажите даты, сколько у вас времени и что хочется посмотреть в Иркутске.",
+      requestType: "route_request",
+      submitLabel: birthday ? "Обсудить день рождения" : "Обсудить программу",
+      showDate: true,
+      showPeople: true,
+      showFormat: false,
     };
   }
 
@@ -211,6 +228,7 @@ export default async function ContactPage({
     : null;
 
   const chrome = resolveContactChrome({
+    sourceBlock,
     intent,
     productType,
     slug,
@@ -238,7 +256,7 @@ export default async function ContactPage({
     : intent === "souvenir" && !slug ? "Сувениры"
     : intent === "ar" && !slug ? "AR-открытки"
     : intent === "walk" && sourceBlock === "home-birthday" ? "День рождения в Иркутске"
-    : intent === "walk" && ["home-hero", "home-final"].includes(sourceBlock) ? "Индивидуальная программа"
+    : intent === "walk" && ["home-hero", "home-final", "guest-program"].includes(sourceBlock) ? "Индивидуальная программа"
     : intent === "passport"
     ? `Паспорт путешественника - ${passportVersion === "child" ? "детская" : "взрослая"} версия`
     : excursionContext?.title

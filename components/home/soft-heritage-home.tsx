@@ -113,7 +113,10 @@ export default async function SoftHeritageHomePage() {
         <section className={styles.scenarios} id="scenarios" aria-labelledby="scenario-title">
           <div className={styles.sectionHeading}>
             <h2 id="scenario-title">{formatRussianText("Что вы хотите сделать?")}</h2>
-            <p>Один город - разные способы стать ближе.</p>
+            <div className="flex flex-wrap gap-3">
+              <Link className="sh-button sh-button--secondary" href="/discover/guest">Для гостей города</Link>
+              <Link className="sh-button sh-button--secondary" href="/discover/local">Для иркутян</Link>
+            </div>
           </div>
           <div className={styles.scenarioGrid}>
             {scenarios.map((scenario) => <Link id={scenario.anchorId} className={`${styles.scenarioCard} sh-card`} href={scenario.href} key={scenario.tag}>
@@ -155,13 +158,14 @@ export default async function SoftHeritageHomePage() {
         <section className={styles.baikal} aria-label="Байкал из Иркутска">
           <HomeTopicSection
             {...settings.homeTopics.baikal}
+            ctaLabel="Обсудить поездку на Байкал"
             href="/contact?intent=baikal&sourceBlock=baikal#lead-form"
           />
         </section>
 
         <section className={styles.businessLinks} aria-label="Другие направления">
           <p>Для особых задач</p>
-          <div><Link href="/business?taskType=corporate_event&sourceBlock=home-business#business-form">Корпоративные программы</Link><Link href="/contact?intent=walk&sourceBlock=home-birthday#lead-form">День рождения в Иркутске</Link><Link href="/business?taskType=consulting&sourceBlock=home-business#business-form">Консалтинг и обучение</Link><Link href="/passport">Паспорт путешественника</Link></div>
+          <div><Link href="/business?taskType=corporate_event&sourceBlock=home-business#business-form">Корпоративные программы</Link><Link href="/contact?intent=walk&sourceBlock=home-birthday#lead-form">День рождения в Иркутске</Link><Link href="/business?taskType=delegation&sourceBlock=home-business#business-form">Приём делегации</Link><Link href="/business?taskType=consulting&sourceBlock=home-business#business-form">Консультация</Link><Link href="/passport">Паспорт путешественника</Link></div>
         </section>
 
         <section className={styles.finalCta} aria-labelledby="final-title">

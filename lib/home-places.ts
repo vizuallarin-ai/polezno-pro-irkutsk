@@ -3,7 +3,7 @@ import { commercialInputFromDoc, isPublicPublishedReady } from "@/lib/content-re
 type PlacePhoto = { image?: number | string | { url?: string | null; alt?: string | null } | null; caption?: string | null };
 type Place = { id: number | string; title: string; slug?: string | null; address?: string | null; description?: string | null; category?: string | null; photos?: PlacePhoto[] | null };
 type Article = { title: string; slug: string; relatedPlaces?: (number | Place)[] | null; status?: string | null; _status?: string | null };
-export type HomePlace = { id: string; title: string; address: string; description: string; category?: string; photoUrl?: string; photoAlt?: string; photoCaption?: string; slug?: string; story?: string };
+export type HomePlace = { id: string; placeSlug?: string; title: string; address: string; description: string; category?: string; photoUrl?: string; photoAlt?: string; photoCaption?: string; slug?: string; story?: string };
 
 /** Global settings selection is the publication decision; stories are optional. */
 export function selectHomePlaces(selected: (number | Place)[], articles: Article[]): HomePlace[] {
@@ -16,6 +16,7 @@ export function selectHomePlaces(selected: (number | Place)[], articles: Article
     const photoUrl = media?.url || undefined;
     places.set(String(place.id), {
       id: String(place.id),
+      placeSlug: place.slug || undefined,
       title: place.title,
       address: place.address || "",
       description: place.description || "",

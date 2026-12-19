@@ -372,6 +372,7 @@ export function BusinessPageContent({
               </Link>
             </div>
             <BusinessForm
+              id="business-inquiry"
               key={JSON.stringify([initialTaskType, initialSourceBlock, initialRouteSlug, initialExcursionSlug])}
               initialTaskType={initialTaskType}
               initialRouteSlug={initialRouteSlug}

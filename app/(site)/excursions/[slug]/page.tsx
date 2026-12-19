@@ -1,8 +1,10 @@
+import { PlaceLinks } from "@/components/sections/place-links";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
+import { CatalogBackLink } from "@/components/routes/catalog-back-link";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Clock } from "lucide-react";
+import { ArrowRight, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { RelatedRouteBlock } from "@/components/cms/related-blocks";
 import { PublicPageFrame } from "@/components/layout/public-page-frame";
@@ -96,13 +98,7 @@ export default async function ExcursionDetailPage({ params }: PageProps) {
       />
       <ExcursionViewTracker slug={excursion.slug} title={excursion.title} />
       <div className="mx-auto max-w-3xl px-6 lg:px-8 py-12">
-        <Link
-          href="/map"
-          className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-8"
-        >
-          <ArrowLeft size={14} />
-          Маршруты и экскурсии
-        </Link>
+        <CatalogBackLink />
 
         <div className="flex flex-wrap gap-2 mb-4">
           <Badge variant="outline">
@@ -229,6 +225,7 @@ export default async function ExcursionDetailPage({ params }: PageProps) {
           </div>
         )}
 
+      <PlaceLinks kind="excursions" slug={slug} />
         {excursion.relatedRoutes?.map((route) => (
           <RelatedRouteBlock key={route.slug} route={route} />
         ))}

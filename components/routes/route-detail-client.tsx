@@ -1,8 +1,8 @@
 "use client";
 
+import { CatalogBackLink } from "@/components/routes/catalog-back-link";
 import Link from "next/link";
 import {
-  ArrowLeft,
   Clock,
   MapPin,
   Footprints,
@@ -184,13 +184,7 @@ export function RouteDetailClient({
           );
         })()}
         <div className="mx-auto max-w-7xl px-6 lg:px-8 py-10 lg:py-14">
-          <Link
-            href="/map"
-            className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-8"
-          >
-            <ArrowLeft size={14} />
-            Маршруты и экскурсии
-          </Link>
+          <CatalogBackLink />
 
           <div className="flex flex-wrap gap-2 mb-4">
             <Badge variant={route.type === "free" ? "baikal" : "amber"}>

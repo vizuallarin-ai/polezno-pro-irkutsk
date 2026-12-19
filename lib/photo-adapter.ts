@@ -1,3 +1,4 @@
+import { isCmsDocPublicReady } from "@/lib/content-readiness";
 import type {
   PhotoCategory,
   PhotoModerationStatus,
@@ -86,7 +87,7 @@ function buildAlt(photo: PhotoDoc): string {
 }
 
 function mapRelation(
-  items: PhotoDoc["relatedArticles"]
+  items: PhotoDoc["relatedArticles"], kind: "article" | "route"
 ): PublicPhoto["relatedArticles"] {
   if (!items?.length) return [];
   return items
@@ -94,10 +95,10 @@ function mapRelation(
       if (!item || typeof item === "string" || typeof item === "number") {
         return null;
       }
-      if (!item.slug || !item.title) return null;
+      if (!item.slug || !item.title || !isCmsDocPublicReady(kind, item)) return null;
       return { slug: item.slug, title: item.title };
     })
-    .filter(Boolean) as PublicPhoto["relatedArticles"];
+    .filter((item, index, all) => item && all.findIndex(other => other?.slug === item.slug) === index).slice(0, 3) as PublicPhoto["relatedArticles"];
 }
 
 export function photoDocToPublicPhoto(doc: PhotoDoc): PublicPhoto {
@@ -136,8 +137,8 @@ export function photoDocToPublicPhoto(doc: PhotoDoc): PublicPhoto {
     pairedPhoto: paired,
     pairedPhotoYear: doc.pairedPhotoYear,
     publishedAt: doc.publishedAt,
-    relatedArticles: mapRelation(doc.relatedArticles),
-    relatedRoutes: mapRelation(doc.relatedRoutes) as PublicPhoto["relatedRoutes"],
+    relatedArticles: mapRelation(doc.relatedArticles, "article"),
+    relatedRoutes: mapRelation(doc.relatedRoutes, "route") as PublicPhoto["relatedRoutes"],
   });
 }
 

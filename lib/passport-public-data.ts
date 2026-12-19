@@ -41,7 +41,7 @@ export async function getPublishedPassportData(): Promise<PassportData | null> {
   const toPage = (page: Row) => {
     const heroMedia = publicMedia(page.heroImage);
     const creditParts = text(heroMedia?.caption).split(" · ");
-    const routes = rows(page.routes).filter((route) => route.status === "published" && route._status === "published").map((route) => ({
+    const routes = rows(page.routes).filter((route) => route.status === "published").map((route) => ({
       title: text(route.title), slug: text(route.slug), description: text(route.description),
       image: mediaUrl(route.cover) || mediaUrl(route.coverUrl), published: true,
     }));
