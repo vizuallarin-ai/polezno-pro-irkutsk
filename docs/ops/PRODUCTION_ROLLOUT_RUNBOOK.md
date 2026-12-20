@@ -150,3 +150,14 @@ The live database migration is additive and is not automatically reversed. After
 Общие артефакты и release archives перенесены в корень проекта: Artifacts/acceptance и Artifacts/releases. Архивы находятся в Archive/preserved. Worktrees owner-e2e-fix и phase-a перенесены штатным Git в Worktrees. Старые адреса сохранены junction для совместимости журналов и скриптов.
 
 Штатный git worktree move engineering-closeout в Repository вернул Permission denied. Checkout сохранён на месте. Для завершения переноса нужно закрыть сеансы и процессы с открытым текущим каталогом engineering-closeout, затем повторить git worktree move из другого каталога. Общая Git-база и пользовательские изменения корневого checkout сохраняются.
+
+
+### Завершение переноса активного checkout
+
+Дополнительно перенесены через Git worktree phase-b, phase-a-baseline и pipeline-history. У каждого сохранены HEAD и рабочие изменения. Совместимые старые адреса сохранены junction. Общая Git-база исторической ветки pipeline-history остаётся в irkportal-release-src-20261215-1d4216e9. Она обслуживает этот worktree и пока не перемещена.
+
+Повторный перенос engineering-closeout из внешней рабочей директории вернул Permission denied. В системе обнаружен PowerShell PID 18176, родитель Codex PID 10536, с командой, содержащей путь engineering-closeout. Права каталога наследуются, владелец vizua. Наличие ссылки в команде не доказывает конкретную файловую блокировку. Процессы принудительно не завершались.
+
+Для продолжения закройте старые сеансы Codex, использующие engineering-closeout. Откройте новую сессию в D:\AI_WORKSPACE\Projects\PoleznoProIrkutsk. Краткое задание: перенести engineering-closeout в Repository через git worktree move, сверить HEAD и diff, обновить рабочие абсолютные пути с проверкой V3, затем удалить только junction с устранёнными зависимостями. Сохранить общую Git-базу, stash, пользовательские файлы и второй исторический репозиторий. Production не изменять.
+
+Последняя smoke-проверка V3 подтвердила HTTP health status ok, database up, app up и PostgreSQL online. TMPDIR задан на D: в проектном Temp. npm и Playwright находятся в общей Ubuntu-24.04 на D:. Junction остаются необходимыми для старых журналов, launcher и ссылок release pipeline. Удалений и подтверждённого освобождения места в этом проходе нет.
