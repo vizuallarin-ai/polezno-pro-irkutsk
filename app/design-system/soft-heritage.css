@@ -322,3 +322,16 @@
   .sh-public .passport-atlas .passport-hero-credit { right: .75rem; bottom: .75rem; left: .75rem; width: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .sh-public *, .sh-public *::before, .sh-public *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }
+
+
+/* Keep both passport actions visible on a phone before the city photograph. */
+@media (max-width: 767px) {
+  .sh-public .passport-atlas > .passport-hero { padding-block: 1.25rem 1.5rem; gap: 1.25rem; }
+  .sh-public .passport-atlas .passport-hero h1 { margin-top: .75rem; }
+  .sh-public .passport-atlas .passport-hero .type-lead { margin-top: .85rem; line-height: 1.45; }
+  .sh-public .passport-atlas .passport-hero-actions { margin-top: 1.15rem; }
+  .sh-public .passport-atlas .passport-hero-image { aspect-ratio: 2 / 1; }
+  .sh-public .passport-atlas .passport-section-nav { position: static; }
+  .sh-public .passport-atlas .passport-section-nav nav { flex-wrap: wrap; column-gap: 1.15rem; row-gap: 0; }
+  .sh-public .passport-atlas #partners :where(input, select, summary, button) { scroll-margin-block: 6rem 1rem; }
+}

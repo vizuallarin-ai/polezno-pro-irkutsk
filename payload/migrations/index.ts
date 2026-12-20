@@ -8,6 +8,8 @@ import * as migration_20261215_070445_cms_owner_topic_content from './20261215_0
 import * as migration_20261216_120000_home_places from './20261216_120000_home_places';
 import * as migration_20261217_090000_premium_navigation from './20261217_090000_premium_navigation';
 
+import * as migration_20261219_200000_passport_stamp_details from './20261219_200000_passport_stamp_details';
+
 export const migrations = [
   {
     up: migration_20261127_160900_phase_a_content.up,
@@ -53,5 +55,10 @@ export const migrations = [
     up: migration_20261217_090000_premium_navigation.up,
     down: migration_20261217_090000_premium_navigation.down,
     name: '20261217_090000_premium_navigation',
+  },
+  {
+    up: migration_20261219_200000_passport_stamp_details.up,
+    down: migration_20261219_200000_passport_stamp_details.down,
+    name: '20261219_200000_passport_stamp_details',
   },
 ];

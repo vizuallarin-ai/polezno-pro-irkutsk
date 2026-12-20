@@ -23,7 +23,7 @@ export async function getPublishedPassportData(): Promise<PassportData | null> {
   const payload = await getPayloadClient();
   const [pagesResult, partnersResult, categoriesResult, heroResult] = await Promise.all([
     payload.find({ collection: "passport-pages", where: { status: { equals: "published" } }, draft: false, depth: 3, limit: 10, overrideAccess: true }),
-    payload.find({ collection: "partners", where: { status: { equals: "published" } }, draft: false, depth: 2, limit: 100, overrideAccess: true }),
+    payload.find({ collection: "partners", where: { status: { equals: "published" } }, draft: false, depth: 1, pagination: false, sort: ["order", "name", "id"], overrideAccess: true }),
     payload.find({ collection: "passport-categories", where: { status: { equals: "published" } }, draft: false, depth: 0, limit: 100, overrideAccess: true }),
     payload.find({ collection: "photos", where: { and: [{ isHomeHero: { equals: true } }, { status: { equals: "published" } }, { permissionConfirmed: { equals: true } }, { moderationStatus: { equals: "approved" } }, { category: { not_equals: "people" } }] }, draft: false, depth: 2, limit: 1, overrideAccess: true }),
   ]);
@@ -69,16 +69,21 @@ export async function getPublishedPassportData(): Promise<PassportData | null> {
     };
   };
 
-  const categoryMap = new Map(rows(categoriesResult.docs).map((category) => [String(category.id), text(category.name)]));
+  const categoryMap = new Map(rows(categoriesResult.docs).filter(category => category.status === "published").map((category) => [String(category.id), text(category.name)]));
   const partners = rows(partnersResult.docs).filter((partner) => partner.status === "published").map((partner) => {
     const category = object(partner.category);
     const logo = publicMedia(partner.logo);
     return {
       id: String(partner.id), name: text(partner.name), status: "published",
-      categoryId: id(category || partner.category), categoryName: text(category?.name) || categoryMap.get(id(partner.category)) || "",
+      categoryId: categoryMap.has(id(category || partner.category)) ? id(category || partner.category) : "",
+      categoryName: categoryMap.get(id(category || partner.category)) || "",
       description: text(partner.description), address: text(partner.address), adult: partner.adult === true, child: partner.child === true,
       stampConditions: text(partner.stampConditions), benefits: text(partner.benefits), benefitConditions: text(partner.benefitConditions),
       url: text(partner.url), logo: mediaUrl(logo),
+      stampImage: mediaUrl(publicMedia(partner.stampImage)),
+      stampLocation: text(partner.stampLocation), openingHours: text(partner.openingHours),
+      latitude: typeof partner.latitude === "number" ? partner.latitude : undefined,
+      longitude: typeof partner.longitude === "number" ? partner.longitude : undefined,
     };
   });
 
