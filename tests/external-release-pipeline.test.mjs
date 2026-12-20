@@ -342,6 +342,17 @@ test("the owner-experience migration gate is ordered after staging and before ac
   ]), /out of order/u);
 });
 
+test("owner-experience migration gate expects the full registered plan", () => {
+  const pipeline = readFileSync(new URL("../scripts/release-external.mjs", import.meta.url), "utf8");
+  const runner = readFileSync(new URL("../scripts/migrate-owner-experience.mjs", import.meta.url), "utf8");
+  const expected = Number(pipeline.match(/const OWNER_MIGRATION_COUNT = (\d+);/u)?.[1]);
+  const names = [...runner.matchAll(/^    name: "(\d{8}_\d{6}_[a-z_]+)",$/gmu)].map((match) => match[1]);
+  assert.ok(names.includes("20261217_090000_premium_navigation"));
+  assert.ok(names.includes("20261219_200000_passport_stamp_details"));
+  assert.equal(new Set(names).size, names.length);
+  assert.equal(expected, names.length);
+});
+
 test("owner-experience migration reports accept only complete, explicit idempotent outcomes", () => {
   assert.equal(isValidBackupId("20261130T043956Z"), true);
   assert.equal(isValidBackupId("20261130T043956Z; touch /tmp/pwned"), false);
