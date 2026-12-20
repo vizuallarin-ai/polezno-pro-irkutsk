@@ -23,7 +23,7 @@ export async function PlacesPreviewSection({ className = "" }: { className?: str
                 {place.photoCaption && place.photoCaption.trim().replace(/\s+/g, " ").toLocaleLowerCase("ru") !== place.title.trim().replace(/\s+/g, " ").toLocaleLowerCase("ru") && <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-4 pb-3 pt-10 text-sm text-white">{formatRussianText(place.photoCaption)}</figcaption>}
               </figure>}
               <div className="p-5 md:p-6">
-                <h3 className="type-editorial">{formatRussianText(place.title.replace(" - ", "\u00a0— "))}</h3>
+                <h3 className="type-editorial">{formatRussianText(place.title.replace(" - ", "\u00a0- "))}</h3>
                 {place.address && <p className="mt-3 text-sm text-muted-foreground">{formatRussianText(place.address)}</p>}
                 {place.description && <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{formatRussianText(place.description)}</p>}
                 <span className="mt-5 inline-flex min-h-11 items-center gap-2 border-b border-foreground text-sm">Узнать о месте →</span>

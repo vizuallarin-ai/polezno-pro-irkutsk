@@ -65,7 +65,7 @@ export function RouteSidebar({
 
         <div className="flex flex-col gap-5 p-5">
           {activeRoute.cover && (
-            <div className="relative aspect-video overflow-hidden bg-muted rounded-none">
+            <div className="relative aspect-video overflow-hidden bg-muted rounded-[var(--sh-radius-media)]">
               <Image
                 src={activeRoute.cover.url}
                 alt={activeRoute.cover.alt || activeRoute.title}
@@ -218,7 +218,7 @@ export function RouteSidebar({
           )}
 
           {/* QR-код для самостоятельного маршрута */}
-          <div className="flex items-start gap-4 p-4 bg-card border border-border">
+          <div className="flex items-start gap-4 p-4 bg-card rounded-[var(--sh-radius-panel)] border border-border">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={`/api/qr?slug=${encodeURIComponent(activeRoute.slug)}`}
@@ -245,7 +245,7 @@ export function RouteSidebar({
                     href={activeRoute.pdfGuide.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-10 items-center justify-center gap-2 border border-border px-5 text-sm font-medium text-foreground hover:bg-muted transition-colors duration-200"
+                    className="inline-flex h-10 items-center justify-center gap-2 rounded-[var(--sh-radius-control)] border border-border px-5 text-sm font-medium text-foreground hover:bg-muted transition-colors duration-200"
                   >
                     Скачать PDF-маршрут
                   </a>
@@ -340,7 +340,7 @@ export function RouteSidebar({
                   aria-label={`Маршрут: ${route.title}`}
                 >
                   {route.cover ? (
-                    <div className="relative w-16 h-16 shrink-0 overflow-hidden bg-muted">
+                    <div className="relative w-16 h-16 shrink-0 overflow-hidden rounded-[var(--sh-radius-media)] bg-muted">
                       <Image
                         src={route.cover.url}
                         alt={route.cover.alt || route.title}

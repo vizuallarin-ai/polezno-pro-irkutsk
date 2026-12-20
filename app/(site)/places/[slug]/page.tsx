@@ -54,7 +54,7 @@ export default async function PlacePage({ params }: Props) {
         }),
       }} />
       <Link href="/#home-places" className="type-ui-label inline-flex min-h-11 items-center">← Достопримечательности</Link>
-      <h1 className="type-page-title my-8 max-w-5xl text-balance leading-[1.13]!">{ru(place.title.replace(" - ", "\u00a0— "))}</h1>
+      <h1 className="type-page-title my-8 max-w-5xl text-balance leading-[1.13]!">{ru(place.title.replace(" - ", "\u00a0- "))}</h1>
       <div className="grid gap-10 lg:grid-cols-2">
         <div>
           {place.description && <p className="type-lead whitespace-pre-line text-pretty">{ru(place.description)}</p>}

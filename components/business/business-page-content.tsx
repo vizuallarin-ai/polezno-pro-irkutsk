@@ -96,7 +96,7 @@ export function BusinessPageContent({
             </div>
             <div className="sh-business-hero-panel" role="img" aria-label="Деловые программы в Иркутске: гости и делегации, сопровождение проектов, обучение команд">
               <p className="sh-business-hero-panel__eyebrow">Иркутск · для команд</p>
-              <h2>История города — часть вашей программы</h2>
+              <h2>История города - часть вашей программы</h2>
               <div className="sh-business-hero-panel__list" aria-hidden="true">
                 <p><b>01</b><i /><span>Гости и делегации</span></p>
                 <p><b>02</b><i /><span>Сопровождение проектов</span></p>

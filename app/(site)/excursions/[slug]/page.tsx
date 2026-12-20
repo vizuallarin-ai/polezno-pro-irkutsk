@@ -117,7 +117,7 @@ export default async function ExcursionDetailPage({ params }: PageProps) {
         </h1>
 
         {cover && (
-          <div className="relative aspect-[16/10] overflow-hidden bg-muted mb-8 border border-border">
+          <div className="relative aspect-[16/10] overflow-hidden rounded-[var(--sh-radius-media)] bg-muted mb-8 border border-border">
             <Image
               src={cover}
               alt={excursion.title}
