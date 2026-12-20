@@ -42,7 +42,7 @@ export default async function PlacePage({ params }: Props) {
             href={`https://yandex.ru/maps/?pt=${lng},${lat}&z=17&l=map`}>Открыть на карте ↗</a>}
         </div>
         <div className="space-y-6">
-          {place.photos?.slice(0, 3).map(({ image }) => {
+          {place.photos?.slice(0, 3).map(({ image, caption }) => {
             if (typeof image !== "object" || !image.url?.startsWith("/")) return null;
             const photo = photos.find(p => p.image === image.id);
             return <figure key={image.id}>
@@ -50,9 +50,10 @@ export default async function PlacePage({ params }: Props) {
                 <Image src={image.url} alt={image.alt || place.title} fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" />
               </div>
               <figcaption className="mt-3 text-sm text-muted-foreground">
+                {caption?.trim() && <p>{ru(caption)}</p>}
                 {photo ? <Link className="inline-flex min-h-11 items-center underline underline-offset-4" href={`/explore/photos/${photo.slug}`}>
                   {photo.authorName ? "Фото: " + photo.authorName : "О фотографии"} →
-                </Link> : image.caption}
+                </Link> : !caption?.trim() && image.caption}
               </figcaption>
             </figure>;
           })}
