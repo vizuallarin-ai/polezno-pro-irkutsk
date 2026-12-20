@@ -161,3 +161,8 @@ The live database migration is additive and is not automatically reversed. After
 Для продолжения закройте старые сеансы Codex, использующие engineering-closeout. Откройте новую сессию в D:\AI_WORKSPACE\Projects\PoleznoProIrkutsk. Краткое задание: перенести engineering-closeout в Repository через git worktree move, сверить HEAD и diff, обновить рабочие абсолютные пути с проверкой V3, затем удалить только junction с устранёнными зависимостями. Сохранить общую Git-базу, stash, пользовательские файлы и второй исторический репозиторий. Production не изменять.
 
 Последняя smoke-проверка V3 подтвердила HTTP health status ok, database up, app up и PostgreSQL online. TMPDIR задан на D: в проектном Temp. npm и Playwright находятся в общей Ubuntu-24.04 на D:. Junction остаются необходимыми для старых журналов, launcher и ссылок release pipeline. Удалений и подтверждённого освобождения места в этом проходе нет.
+
+
+### Финальное перемещение checkout
+
+engineering-closeout перенесён через git worktree move в Repository. Причиной блокировки оказались рабочие директории пяти старых запусков V3 и их процессов WSL. После адресного завершения этих запусков перенос прошёл. Вторая Git-база сохранена целиком в Archive/pipeline-repository. git worktree repair восстановил её связь с Worktrees/pipeline-history. Старые адреса сохранены junction для совместимости исторических артефактов и инструкций.
