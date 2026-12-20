@@ -8,6 +8,9 @@ import { up as cmsOwnerExperienceUp } from "../payload/migrations/20261215_06410
 import { up as cmsOwnerTopicContentUp } from "../payload/migrations/20261215_070445_cms_owner_topic_content.ts";
 import { up as homePlacesUp } from "../payload/migrations/20261216_120000_home_places.ts";
 
+import { up as premiumNavigationUp } from "../payload/migrations/20261217_090000_premium_navigation.ts";
+import { up as passportStampDetailsUp } from "../payload/migrations/20261219_200000_passport_stamp_details.ts";
+
 const args = new Map();
 for (let index = 2; index < process.argv.length; index += 1) {
   if (!process.argv[index].startsWith("--")) continue;
@@ -59,6 +62,25 @@ const MIGRATIONS = [
     up: homePlacesUp,
     tables: [],
     columns: [["site_settings_rels", "places_id"], ["_site_settings_v_rels", "places_id"]],
+  },
+  {
+    name: "20261217_090000_premium_navigation",
+    up: premiumNavigationUp,
+    tables: [],
+    columns: [],
+    enums: [
+      ...["enum_navigation_main_nav_placement", "enum__navigation_v_version_main_nav_placement"]
+        .flatMap((type) => ["explore", "opportunities", "keepsakes"].map((label) => [type, label])),
+      ["enum_navigation_main_nav_item_id", "contact"],
+      ["enum__navigation_v_version_main_nav_item_id", "contact"],
+    ],
+  },
+  {
+    name: "20261219_200000_passport_stamp_details",
+    up: passportStampDetailsUp,
+    tables: [],
+    columns: ["stamp_image_id", "stamp_location", "opening_hours", "latitude", "longitude"]
+      .flatMap((column) => [["partners", column], ["_partners_v", `version_${column}`]]),
   },
 ];
 
@@ -138,7 +160,16 @@ async function readSchemaMarkers(client, migration) {
   );
   const presentTables = new Set(tables.rows.map((row) => row.table_name));
   const presentColumns = new Set(columns.rows.map((row) => `${row.table_name}.${row.column_name}`));
+  const enumMarkers = migration.enums ?? [];
+  const enums = enumMarkers.length ? await client.query(
+    `SELECT t.typname, e.enumlabel FROM pg_enum e JOIN pg_type t ON t.oid = e.enumtypid
+      JOIN pg_namespace n ON n.oid = t.typnamespace WHERE n.nspname = 'public'
+      AND (t.typname::text, e.enumlabel::text) IN (SELECT * FROM unnest($1::text[], $2::text[]))`,
+    [enumMarkers.map(([type]) => type), enumMarkers.map(([, label]) => label)],
+  ) : { rows: [] };
+  const presentEnums = new Set(enums.rows.map((row) => `${row.typname}.${row.enumlabel}`));
   const markers = [
+    ...enumMarkers.map(([type, label]) => ({ name: `${type}.${label}`, present: presentEnums.has(`${type}.${label}`) })),
     ...migration.tables.map((table) => ({ name: table, present: presentTables.has(table) })),
     ...migration.columns.map(([table, column]) => ({ name: `${table}.${column}`, present: presentColumns.has(`${table}.${column}`) })),
   ];

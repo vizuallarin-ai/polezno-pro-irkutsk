@@ -182,7 +182,7 @@ export function PrelaunchState({
           {copy.formats.map((item) => (
             <li
               key={item}
-              className="type-meta border border-border bg-background px-3 py-1.5 text-muted-foreground"
+              className="type-meta rounded-[var(--sh-radius-control)] border border-border bg-background px-3 py-1.5 text-muted-foreground"
             >
               {item}
             </li>
@@ -205,7 +205,7 @@ export function PrelaunchState({
         {copy.secondary === "explore" && (
           <Link
             href={CTA.mapExplore.href}
-            className="cta-label cta-label-wrap-sm inline-flex h-11 min-h-[44px] items-center justify-center border border-border px-6 type-button text-foreground hover:bg-muted transition-colors duration-200"
+            className="cta-label cta-label-wrap-sm inline-flex h-11 min-h-[44px] items-center justify-center rounded-[var(--sh-radius-control)] border border-border px-6 type-button text-foreground hover:bg-muted transition-colors duration-200"
           >
             {CTA.mapExplore.label}
           </Link>
@@ -213,7 +213,7 @@ export function PrelaunchState({
         {copy.secondary === "discovery" && (
           <Link
             href={CTA.discovery.href}
-            className="cta-label cta-label-wrap-sm inline-flex h-11 min-h-[44px] items-center justify-center border border-border px-6 type-button text-foreground hover:bg-muted transition-colors duration-200"
+            className="cta-label cta-label-wrap-sm inline-flex h-11 min-h-[44px] items-center justify-center rounded-[var(--sh-radius-control)] border border-border px-6 type-button text-foreground hover:bg-muted transition-colors duration-200"
           >
             {CTA.discovery.label}
           </Link>
@@ -221,7 +221,7 @@ export function PrelaunchState({
         {copy.secondary === "assist" && (
           <Link
             href={assistHref}
-            className="cta-label cta-label-wrap-sm inline-flex h-11 min-h-[44px] items-center justify-center border border-border px-6 type-button text-foreground hover:bg-muted transition-colors duration-200"
+            className="cta-label cta-label-wrap-sm inline-flex h-11 min-h-[44px] items-center justify-center rounded-[var(--sh-radius-control)] border border-border px-6 type-button text-foreground hover:bg-muted transition-colors duration-200"
           >
             {CTA.assist.label}
           </Link>
@@ -229,7 +229,7 @@ export function PrelaunchState({
         {copy.secondary === "contact" && copy.primary !== "contact" && (
           <Link
             href={contactHref}
-            className="cta-label cta-label-wrap-sm inline-flex h-11 min-h-[44px] items-center justify-center border border-border px-6 type-button text-foreground hover:bg-muted transition-colors duration-200"
+            className="cta-label cta-label-wrap-sm inline-flex h-11 min-h-[44px] items-center justify-center rounded-[var(--sh-radius-control)] border border-border px-6 type-button text-foreground hover:bg-muted transition-colors duration-200"
           >
             {CTA.prelaunchContact.label}
           </Link>

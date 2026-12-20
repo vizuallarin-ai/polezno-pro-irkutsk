@@ -70,7 +70,7 @@ export default async function MakerDetailPage({ params }: PageProps) {
         </Link>
 
         <div className="grid lg:grid-cols-2 gap-12 mb-16">
-          <div className="relative aspect-[4/3] overflow-hidden bg-muted border border-border">
+          <div className="relative aspect-[4/3] overflow-hidden bg-muted border border-border rounded-[var(--sh-radius-media)]">
             {cover ? (
               <Image
                 src={cover}

@@ -32,7 +32,7 @@ export function RelatedArPostcardBlock({
         href={`/ar-postcards/${postcard.slug}`}
         className="group flex gap-4 items-start border border-border p-4 hover:bg-card transition-colors duration-200"
       >
-        <div className="relative w-24 h-28 shrink-0 overflow-hidden bg-muted border border-border">
+        <div className="relative w-24 h-28 shrink-0 overflow-hidden bg-muted border border-border rounded-[var(--sh-radius-media)]">
           <Image
             src={image}
             alt={postcard.coverImageAlt}

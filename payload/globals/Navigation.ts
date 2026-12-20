@@ -64,7 +64,7 @@ export const Navigation: GlobalConfig = {
             { label: "Исследовать", value: "explore" },
             { label: "Возможности", value: "opportunities" },
             { label: "На память", value: "keepsakes" },
-            { label: "Ещё — совместимость со старой настройкой", value: "more" },
+            { label: "Ещё - совместимость со старой настройкой", value: "more" },
           ],
         },
         {

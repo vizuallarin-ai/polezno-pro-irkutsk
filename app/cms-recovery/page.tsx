@@ -41,7 +41,7 @@ export default function RecoveryPage() {
 
   return (
     <html lang="ru">
-      <head><title>Новый пароль — Полезно про Иркутск</title>
+      <head><title>Новый пароль - Полезно про Иркутск</title>
         <meta name="robots" content="noindex,nofollow" />
         <meta name="referrer" content="no-referrer" /></head>
       <body>

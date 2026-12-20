@@ -13,7 +13,7 @@ export function MakerCard({ maker }: { maker: SouvenirMaker }) {
       href={`/souvenirs/makers/${maker.slug}`}
       className="group flex flex-col border border-border p-5 hover:bg-card transition-colors duration-200"
     >
-      <div className="relative aspect-[4/3] overflow-hidden bg-muted mb-4">
+      <div className="relative aspect-[4/3] overflow-hidden bg-muted mb-4 rounded-[var(--sh-radius-media)]">
         {imageUrl ? (
           <Image
             src={imageUrl}

@@ -33,7 +33,7 @@ export function RelatedRouteBlock({ route }: { route: RouteRef }) {
         className="group flex gap-4 items-start border border-border p-4 hover:bg-card transition-colors duration-200"
       >
         {cover && (
-          <div className="relative w-24 h-24 shrink-0 overflow-hidden bg-muted">
+          <div className="relative w-24 h-24 shrink-0 overflow-hidden bg-muted rounded-[var(--sh-radius-media)]">
             <Image
               src={cover}
               alt={route.coverImage?.alt || route.title}
@@ -80,7 +80,7 @@ export function RelatedExcursionBlock({
         className="group flex gap-4 items-start border border-border p-4 hover:bg-card transition-colors duration-200"
       >
         {cover && (
-          <div className="relative w-24 h-24 shrink-0 overflow-hidden bg-muted">
+          <div className="relative w-24 h-24 shrink-0 overflow-hidden bg-muted rounded-[var(--sh-radius-media)]">
             <Image src={cover} alt={excursion.title} fill className="object-cover" sizes="96px" />
           </div>
         )}

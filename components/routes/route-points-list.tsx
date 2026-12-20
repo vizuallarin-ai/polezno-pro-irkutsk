@@ -61,7 +61,7 @@ export function RoutePointsList({
                   )}
                 </div>
 
-                <div className="relative aspect-[16/9] max-w-sm overflow-hidden border border-border">
+                <div className="relative aspect-[16/9] max-w-sm overflow-hidden border border-border rounded-[var(--sh-radius-media)]">
                   {point.image ? (
                     <CityImage
                       src={point.image}

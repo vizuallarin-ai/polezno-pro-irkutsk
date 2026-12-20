@@ -46,7 +46,7 @@ export function PhotosPageClient({
               </Link>
               <Link
                 href="/explore"
-                className="inline-flex h-11 min-h-[44px] items-center justify-center border border-border px-6 text-sm font-medium hover:bg-muted transition-colors"
+                className="inline-flex h-11 min-h-[44px] items-center justify-center rounded-[var(--sh-radius-control)] border border-border px-6 text-sm font-medium hover:bg-muted transition-colors"
               >
                 {CTA.mapExplore.label}
               </Link>
@@ -91,7 +91,7 @@ export function PhotosPageClient({
             </Link>
             <Link
               href={CTA.b2cPrimary.href}
-              className="inline-flex h-11 min-h-[44px] items-center justify-center border border-border px-6 text-sm font-medium hover:bg-muted transition-colors"
+              className="inline-flex h-11 min-h-[44px] items-center justify-center rounded-[var(--sh-radius-control)] border border-border px-6 text-sm font-medium hover:bg-muted transition-colors"
             >
               {CTA.b2cPrimary.label}
             </Link>

@@ -19,7 +19,7 @@ export function PostcardCard({ postcard }: PostcardCardProps) {
       href={`/ar-postcards/${postcard.slug}`}
       className="group flex flex-col border border-border bg-background hover:border-foreground/20 transition-colors"
     >
-      <div className="relative aspect-[4/5] overflow-hidden bg-muted">
+      <div className="relative aspect-[4/5] overflow-hidden bg-muted rounded-[var(--sh-radius-media)]">
         <Image
           src={image}
           alt={postcard.coverImageAlt}

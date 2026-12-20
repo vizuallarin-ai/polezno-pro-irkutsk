@@ -90,7 +90,7 @@ export default async function ArPostcardDetailPage({ params }: PageProps) {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
           <div>
             {postcard.postcardImageUrl && (
-              <div className="relative aspect-[4/5] mb-6 overflow-hidden border border-border bg-muted">
+              <div className="relative aspect-[4/5] mb-6 overflow-hidden border border-border bg-muted rounded-[var(--sh-radius-media)]">
                 <Image
                   src={postcard.postcardImageUrl}
                   alt={postcard.postcardImageAlt}

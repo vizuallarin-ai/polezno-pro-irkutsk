@@ -111,7 +111,7 @@ function EventRow({
 
       <div className="flex gap-5">
         {cover?.url && (
-          <div className="relative w-20 h-20 shrink-0 overflow-hidden bg-muted hidden sm:block">
+          <div className="relative w-20 h-20 shrink-0 overflow-hidden bg-muted hidden sm:block rounded-[var(--sh-radius-media)]">
             <Image
               src={cover.url}
               alt={cover.alt || String(event.title)}

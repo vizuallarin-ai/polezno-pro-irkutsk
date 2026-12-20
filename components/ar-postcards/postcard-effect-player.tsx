@@ -72,7 +72,7 @@ export function PostcardEffectPlayer({
           Аудиоистория
         </p>
         {postcard.postcardImageUrl && (
-          <div className="relative aspect-[4/3] max-w-md mb-6 overflow-hidden border border-border bg-muted">
+          <div className="relative aspect-[4/3] max-w-md mb-6 overflow-hidden border border-border bg-muted rounded-[var(--sh-radius-media)]">
             <Image
               src={postcard.postcardImageUrl}
               alt={postcard.postcardImageAlt}
@@ -101,7 +101,7 @@ export function PostcardEffectPlayer({
 
   if (effectType === "animated_image") {
     return (
-      <div className={cn("relative overflow-hidden border border-border", className)}>
+      <div className={cn("relative overflow-hidden rounded-[var(--sh-radius-media)] border border-border", className)}>
         <div className="postcard-ken-burns relative aspect-[4/3] bg-muted">
           <Image
             src={postcard.postcardImageUrl || poster}
@@ -123,7 +123,7 @@ export function PostcardEffectPlayer({
 
   if (effectType === "video_page" && postcard.animationVideoUrl) {
     return (
-      <div className={cn("relative overflow-hidden border border-border bg-city-ink", className)}>
+      <div className={cn("relative overflow-hidden rounded-[var(--sh-radius-media)] border border-border bg-city-ink", className)}>
         <div className="relative aspect-video">
           <video
             ref={videoRef}

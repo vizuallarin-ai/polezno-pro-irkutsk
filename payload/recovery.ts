@@ -5,7 +5,7 @@ import { DEFAULT_SITE_URL } from "../lib/site-url";
 const minutes = 30;
 export const forgotPassword = {
   expiration: minutes * 60_000,
-  generateEmailSubject: () => "Восстановление пароля — Полезно про Иркутск",
+  generateEmailSubject: () => "Восстановление пароля - Полезно про Иркутск",
   generateEmailHTML: (args?: { token?: string }) => {
     if (!args?.token) throw new Error("Missing recovery token");
     // URL fragments stay in the browser, outside proxy access logs.

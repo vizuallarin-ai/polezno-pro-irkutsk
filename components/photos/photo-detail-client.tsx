@@ -65,7 +65,7 @@ export function PhotoDetailClient({ photo, similar, arPostcard, artifactAttribut
           {photo.pairedPhoto ? (
             <BeforeAfterPhotoBlock photo={photo} paired={photo.pairedPhoto} />
           ) : (
-            <div className="relative aspect-[16/10] max-h-[70vh] bg-muted overflow-hidden border border-border">
+            <div className="relative aspect-[16/10] max-h-[70vh] bg-muted overflow-hidden border border-border rounded-[var(--sh-radius-media)]">
               <Image
                 src={photo.imageUrl}
                 alt={photo.imageAlt}
@@ -132,7 +132,7 @@ export function PhotoDetailClient({ photo, similar, arPostcard, artifactAttribut
             )}
             <Link
               href="/explore/photos/submit"
-              className="inline-flex h-11 items-center justify-center border border-border px-6 text-sm font-medium hover:bg-muted transition-colors"
+              className="inline-flex h-11 items-center justify-center rounded-[var(--sh-radius-control)] border border-border px-6 text-sm font-medium hover:bg-muted transition-colors"
             >
               Предложить фото
             </Link>
@@ -142,7 +142,7 @@ export function PhotoDetailClient({ photo, similar, arPostcard, artifactAttribut
                 slug: photo.slug,
                 sourceBlock: "photo-detail",
               })}
-              className="inline-flex h-11 items-center justify-center border border-border px-6 text-sm font-medium hover:bg-muted transition-colors"
+              className="inline-flex h-11 items-center justify-center rounded-[var(--sh-radius-control)] border border-border px-6 text-sm font-medium hover:bg-muted transition-colors"
             >
               Подобрать мне прогулку
             </Link>
