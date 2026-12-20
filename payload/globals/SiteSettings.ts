@@ -354,6 +354,7 @@ export const SiteSettings: GlobalConfig = {
                   name: "scenarios",
                   type: "group",
                   label: "Сценарии для посетителей",
+                  admin: { description: "Для гостей и иркутян название, описание, дополнительный текст и связанные материалы также используются на страницах подборок. Если опубликованные материалы не выбраны, сайт показывает обычную подборку экскурсий." },
                   fields: [
                     { name: "eyebrow", type: "text", label: "Надзаголовок", defaultValue: HOME_COPY_DEFAULTS.scenariosEyebrow },
                     { name: "title", type: "text", label: "Заголовок блока", defaultValue: HOME_COPY_DEFAULTS.scenariosTitle },

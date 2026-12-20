@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { discovery } from "@/lib/discovery";
 import { getExperienceCatalog } from "@/lib/experiences";
+import { HOME_SCENARIO_DEFAULTS } from "@/lib/home-content";
 import { getNavigation } from "@/lib/navigation";
 import { getSiteSettings } from "@/lib/site-settings";
 import { formatRussianText as ru } from "@/lib/typography/russian";
@@ -21,6 +22,11 @@ export default async function DiscoverPage({ params }: Props) {
   const [places, catalog, nav, settings] = await Promise.all([
     discovery(), getExperienceCatalog(), getNavigation(), getSiteSettings(),
   ]);
+  const scenario = settings.homeScenarios?.find(item => item.id === audience);
+  const preset = HOME_SCENARIO_DEFAULTS.find(item => item.id === audience);
+  const title = scenario && scenario.title !== preset?.title ? scenario.title : local ? "Выходные в знакомом городе" : "Впервые в Иркутске";
+  const intro = scenario && scenario.description !== preset?.description ? scenario.description : undefined;
+  const selected = [...new Map(scenario?.relatedMaterials?.map(item => [item.href, item])).values()];
   const tours = catalog.experiences.filter(e => e.kind === "excursion");
   const walks = catalog.experiences.filter(e => e.isSelfGuided);
   const choices = tours.filter(e => local
@@ -42,19 +48,28 @@ export default async function DiscoverPage({ params }: Props) {
       <header className="grid gap-8 pb-12 lg:grid-cols-2 lg:items-end">
         <div>
           <p className="type-eyebrow mb-5 text-muted-foreground">{local ? "Для иркутян" : "Для гостей города"}</p>
-          <h1 className="type-page-title max-w-[16ch] text-balance leading-[1.12]!">{ru(local ? "Выходные в знакомом городе" : "Впервые в Иркутске")}</h1>
+          <h1 className="type-page-title max-w-[16ch] text-balance leading-[1.12]!">{ru(title)}</h1>
         </div>
         <div>
-          <p className="type-lead max-w-xl text-pretty">{ru(local
+          <p className="type-lead max-w-xl text-pretty">{ru(intro ?? (local
             ? "Посмотрите на привычные улицы через детали фасадов или выберите прогулку с Алёной. Что вам ближе сегодня?"
-            : "Начните с исторического центра. Выберите экскурсию по времени или откройте на карте место, до которого хочется дойти самостоятельно.")}</p>
+            : "Начните с исторического центра. Выберите экскурсию по времени или откройте на карте место, до которого хочется дойти самостоятельно."))}</p>
           <div className="mt-6 flex flex-wrap gap-3">
             {tours.some(e => e.filters.includes("1-2h")) && <Link className="sh-button sh-button--primary" href="/map?filter=1-2h">Прогулки на 1–2 часа</Link>}
             {(walks.length > 0 || places.length > 0) && <Link className="sh-button sh-button--secondary" href={walks.length ? "/map?filter=self-guided" : "#places"}>Самостоятельно</Link>}
           </div>
         </div>
       </header>
-      {!!tours.length && <section className="border-y border-border py-9">
+      {scenario?.body && <p className="mb-9 max-w-2xl whitespace-pre-line">{ru(scenario.body)}</p>}
+      {selected.length > 0 && <section className="border-y border-border py-9">
+        <h2 className="type-section-title mb-5">Подборка Алёны</h2>
+        {selected.map(item => (
+          <Link className="type-editorial block border-t border-border py-5 hover:text-baikal" key={item.href} href={item.href}>
+            {ru(item.title)} →
+          </Link>
+        ))}
+      </section>}
+      {selected.length === 0 && !!tours.length && <section className="border-y border-border py-9">
         <h2 className="type-section-title mb-5">{local && choices.length ? "Необычные прогулки" : "С Алёной по городу"}</h2>
         {(choices.length ? choices : tours).slice(0, 3).map(e => (
           <Link className="grid items-center gap-3 border-t border-border py-5 hover:text-baikal md:grid-cols-[2fr_1fr]" key={e.href} href={e.href}>
