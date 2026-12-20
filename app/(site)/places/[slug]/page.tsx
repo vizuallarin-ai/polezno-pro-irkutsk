@@ -1,7 +1,11 @@
+import { JsonLd } from "@/components/seo/json-ld";
+import { absoluteCanonical } from "@/lib/seo/canonical";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { discovery, eventsAtPlace } from "@/lib/discovery";
+import { buildPageMetadata } from "@/lib/seo-metadata";
+import { getSiteSettings } from "@/lib/site-settings";
+import { discovery, eventsAtPlace, publicPlaces } from "@/lib/discovery";
 import { formatRussianText as ru } from "@/lib/typography/russian";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -9,8 +13,14 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
-  const item = (await discovery()).find(row => row.place.slug === slug);
-  return { title: item?.place.title, alternates: { canonical: `/places/${slug}` } };
+  const [places, settings] = await Promise.all([publicPlaces(), getSiteSettings()]);
+  const place = places.find(item => item.slug === slug);
+  if (!place) notFound();
+  const photo = place.photos?.find(row => typeof row.image === "object")?.image;
+  return buildPageMetadata({
+    title: place.title, description: place.description || place.address,
+    coverUrl: typeof photo === "object" ? photo.url : settings.ogImageUrl,
+  }, place.title, settings, { path: `/places/${encodeURIComponent(slug)}` });
 }
 
 export default async function PlacePage({ params }: Props) {
@@ -32,6 +42,17 @@ export default async function PlacePage({ params }: Props) {
   ];
   return (
     <article data-sh-template="place" className="mx-auto max-w-7xl px-6 pb-20 pt-32 lg:px-8">
+      <JsonLd data={{
+        "@context": "https://schema.org",
+        "@type": "Place",
+        name: place.title,
+        url: absoluteCanonical(`/places/${encodeURIComponent(place.slug)}`),
+        ...(place.description && { description: place.description }),
+        ...(place.address && { address: place.address }),
+        ...(Number.isFinite(lat) && Number.isFinite(lng) && {
+          geo: { "@type": "GeoCoordinates", latitude: lat, longitude: lng },
+        }),
+      }} />
       <Link href="/#home-places" className="type-ui-label inline-flex min-h-11 items-center">← Достопримечательности</Link>
       <h1 className="type-page-title my-8 max-w-5xl text-balance leading-[1.13]!">{ru(place.title.replace(" - ", "\u00a0— "))}</h1>
       <div className="grid gap-10 lg:grid-cols-2">

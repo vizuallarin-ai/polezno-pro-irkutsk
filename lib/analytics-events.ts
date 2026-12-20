@@ -5,6 +5,9 @@
  */
 
 export type AnalyticsEventName =
+  | "passport_version"
+  | "passport_catalog"
+  | "baikal_interest"
   | "hero_cta_click"
   | "excursion_view"
   | "route_view"
@@ -24,6 +27,7 @@ export type AnalyticsEventName =
 
 /** Legacy lead-form event names — still supported. */
 export type LeadAnalyticsEvent =
+  | "phone_click"
   | "contact_click"
   | "lead_form_open"
   | "lead_form_submit"
@@ -33,20 +37,28 @@ export type LeadAnalyticsEvent =
   | "email_click"
   | "cta_click";
 
-const PII_KEYS = new Set([
-  "name",
-  "email",
-  "phone",
-  "telegram",
-  "whatsapp",
-  "max",
-  "contact",
-  "message",
-  "comment",
-  "comments",
-  "fio",
-  "company",
-]);
+const SAFE_KEYS = new Set(["sourceType", "sourceSlug", "sourceBlock", "requestType", "pageUrl", "cta", "productType", "intent", "filter", "path"]);
+export const CONSENT_KEY = "irkportal-analytics-consent";
+export const METRIKA_ID = /^\d+$/.test(process.env.NEXT_PUBLIC_YANDEX_METRIKA_ID ?? "109995467")
+  ? Number(process.env.NEXT_PUBLIC_YANDEX_METRIKA_ID ?? "109995467") : 0;
+
+export function hasAnalyticsConsent(): boolean {
+  try { return window.localStorage.getItem(CONSENT_KEY) === "yes"; }
+  catch { return false; }
+}
+
+const SAFE_UTM = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
+export function analyticsPageUrl(href: string): string {
+  const url = new URL(href);
+  const original = new URLSearchParams(url.search);
+  url.search = "";
+  url.hash = "";
+  for (const key of SAFE_UTM) {
+    const value = original.get(key);
+    if (value && /^[a-z0-9_-]{1,60}$/i.test(value) && !/\d{7}/.test(value)) url.searchParams.set(key, value);
+  }
+  return url.href;
+}
 
 export type AnalyticsParams = {
   sourceType?: string;
@@ -85,13 +97,13 @@ export function sanitizeAnalyticsParams(
 ): Record<string, string | number | boolean> {
   const out: Record<string, string | number | boolean> = {};
   for (const [key, value] of Object.entries(params)) {
-    if (PII_KEYS.has(key.toLowerCase())) continue;
+    if (!SAFE_KEYS.has(key)) continue;
     if (value == null) continue;
     if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
       // Guard: values that look like emails/phones
       if (typeof value === "string") {
-        if (/@/.test(value) || /^\+?\d[\d\s()-]{7,}$/.test(value.trim())) continue;
-        out[key] = value.slice(0, 200);
+        if (!/^[a-zа-яё0-9 _/-]{1,100}$/i.test(value) || /\d{7}/.test(value) || (/^[\d -]+$/.test(value) && value.replace(/\D/g, "").length >= 7)) continue;
+        out[key] = value;
       } else {
         out[key] = value;
       }
@@ -108,9 +120,7 @@ function pushToDataLayer(
 
   w.dataLayer?.push({ event: eventName, ...params });
 
-  const metrikaId = Number(
-    (process.env.NEXT_PUBLIC_YANDEX_METRIKA_ID ?? "109995467").replace(/\D/g, "")
-  );
+  const metrikaId = METRIKA_ID;
   if (typeof w.ym === "function" && metrikaId > 0) {
     try {
       w.ym(metrikaId, "reachGoal", eventName, params);
@@ -145,11 +155,11 @@ export function trackAnalyticsEvent(
   event: AnalyticsEventName,
   params: AnalyticsParams = {}
 ): void {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined" || !hasAnalyticsConsent()) return;
 
   const raw = {
     ...params,
-    pageUrl: params.pageUrl ?? window.location.pathname,
+    pageUrl: window.location.pathname,
   };
   const clean = sanitizeAnalyticsParams(raw as Record<string, unknown>);
 
@@ -157,7 +167,7 @@ export function trackAnalyticsEvent(
     new CustomEvent("irkportal:analytics", { detail: { event, ...clean } })
   );
 
-  // Preserve legacy lead_* dataLayer naming for existing listeners
+  // Keep the legacy DOM event for existing listeners. Deliver a single goal.
   const leadLegacy: LeadAnalyticsEvent[] = [
     "contact_click",
     "lead_form_open",
@@ -172,8 +182,6 @@ export function trackAnalyticsEvent(
     window.dispatchEvent(
       new CustomEvent("irkportal:lead", { detail: { event, ...clean } })
     );
-    pushToDataLayer(`lead_${event}`, clean);
-    return;
   }
 
   pushToDataLayer(event, clean);

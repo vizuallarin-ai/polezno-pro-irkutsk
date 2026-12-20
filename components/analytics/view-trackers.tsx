@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { trackAnalyticsEvent } from "@/lib/analytics-events";
 
 export function RouteViewTracker({
@@ -10,7 +10,10 @@ export function RouteViewTracker({
   slug: string;
   title?: string;
 }) {
+  const lastSlug = useRef("");
   useEffect(() => {
+    if (lastSlug.current === slug) return;
+    lastSlug.current = slug;
     trackAnalyticsEvent("route_view", {
       sourceType: "route",
       sourceSlug: slug,
@@ -28,7 +31,10 @@ export function ExcursionViewTracker({
   slug: string;
   title?: string;
 }) {
+  const lastSlug = useRef("");
   useEffect(() => {
+    if (lastSlug.current === slug) return;
+    lastSlug.current = slug;
     trackAnalyticsEvent("excursion_view", {
       sourceType: "excursion",
       sourceSlug: slug,

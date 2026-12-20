@@ -5,6 +5,8 @@ export const REQUIRED_SITEMAP_STATIC_PATHS = [
   "/",
   "/map",
   "/explore",
+  "/discover/guest",
+  "/discover/local",
   "/business",
   "/contact",
   "/about",

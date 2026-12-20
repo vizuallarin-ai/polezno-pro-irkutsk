@@ -3,7 +3,7 @@ import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { ScrollToTop } from "@/components/layout/scroll-to-top";
 import { FloatingContact } from "@/components/contact/floating-contact";
-import { YandexMetrikaHead, YandexMetrikaNoscript } from "@/components/analytics/yandex-metrika";
+import { YandexMetrikaHead } from "@/components/analytics/yandex-metrika";
 import { LenisProvider } from "@/components/layout/lenis-provider";
 import { getNavigation } from "@/lib/navigation";
 import { getSiteSettings } from "@/lib/site-settings";
@@ -43,7 +43,7 @@ export async function generateMetadata(): Promise<Metadata> {
       images: [image],
     },
     robots: { index: true, follow: true },
-    verification: { google: "LLEp_6ENwdLy4ubS0_YoCB6e4J0xmz5IoGs2iJHrQTk" },
+    verification: { google: "LLEp_6ENwdLy4ubS0_YoCB6e4J0xmz5IoGs2iJHrQTk", yandex: process.env.YANDEX_WEBMASTER_VERIFICATION },
   };
 }
 
@@ -91,8 +91,6 @@ export default async function SiteLayout({
         >
           Перейти к содержимому
         </a>
-        <YandexMetrikaHead />
-        <YandexMetrikaNoscript />
         <LenisProvider>
           <div className="sh-public">
             <Header
@@ -107,6 +105,7 @@ export default async function SiteLayout({
               primaryLinks={nav.primaryLinks}
               moreLinks={nav.moreLinks}
             />
+            <YandexMetrikaHead />
             <FloatingContact
               contact={contact}
               label={settings.leadSettings.contactCtaLabel}

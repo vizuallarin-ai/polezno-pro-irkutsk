@@ -79,7 +79,7 @@ export function FloatingContact({
               }
               className="inline-flex min-h-11 items-center gap-2 rounded-[var(--sh-radius-control-a)] px-3 py-2 text-sm hover:bg-muted transition-colors whitespace-nowrap"
             >
-              {item.event === "contact_click" ? (
+              {item.event === "phone_click" ? (
                 <Phone size={14} aria-hidden />
               ) : (
                 <MessageCircle size={14} aria-hidden />

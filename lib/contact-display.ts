@@ -54,11 +54,11 @@ export function primaryContactLinks(raw: SiteContacts) {
   const items: {
     href: string;
     label: string;
-    event: "contact_click" | "messenger_click";
+    event: "phone_click" | "messenger_click";
     external: boolean;
   }[] = [];
   if (phone) {
-    items.push({ href: `tel:${phone.replace(/[^+0-9]/g, "")}`, label: phone, event: "contact_click", external: false });
+    items.push({ href: `tel:${phone.replace(/[^+0-9]/g, "")}`, label: phone, event: "phone_click", external: false });
   }
   for (const [href, label] of [
     [telegram, "Канал Telegram"],

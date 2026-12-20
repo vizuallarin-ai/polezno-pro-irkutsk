@@ -295,6 +295,7 @@ export function LeadForm({
 
   return (
     <form
+      method="post"
       id={id}
       onSubmit={onSubmit}
       onFocusCapture={markFormStart}

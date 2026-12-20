@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { discovery } from "@/lib/discovery";
+import { buildPageMetadata } from "@/lib/seo-metadata";
+import { discovery, publicPlaces } from "@/lib/discovery";
 import { getExperienceCatalog } from "@/lib/experiences";
 import { HOME_SCENARIO_DEFAULTS } from "@/lib/home-content";
 import { getNavigation } from "@/lib/navigation";
@@ -12,7 +13,15 @@ type Props = { params: Promise<{ audience: string }> };
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: Props) {
   const { audience } = await params;
-  return { title: audience === "local" ? "Для иркутян" : "Для гостей города", alternates: { canonical: "/discover/" + audience } };
+  if (audience !== "local" && audience !== "guest") notFound();
+  const settings = await getSiteSettings();
+  const scenario = settings.homeScenarios.find(item => item.id === audience);
+  const preset = HOME_SCENARIO_DEFAULTS.find(item => item.id === audience);
+  const title = scenario && scenario.title !== preset?.title ? scenario.title : audience === "local" ? "Для иркутян" : "Для гостей города";
+  const description = scenario && scenario.description !== preset?.description ? scenario.description :
+    audience === "local" ? "Необычные прогулки с Алёной Ямщиковой, городские истории и идеи для выходных в Иркутске." :
+      "Достопримечательности Иркутска, экскурсии с Алёной Ямщиковой и идеи для первого знакомства с городом.";
+  return buildPageMetadata({ title, description, coverUrl: scenario?.photo?.url || settings.ogImageUrl }, title, settings, { path: "/discover/" + audience });
 }
 
 export default async function DiscoverPage({ params }: Props) {
@@ -20,7 +29,8 @@ export default async function DiscoverPage({ params }: Props) {
   if (audience !== "local" && audience !== "guest") notFound();
   const local = audience === "local";
   const [places, catalog, nav, settings] = await Promise.all([
-    discovery(), getExperienceCatalog(), getNavigation(), getSiteSettings(),
+    local ? discovery() : publicPlaces().then(rows => rows.map(place => ({ place, articles: [] }))),
+    getExperienceCatalog(), getNavigation(), getSiteSettings(),
   ]);
   const scenario = settings.homeScenarios?.find(item => item.id === audience);
   const preset = HOME_SCENARIO_DEFAULTS.find(item => item.id === audience);

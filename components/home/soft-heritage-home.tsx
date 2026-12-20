@@ -133,7 +133,7 @@ export default async function SoftHeritageHomePage() {
             <p>Городские виды, детали деревянной архитектуры и люди, которые создают его сегодняшний образ.</p>
           </div>
           {previewPhotos.length ? (
-            <EditorialPhotoGrid photos={galleryPhotos} columns={4} priorityCount={1} homeComposition className={styles.gallery} />
+            <EditorialPhotoGrid photos={galleryPhotos} columns={4} homeComposition className={styles.gallery} />
           ) : (
             <div className={styles.galleryFallback}>
               <div className={styles.gallery}>

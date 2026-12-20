@@ -124,6 +124,7 @@ export function ProductOrderForm({
 
   return (
     <form
+      method="post"
       onSubmit={onSubmit}
       className={compact ? "space-y-4" : "space-y-5 sh-contact-card rounded-[var(--sh-radius-panel)] shadow-[var(--sh-shadow-card)] border border-border p-6 lg:p-8"}
     >

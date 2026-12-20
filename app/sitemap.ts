@@ -1,3 +1,4 @@
+import { publicPlaces } from "@/lib/discovery";
 import type { MetadataRoute } from "next";
 import { DEMO_EXPLORE_MATERIALS } from "@/lib/data/explore-materials";
 import { EXPLORE_CATEGORIES } from "@/lib/explore-constants";
@@ -282,7 +283,7 @@ async function getCmsSitemap(): Promise<CmsSitemapResult> {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const cms = await getCmsSitemap();
+  const [cms, places] = await Promise.all([getCmsSitemap(), publicPlaces().catch(logSitemapCmsError)]);
 
   const coreStatic: SitemapEntry[] = [
     entry("/", { changeFrequency: "daily", priority: 1.0 }),
@@ -291,6 +292,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry("/about", { changeFrequency: "monthly", priority: 0.7 }),
     entry("/business", { changeFrequency: "monthly", priority: 0.9 }),
     entry("/contact", { changeFrequency: "monthly", priority: 0.7 }),
+    entry("/discover/guest"),
+    entry("/discover/local"),
+    ...(places ?? []).map(place => entry(`/places/${encodeURIComponent(place.slug)}`)),
     entry("/privacy", { changeFrequency: "yearly", priority: 0.3 }),
   ];
 
@@ -330,12 +334,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   if (cms.urls.length > 0 || process.env.DATABASE_URL) {
-    return [
-      ...coreStatic,
-      ...conditionalSections,
-      ...exploreCategoryUrls,
-      ...cms.urls,
-    ];
+    const entries = [...coreStatic, ...conditionalSections, ...exploreCategoryUrls, ...cms.urls];
+    return [...new Map(entries.map(item => [item.url, item])).values()];
   }
 
   // Local/dev without DB: demo corpus only (production fail-closed via DATABASE_URL branch above).

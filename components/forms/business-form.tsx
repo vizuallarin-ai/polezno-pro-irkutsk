@@ -153,6 +153,7 @@ export function BusinessForm({
 
   return (
     <form
+      method="post"
       id={id}
       onSubmit={handleSubmit(onSubmit)}
       className="flex flex-col gap-6 bg-card/80 p-6 lg:p-8"

@@ -7,7 +7,13 @@ import { ArrowRight, ArrowUpRight, Search } from "lucide-react";
 import { getPhotoLicenseHref } from "@/lib/photo-license";
 import { formatPublicTextFields } from "@/lib/typography/russian";
 
-import { PassportPartnerMap, partnerDirections } from "./passport-partner-map";
+import dynamic from "next/dynamic";
+import { partnerDirections } from "@/lib/passport-map";
+import { trackAnalyticsEvent } from "@/lib/analytics-events";
+
+const PassportPartnerMap = dynamic(() => import("./passport-partner-map").then(m => m.PassportPartnerMap), {
+  ssr: false, loading: () => <p role="status" className="mt-4">Загружаем карту…</p>,
+});
 
 type Story = { id: string; title: string; slug: string; excerpt: string; placeIds: string[]; image: string; imageAlt: string; published: boolean };
 type Place = { publicHref?: string; id: string; title: string; slug: string; address: string; image: string; imageAlt: string };
@@ -46,11 +52,16 @@ export function PassportExperience({ data, initialVersion, telegram, preview = t
   const reset = () => { setCatalogVersion("all"); setCategory("all"); setQuery(""); };
   const setDemo = (value: boolean) => { setDemonstration(value); reset(); };
   const chooseVersion = (next: Version) => {
+    if (next !== version) trackAnalyticsEvent("passport_version", { filter: next });
     setVersion(next);
     setCatalogVersion(next);
     setCategory("all");
     setQuery("");
-    if (!preview) window.history.replaceState(null, "", "/passport?version=" + next + window.location.hash);
+    if (!preview) {
+      const current = new URL(window.location.href);
+      current.searchParams.set("version", next);
+      window.history.replaceState(null, "", current.pathname + current.search + current.hash);
+    }
   };
   const choosePartners = () => { setCatalogVersion(version); setCategory("all"); setQuery(""); };
   const hero = formattedData.project.hero || formattedData.hero;
@@ -85,7 +96,7 @@ export function PassportExperience({ data, initialVersion, telegram, preview = t
         {partners.length > 0 && (
           <div className="mt-4 flex gap-2" role="group" aria-label="Вид каталога">
             {(["list", "map"] as const).map(mode => (
-              <button key={mode} type="button" aria-pressed={view === mode} onClick={() => setView(mode)}
+              <button key={mode} type="button" aria-pressed={view === mode} onClick={() => { if (view !== mode) trackAnalyticsEvent("passport_catalog", { filter: mode }); setView(mode); }}
                 className={`min-h-11 rounded-lg border px-4 ${view === mode ? "border-white bg-white text-baikal" : "border-white/60"}`}>
                 {mode === "list" ? "Список" : "Карта"}
               </button>
@@ -103,7 +114,7 @@ export function PassportExperience({ data, initialVersion, telegram, preview = t
                 <p className="text-sm text-white/80">{[p.categoryName, preview && (p.demo ? "Демонстрация" : p.status !== "published" ? "Черновик" : "")].filter(Boolean).join(" · ")}</p>
                 <h3 className="type-editorial mt-1 break-words">{p.name}</h3>
                 {p.address && <p className="mt-1 text-sm text-white/90">{p.address}</p>}
-                <details className="mt-1">
+                <details className="mt-1" onToggle={event => { if (event.currentTarget.open) trackAnalyticsEvent("passport_catalog", { cta: "details" }); }}>
                   <summary className="flex min-h-11 cursor-pointer items-center gap-2 underline underline-offset-4">Условия получения печати <span aria-hidden="true">⌄</span></summary>
                   <div className="max-w-2xl space-y-2 pb-2 text-sm leading-relaxed">
                     {p.stampLocation && <p><strong>Где поставить</strong> · {p.stampLocation}</p>}
@@ -117,7 +128,7 @@ export function PassportExperience({ data, initialVersion, telegram, preview = t
                 </details>
               </div>
             </div>
-            {directions && <a className="inline-flex min-h-11 items-center self-start underline underline-offset-4" href={directions} target="_blank" rel="noopener noreferrer">Построить маршрут <ArrowUpRight size={15} className="ml-1" /></a>}
+            {directions && <a className="inline-flex min-h-11 items-center self-start underline underline-offset-4" href={directions} onClick={() => trackAnalyticsEvent("passport_catalog", { cta: "directions" })} target="_blank" rel="noopener noreferrer">Построить маршрут <ArrowUpRight size={15} className="ml-1" /></a>}
           </article>;
         })}</div> : <div className="mt-6 border-t border-white/25 py-10"><h3 className="text-lg">{partners.length ? "По этим условиям ничего не найдено" : "Список организаций пока не опубликован"}</h3><p className="mt-3 max-w-xl text-white/70">{partners.length ? "Попробуйте изменить запрос или сбросить фильтры." : "Условия участия и отметок можно уточнить у Алёны. Если вы представляете городскую площадку, свяжитесь с ней, чтобы обсудить возможное участие."}</p>{!partners.length && !preview && <Link href="/business?taskType=partner_program&sourceBlock=passport-partnership&sourceTitle=Паспорт+путешественника#business-form" className="mt-5 inline-flex min-h-11 items-center border-b border-white text-sm">Предложить участие организации <ArrowRight size={15} /></Link>}</div>}
       </div></section>

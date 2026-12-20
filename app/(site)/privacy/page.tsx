@@ -55,6 +55,13 @@ export default function PrivacyPage() {
             лицам без законных оснований.
           </p>
 
+          <h2 className="text-lg text-foreground font-medium">Аналитика посещений</h2>
+          <p>
+            При вашем согласии сайт использует Яндекс Метрику для измерения посещений и действий.
+            Данные, которые вы вводите в формы, в аналитику не передаются. Вы можете изменить выбор
+            в <a href="#analytics-preferences" className="underline underline-offset-2">настройках аналитики внизу страницы</a>.
+          </p>
+
           <h2 className="text-lg text-foreground font-medium">
             Ваши права
           </h2>
