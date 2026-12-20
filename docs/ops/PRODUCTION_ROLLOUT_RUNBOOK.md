@@ -137,3 +137,16 @@ The live database migration is additive and is not automatically reversed. After
 Фактические этапы в секундах: preflight 6,6; исходный backup 6,4; восстановление 168,5; сборка 204,3; упаковка 348,0; push 12,2; deploy preflight 4,4; финальный backup 6,2; передача и staging 985,3; миграции 7,8; активация 5,5; штатная приёмка 12,5.
 
 Локальные журналы и скриншоты хранятся в `D:\AI_WORKSPACE\Artifacts\irkportal\stage5-final`. Проверки кабинетов, авторизованное обновление контактов и наполнение каталога печатей отслеживаются в Master Roadmap.
+
+### Консолидация рабочего пространства
+
+Два чистых worktree перенесены средствами Git в D:\AI_WORKSPACE\Projects\PoleznoProIrkutsk\Worktrees: release-70a27bf и editor-journey. Их HEAD и чистое рабочее состояние проверены. Материалы final-closeout-evidence перенесены в Artifacts внутри корня проекта с проверкой хешей файлов верхнего уровня. Прежний путь сохранён junction для совместимости.
+
+Общая Git-база остаётся в корневом checkout. В нём сохранены 37 изменений и неотслеживаемых объектов. Активный engineering-closeout, окружение V3 и общие артефакты на D: пока сохраняют прежние пути. Smoke V3 завершился таймаутом HTTP, PostgreSQL 16/main online. Полная консолидация пока не подтверждена.
+
+
+### Продолжение консолидации
+
+Общие артефакты и release archives перенесены в корень проекта: Artifacts/acceptance и Artifacts/releases. Архивы находятся в Archive/preserved. Worktrees owner-e2e-fix и phase-a перенесены штатным Git в Worktrees. Старые адреса сохранены junction для совместимости журналов и скриптов.
+
+Штатный git worktree move engineering-closeout в Repository вернул Permission denied. Checkout сохранён на месте. Для завершения переноса нужно закрыть сеансы и процессы с открытым текущим каталогом engineering-closeout, затем повторить git worktree move из другого каталога. Общая Git-база и пользовательские изменения корневого checkout сохраняются.
