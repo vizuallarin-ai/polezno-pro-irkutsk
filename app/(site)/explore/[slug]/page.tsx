@@ -201,7 +201,8 @@ export default async function ExploreSlugPage({ params }: PageProps) {
   return (
     <PublicPageFrame kind="article-detail"><article className="pt-24">
       <JsonLd data={[articleJsonLd, breadcrumb]} />
-      <div className="mx-auto max-w-3xl px-6 lg:px-8 py-12">
+      <div className="mx-auto max-w-6xl px-6 py-10 lg:px-8 lg:py-12">
+        <div className="mx-auto max-w-[50rem]">
         <ExploreBreadcrumbs
           items={[
             { label: "Исследовать", href: "/explore" },
@@ -227,27 +228,30 @@ export default async function ExploreSlugPage({ params }: PageProps) {
             )}
           </div>
 
-          <h1 className="type-page-title text-foreground mb-6">
+          <h1 className="type-page-title mb-5 max-w-[25ch] text-balance wrap-anywhere text-foreground">
             {String(article.title)}
           </h1>
 
           {article.excerpt && (
-            <p className="type-lead text-muted-foreground">
+            <p className="type-lead max-w-[60ch] text-muted-foreground">
               {String(article.excerpt)}
             </p>
           )}
         </header>
+        </div>
 
         {article.coverUrl && (
           <CityImage
             src={article.coverUrl}
             alt={coverPhoto?.imageAlt || String(article.title)}
             aspectRatio="video"
-            sizes="(max-width: 768px) 100vw, 800px"
+            sizes="(max-width: 1152px) calc(100vw - 48px), 1088px"
             priority
-            className="mb-12 border border-border city-card"
+            className="mb-7 lg:mb-10"
             rounded
-            caption={coverPhoto?.title || (article.excerpt ? String(article.excerpt) : undefined)}
+            captionBelow
+            captionClassName="border-b border-border pb-3"
+            caption={coverPhoto?.title}
             credit={coverPhoto?.authorName}
             creditHref={coverPhoto?.sourceUrl}
             sourceLabel={coverPhoto?.sourceName}
@@ -256,7 +260,8 @@ export default async function ExploreSlugPage({ params }: PageProps) {
           />
         )}
 
-        <p className="text-sm text-muted-foreground mb-8">
+        <div className="mx-auto max-w-3xl">
+        <p className="mb-6 text-sm text-muted-foreground">
           Автор:{" "}
           {article.authorName && String(article.authorName) !== BRAND.authorName ? (
             String(article.authorName)
@@ -272,7 +277,7 @@ export default async function ExploreSlugPage({ params }: PageProps) {
 
         <LexicalContent
           data={article.content as never}
-          className="prose-editorial text-foreground"
+          className="prose-editorial mb-10 max-w-[68ch] text-foreground"
         />
 
       <PlaceLinks kind="articles" slug={slug} />
@@ -313,6 +318,7 @@ export default async function ExploreSlugPage({ params }: PageProps) {
           ctaLink={article.ctaLink}
           hasExperiences={catalogReady}
         />
+        </div>
       </div>
 
       <ContactCtaSection

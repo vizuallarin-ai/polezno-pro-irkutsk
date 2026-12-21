@@ -39,6 +39,7 @@ export type CityImageProps = {
   className?: string;
   imageClassName?: string;
   captionClassName?: string;
+  captionBelow?: boolean;
   showPlaceholder?: boolean;
   rounded?: boolean;
   overlay?: boolean;
@@ -75,6 +76,7 @@ export function CityImage({
   className,
   imageClassName,
   captionClassName,
+  captionBelow = false,
   showPlaceholder = true,
   rounded = false,
   overlay = false,
@@ -87,15 +89,14 @@ export function CityImage({
   const metaLine = formatMetaLine(year, place);
   const hasCaptionBlock = Boolean(caption || credit || sourceLabel || licenseText || metaLine);
 
-  return (
-    <figure
-      className={cn(
-        "relative overflow-hidden",
-        ASPECT_CLASSES[aspectRatio],
-        rounded && "rounded-[var(--radius-card)]",
-        className
-      )}
-    >
+  const separateCaption = captionBelow && hasCaptionBlock && !overlay;
+  const mediaClassName = cn(
+    "relative overflow-hidden",
+    ASPECT_CLASSES[aspectRatio],
+    rounded && (separateCaption ? "rounded-[var(--sh-radius-card-a)]" : "rounded-[var(--radius-card)]"),
+  );
+  const media = (
+    <>
       {hasImage ? (
         <Image
           src={src!}
@@ -124,6 +125,12 @@ export function CityImage({
           aria-hidden
         />
       )}
+    </>
+  );
+
+  return (
+    <figure className={cn(!separateCaption && mediaClassName, className)}>
+      {separateCaption ? <div className={mediaClassName}>{media}</div> : media}
 
       {hasCaptionBlock && (
         <figcaption

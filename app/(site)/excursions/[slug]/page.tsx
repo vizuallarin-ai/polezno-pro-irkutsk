@@ -97,7 +97,7 @@ export default async function ExcursionDetailPage({ params }: PageProps) {
         ]}
       />
       <ExcursionViewTracker slug={excursion.slug} title={excursion.title} />
-      <div className="mx-auto max-w-3xl px-6 lg:px-8 py-12">
+      <div className="mx-auto max-w-6xl px-6 py-12 lg:px-8">
         <CatalogBackLink />
 
         <div className="flex flex-wrap gap-2 mb-4">
@@ -116,7 +116,8 @@ export default async function ExcursionDetailPage({ params }: PageProps) {
           {formatRussianText(excursion.title)}
         </h1>
 
-        <div className="mb-6 border-y border-border py-4">
+        <div className={cover ? "mb-8 grid items-start gap-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,5fr)] lg:gap-12" : "mb-8 max-w-3xl"}>
+        <div className="min-w-0 border-y border-border py-4">
           <dl className="flex flex-wrap gap-x-5 gap-y-3 text-sm mb-4">
             {!excursion.pricingOptions?.length && (
               <div>
@@ -169,19 +170,22 @@ export default async function ExcursionDetailPage({ params }: PageProps) {
         </div>
 
         {cover && (
-          <div className="relative aspect-[16/10] overflow-hidden rounded-[var(--sh-radius-media)] bg-muted mb-8 border border-border">
+          <div className="relative aspect-[16/10] overflow-hidden rounded-[var(--sh-radius-media)] bg-muted border border-border">
             <Image
               src={cover}
               alt={excursion.title}
               fill
               className="object-cover image-art-crop"
               style={imagePositionStyle(getExcursionCoverPosition(excursion.slug))}
-              sizes="(max-width: 768px) 100vw, 768px"
+              sizes="(min-width: 1152px) 578px, (min-width: 1024px) 54vw, calc(100vw - 48px)"
               priority
             />
           </div>
         )}
 
+        </div>
+
+        <div className="max-w-3xl">
         <p className="type-body-lg text-muted-foreground mb-6 max-w-prose">
           {formatRussianText(excursion.shortDescription)}
         </p>
@@ -230,6 +234,7 @@ export default async function ExcursionDetailPage({ params }: PageProps) {
         ))}
 
 
+        </div>
       </div>
     </article></PublicPageFrame>
   );

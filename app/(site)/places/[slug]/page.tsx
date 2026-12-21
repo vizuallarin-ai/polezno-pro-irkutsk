@@ -68,9 +68,9 @@ export default async function PlacePage({ params }: Props) {
           {place.workingHours?.trim() && <p className="basis-full text-sm text-muted-foreground">Часы работы: {ru(place.workingHours)}</p>}
         </div>
       )}
-      <div className="grid gap-10 lg:grid-cols-2">
+      <div className="grid items-start gap-6 lg:gap-10 lg:has-[figure]:grid-cols-[minmax(0,4fr)_minmax(0,5fr)]">
         <div>
-          {place.description && <p className="type-lead whitespace-pre-line text-pretty">{ru(place.description)}</p>}
+          {place.description && <p className="type-lead max-w-[48ch] whitespace-pre-line text-pretty">{ru(place.description)}</p>}
         </div>
         <div className="space-y-6">
           {place.photos?.slice(0, 3).map(({ image, caption }) => {
@@ -78,9 +78,9 @@ export default async function PlacePage({ params }: Props) {
             const photo = photos.find(p => p.image === image.id);
             return <figure key={image.id}>
               <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--sh-radius-card-a)] shadow-[var(--sh-shadow-card)]">
-                <Image src={image.url} alt={image.alt || place.title} fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" />
+                <Image src={image.url} alt={image.alt || place.title} fill sizes="(min-width: 1280px) 654px, (min-width: 1024px) 54vw, calc(100vw - 48px)" className="object-cover" />
               </div>
-              <figcaption className="mt-3 text-sm text-muted-foreground">
+              <figcaption className="mt-3 text-sm leading-relaxed text-muted-foreground">
                 {caption?.trim() && <p>{ru(caption)}</p>}
                 {photo ? <Link className="inline-flex min-h-11 items-center underline underline-offset-4" href={`/explore/photos/${photo.slug}`}>
                   {photo.authorName ? "Фото: " + photo.authorName : "О фотографии"} →
