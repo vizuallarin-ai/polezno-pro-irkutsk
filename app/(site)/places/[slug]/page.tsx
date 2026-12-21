@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { buildPageMetadata } from "@/lib/seo-metadata";
+import { normalizePublicHttpsUrl } from "@/lib/contact-display";
 import { getSiteSettings } from "@/lib/site-settings";
 import { discovery, eventsAtPlace, publicPlaces } from "@/lib/discovery";
 import { formatRussianText as ru } from "@/lib/typography/russian";
@@ -30,6 +31,7 @@ export default async function PlacePage({ params }: Props) {
   if (!item) notFound();
   const { place, photos, articles, excursions, walks, versions } = item;
   const { lat, lng } = place.coordinates;
+  const website = normalizePublicHttpsUrl(place.website);
   const events = await eventsAtPlace(place);
   const nearby = all.filter(other => other !== item && other.articles.some(a => articles.includes(a)));
   const links = [
@@ -54,13 +56,21 @@ export default async function PlacePage({ params }: Props) {
         }),
       }} />
       <Link href="/#home-places" className="type-ui-label inline-flex min-h-11 items-center">← Достопримечательности</Link>
-      <h1 className="type-page-title my-8 max-w-5xl text-balance leading-[1.13]!">{ru(place.title.replace(" - ", "\u00a0- "))}</h1>
+      <h1 className="type-page-title mb-4 mt-4 max-w-5xl text-balance leading-[1.13]!">{ru(place.title.replace(" - ", "\u00a0- "))}</h1>
+      {(place.address?.trim() || place.workingHours?.trim() || website || (Number.isFinite(lat) && Number.isFinite(lng))) && (
+        <div className="mb-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-border pb-4">
+          {place.address?.trim() && <p className="font-medium">{ru(place.address)}</p>}
+          {Number.isFinite(lat) && Number.isFinite(lng) && (
+            <a className="sh-button sh-button--secondary" target="_blank" rel="noopener noreferrer"
+              href={`https://yandex.ru/maps/?pt=${lng},${lat}&z=17&l=map`}>Открыть на карте ↗</a>
+          )}
+          {website && <a className="sh-button sh-button--secondary" href={website} target="_blank" rel="noopener noreferrer">Сайт места ↗</a>}
+          {place.workingHours?.trim() && <p className="basis-full text-sm text-muted-foreground">Часы работы: {ru(place.workingHours)}</p>}
+        </div>
+      )}
       <div className="grid gap-10 lg:grid-cols-2">
         <div>
           {place.description && <p className="type-lead whitespace-pre-line text-pretty">{ru(place.description)}</p>}
-          {place.address && <p className="mt-8 text-muted-foreground">{ru(place.address)}</p>}
-          {Number.isFinite(lat) && Number.isFinite(lng) && <a className="sh-button sh-button--secondary mt-4" target="_blank" rel="noopener noreferrer"
-            href={`https://yandex.ru/maps/?pt=${lng},${lat}&z=17&l=map`}>Открыть на карте ↗</a>}
         </div>
         <div className="space-y-6">
           {place.photos?.slice(0, 3).map(({ image, caption }) => {

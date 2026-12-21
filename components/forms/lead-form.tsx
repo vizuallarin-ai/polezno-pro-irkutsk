@@ -441,6 +441,7 @@ export function LeadForm({
       {requireConsent && (
         <div className="flex items-start gap-3">
           <Checkbox
+            className="mt-2 size-6 rounded-[var(--sh-radius-control-a)] border-muted-foreground"
             id={`${id}-consent`}
             checked={Boolean(form.watch("consentAccepted"))}
             onCheckedChange={(v) =>
@@ -449,18 +450,20 @@ export function LeadForm({
               })
             }
           />
-          <Label
-            htmlFor={`${id}-consent`}
-            className="type-caption text-muted-foreground leading-relaxed font-normal cursor-pointer text-pretty"
-          >
-            {consentText}{" "}
+          <div>
+            <Label
+              htmlFor={`${id}-consent`}
+              className="block min-h-11 cursor-pointer py-1 text-sm font-normal leading-relaxed normal-case tracking-normal text-foreground"
+            >
+              {consentText}
+            </Label>
             <Link
               href={privacyPolicyUrl}
-              className="underline underline-offset-2 hover:text-foreground"
+              className="inline-flex min-h-11 items-center text-sm underline underline-offset-2 hover:text-foreground"
             >
               Политика конфиденциальности
             </Link>
-          </Label>
+          </div>
         </div>
       )}
       {"consentAccepted" in form.formState.errors &&

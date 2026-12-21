@@ -1,3 +1,4 @@
+import { buildContactHref } from "@/lib/cta-constants";
 import { PlaceLinks } from "@/components/sections/place-links";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -147,9 +148,9 @@ export default async function ExploreSlugPage({ params }: PageProps) {
 
           {materials.length === 0 ? (
             <VisualEmptyState
-              message={VISUAL_EMPTY_COPY.materials}
-              actionLabel="Смотреть все материалы"
-              actionHref="/explore"
+              message={slug === "baikal" ? "Материалов о Байкале пока нет. Если планируете поездку из Иркутска, обсудите даты и формат с Алёной." : VISUAL_EMPTY_COPY.materials}
+              actionLabel={slug === "baikal" ? "Обсудить поездку на Байкал" : "Смотреть все материалы"}
+              actionHref={slug === "baikal" ? buildContactHref({ intent: "baikal", sourceBlock: "baikal" }) : "/explore"}
             />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
@@ -208,26 +209,13 @@ export default async function ExploreSlugPage({ params }: PageProps) {
               label: exploreCategoryLabel(article.category),
               href: `/explore/${article.category}`,
             },
-            { label: String(article.title) },
           ]}
         />
 
-        <Link
-          href={`/explore/${String(article.category)}`}
-          className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors duration-200 mb-10"
-        >
-          <ArrowLeft size={12} />
-          {exploreCategoryLabel(article.category)}
-        </Link>
-
         <header className="mb-10">
           <div className="flex items-center gap-3 mb-4 flex-wrap">
-            <p className="type-meta text-muted-foreground">
-              {exploreCategoryLabel(article.category)}
-            </p>
             {article.readTime && (
               <>
-                <span className="text-muted-foreground/40">·</span>
                 <span className="type-meta text-muted-foreground flex items-center gap-1">
                   <Clock size={11} />
                   {article.readTime} мин чтения

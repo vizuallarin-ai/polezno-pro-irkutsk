@@ -33,6 +33,29 @@ export function MessengerLinks({
 }: MessengerLinksProps) {
   const items = primaryContactLinks(contact);
 
+  function renderGroup(list: typeof items) {
+    return list.map((item) => {
+        const analytics = leadAnalyticsProps(item.event, { sourceType, sourceBlock, cta: item.label });
+        return (
+          <a
+            key={item.label}
+            href={item.href}
+            target={item.external ? "_blank" : undefined}
+            rel={item.external ? "noopener noreferrer" : undefined}
+            onClick={() => trackLeadEvent(item.event, { sourceType, sourceBlock, cta: item.label })}
+            {...analytics}
+            className="inline-flex min-h-11 items-center gap-2 rounded-[var(--sh-radius-control-a)] border border-border bg-background/55 px-4 py-2 text-sm transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            {item.external && <MessageCircle size={14} aria-hidden />}
+            {sourceType === "contact" && item.event === "phone_click" ? `Позвонить: ${item.label}` : item.label}
+          </a>
+        );
+    });
+  }
+
+  const channels = items.filter((item) => item.label.startsWith("Канал "));
+  const direct = items.filter((item) => !channels.includes(item));
+
   return (
     <div
       className={cn(
@@ -41,45 +64,7 @@ export function MessengerLinks({
         className
       )}
     >
-      {items.map((item) => {
-        const analytics = leadAnalyticsProps(item.event, {
-          sourceType,
-          sourceBlock,
-          cta: item.label,
-        });
-        const onClick = () =>
-          trackLeadEvent(item.event, { sourceType, sourceBlock, cta: item.label });
-
-        if (item.external) {
-          return (
-            <a
-              key={item.label}
-              href={item.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={onClick}
-              {...analytics}
-              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--sh-radius-control-a)] border border-border bg-background/55 px-4 py-2 text-sm hover:bg-muted transition-colors"
-              aria-label={item.label}
-            >
-              <MessageCircle size={14} aria-hidden />
-              {item.label}
-            </a>
-          );
-        }
-
-        return (
-          <a
-            key={item.label}
-            href={item.href}
-            onClick={onClick}
-            {...analytics}
-            className="inline-flex min-h-11 items-center gap-2 rounded-[var(--sh-radius-control-a)] border border-border bg-background/55 px-4 py-2 text-sm hover:bg-muted transition-colors"
-          >
-            {item.label}
-          </a>
-        );
-      })}
+      {renderGroup(sourceType === "contact" ? direct : items)}
       <Link
         href={formHref ?? (sourceType === "contact" ? "#lead-form" : "/contact#lead-form")}
         {...leadAnalyticsProps("cta_click", {
@@ -92,8 +77,14 @@ export function MessengerLinks({
         }
         className="inline-flex min-h-11 items-center gap-2 rounded-[var(--sh-radius-control-a)] border border-foreground bg-foreground px-4 py-2 text-sm text-primary-foreground hover:bg-foreground/90 transition-colors"
       >
-        Форма на сайте
+        {sourceType === "contact" ? "Отправить заявку через форму" : "Форма на сайте"}
       </Link>
+      {sourceType === "contact" && channels.length > 0 && (
+        <div className="mt-1">
+          <p className="mb-2 text-sm text-muted-foreground">Новости и анонсы проекта</p>
+          <div className="flex flex-wrap gap-2">{renderGroup(channels)}</div>
+        </div>
+      )}
     </div>
   );
 }

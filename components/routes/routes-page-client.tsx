@@ -74,16 +74,15 @@ export function RoutesPageClient({
   return (
     <>
       <section className="border-b border-border bg-background pt-24 lg:pt-28">
-        <div className="mx-auto max-w-7xl px-6 lg:px-8 py-10 lg:py-14">
+        <div className="mx-auto max-w-7xl px-6 pb-5 pt-4 lg:px-8 lg:pb-7 lg:pt-10">
           {isDraftPreview && <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"><span>Предпросмотр чернового каталога. Коммерческие условия ожидают подтверждения владельца.</span><Link href="/api/exit-preview" className="underline underline-offset-4">Выйти</Link></div>}
           <h1 className="type-page-title text-foreground mb-3">
             Маршруты по Иркутску
           </h1>
           <p className="type-lead text-muted-foreground max-w-2xl">
-            Авторские прогулки и экскурсии с Алёной: выберите формат, узнайте
-            условия и оставьте заявку на удобную дату.
+            Выберите самостоятельный маршрут или экскурсию с Алёной.
           </p>
-          <div className="mt-6">
+          <div className="mt-4">
             <ExperienceFilters
               activeFilter={activeFilter}
               onFilterChange={(id) => {
@@ -98,7 +97,8 @@ export function RoutesPageClient({
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-6 lg:px-8 py-8 lg:py-12">
+      <section className="mx-auto max-w-7xl px-6 py-4 lg:px-8 lg:py-8">
+        <p className="mb-3 text-sm text-muted-foreground" aria-live="polite" aria-atomic="true">Найдено: {filteredExperiences.length}</p>
         <div>
           <div>
             {filteredExperiences.length === 0 ? (

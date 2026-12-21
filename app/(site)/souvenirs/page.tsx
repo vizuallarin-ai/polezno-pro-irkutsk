@@ -44,7 +44,7 @@ export default async function SouvenirsPage() {
 
   return (
     <div className="pt-24 sh-template" data-sh-template="souvenirs">
-      <section className="sh-store-hero border-b border-border py-16 lg:py-24">
+      <section className={products.length ? "sh-store-hero border-b border-border py-16 lg:py-24" : "border-b border-border py-8 lg:py-14"}>
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-4">
             Сувениры
@@ -53,7 +53,7 @@ export default async function SouvenirsPage() {
             Память об&nbsp;Иркутске - не&nbsp;из&nbsp;сувенирной лавки
           </h1>
           <p className="text-muted-foreground max-w-2xl leading-relaxed mb-8">
-            Вещи о городе, созданные проектом и иркутскими мастерами. Сейчас в каталоге нет опубликованных товаров - можно узнать о направлении или предложить свою работу.
+            Вещи о городе, созданные проектом и иркутскими мастерами. {!products.length && "Товары пока не опубликованы. Можно уточнить наличие или предложить свою работу."}
           </p>
           <div className="flex flex-wrap gap-3">
             <Link

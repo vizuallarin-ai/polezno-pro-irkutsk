@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PrelaunchState } from "@/components/prelaunch/prelaunch-state";
+import { getSiteSettings } from "@/lib/site-settings";
+import { contactsForDisplay } from "@/lib/contact-display";
+import { buildContactHref } from "@/lib/cta-constants";
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { ArrowRight, MapPin, Ticket } from "lucide-react";
@@ -171,10 +173,11 @@ export default async function EventsPage() {
   const { upcoming, past } = await getEvents();
   const hasAny = upcoming.length > 0 || past.length > 0;
 
+  const channels = hasAny ? null : contactsForDisplay((await getSiteSettings()).contact);
   return (
     <div className="pt-24 sh-template" data-sh-template="events">
-      <div className="mx-auto max-w-7xl px-6 lg:px-8 py-16">
-        <div className="mb-16">
+      <div className="mx-auto max-w-7xl px-6 lg:px-8 py-8 lg:py-14">
+        <div className="mb-7 lg:mb-12">
           <p className="type-caption uppercase tracking-[0.2em] text-muted-foreground mb-4">
             Событийный Иркутск
           </p>
@@ -184,11 +187,21 @@ export default async function EventsPage() {
         </div>
 
         {!hasAny ? (
-          <PrelaunchState surface="events" />
+          <section className="max-w-2xl border-y border-border py-6">
+            <h2 className="type-h3">Ближайшие события пока не опубликованы</h2>
+            <p className="mt-3 text-muted-foreground">
+              {channels?.telegram || channels?.max ? "Следите за анонсами в каналах проекта. Для своего события отправьте отдельный запрос." : "Можно предложить событие или уточнить возможность индивидуальной встречи."}
+            </p>
+            <div className="mt-4 flex flex-wrap gap-3">
+              {channels?.telegram && <a className="sh-button sh-button--primary" href={channels.telegram}>Анонсы в Telegram</a>}
+              {channels?.max && <a className="sh-button sh-button--secondary" href={channels.max}>Анонсы в MAX</a>}
+              <Link className="sh-button sh-button--secondary" href={buildContactHref({ intent: "event", sourceBlock: "prelaunch-events" })}>Предложить событие</Link>
+            </div>
+          </section>
         ) : (
           <>
             {upcoming.length > 0 && (
-              <section className="mb-16">
+              <section className="mb-7 lg:mb-12">
                 <h2 className="type-h2 mb-6">Ближайшие</h2>
                 <div className="flex flex-col gap-0">
                   {upcoming.map((event) => (

@@ -116,6 +116,58 @@ export default async function ExcursionDetailPage({ params }: PageProps) {
           {formatRussianText(excursion.title)}
         </h1>
 
+        <div className="mb-6 border-y border-border py-4">
+          <dl className="flex flex-wrap gap-x-5 gap-y-3 text-sm mb-4">
+            {!excursion.pricingOptions?.length && (
+              <div>
+                <dt className="text-muted-foreground mb-1">Цена</dt>
+                <dd className="font-medium">{showPrice ? `от ${excursion.price!.toLocaleString("ru-RU")} ₽` : "По запросу"}</dd>
+              </div>
+            )}
+            {excursion.groupSize && (
+              <div>
+                <dt className="text-muted-foreground mb-1">Группа</dt>
+                <dd className="font-medium">{formatRussianText(excursion.groupSize)}</dd>
+              </div>
+            )}
+            {excursion.meetingPoint && (
+              <div>
+                <dt className="text-muted-foreground mb-1">Начало</dt>
+                <dd className="font-medium">{formatRussianText(excursion.meetingPoint)}</dd>
+              </div>
+            )}
+          </dl>
+
+          {excursion.pricingOptions && excursion.pricingOptions.length > 0 && (
+            <section className="mb-4 space-y-3" aria-label="Варианты программы и тарифы">
+              {excursion.pricingOptions.map((option, index) => (
+                <article key={`${option.variantName ?? "option"}-${index}`} className="border-t border-border pt-3">
+                  {option.variantName && <h2 className="type-h3 text-foreground mb-2">{formatRussianText(option.variantName)}</h2>}
+                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    {option.durationText && <p className="type-body-sm text-muted-foreground">{formatRussianText(option.durationText)}</p>}
+                    {option.priceAmount != null && option.priceUnit !== "request" ? (
+                      <p className="type-body text-foreground">
+                        <span className="whitespace-nowrap">{option.priceAmount.toLocaleString("ru-RU")} ₽</span>
+                        <span className="text-muted-foreground">{option.priceUnit === "person" ? " за человека" : " · за группу"}</span>
+                      </p>
+                    ) : <p className="type-body-sm text-muted-foreground">Стоимость и условия - по запросу.</p>}
+                  </div>
+                  {option.additionalPriceAmount != null && <p className="type-body-sm text-muted-foreground mt-2">Свыше {option.additionalAfterParticipants ?? "лимита"} участников - <span className="whitespace-nowrap">{option.additionalPriceAmount.toLocaleString("ru-RU")} ₽/чел.</span></p>}
+                  {option.groupSize && <p className="type-body-sm text-muted-foreground mt-2">Размер группы: {formatRussianText(option.groupSize)}</p>}
+                  {option.conditions && <p className="type-body-sm text-muted-foreground mt-3 whitespace-pre-line">{formatRussianText(option.conditions)}</p>}
+                </article>
+              ))}
+            </section>
+          )}
+          <Link
+            href={excursionContactHref(excursion.slug, "excursion")}
+            className="sh-button sh-button--primary"
+          >
+            {excursion.bookingCta || CTA.excursionRequest.label}
+            <ArrowRight size={14} />
+          </Link>
+        </div>
+
         {cover && (
           <div className="relative aspect-[16/10] overflow-hidden rounded-[var(--sh-radius-media)] bg-muted mb-8 border border-border">
             <Image
@@ -145,59 +197,6 @@ export default async function ExcursionDetailPage({ params }: PageProps) {
             Транспорт: {formatRussianText(excursion.transport)}
           </p>
         )}
-
-        <dl className="flex flex-wrap gap-6 text-sm mb-10 pb-10 border-b border-border">
-          {showPrice ? (
-            <div>
-              <dt className="text-muted-foreground mb-1">Цена</dt>
-              <dd className="font-medium">
-                от {excursion.price!.toLocaleString("ru-RU")} ₽
-              </dd>
-            </div>
-          ) : (
-            <div>
-              <dt className="text-muted-foreground mb-1">Цена</dt>
-              <dd className="font-medium">
-                {excursion.pricingOptions?.length ? "Варианты тарифов ниже" : "По запросу"}
-              </dd>
-            </div>
-          )}
-          {excursion.groupSize && (
-            <div>
-              <dt className="text-muted-foreground mb-1">Группа</dt>
-              <dd className="font-medium">{formatRussianText(excursion.groupSize)}</dd>
-            </div>
-          )}
-          {excursion.meetingPoint && (
-            <div>
-              <dt className="text-muted-foreground mb-1">Начало</dt>
-              <dd className="font-medium">{formatRussianText(excursion.meetingPoint)}</dd>
-            </div>
-          )}
-        </dl>
-
-        {excursion.pricingOptions && excursion.pricingOptions.length > 0 && (
-          <section className="mb-10 space-y-6" aria-label="Варианты программы и тарифы">
-            {excursion.pricingOptions.map((option, index) => (
-              <article key={`${option.variantName ?? "option"}-${index}`} className="border-b border-border pb-6">
-                {option.variantName && <h2 className="type-h3 text-foreground mb-2">{formatRussianText(option.variantName)}</h2>}
-                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  {option.durationText && <p className="type-body-sm text-muted-foreground">{formatRussianText(option.durationText)}</p>}
-                  {option.priceAmount != null && option.priceUnit !== "request" ? (
-                    <p className="type-body text-foreground">
-                      <span className="whitespace-nowrap">{option.priceAmount.toLocaleString("ru-RU")} ₽</span>
-                      <span className="text-muted-foreground">{option.priceUnit === "person" ? " за человека" : " · за группу"}</span>
-                    </p>
-                  ) : <p className="type-body-sm text-muted-foreground">Стоимость и условия - по запросу.</p>}
-                </div>
-                {option.additionalPriceAmount != null && <p className="type-body-sm text-muted-foreground mt-2">Свыше {option.additionalAfterParticipants ?? "лимита"} участников - <span className="whitespace-nowrap">{option.additionalPriceAmount.toLocaleString("ru-RU")} ₽/чел.</span></p>}
-                {option.groupSize && <p className="type-body-sm text-muted-foreground mt-2">Размер группы: {formatRussianText(option.groupSize)}</p>}
-                {option.conditions && <p className="type-body-sm text-muted-foreground mt-3 whitespace-pre-line">{formatRussianText(option.conditions)}</p>}
-              </article>
-            ))}
-          </section>
-        )}
-
 
         {excursion.includes && excursion.includes.length > 0 && (
           <div className="mb-8">
@@ -230,13 +229,7 @@ export default async function ExcursionDetailPage({ params }: PageProps) {
           <RelatedRouteBlock key={route.slug} route={route} />
         ))}
 
-        <Link
-          href={excursionContactHref(excursion.slug, "excursion")}
-          className="inline-flex h-11 items-center justify-center gap-2 bg-foreground text-primary-foreground px-6 text-sm font-medium hover:bg-foreground/90 transition-colors duration-200 mt-8"
-        >
-          {excursion.bookingCta || CTA.excursionRequest.label}
-          <ArrowRight size={14} />
-        </Link>
+
       </div>
     </article></PublicPageFrame>
   );

@@ -39,7 +39,7 @@ function resolveContactChrome(input: {
   showPeople: boolean;
   showFormat: boolean;
 } {
-  const { intent, productType, articleSlug, passportVersion } = input;
+  const { intent, productType, articleSlug, passportVersion, sourceBlock } = input;
 
   if (intent === "event") {
     return {
@@ -71,8 +71,8 @@ function resolveContactChrome(input: {
     const versionLabel = passportVersion === "child" ? "детском" : "взрослом";
     return {
       eyebrow: "Паспорт путешественника",
-      title: "Узнать о приобретении паспорта",
-      description: `Оставьте контакт и расскажите, что хотите узнать о ${versionLabel} паспорте путешественника. Алёна ответит лично; цены и наличие уточняются у неё.`,
+      title: sourceBlock === "passport-stamps" ? "Уточнить, где поставить печать" : "Узнать о приобретении паспорта",
+      description: sourceBlock === "passport-stamps" ? `Оставьте контакт, чтобы уточнить у Алёны, где поставить печать в ${versionLabel} паспорте путешественника.` : `Оставьте контакт и расскажите, что хотите узнать о ${versionLabel} паспорте путешественника. Алёна ответит лично; цены и наличие уточняются у неё.`,
       requestType: "product_question",
       submitLabel: "Спросить о паспорте",
       showDate: false,
@@ -341,7 +341,7 @@ export default async function ContactPage({
               excursionTitle={excursionContext?.title}
               sourceBlock={sourceBlock}
               defaultRequestType={chrome.requestType}
-              defaultMessage={intent === "passport" ? `Хочу узнать о ${passportVersion === "child" ? "детском" : "взрослом"} паспорте путешественника: цена, наличие и как приобрести.` : undefined}
+              defaultMessage={sourceBlock === "passport-stamps" && intent === "passport" ? "Хочу уточнить, где можно поставить печать в паспорте путешественника." : intent === "passport" ? `Хочу узнать о ${passportVersion === "child" ? "детском" : "взрослом"} паспорте путешественника: цена, наличие и как приобрести.` : undefined}
               showDate={chrome.showDate}
               showPeopleCount={chrome.showPeople}
               showFormat={chrome.showFormat}
