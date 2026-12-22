@@ -19,7 +19,7 @@ export function MaterialVisualCard({
   return (
     <Link
       href={`/explore/${material.slug}`}
-      className="group flex flex-col"
+      className="sh-card-interaction group flex min-w-0 flex-col rounded-[var(--sh-radius-card-a)]"
       aria-label={material.title}
     >
       <div className="relative mb-4">
@@ -29,7 +29,6 @@ export function MaterialVisualCard({
           aspectRatio="4/3"
           sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
           className="border border-border city-card"
-          imageClassName="transition-transform duration-700 group-hover:scale-[1.02]"
           rounded
         />
         {material.isHiddenGem && (
@@ -40,9 +39,10 @@ export function MaterialVisualCard({
       </div>
       <p className="type-meta text-muted-foreground mb-2">
         {exploreCategoryLabel(material.category)}
+        {material.authorName ? ` · ${material.authorName}` : ""}
         {material.readTime ? ` · ${material.readTime} мин` : ""}
       </p>
-      <h3 className="type-editorial text-foreground group-hover:text-baikal transition-colors duration-200">
+      <h3 className="sh-card-title type-editorial text-balance text-foreground">
         {material.title}
       </h3>
       {material.excerpt && (

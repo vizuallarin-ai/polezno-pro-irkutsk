@@ -100,7 +100,7 @@ function EventRow({
   return (
     <Link
       href={`/events/${event.slug}`}
-      className="group grid grid-cols-1 md:grid-cols-[120px_1fr_auto] gap-6 items-start py-8 border-b border-border hover:bg-card -mx-6 px-6 transition-colors duration-200"
+      className="sh-card-interaction group grid items-start gap-4 border-b border-border px-3 py-5 hover:bg-card md:grid-cols-[120px_minmax(0,1fr)_auto] md:gap-6"
     >
       <div className="text-sm text-muted-foreground">
         <p className="font-medium text-foreground text-base">
@@ -134,7 +134,7 @@ function EventRow({
               </Badge>
             )}
           </div>
-          <h2 className="font-medium text-foreground group-hover:text-baikal transition-colors duration-200 leading-snug mb-2">
+          <h2 className="sh-card-title type-editorial mb-2 text-pretty leading-snug text-foreground">
             {String(event.title)}
           </h2>
           <p className="text-sm text-muted-foreground flex items-center gap-1.5">
@@ -162,7 +162,7 @@ function EventRow({
         )}
         <ArrowRight
           size={14}
-          className="text-muted-foreground opacity-0 group-hover:opacity-100 transition-all duration-200"
+          aria-hidden="true" className="shrink-0 text-muted-foreground"
         />
       </div>
     </Link>

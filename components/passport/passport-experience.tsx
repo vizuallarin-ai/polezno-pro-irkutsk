@@ -106,19 +106,19 @@ export function PassportExperience({ data, initialVersion, telegram, preview = t
         {filtered.length > 0 && view === "map" && <PassportPartnerMap partners={filtered} />}
         {filtered.length ? <div className="mt-5 border-t border-white/25">{filtered.map(p => {
           const directions = partnerDirections(p);
-          return <article id={`stamp-${p.id}`} key={p.id} className="grid scroll-mt-24 gap-3 border-b border-white/25 py-5 sm:grid-cols-[1fr_auto]">
+          return <article id={`stamp-${p.id}`} key={p.id} className="sh-partner-point grid scroll-mt-24 gap-3 border-b border-white/25 py-5 sm:grid-cols-[minmax(0,1fr)_auto]">
             <div className="flex min-w-0 items-start gap-4">
               {p.stampImage && <Image src={p.stampImage} alt={`Печать «${p.name}»`} width={64} height={64}
-                className="h-16 w-16 shrink-0 rounded-lg bg-white object-contain p-1" />}
+                className="h-16 w-16 shrink-0 rounded-[var(--sh-radius-control-a)] bg-white object-contain p-1" />}
               <div className="min-w-0">
                 <p className="text-sm text-white/80">{[p.categoryName, preview && (p.demo ? "Демонстрация" : p.status !== "published" ? "Черновик" : "")].filter(Boolean).join(" · ")}</p>
                 <h3 className="type-editorial mt-1 break-words">{p.name}</h3>
                 {p.address && <p className="mt-1 text-sm text-white/90">{p.address}</p>}
+                {p.openingHours && <p className="mt-1 text-sm text-white/90">Часы работы · {p.openingHours}</p>}
                 <details className="mt-1" onToggle={event => { if (event.currentTarget.open) trackAnalyticsEvent("passport_catalog", { cta: "details" }); }}>
-                  <summary className="flex min-h-11 cursor-pointer items-center gap-2 underline underline-offset-4">Условия получения печати <span aria-hidden="true">⌄</span></summary>
+                  <summary className="sh-context-action cursor-pointer underline">Условия получения печати <span className="sh-disclosure-icon" aria-hidden="true">⌄</span></summary>
                   <div className="max-w-2xl space-y-2 pb-2 text-sm leading-relaxed">
                     {p.stampLocation && <p><strong>Где поставить</strong> · {p.stampLocation}</p>}
-                    {p.openingHours && <p><strong>Часы работы</strong> · {p.openingHours}</p>}
                     <p className="whitespace-pre-line">{p.stampConditions || "Условия пока не опубликованы."}</p>
                     <p>{p.adult && p.child ? "Обе версии паспорта" : p.adult ? "Взрослый паспорт" : p.child ? "Детский паспорт" : "Подходящая версия пока не указана"}</p>
                     {p.description && <p>{p.description}</p>}
@@ -128,7 +128,7 @@ export function PassportExperience({ data, initialVersion, telegram, preview = t
                 </details>
               </div>
             </div>
-            {directions && <a className="inline-flex min-h-11 items-center self-start underline underline-offset-4" href={directions} onClick={() => trackAnalyticsEvent("passport_catalog", { cta: "directions" })} target="_blank" rel="noopener noreferrer">Построить маршрут <ArrowUpRight size={15} className="ml-1" /></a>}
+            {directions && <a className="sh-context-action self-start underline" href={directions} onClick={() => trackAnalyticsEvent("passport_catalog", { cta: "directions" })} target="_blank" rel="noopener noreferrer">Построить маршрут <ArrowUpRight size={15} className="ml-1" /></a>}
           </article>;
         })}</div> : <div className="mt-6 border-t border-white/25 py-10"><h3 className="text-lg">{partners.length ? "По этим условиям ничего не найдено" : "Список организаций пока не опубликован"}</h3><p className="mt-3 max-w-xl text-white/70">{partners.length ? "Попробуйте изменить запрос или сбросить фильтры." : "Уточните у Алёны, где можно поставить печать. Для городских площадок есть отдельная заявка на участие."}</p>{!partners.length && !preview && <Link href={`/contact?intent=passport&passport=${version}&sourceBlock=passport-stamps#lead-form`} className="mr-5 mt-5 inline-flex min-h-11 items-center border-b border-white text-sm">Уточнить, где поставить печать</Link>}{!partners.length && !preview && <Link href="/business?taskType=partner_program&sourceBlock=passport-partnership&sourceTitle=Паспорт+путешественника#business-form" className="mt-5 inline-flex min-h-11 items-center border-b border-white text-sm">Предложить участие организации <ArrowRight size={15} /></Link>}</div>}
       </div></section>

@@ -128,6 +128,9 @@ function excursionBadges(excursion: ExcursionDoc): ExperienceBadge[] {
 }
 
 export function excursionToExperience(excursion: ExcursionDoc): ExperienceItem {
+  const singleTariff = excursion.pricingOptions?.length === 1 ? excursion.pricingOptions[0] : undefined;
+  const tariffIncludesGroupSize = singleTariff?.priceUnit === "group" &&
+    singleTariff.priceAmount != null && Boolean(singleTariff.groupSize);
   return {
     id: `excursion-${excursion.id}`,
     kind: "excursion",
@@ -137,6 +140,7 @@ export function excursionToExperience(excursion: ExcursionDoc): ExperienceItem {
     href: `/excursions/${excursion.slug}`,
     cover: excursionCoverUrl(excursion),
     priceLabel: excursionPriceLabel(excursion),
+    groupSize: tariffIncludesGroupSize ? undefined : excursion.groupSize ?? undefined,
     duration: excursion.duration ?? undefined,
     durationLabel: excursion.durationText ?? undefined,
     badges: excursionBadges(excursion),

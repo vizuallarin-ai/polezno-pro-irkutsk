@@ -154,12 +154,11 @@ export function PrelaunchState({
 
   return (
     <div
-      className={
-        className ??
+      className={["sh-feedback-panel", className ??
         `flex flex-col items-center justify-center text-center border border-border bg-card ${
           compact ? "py-12 px-6" : "py-16 lg:py-20 px-6"
         }`
-      }
+      ].join(" ")}
       role="status"
     >
       <div className="mb-4 text-muted-foreground">

@@ -103,6 +103,11 @@ export function ExperienceCard({ experience, className }: ExperienceCardProps) {
   const metaParts: string[] = [];
   if (experience.durationLabel) metaParts.push(formatRussianText(experience.durationLabel));
   else if (experience.duration != null) metaParts.push(formatRussianText(formatDuration(experience.duration)));
+  if (experience.kind === "excursion") {
+    const format = experience.badges.find((badge) => badge.variant === "outline")?.label;
+    if (format) metaParts.push(formatRussianText(format));
+    if (experience.groupSize) metaParts.push(formatRussianText(experience.groupSize));
+  }
   if (experience.kind === "route" && experience.distance != null) {
     metaParts.push(`${experience.distance} км`);
   }
@@ -111,11 +116,12 @@ export function ExperienceCard({ experience, className }: ExperienceCardProps) {
   }
 
   return (
-    <article className={cn("editorial-card group", className)}>
+    <article className={cn("editorial-card sh-card-interaction group", className)}>
       <Link
         href={experience.href}
-        className="editorial-card-media img-reveal aspect-[16/10] block"
+        className={cn("editorial-card-media block", experience.kind === "route" ? "aspect-video" : "aspect-[16/10]")}
         aria-label={`${primaryLabel}: ${experience.title}`}
+        tabIndex={-1}
       >
         {cover ? (
           <>
@@ -142,20 +148,20 @@ export function ExperienceCard({ experience, className }: ExperienceCardProps) {
         )}
       </Link>
 
-      <div className="flex flex-col flex-1 pt-5 gap-3">
+      <div className="flex flex-1 flex-col gap-3 pt-4">
         <div>
           <p className="type-meta uppercase text-muted-foreground mb-2">
             {experience.kind === "route" ? "Маршрут" : "Экскурсия"}
-            {experience.priceLabel ? ` · ${formatRussianText(experience.priceLabel)}` : ""}
           </p>
-          <h2 className="type-editorial text-foreground text-balance group-hover:text-baikal transition-colors duration-200">
-            <Link href={experience.href} className="outline-none">
+          <h2 className="sh-card-title type-editorial text-balance text-foreground">
+            <Link href={experience.href}>
               {formatRussianText(experience.title)}
             </Link>
           </h2>
+          {experience.priceLabel && <p className="mt-2 text-sm font-medium">{formatRussianText(experience.priceLabel)}</p>}
         </div>
 
-        <p className="type-body-sm text-muted-foreground line-clamp-2 flex-1">
+        <p className="type-body-sm text-muted-foreground line-clamp-2">
           {formatRussianText(experience.description)}
         </p>
 
@@ -167,18 +173,18 @@ export function ExperienceCard({ experience, className }: ExperienceCardProps) {
           </p>
         )}
 
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1">
+        <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-1">
           <Link
             href={experience.href}
-            className="cta-ghost type-ui-label"
+            className="sh-context-action type-ui-label text-baikal"
           >
             {primaryLabel}
-            <ArrowRight size={14} className="transition-transform duration-200 group-hover:translate-x-0.5" />
+            <ArrowRight size={14} aria-hidden="true" />
           </Link>
           {showGuided && (
             <Link
               href={programHref(experience, "guided")}
-              className="type-ui-label text-muted-foreground hover:text-foreground transition-colors duration-200 min-h-[44px] inline-flex items-center"
+              className="sh-context-action type-ui-label text-muted-foreground"
             >
               {guidedLabel}
             </Link>

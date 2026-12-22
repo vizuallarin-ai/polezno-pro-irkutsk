@@ -110,7 +110,7 @@ export function ArPostcardPreorderForm({
   if (success) {
     return (
       <div
-        className="border border-baikal/30 bg-baikal/5 p-6 text-sm leading-relaxed"
+        className="sh-feedback-panel border border-baikal/30 bg-baikal/5 p-6 text-sm leading-relaxed"
         role="status"
       >
         <p className="font-medium mb-2">Заявка отправлена</p>

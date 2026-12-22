@@ -20,10 +20,10 @@ export function SouvenirVisualCard({ product }: { product: SouvenirProduct }) {
   return (
     <Link
       href={`/souvenirs/${product.slug}`}
-      className="group flex flex-col"
+      className="sh-card-interaction group flex min-w-0 flex-col rounded-[var(--sh-radius-card-a)]"
       aria-label={product.title}
     >
-      <div className="relative mb-5 overflow-hidden img-reveal">
+      <div className="relative mb-5 overflow-hidden">
         <CityImage
           src={visual.src}
           alt={visual.alt}
@@ -46,7 +46,7 @@ export function SouvenirVisualCard({ product }: { product: SouvenirProduct }) {
           ? ` · ${product.maker.title}`
           : ""}
       </p>
-      <p className="type-h3 text-foreground leading-snug mb-2 group-hover:text-baikal transition-colors duration-200">
+      <p className="sh-card-title type-h3 mb-2 text-pretty leading-snug text-foreground">
         {product.title}
       </p>
       {product.shortDescription && (

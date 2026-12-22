@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { PLACE_CATEGORY_LABELS } from "@/lib/content-labels";
 import Link from "next/link";
 import { publicPlaces } from "@/lib/discovery";
 import { formatRussianText } from "@/lib/typography/russian";
@@ -17,16 +18,19 @@ export async function PlacesPreviewSection({ className = "" }: { className?: str
         </div>
         {places.length ? <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {places.map((place) => (
-            <Link key={place.id} href={`/places/${place.placeSlug}`} className="sh-place-card block focus-visible:outline-2 focus-visible:outline-offset-4 hover:shadow-lg transition-shadow min-w-0 overflow-hidden rounded-[var(--sh-radius-card-a)] border border-border bg-card">
+            <Link key={place.id} href={`/places/${place.placeSlug}`} className="sh-place-card sh-card-interaction block min-w-0 overflow-hidden rounded-[var(--sh-radius-card-a)] border border-border bg-card">
               {place.photoUrl && <figure className="relative m-0 aspect-[16/10] overflow-hidden">
                 <Image src={place.photoUrl} alt={formatRussianText(place.photoAlt || place.title)} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover" />
                 {place.photoCaption && place.photoCaption.trim().replace(/\s+/g, " ").toLocaleLowerCase("ru") !== place.title.trim().replace(/\s+/g, " ").toLocaleLowerCase("ru") && <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-4 pb-3 pt-10 text-sm text-white">{formatRussianText(place.photoCaption)}</figcaption>}
               </figure>}
               <div className="p-5 md:p-6">
-                <h3 className="type-editorial">{formatRussianText(place.title.replace(" - ", "\u00a0- "))}</h3>
+                {place.category && PLACE_CATEGORY_LABELS[place.category] && (
+                  <p className="type-meta mb-2 text-muted-foreground">{PLACE_CATEGORY_LABELS[place.category]}</p>
+                )}
+                <h3 className="sh-card-title type-editorial text-balance">{formatRussianText(place.title.replace(" - ", "\u00a0- "))}</h3>
                 {place.address && <p className="mt-3 text-sm text-muted-foreground">{formatRussianText(place.address)}</p>}
                 {place.description && <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{formatRussianText(place.description)}</p>}
-                <span className="mt-5 inline-flex min-h-11 items-center gap-2 border-b border-foreground text-sm">Узнать о месте →</span>
+                <span className="sh-context-action mt-3 text-sm text-baikal">Узнать о месте →</span>
               </div>
             </Link>
           ))}

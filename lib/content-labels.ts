@@ -234,3 +234,14 @@ export function labelFor(
   if (!value) return fallback;
   return map[value] ?? fallback;
 }
+
+export const PLACE_CATEGORY_OPTIONS = [
+  { label: "Достопримечательность", value: "sight" },
+  { label: "Ресторан / кафе", value: "food" },
+  { label: "Отель", value: "hotel" },
+  { label: "Музей", value: "museum" },
+  { label: "Парк", value: "park" },
+  { label: "Магазин", value: "shop" },
+  { label: "Другое", value: "other" },
+] as const satisfies readonly SelectOption[];
+export const PLACE_CATEGORY_LABELS = labelsFromOptions(PLACE_CATEGORY_OPTIONS);

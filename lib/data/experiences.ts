@@ -22,6 +22,7 @@ export interface ExperienceItem {
   href: string;
   cover?: string;
   priceLabel?: string;
+  groupSize?: string;
   duration?: number;
   durationLabel?: string;
   distance?: number;

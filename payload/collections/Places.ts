@@ -1,4 +1,5 @@
 import type { CollectionConfig } from "payload";
+import { PLACE_CATEGORY_OPTIONS } from "@/lib/content-labels";
 import {
   canAccessSystemCollections,
   ownerOrDeveloperRead,
@@ -50,15 +51,7 @@ export const Places: CollectionConfig = {
       name: "category",
       type: "select",
       label: "Категория",
-      options: [
-        { label: "Достопримечательность", value: "sight" },
-        { label: "Ресторан / кафе", value: "food" },
-        { label: "Отель", value: "hotel" },
-        { label: "Музей", value: "museum" },
-        { label: "Парк", value: "park" },
-        { label: "Магазин", value: "shop" },
-        { label: "Другое", value: "other" },
-      ],
+      options: [...PLACE_CATEGORY_OPTIONS],
     },
     {
       name: "address",

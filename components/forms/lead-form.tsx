@@ -246,7 +246,7 @@ export function LeadForm({
   if (submitted) {
     return (
       <div
-        className="flex flex-col items-center justify-center py-12 text-center gap-5"
+        className="sh-feedback-panel flex flex-col items-center justify-center py-12 text-center gap-5"
         role="status"
         aria-live="polite"
       >
@@ -509,10 +509,11 @@ export function LeadForm({
       <button
         type="submit"
         disabled={form.formState.isSubmitting}
-        className="cta-label cta-label-wrap-sm cta-primary type-button disabled:opacity-60 w-full sm:w-auto"
+        aria-busy={form.formState.isSubmitting}
+        className="sh-button sh-button--primary w-full disabled:opacity-60 sm:w-auto"
       >
         {form.formState.isSubmitting ? (
-          <Loader2 size={14} className="animate-spin" aria-hidden />
+          <Loader2 size={14} className="animate-spin motion-reduce:animate-none" data-ui-icon aria-hidden />
         ) : null}
         {form.formState.isSubmitting ? "Отправляем…" : label}
       </button>

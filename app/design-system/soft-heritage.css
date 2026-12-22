@@ -41,7 +41,9 @@
   }
   .sh-public .sh-button--primary { color: var(--sh-light); background: var(--sh-wave); border: 1px solid var(--sh-wave); border-radius: 0.75rem 1.25rem 0.75rem 1.25rem; }
   .sh-public .sh-button--secondary { color: var(--sh-wave); background: transparent; border: 1px solid color-mix(in srgb, var(--sh-wave) 34%, transparent); }
-  .sh-public .sh-button:hover { transform: translateY(-1px); box-shadow: var(--sh-shadow-rest); }
+  @media (hover: hover) and (pointer: fine) {
+    .sh-public .sh-button:hover:not(:disabled) { transform: translateY(-1px); box-shadow: var(--sh-shadow-rest); }
+  }
   .sh-public .sh-button--primary:hover { background: #164949; }
   .sh-public .sh-button--secondary:hover { background: color-mix(in srgb, var(--sh-wave) 8%, transparent); }
   .sh-public .sh-card { border: 1px solid color-mix(in srgb, var(--sh-ink) 14%, transparent); border-radius: var(--sh-radius-card-a); background: var(--sh-light); box-shadow: var(--sh-shadow-card); transition: transform var(--sh-motion-card) var(--ease-heritage), box-shadow var(--sh-motion-card) var(--ease-heritage), border-color var(--sh-motion-fast) ease; }
@@ -136,11 +138,11 @@
 .sh-public [data-sh-template="souvenirs"] :where(button, a) { min-height: 2.75rem; }
 .sh-public [data-sh-template="souvenirs"] a { border-radius: .75rem 1.25rem .75rem 1.25rem; }
 .sh-public [data-sh-template="souvenirs"] .sh-store-hero > div { padding-top: 2rem; padding-bottom: 5rem; }
-.sh-public [data-sh-template] [role="status"] { position: relative; overflow: hidden; border-color: color-mix(in srgb, var(--sh-wood) 28%, var(--border)); border-radius: 1.75rem .55rem 1.75rem .55rem; background: color-mix(in srgb, var(--sh-stone) 52%, var(--sh-paper)); }
-.sh-public [data-sh-template] [role="status"]::before { position: absolute; inset: .65rem; border: 1px solid color-mix(in srgb, var(--sh-wood) 18%, transparent); border-radius: 1.25rem .35rem 1.25rem .35rem; content: ""; pointer-events: none; }
-.sh-public [data-sh-template] [role="status"] > * { position: relative; }
-.sh-public [data-sh-template] [role="status"] :where(h2, h3) { font: 400 clamp(1.55rem, 3vw, 2.25rem)/1.22 var(--sh-font-editorial); }
-.sh-public [data-sh-template] [role="status"] :where(a, button) { border-radius: .75rem 1.2rem .75rem 1.2rem; }
+.sh-public [data-sh-template] .sh-feedback-panel { position: relative; overflow: hidden; border-color: color-mix(in srgb, var(--sh-wood) 28%, var(--border)); border-radius: 1.75rem .55rem 1.75rem .55rem; background: color-mix(in srgb, var(--sh-stone) 52%, var(--sh-paper)); }
+.sh-public [data-sh-template] .sh-feedback-panel::before { position: absolute; inset: .65rem; border: 1px solid color-mix(in srgb, var(--sh-wood) 18%, transparent); border-radius: 1.25rem .35rem 1.25rem .35rem; content: ""; pointer-events: none; }
+.sh-public [data-sh-template] .sh-feedback-panel > * { position: relative; }
+.sh-public [data-sh-template] .sh-feedback-panel :where(h2, h3) { font: 400 clamp(1.55rem, 3vw, 2.25rem)/1.22 var(--sh-font-editorial); }
+.sh-public [data-sh-template] .sh-feedback-panel :where(a, button) { border-radius: .75rem 1.2rem .75rem 1.2rem; }
 .sh-public [data-sh-template="about"] > section:first-child { padding-block: clamp(4rem, 8vw, 7rem); background: color-mix(in srgb, var(--sh-stone) 30%, var(--sh-paper)); }
 .sh-public [data-sh-template="about"] .prose-editorial { max-width: 62ch; font-size: clamp(1.05rem, 1.2vw, 1.16rem); line-height: 1.8; }
 .sh-public [data-sh-template="about"] .prose-editorial p + p { margin-top: 1.1em; }
@@ -335,3 +337,34 @@
   .sh-public .passport-atlas .passport-section-nav nav { flex-wrap: wrap; column-gap: 1.15rem; row-gap: 0; }
   .sh-public .passport-atlas #partners :where(input, select, summary, button) { scroll-margin-block: 6rem 1rem; }
 }
+
+/* Interactions shared by the existing editorial and experience families. */
+.sh-public .sh-card-interaction {
+  transition: background-color var(--sh-motion-fast) ease,
+    box-shadow var(--sh-motion-card) var(--ease-heritage);
+}
+.sh-public .sh-card-interaction:focus-within .sh-card-title { color: var(--sh-wave); }
+.sh-public a.sh-card-interaction:focus-visible,
+.sh-public .sh-context-action:focus-visible { outline: var(--sh-ring); outline-offset: 3px; }
+.sh-public .sh-context-action {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: .35rem;
+  text-underline-offset: .26em;
+}
+.sh-public a.sh-context-action:hover,
+.sh-public button.sh-context-action:hover { text-decoration: underline; }
+.sh-public .sh-button:disabled { cursor: not-allowed; box-shadow: none; transform: none; }
+.sh-public .sh-button:active:not(:disabled) { transform: none; box-shadow: none; }
+.sh-public .sh-disclosure-icon { transition: transform var(--sh-motion-fast) var(--ease-heritage); }
+.sh-public details[open] .sh-disclosure-icon { transform: rotate(180deg); }
+@media (hover: hover) and (pointer: fine) {
+  .sh-public .sh-card-interaction:hover .sh-card-title { color: var(--sh-wave); }
+  .sh-public a.sh-card-interaction:hover { box-shadow: var(--sh-shadow-rest); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sh-public .sh-card-interaction,
+  .sh-public .sh-disclosure-icon { transition: none; }
+}
+.sh-public .sh-partner-point:target { outline: 2px solid currentColor; outline-offset: 4px; border-radius: var(--sh-radius-control-a); }

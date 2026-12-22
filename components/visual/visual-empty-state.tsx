@@ -21,7 +21,7 @@ export function VisualEmptyState({
     <div
       className={cn(
         "flex flex-col items-center justify-center py-16 lg:py-20 text-center gap-5",
-        "border border-border bg-card px-6",
+        "sh-feedback-panel border border-border bg-card px-6",
         className
       )}
       role="status"
@@ -32,7 +32,7 @@ export function VisualEmptyState({
       {actionLabel && actionHref && (
         <Link
           href={actionHref}
-          className="cta-label type-button text-baikal hover:underline min-h-[44px] inline-flex items-center"
+          className="sh-context-action type-button text-baikal"
         >
           {actionLabel}
         </Link>
