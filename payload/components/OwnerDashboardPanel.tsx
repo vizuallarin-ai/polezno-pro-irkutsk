@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import type { OwnerDashboardModel } from "../dashboard/fetch-owner-dashboard";
+import type { DashboardSource, OwnerDashboardModel } from "../dashboard/fetch-owner-dashboard";
 import { adminEditPath } from "@/lib/admin/admin-routes";
 
 const wrap: CSSProperties = {
@@ -88,6 +88,7 @@ function severityLabel(severity: string): string {
 }
 
 function stateMark(state: string): string {
+  if (state === "unknown") return "?";
   if (state === "ok") return "✓";
   if (state === "warn") return "!";
   return "✕";
@@ -127,6 +128,8 @@ export function OwnerDashboardPanel({ model }: Props) {
     errors,
   } = model;
 
+  const failed = (key: DashboardSource) => model.unavailable.includes(key);
+  const value = (key: DashboardSource, count: number) => failed(key) ? "не проверено" : count;
   const openSite = quickActions.find((a) => a.id === "open-site");
 
   return (
@@ -170,7 +173,7 @@ export function OwnerDashboardPanel({ model }: Props) {
           }}
         >
           <p style={{ margin: 0, fontSize: "0.875rem" }}>
-            Часть данных не загрузилась. Остальные блоки доступны.
+            Часть данных не загрузилась. Остальные блоки доступны. <a href="">Повторить проверку</a>
           </p>
           <ul style={{ margin: "0.5rem 0 0", paddingLeft: "1.1rem" }}>
             {errors.map((e) => (
@@ -189,7 +192,7 @@ export function OwnerDashboardPanel({ model }: Props) {
         {attention.length === 0 ? (
           <div style={card}>
             <p style={{ margin: 0, fontSize: "0.9375rem" }}>
-              Срочных задач нет. Можно заняться контентом или проверить заявки.
+              {errors.length ? "По проверенным данным срочных задач нет. Часть источников недоступна." : "Срочных задач нет. Можно заняться контентом или проверить заявки."}
             </p>
           </div>
         ) : (
@@ -271,7 +274,7 @@ export function OwnerDashboardPanel({ model }: Props) {
         <div style={card}>
           <p style={{ margin: "0 0 0.75rem", fontSize: "0.875rem", opacity: 0.8 }}>
             {readiness.okCount} из {readiness.totalCount} критериев готовы
-            {readiness.allCriticalOk
+            {readiness.criteria.some(c => c.state === "unknown") ? " - часть критериев не проверена" : readiness.allCriticalOk
               ? " - минимум для запуска закрыт"
               : " - ещё есть обязательные пробелы"}
           </p>
@@ -323,7 +326,7 @@ export function OwnerDashboardPanel({ model }: Props) {
         </div>
       </section>
 
-      {includeLeads ? (
+      {includeLeads && failed("activeLeadDocs") ? <section style={section}><h2 style={sectionTitle}>Заявки</h2><p>Не проверено: данные не загрузились. <a href="">Повторить проверку</a></p></section> : includeLeads ? (
       <section style={section} aria-labelledby="owner-leads-heading">
         <h2 id="owner-leads-heading" style={sectionTitle}>
           Заявки
@@ -425,40 +428,40 @@ export function OwnerDashboardPanel({ model }: Props) {
         <div style={row}>
           {(
             [
-              ["Экскурсии", shelves.excursions],
-              ["Маршруты", shelves.routes],
-              ["Статьи", shelves.articles],
+              ["Экскурсии", shelves.excursions, "excursionsPublished", "excursionsDraft"],
+              ["Маршруты", shelves.routes, "routesPublished", "routesDraft"],
+              ["Статьи", shelves.articles, "articlesPublished", "articlesDraft"],
             ] as const
-          ).map(([label, shelf]) => (
+          ).map(([label, shelf, published, draft]) => (
             <div key={label} style={{ ...card, flex: "1 1 140px", minWidth: 120 }}>
               <div style={{ fontWeight: 600, fontSize: "0.875rem" }}>{label}</div>
               <div style={{ fontSize: "0.8125rem", opacity: 0.8, marginTop: 4 }}>
-                опубликовано {shelf.published}
+                опубликовано {value(published, shelf.published)}
                 <br />
-                черновиков {shelf.drafts}
+                черновиков {value(draft, shelf.drafts)}
               </div>
             </div>
           ))}
           <div style={{ ...card, flex: "1 1 140px", minWidth: 120 }}>
             <div style={{ fontWeight: 600, fontSize: "0.875rem" }}>Отзывы</div>
             <div style={{ fontSize: "0.8125rem", opacity: 0.8, marginTop: 4 }}>
-              опубликовано {shelves.reviews.published}
+              опубликовано {value("reviewsPublished", shelves.reviews.published)}
               <br />
-              ожидают {shelves.reviews.drafts}
+              ожидают {value("reviewsDraft", shelves.reviews.drafts)}
             </div>
           </div>
           <div style={{ ...card, flex: "1 1 140px", minWidth: 120 }}>
             <div style={{ fontWeight: 600, fontSize: "0.875rem" }}>Фото</div>
             <div style={{ fontSize: "0.8125rem", opacity: 0.8, marginTop: 4 }}>
-              всего {shelves.photos.total}
+              всего {value("photosTotal", shelves.photos.total)}
               <br />
-              готовых {shelves.photos.publishedReady}
+              готовых {value("photoDocs", shelves.photos.publishedReady)}
             </div>
           </div>
           <div style={{ ...card, flex: "1 1 140px", minWidth: 120 }}>
             <div style={{ fontWeight: 600, fontSize: "0.875rem" }}>Гид</div>
             <div style={{ fontSize: "0.8125rem", opacity: 0.8, marginTop: 4 }}>
-              {shelves.guides.hasPlaceholder
+              {failed("guideDocs") ? "не проверено" : shelves.guides.hasPlaceholder
                 ? "профиль не готов"
                 : shelves.guides.publicReady > 0
                   ? "профиль готов"

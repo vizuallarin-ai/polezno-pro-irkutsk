@@ -36,7 +36,9 @@ const READY_SAMPLE = 40;
 /** Local API inside authenticated admin view only (never a public route). */
 const ADMIN_LOCAL = { overrideAccess: true as const };
 
+export type DashboardSource = "excursionsPublished" | "excursionsDraft" | "routesPublished" | "routesDraft" | "articlesPublished" | "articlesDraft" | "reviewsPublished" | "reviewsDraft" | "photosPending" | "photosTotal" | "excursionDocs" | "routeDocs" | "articleDocs" | "photoDocs" | "reviewDocs" | "guideDocs" | "draftExcursions" | "draftRoutes" | "draftArticles" | "activeLeadDocs" | "siteSettings";
 export type OwnerDashboardModel = {
+  unavailable: DashboardSource[];
   siteUrl: string;
   generatedAt: string;
   queryCount: number;
@@ -80,14 +82,14 @@ type CountResult = { totalDocs: number };
 async function safeCount(
   payload: Payload,
   args: Parameters<Payload["count"]>[0],
-  errors: string[],
+  onFailure: (label: string) => void,
   label: string
 ): Promise<number> {
   try {
     const res = (await payload.count(args)) as CountResult;
     return res.totalDocs;
   } catch {
-    errors.push(`Не удалось загрузить: ${label}`);
+    onFailure(label);
     return 0;
   }
 }
@@ -95,14 +97,14 @@ async function safeCount(
 async function safeFindDocs(
   payload: Payload,
   args: Parameters<Payload["find"]>[0],
-  errors: string[],
+  onFailure: (label: string) => void,
   label: string
 ): Promise<Record<string, unknown>[]> {
   try {
     const res = await payload.find(args);
     return (res.docs ?? []) as unknown as Record<string, unknown>[];
   } catch {
-    errors.push(`Не удалось загрузить: ${label}`);
+    onFailure(label);
     return [];
   }
 }
@@ -151,6 +153,11 @@ export async function fetchOwnerDashboard(
 ): Promise<OwnerDashboardModel> {
   const includeLeads = options?.includeLeads !== false;
   const errors: string[] = [];
+  const unavailable = new Set<DashboardSource>();
+  const onFailure = (key: DashboardSource) => (label: string) => {
+    unavailable.add(key);
+    errors.push(`Не удалось загрузить: ${label}`);
+  };
   const access = ADMIN_LOCAL;
   let queryCount = 0;
   const track = <T>(p: Promise<T>): Promise<T> => {
@@ -189,7 +196,7 @@ export async function fetchOwnerDashboard(
           where: { status: { equals: "published" } },
           ...access,
         },
-        errors,
+        onFailure("excursionsPublished"),
         "экскурсии (опубликованные)"
       )
     ),
@@ -201,7 +208,7 @@ export async function fetchOwnerDashboard(
           where: { status: { equals: "draft" } },
           ...access,
         },
-        errors,
+        onFailure("excursionsDraft"),
         "экскурсии (черновики)"
       )
     ),
@@ -213,7 +220,7 @@ export async function fetchOwnerDashboard(
           where: { status: { equals: "published" } },
           ...access,
         },
-        errors,
+        onFailure("routesPublished"),
         "маршруты (опубликованные)"
       )
     ),
@@ -225,7 +232,7 @@ export async function fetchOwnerDashboard(
           where: { status: { equals: "draft" } },
           ...access,
         },
-        errors,
+        onFailure("routesDraft"),
         "маршруты (черновики)"
       )
     ),
@@ -237,7 +244,7 @@ export async function fetchOwnerDashboard(
           where: { status: { equals: "published" } },
           ...access,
         },
-        errors,
+        onFailure("articlesPublished"),
         "статьи (опубликованные)"
       )
     ),
@@ -249,7 +256,7 @@ export async function fetchOwnerDashboard(
           where: { status: { equals: "draft" } },
           ...access,
         },
-        errors,
+        onFailure("articlesDraft"),
         "статьи (черновики)"
       )
     ),
@@ -261,7 +268,7 @@ export async function fetchOwnerDashboard(
           where: { status: { equals: "published" } },
           ...access,
         },
-        errors,
+        onFailure("reviewsPublished"),
         "отзывы (опубликованные)"
       )
     ),
@@ -273,7 +280,7 @@ export async function fetchOwnerDashboard(
           where: { status: { equals: "draft" } },
           ...access,
         },
-        errors,
+        onFailure("reviewsDraft"),
         "отзывы (черновики)"
       )
     ),
@@ -285,7 +292,7 @@ export async function fetchOwnerDashboard(
           where: { moderationStatus: { equals: "pending" } },
           ...access,
         },
-        errors,
+        onFailure("photosPending"),
         "фото на модерации"
       )
     ),
@@ -293,7 +300,7 @@ export async function fetchOwnerDashboard(
       safeCount(
         payload,
         { collection: "photos", ...access },
-        errors,
+        onFailure("photosTotal"),
         "фото (всего)"
       )
     ),
@@ -307,7 +314,7 @@ export async function fetchOwnerDashboard(
           depth: 0,
           ...access,
         },
-        errors,
+        onFailure("excursionDocs"),
         "экскурсии (проверка готовности)"
       )
     ),
@@ -321,7 +328,7 @@ export async function fetchOwnerDashboard(
           depth: 0,
           ...access,
         },
-        errors,
+        onFailure("routeDocs"),
         "маршруты (проверка готовности)"
       )
     ),
@@ -335,7 +342,7 @@ export async function fetchOwnerDashboard(
           depth: 0,
           ...access,
         },
-        errors,
+        onFailure("articleDocs"),
         "статьи (проверка готовности)"
       )
     ),
@@ -354,7 +361,7 @@ export async function fetchOwnerDashboard(
           depth: 1,
           ...access,
         },
-        errors,
+        onFailure("photoDocs"),
         "фото (проверка готовности)"
       )
     ),
@@ -368,7 +375,7 @@ export async function fetchOwnerDashboard(
           depth: 0,
           ...access,
         },
-        errors,
+        onFailure("reviewDocs"),
         "отзывы (проверка готовности)"
       )
     ),
@@ -381,7 +388,7 @@ export async function fetchOwnerDashboard(
           depth: 0,
           ...access,
         },
-        errors,
+        onFailure("guideDocs"),
         "гиды"
       )
     ),
@@ -396,7 +403,7 @@ export async function fetchOwnerDashboard(
           sort: "-updatedAt",
           ...access,
         },
-        errors,
+        onFailure("draftExcursions"),
         "черновики экскурсий"
       )
     ),
@@ -411,7 +418,7 @@ export async function fetchOwnerDashboard(
           sort: "-updatedAt",
           ...access,
         },
-        errors,
+        onFailure("draftRoutes"),
         "черновики маршрутов"
       )
     ),
@@ -426,12 +433,12 @@ export async function fetchOwnerDashboard(
           sort: "-updatedAt",
           ...access,
         },
-        errors,
+        onFailure("draftArticles"),
         "черновики статей"
       )
     ),
     includeLeads
-      ? track(safeFindActiveLeads(payload, errors))
+      ? track(safeFindActiveLeads(payload, onFailure("activeLeadDocs")))
       : Promise.resolve({ docs: [] as Record<string, unknown>[], totalDocs: 0 }),
     (async () => {
       queryCount += 1;
@@ -443,7 +450,7 @@ export async function fetchOwnerDashboard(
         });
         return global as unknown as Record<string, unknown>;
       } catch {
-        errors.push("Не удалось загрузить: профиль / контакты");
+        onFailure("siteSettings")("профиль / контакты");
         return null;
       }
     })(),
@@ -479,7 +486,7 @@ export async function fetchOwnerDashboard(
       process.env.EMAIL_FROM?.trim() &&
       process.env.EMAIL_TO?.trim()
   );
-  const notifyLabel = !notifyEnabled
+  const notifyLabel = unavailable.has("siteSettings") ? "Настройки уведомлений не проверены" : !notifyEnabled
     ? "Уведомления выключены в настройках"
     : envConfigured
       ? "Уведомления о заявках настроены"
@@ -557,15 +564,24 @@ export async function fetchOwnerDashboard(
   };
 
   const readiness = buildOwnerLaunchReadiness(snapshot);
-  const attention = buildAttentionItems(snapshot, readiness).filter((item) =>
-    includeLeads ? true : !String(item.id).startsWith("leads-")
-  );
+  const dependencies = { contacts: "siteSettings", excursion: "excursionDocs", route: "routeDocs", guide: "guideDocs", reviews: "reviewDocs", photos: "photoDocs" } as const;
+  for (const criterion of readiness.criteria) {
+    if (!unavailable.has(dependencies[criterion.id])) continue;
+    Object.assign(criterion, { state: "unknown", detail: "Не проверено: данные не загрузились", href: "", cta: "Повторить проверку" });
+  }
+  readiness.okCount = readiness.criteria.filter(c => c.state === "ok").length;
+  readiness.allCriticalOk = readiness.criteria.every(c => c.state === "ok");
+  const attention = buildAttentionItems(snapshot, readiness).filter(item => {
+    if (item.id === "drafts-open" && (["excursionsDraft", "routesDraft", "articlesDraft"] as const).some(k => unavailable.has(k))) return false;
+    return includeLeads || !item.id.startsWith("leads-");
+  });
   const siteUrl = getSiteUrl();
   const quickActions = buildOwnerQuickActions(siteUrl).filter((action) =>
     includeLeads ? true : action.id !== "open-leads"
   );
 
   return {
+    unavailable: [...unavailable],
     siteUrl,
     generatedAt: new Date().toISOString(),
     queryCount,
@@ -606,7 +622,7 @@ export async function fetchOwnerDashboard(
 
 async function safeFindActiveLeads(
   payload: Payload,
-  errors: string[]
+  onFailure: (label: string) => void
 ): Promise<{ docs: Record<string, unknown>[]; totalDocs: number }> {
   try {
     const res = await payload.find({
@@ -622,7 +638,7 @@ async function safeFindActiveLeads(
       totalDocs: res.totalDocs ?? (res.docs?.length ?? 0),
     };
   } catch {
-    errors.push("Не удалось загрузить: активные заявки (CRM)");
+    onFailure("активные заявки (CRM)");
     return { docs: [], totalDocs: 0 };
   }
 }

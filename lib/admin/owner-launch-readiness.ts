@@ -340,7 +340,7 @@ export function buildAttentionItems(
   }
 
   for (const c of readiness.criteria) {
-    if (c.state === "ok") continue;
+    if (c.state === "ok" || c.state === "unknown") continue;
     const severity: ReadinessSeverity =
       c.state === "warn" ? "medium" : c.id === "contacts" || c.id === "excursion" || c.id === "route"
         ? "critical"
