@@ -62,7 +62,7 @@ async function cmsHasAnyRoutes(): Promise<boolean> {
   }
 }
 
-function isReadyRouteDoc(doc: object): boolean {
+export function isReadyRouteDoc(doc: object): boolean {
   return (
     isPublishedRoute(doc) &&
     isPublicPublishedReady(commercialInputFromDoc("route", doc))

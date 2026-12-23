@@ -1,3 +1,4 @@
+import {SaveControl} from "@/components/traveler/save-control";
 import { JsonLd } from "@/components/seo/json-ld";
 import { absoluteCanonical } from "@/lib/seo/canonical";
 import Image from "next/image";
@@ -57,6 +58,7 @@ export default async function PlacePage({ params }: Props) {
       }} />
       <Link href="/#home-places" className="type-ui-label inline-flex min-h-11 items-center">← Достопримечательности</Link>
       <h1 className="type-page-title mb-4 mt-4 max-w-5xl text-balance leading-[1.13]!">{ru(place.title.replace(" - ", "\u00a0- "))}</h1>
+      <SaveControl target={{kind:"place",id:String(place.id)}} />
       {(place.address?.trim() || place.workingHours?.trim() || website || (Number.isFinite(lat) && Number.isFinite(lng))) && (
         <div className="mb-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-border pb-4">
           {place.address?.trim() && <p className="font-medium">{ru(place.address)}</p>}

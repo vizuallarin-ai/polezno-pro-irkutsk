@@ -44,7 +44,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function RouteDetailPage({ params }: PageProps) {
   const { slug } = await params;
-  const [{ route, similar }, relatedExcursion, relatedSouvenirs] = await Promise.all([
+  const [{ route, similar, source }, relatedExcursion, relatedSouvenirs] = await Promise.all([
     getRoutePageData(slug),
     getExcursionForRoute(slug),
     getProductsForRoute(slug),
@@ -81,6 +81,7 @@ export default async function RouteDetailPage({ params }: PageProps) {
       <RouteDetailClient
         route={route}
         similar={similar}
+        savePublicRoute={source === "cms"}
         relatedExcursionSlug={relatedExcursion?.slug ?? null}
         relatedSouvenirs={relatedSouvenirs}
       />

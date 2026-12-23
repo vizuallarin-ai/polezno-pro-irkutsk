@@ -1,5 +1,6 @@
 "use client";
 
+import {SaveControl} from "@/components/traveler/save-control";
 import { CatalogBackLink } from "@/components/routes/catalog-back-link";
 import Link from "next/link";
 import {
@@ -40,6 +41,7 @@ import { routeContactHref } from "@/lib/cta-constants";
 interface RouteDetailClientProps {
   route: Route;
   similar: Route[];
+  savePublicRoute?: boolean;
   relatedExcursionSlug?: string | null;
   relatedSouvenirs?: SouvenirProduct[];
 }
@@ -147,6 +149,7 @@ function RoutePassageBlock({
 export function RouteDetailClient({
   route,
   similar,
+  savePublicRoute = false,
   relatedExcursionSlug,
   relatedSouvenirs = [],
 }: RouteDetailClientProps) {
@@ -239,6 +242,7 @@ export function RouteDetailClient({
             </div>
           </dl>
 
+          {savePublicRoute && <SaveControl target={{kind:"route",id:String(route.id)}} />}
           <div className="flex flex-col sm:flex-row gap-3">
             {route.isGuidedAvailable !== false && (
               guideHref.startsWith("#") ? (
