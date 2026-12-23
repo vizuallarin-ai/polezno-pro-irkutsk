@@ -288,7 +288,7 @@ export default async function ContactPage({
                 Для программ компаний и делегаций - раздел{" "}
                 <Link
                   href={CTA.b2bNav.href}
-                  className="text-baikal hover:underline"
+                  className="text-baikal underline underline-offset-2"
                 >
                   {CTA.b2bNav.label}
                 </Link>
@@ -318,7 +318,7 @@ export default async function ContactPage({
                   Корпоративные программы - через{" "}
                   <Link
                     href={CTA.b2bNav.href}
-                    className="text-baikal hover:underline"
+                    className="text-baikal underline underline-offset-2"
                   >
                     {CTA.b2bNav.label}
                   </Link>

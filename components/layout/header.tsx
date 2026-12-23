@@ -139,8 +139,7 @@ function NavigationDropdown({ groupId, label, links }: { groupId: NavigationGrou
         onClick={() => setOpen((value) => !value)}
         className="sh-nav-disclosure inline-flex min-h-12 items-center gap-2 px-3 font-semibold text-foreground/85 transition-colors hover:text-foreground"
         aria-expanded={open}
-        aria-haspopup="true"
-        aria-controls={`site-mega-menu-${groupId}`}
+        aria-controls={open ? `site-mega-menu-${groupId}` : undefined}
       >
         {label}
         <ChevronDown size={15} aria-hidden="true" className={cn("transition-transform", open && "rotate-180")} />
@@ -282,9 +281,8 @@ export function Header({
               <Link
                 href="/"
                 className="sh-wordmark shrink-0 text-foreground hover:text-baikal transition-colors duration-200 whitespace-nowrap"
-                aria-label={`${formatRussianText(projectName)} - на главную`}
               >
-                {projectName.toLowerCase().trim() === "полезно про иркутск" ? <><span className="e5-brand-eyebrow">Полезно про</span><span>Иркутск</span></> : formatRussianText(projectName)}
+                {projectName.toLowerCase().trim() === "полезно про иркутск" ? <><span className="e5-brand-eyebrow">Полезно про</span>{" "}<span>Иркутск</span></> : formatRussianText(projectName)}<span className="sr-only">, на главную</span>
               </Link>
               <p className="mt-0 text-[11px] md:text-xs text-muted-foreground leading-snug max-w-[19rem] text-pretty">
                 {formatRussianText(descriptor)}
@@ -310,7 +308,7 @@ export function Header({
                 className="min-[1366px]:hidden ml-auto flex items-center justify-center w-12 h-12 rounded-[14px_8px_14px_8px] border border-border bg-background text-foreground hover:bg-muted transition-colors"
                 aria-label={isOpen ? "Закрыть меню" : "Открыть меню"}
                 aria-expanded={isOpen}
-                aria-controls="site-mobile-menu"
+                aria-controls={isOpen ? "site-mobile-menu" : undefined}
               >
                 {isOpen ? <X size={20} /> : <Menu size={20} />}
               </button>

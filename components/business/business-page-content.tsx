@@ -137,7 +137,7 @@ export function BusinessPageContent({
                 >
                   <div className="flex flex-col gap-4">
                     <div className="flex items-center gap-4">
-                      <span className="font-serif text-4xl font-light text-muted-foreground/40">
+                      <span className="font-serif text-4xl font-light text-muted-foreground">
                         {direction.number}
                       </span>
                       <Icon size={22} className="text-baikal" strokeWidth={1.25} />
@@ -175,10 +175,11 @@ export function BusinessPageContent({
                       />
                     </Link>
                   </div>
-                  <ul className="sh-business-examples flex flex-col gap-3 border border-border bg-card p-6 lg:p-8">
+                  <div className="sh-business-examples flex flex-col gap-3 border border-border bg-card p-6 lg:p-8">
                     <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground mb-2">
                       Примеры задач
                     </p>
+                    <ul className="flex flex-col gap-3">
                     {direction.examples.map((example) => (
                       <li
                         key={example}
@@ -188,7 +189,8 @@ export function BusinessPageContent({
                         {example}
                       </li>
                     ))}
-                  </ul>
+                    </ul>
+                  </div>
                 </div>
               );
             })}
@@ -253,7 +255,7 @@ export function BusinessPageContent({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             {BUSINESS_WORKFLOW_STEPS.map((step) => (
               <div key={step.step} className="flex flex-col gap-3">
-                <span className="font-serif text-3xl font-light text-muted-foreground/40">
+                <span className="font-serif text-3xl font-light text-muted-foreground">
                   {step.step}
                 </span>
                 <h3 className="text-lg font-medium">{step.title}</h3>

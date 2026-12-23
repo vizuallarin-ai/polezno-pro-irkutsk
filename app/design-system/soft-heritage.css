@@ -167,7 +167,7 @@
 .sh-public .sh-business-hero-panel__list p { display: grid; grid-template-columns: 2rem minmax(1.2rem, .45fr) 1fr; align-items: center; gap: .7rem; margin: 0; color: color-mix(in srgb, var(--sh-ink) 82%, transparent); font-size: .92rem; }
 .sh-public .sh-business-hero-panel__list b { color: var(--sh-brick); font: 400 .9rem/1.2 var(--sh-font-editorial); }
 .sh-public .sh-business-hero-panel__list i { height: 1px; background: color-mix(in srgb, var(--sh-wood) 40%, transparent); }
-.sh-public .sh-business-hero-panel__note { justify-self: end; align-self: flex-end; color: var(--sh-wood); font: 400 1rem/1.4 var(--sh-font-editorial); }
+.sh-public .sh-business-hero-panel__note { justify-self: end; align-self: flex-end; color: var(--sh-ink); font: 400 1rem/1.4 var(--sh-font-editorial); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .sh-public .sh-header-panel, .sh-public .sh-mega-panel { background: var(--sh-light); }
 }

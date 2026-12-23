@@ -118,7 +118,7 @@ export function RoutesPageClient({
             {filteredExperiences.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-16 px-6 border border-dashed border-border text-center">
                 <p className="text-base font-medium text-foreground mb-2">
-                  Ничего не найдено по фильтру
+                  По выбранным условиям ничего не найдено
                 </p>
                 <p className="text-sm text-muted-foreground mb-6 max-w-sm">
                   Попробуйте другой фильтр или посмотрите все маршруты и

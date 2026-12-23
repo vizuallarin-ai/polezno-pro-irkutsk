@@ -67,7 +67,7 @@ export function YandexMetrikaHead() {
     setChoice(next);
   }
   if (!METRIKA_ID || choice === null || choice === "unavailable") return null;
-  return <div id="analytics-preferences" className="mx-auto max-w-7xl px-6 py-3 text-sm text-muted-foreground" aria-label="Настройки аналитики">
+  return <div role="region" id="analytics-preferences" className="mx-auto max-w-7xl px-6 py-3 text-sm text-muted-foreground" aria-label="Настройки аналитики">
     {choice === "pending" && <p>Разрешить аналитику посещений? Выбор можно изменить здесь. <a href="/privacy" className="underline">Политика конфиденциальности</a></p>}
     {choice !== "yes" && <button className="mr-4 min-h-11 underline" onClick={() => save("yes")}>Разрешить аналитику</button>}
     {choice !== "no" && <button className="min-h-11 underline" onClick={() => save("no")}>{choice === "yes" ? "Отключить аналитику" : "Продолжить без аналитики"}</button>}

@@ -25,6 +25,10 @@ export function durationBucket(item: Pick<ExperienceItem,"duration"|"durationLab
   return buckets.every(value=>value===buckets[0]) ? buckets[0] : undefined;
 }
 export function catalogMatch(item: Pick<ExperienceItem,"title"|"description"|"duration"|"durationLabel">, query:string, time:string):boolean {
-  return normalize(item.title + " " + item.description).includes(normalize(query))
+  // Every term must appear, but visitors need not type the exact CMS word order or punctuation.
+  const words = (value:string) => normalize(value).match(/[\p{L}\p{N}]+/gu) ?? [];
+  const text = words(item.title + " " + item.description);
+  const terms = words(query);
+  return terms.every(term => text.some(word => word.startsWith(term)))
     && (time!=="short" && time!=="long" || durationBucket(item)===time);
 }

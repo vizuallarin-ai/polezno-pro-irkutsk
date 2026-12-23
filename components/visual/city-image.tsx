@@ -169,7 +169,7 @@ export function CityImage({
                 "text-[11px]",
                 overlay
                   ? "text-primary-foreground/60"
-                  : "text-muted-foreground/80"
+                  : "text-muted-foreground"
               )}
             >
               {credit && (creditHref ? <a href={creditHref} target="_blank" rel="noreferrer" className="underline underline-offset-2">{credit}</a> : credit)}

@@ -178,13 +178,13 @@ export default async function SoftHeritageHomePage() {
           <SouvenirsPreviewSection copy={settings.homeCopy} />
         </section>
 
-        <section className={styles.baikal} aria-label="Байкал из Иркутска">
+        <div className={styles.baikal}>
           <HomeTopicSection
             {...settings.homeTopics.baikal}
             ctaLabel="Обсудить поездку на Байкал"
             href="/contact?intent=baikal&sourceBlock=baikal#lead-form"
           />
-        </section>
+        </div>
 
         <section className={styles.businessLinks} aria-label="Другие направления">
           <p>Для особых задач</p>

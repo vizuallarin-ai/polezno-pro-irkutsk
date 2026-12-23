@@ -157,7 +157,7 @@ export function Footer({
 
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-            <p className="text-xs text-primary-foreground/40">
+            <p className="text-xs text-primary-foreground/80">
               © {new Date().getFullYear()} {projectName}. Все права защищены.
             </p>
             <a

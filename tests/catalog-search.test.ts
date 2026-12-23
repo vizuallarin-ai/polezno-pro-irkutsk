@@ -14,3 +14,11 @@ test("search normalizes Russian letters and nonbreaking spaces; empty queries re
   const item={title:"Прогулка с Алёной",description:"Деревянные дома",duration:90};
   assert(catalogMatch(item,"с Аленой","short"));assert(!catalogMatch(item,"Байкал",""));assert(!catalogMatch(item,"","long"));assert(catalogMatch({...item,duration:undefined},"",""));
 });
+
+test("separate words can be prefixes in any order, with mixed case, punctuation or a hard space",()=>{
+  const item={title:"Иркутская неклассика: часть 1",description:"Авторская прогулка по старому городу",duration:90};
+  assert(catalogMatch(item,"НЕКЛАС, иркут","short"));
+  assert(catalogMatch(item,"город авторск",""));
+  assert(!catalogMatch(item,"иркут блин",""));
+  assert(!catalogMatch(item,"неклас иркут","long"));
+});
