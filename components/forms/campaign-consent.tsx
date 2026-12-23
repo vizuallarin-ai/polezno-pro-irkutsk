@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import { Checkbox } from "@/components/ui/checkbox";
 import { hasAnalyticsConsent } from "@/lib/analytics-events";
 import { campaignForVisit, CAMPAIGN_CHANGE, type Campaign } from "@/lib/lead-campaign";
 function available(): Campaign {
@@ -11,6 +12,7 @@ export function campaignForLead(checked: boolean) {
   return Object.keys(campaign).length ? { campaignConsent: true, ...campaign } : {};
 }
 export function CampaignConsent({ checked, onChange }: { checked: boolean; onChange: (value: boolean) => void }) {
+  const id = useId();
   const [present, setPresent] = useState(false);
   useEffect(() => {
     const update = () => {
@@ -21,8 +23,10 @@ export function CampaignConsent({ checked, onChange }: { checked: boolean; onCha
     update(); window.addEventListener(CAMPAIGN_CHANGE, update); window.addEventListener("storage", update);
     return () => { window.removeEventListener(CAMPAIGN_CHANGE, update); window.removeEventListener("storage", update); };
   }, [onChange]);
-  return present ? <label className="flex min-h-11 items-center gap-3 text-sm">
-    <input type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)} />
-    Добавить к заявке источник перехода, чтобы помочь оценить рекламу (необязательно)
-  </label> : null;
+  return present ? <div className="flex items-start gap-3 text-sm">
+    <Checkbox id={id} className="mt-2 size-6 rounded-[var(--sh-radius-control-a)] border-muted-foreground" checked={checked} onCheckedChange={v => onChange(v === true)} />
+    <label htmlFor={id} className="flex min-h-11 cursor-pointer items-center">
+      Добавить к заявке источник перехода, чтобы помочь оценить рекламу (необязательно)
+    </label>
+  </div> : null;
 }

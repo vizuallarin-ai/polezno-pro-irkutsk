@@ -3,7 +3,7 @@ import { campaignForVisit, CAMPAIGN_CHANGE } from "@/lib/lead-campaign";
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { analyticsPageUrl, CONSENT_KEY, METRIKA_ID, trackAnalyticsEvent } from "@/lib/analytics-events";
+import { analyticsPageUrl, hasAnalyticsConsent, CONSENT_KEY, METRIKA_ID, trackAnalyticsEvent } from "@/lib/analytics-events";
 
 type Counter = ((id: number, method: string, ...args: unknown[]) => void) & { a?: unknown[][]; l?: number };
 type CounterWindow = Window & { ym?: Counter; __irkportalFlushMetrikaQueue?: () => void };
@@ -33,13 +33,19 @@ export function YandexMetrikaHead() {
   const lastHit = useRef("");
   const referrer = useRef("");
   useEffect(() => {
-    try { setChoice(localStorage.getItem(CONSENT_KEY) || "pending"); }
-    catch { setChoice("unavailable"); }
+    const sync = () => {
+      try { setChoice(localStorage.getItem(CONSENT_KEY) || "pending"); }
+      catch { setChoice("unavailable"); }
+    };
+    sync();
+    const changed = (event: StorageEvent) => { if (!event.key || event.key === CONSENT_KEY) sync(); };
+    window.addEventListener("storage", changed);
+    return () => window.removeEventListener("storage", changed);
   }, []);
   useEffect(() => {
     if (choice === null) return;
     try {
-      campaignForVisit(window.sessionStorage, choice === "yes", window.location.href);
+      campaignForVisit(window.sessionStorage, choice === "yes" && hasAnalyticsConsent(), window.location.href);
       window.dispatchEvent(new Event(CAMPAIGN_CHANGE));
     } catch { /* no campaign if storage is unavailable */ }
   }, [choice, path]);
