@@ -82,6 +82,7 @@
     "ops:status": "node scripts/ops-status.mjs",
     "ops:check": "node scripts/ops-check.mjs",
     "seo:smoke": "node scripts/seo-smoke.mjs",
+    "qa:publication:local": "node scripts/local-publication-parity.mjs",
     "qa:public:local": "node scripts/local-public-qa.mjs",
     "perf:smoke": "node scripts/perf-smoke.mjs",
     "content:intake:validate": "npx tsx scripts/content-intake-validate.ts",

@@ -258,6 +258,7 @@
 .sh-public .passport-atlas .passport-story-copy > p { line-height: 1.65; }
 .sh-public .passport-atlas .passport-story-copy > a { margin-top: auto; padding-top: 1rem; }
 .sh-public .passport-atlas .passport-route-empty { padding: 1.5rem; border: 1px solid color-mix(in srgb, var(--sh-wave) 18%, transparent); border-radius: var(--sh-radius-panel); background: color-mix(in srgb, var(--sh-paper) 75%, white); }
+.sh-public .passport-atlas #partners .type-eyebrow { color: white; }
 .sh-public .passport-atlas #partners > div { width: min(100% - 2rem, 88rem); padding-block: clamp(2.5rem, 4vw, 4rem); }
 .sh-public .passport-atlas #buy > div { width: min(100% - 2rem, 88rem); padding-block: var(--passport-space-section); }
 @media (max-width: 767px) {

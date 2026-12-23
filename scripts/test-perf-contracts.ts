@@ -24,9 +24,10 @@ assert.equal(
   "app/(site)/template.tsx must stay deleted (hid content until JS)"
 );
 
-section("Metrika deferred (lazyOnload) and webvisor off on boot");
+section("Metrika loads asynchronously only after explicit consent; no session replay");
 const metrika = read("components/analytics/yandex-metrika.tsx");
-assert.match(metrika, /strategy=["']lazyOnload["']/);
+assert.match(metrika, /script\.async\s*=\s*true/);
+assert.match(metrika, /if \(choice !== "yes" \|\| !METRIKA_ID\) return;[\s\S]*?initialize\(w\)/);
 assert.match(metrika, /webvisor:\s*false/);
 assert.doesNotMatch(metrika, /webvisor:\s*true/);
 

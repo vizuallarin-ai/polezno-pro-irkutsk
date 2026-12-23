@@ -20,7 +20,6 @@ export function MaterialVisualCard({
     <Link
       href={`/explore/${material.slug}`}
       className="sh-card-interaction group flex min-w-0 flex-col rounded-[var(--sh-radius-card-a)]"
-      aria-label={material.title}
     >
       <div className="relative mb-4">
         <CityImage

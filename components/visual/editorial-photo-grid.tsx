@@ -34,7 +34,7 @@ export function EditorialPhotoGrid({
           key={photo.id}
           href={`/explore/photos/${photo.slug}`}
           className="group img-reveal"
-          aria-label={`${photo.title}. Открыть фотографию`}
+          aria-label={homeComposition ? `${photo.title}. Открыть фотографию` : undefined}
         >
           <CityImage
             src={photo.thumbnailUrl}
