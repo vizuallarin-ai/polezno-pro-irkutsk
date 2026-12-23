@@ -85,6 +85,11 @@ function NavLink({
     </>
   );
 
+  if (link.href === "/my") {
+    // Switching document roots keeps public-page analytics out of the private, device-only list.
+    // eslint-disable-next-line @next/next/no-html-link-for-pages
+    return <a href="/my" className={resolvedClassName} onClick={onClick}>{label}</a>;
+  }
   if (isExternalHref(link.href)) {
     return (
       <a
@@ -190,7 +195,11 @@ export function Header({
   const reducedMotion = useReducedMotion();
   const visibleLinks = useMemo(() => {
     const seen = new Set<string>();
-    return (allLinks ?? [...primaryLinks, ...moreLinks]).filter((link) => {
+    const items: NavItem[] = [
+      ...(allLinks ?? [...primaryLinks, ...moreLinks]),
+      { id: "guest-saved", href: "/my", label: "Мой Иркутск", placement: "opportunities" },
+    ];
+    return items.filter((link) => {
       const key = navigationDestinationKey(link.href);
       if (seen.has(key)) return false;
       seen.add(key);
