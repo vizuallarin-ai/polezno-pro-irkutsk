@@ -41,6 +41,7 @@ import {
   isValidWindowsSshKeyPath,
   snapshotDataDumpArgs,
   localPgDumpCommand,
+  fetchReleaseProbe,
   snapshotsHaveCompatibleContent,
   canReuseNodeRuntime,
   fingerprintLockfileBytes,
@@ -1700,31 +1701,31 @@ async function postDeployAcceptance(expectedSha, ownerMediaPackage = null) {
   const urls = ["/passport", "/explore/photos", "/about", "/explore/ulitsa-karla-marksa-istoriya", "/explore/derevyannyi-irkutsk-nalichniki", "/explore/mauritanskii-zamok-irkutsk-muzei", "/sitemap.xml", "/robots.txt", "/admin/login"];
   const results = [];
   for (const route of urls) {
-    const response = await fetch(`${SITE_URL}${route}`, { cache: "no-store", redirect: "follow" });
+    const response = await fetchReleaseProbe(`${SITE_URL}${route}`, { cache: "no-store", redirect: "follow" });
     if (response.status < 200 || response.status >= 400) throw new Error(`Production route ${route} returned HTTP ${response.status}.`);
     results.push({ route, status: response.status });
   }
-  const sitemap = await (await fetch(`${SITE_URL}/sitemap.xml`, { cache: "no-store" })).text();
+  const sitemap = await (await fetchReleaseProbe(`${SITE_URL}/sitemap.xml`, { cache: "no-store" })).text();
   for (const route of ["/passport", "/explore/ulitsa-karla-marksa-istoriya", "/explore/derevyannyi-irkutsk-nalichniki", "/explore/mauritanskii-zamok-irkutsk-muzei"]) {
     if (!sitemap.includes(route)) throw new Error(`Sitemap is missing published route ${route}.`);
   }
   if (/draft|preview/i.test(sitemap)) throw new Error("Sitemap contains a draft or preview reference.");
   if (ownerMediaPackage) {
-    const listResponse = await fetch(`${SITE_URL}/explore/photos`, { cache: "no-store" });
+    const listResponse = await fetchReleaseProbe(`${SITE_URL}/explore/photos`, { cache: "no-store" });
     const photoIndex = await listResponse.text();
     const selection = JSON.parse(readFileSync(path.join(ownerMediaPackage.directory, "photo-selection.json"), "utf8"));
     if (!listResponse.ok || !hasReviewedOwnerPhotoCredits(photoIndex, selection.sources)) {
       throw new Error("Published owner photo index is missing the reviewed photographer credits.");
     }
     for (const photo of selection.assets) {
-      const response = await fetch(`${SITE_URL}/explore/photos/${encodeURIComponent(photo.id)}`, { cache: "no-store" });
+      const response = await fetchReleaseProbe(`${SITE_URL}/explore/photos/${encodeURIComponent(photo.id)}`, { cache: "no-store" });
       const page = await response.text();
       const photographer = resolveOwnerPhotoPhotographer(photo, selection.sources);
       if (!response.ok || !containsVisibleText(page, photographer) || !containsVisibleText(page, photo.title)) {
         throw new Error(`Published owner photo or attribution is unavailable: ${photo.id}.`);
       }
     }
-    const home = await (await fetch(SITE_URL, { cache: "no-store" })).text();
+    const home = await (await fetchReleaseProbe(SITE_URL, { cache: "no-store" })).text();
     if (!hasImageWithAlt(home, "Иркутский мост над Ангарой и панорама города")) {
       throw new Error("Published homepage is not rendering the selected owner-provided city hero.");
     }

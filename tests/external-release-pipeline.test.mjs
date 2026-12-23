@@ -23,6 +23,7 @@ import {
   isValidWindowsSshKeyPath,
   snapshotDataDumpArgs,
   localPgDumpCommand,
+  fetchReleaseProbe,
   snapshotsHaveCompatibleContent,
   canReuseNodeRuntime,
   validateReleaseTransferSpace,
@@ -712,4 +713,26 @@ test("an isolated pg_dump override preserves version/hash guards and rejects she
   }
   const hash = "a".repeat(64);
   assert.equal(snapshotsHaveCompatibleContent({pgDumpVersion:"pg_dump (PostgreSQL) 16.15",dataFingerprint:hash},{pgDumpVersion:"pg_dump (PostgreSQL) 16.16",dataFingerprint:hash}),false);
+});
+test("read-only public release probes retry transport failures but never swallow HTTP failures", async () => {
+  let calls = 0;
+  const delays = [];
+  const response = await fetchReleaseProbe("https://example.test/health", {}, {
+    fetchImpl: async () => {
+      calls++;
+      if (calls < 3) throw new TypeError("fetch failed");
+      return { status: 503 };
+    },
+    sleep: async ms => { delays.push(ms); },
+  });
+  assert.equal(response.status, 503);
+  assert.equal(calls, 3);
+  assert.deepEqual(delays, [1000, 2000]);
+  calls = 0;
+  await assert.rejects(() => fetchReleaseProbe("https://example.test/", {}, {
+    fetchImpl: async () => { calls++; throw new TypeError("network"); },
+    sleep: async () => {},
+  }), /network/);
+  assert.equal(calls, 4);
+  await assert.rejects(() => fetchReleaseProbe("https://example.test/", {method:"POST"}), /read-only/);
 });

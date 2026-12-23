@@ -10,6 +10,8 @@
  *   EXPECTED_GIT_SHA=<40hex> npm run release:smoke
  *   SITE_URL=http://127.0.0.1:3000 npm run release:smoke
  */
+import { fetchReleaseProbe } from "../lib/external-release-pipeline.mjs";
+
 const BASE = (process.env.SITE_URL || "https://xn--e1aediabqeeaegncqpq.xn--p1ai").replace(/\/$/, "");
 const EXPECTED_SHA = process.env.EXPECTED_GIT_SHA?.trim() || "";
 const LEAD_PLAN = process.argv.includes("--lead-plan");
@@ -54,7 +56,7 @@ async function main() {
   for (const { path: p } of PATHS) {
     const url = `${BASE}${p}`;
     try {
-      const res = await fetch(url, { redirect: "follow", cache: "no-store" });
+      const res = await fetchReleaseProbe(url, { redirect: "follow", cache: "no-store" });
       const ok = res.status >= 200 && res.status < 400;
       console.log(`${ok ? "✓" : "✗"} ${p} → ${res.status}`);
       if (!ok) {
