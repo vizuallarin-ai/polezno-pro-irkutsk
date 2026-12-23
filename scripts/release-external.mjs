@@ -40,6 +40,7 @@ import {
   migrationNeedsApply,
   isValidWindowsSshKeyPath,
   snapshotDataDumpArgs,
+  localPgDumpCommand,
   snapshotsHaveCompatibleContent,
   canReuseNodeRuntime,
   fingerprintLockfileBytes,
@@ -481,12 +482,14 @@ function hashCommandOutput(command, args) {
 }
 
 async function fingerprintRestoredSnapshot(database) {
-  const pgDumpVersion = run("sudo", ["-n", "-u", "postgres", "pg_dump", "--version"]).stdout.trim();
+  const pgDump = localPgDumpCommand(process.env.IRKPORTAL_LOCAL_PG_DUMP);
+  if (pgDump !== "pg_dump" && (!existsSync(pgDump) || !statSync(pgDump).isFile())) throw new Error("Local pg_dump override is unavailable.");
+  const pgDumpVersion = run("sudo", ["-n", "-u", "postgres", pgDump, "--version"]).stdout.trim();
   if (!/^pg_dump \(PostgreSQL\) [0-9]+(?:\.[0-9]+){1,2}(?: .+)?$/.test(pgDumpVersion)) {
     throw new Error("Disposable snapshot cannot be fingerprinted with a recognized pg_dump version.");
   }
   const dataFingerprint = await hashCommandOutput("bash", ["-o", "pipefail", "-c",
-    `sudo -n -u postgres env PGOPTIONS='-c timezone=UTC' pg_dump ${snapshotDataDumpArgs(database).join(" ")} | sed -E '1,20{/^-- Dumped (from database|by pg_dump) version /d;}'`,
+    `sudo -n -u postgres env PGOPTIONS='-c timezone=UTC' ${pgDump} ${snapshotDataDumpArgs(database).join(" ")} | sed -E '1,20{/^-- Dumped (from database|by pg_dump) version /d;}'`,
   ]);
   return { pgDumpVersion, dataFingerprint };
 }

@@ -22,6 +22,7 @@ import {
   migrationNeedsApply,
   isValidWindowsSshKeyPath,
   snapshotDataDumpArgs,
+  localPgDumpCommand,
   snapshotsHaveCompatibleContent,
   canReuseNodeRuntime,
   validateReleaseTransferSpace,
@@ -701,4 +702,14 @@ test("dry-run can stop after read-only preflight without production mutation", a
   });
   assert.equal(result.status, "already-active");
   assert.deepEqual(calls, ["preflight"]);
+});
+
+test("an isolated pg_dump override preserves version/hash guards and rejects shell or relative paths", () => {
+  assert.equal(localPgDumpCommand(undefined), "pg_dump");
+  assert.equal(localPgDumpCommand("/mnt/d/project/Temp/pg16.15/usr/lib/postgresql/16/bin/pg_dump"), "/mnt/d/project/Temp/pg16.15/usr/lib/postgresql/16/bin/pg_dump");
+  for (const invalid of ["pg_dump", "/mnt/d/path with space/pg_dump", "/tmp/../pg_dump", "/tmp/pg_dump;true", "/tmp/other"]) {
+    assert.throws(() => localPgDumpCommand(invalid), /safe absolute path/);
+  }
+  const hash = "a".repeat(64);
+  assert.equal(snapshotsHaveCompatibleContent({pgDumpVersion:"pg_dump (PostgreSQL) 16.15",dataFingerprint:hash},{pgDumpVersion:"pg_dump (PostgreSQL) 16.16",dataFingerprint:hash}),false);
 });
