@@ -22,3 +22,10 @@ test("separate words can be prefixes in any order, with mixed case, punctuation 
   assert(!catalogMatch(item,"иркут блин",""));
   assert(!catalogMatch(item,"неклас иркут","long"));
 });
+
+test("the actual compound event name remains findable by its distinctive inner name",()=>{
+  const item={title:"ИркутскаяНеКлассика. Часть 1.",description:"",duration:90};
+  assert(catalogMatch(item,"неклас иркут",""));
+  assert(catalogMatch(item,"НеКлассика",""));
+  assert(!catalogMatch(item,"авто неклас",""));
+});

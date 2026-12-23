@@ -29,6 +29,6 @@ export function catalogMatch(item: Pick<ExperienceItem,"title"|"description"|"du
   const words = (value:string) => normalize(value).match(/[\p{L}\p{N}]+/gu) ?? [];
   const text = words(item.title + " " + item.description);
   const terms = words(query);
-  return terms.every(term => text.some(word => word.startsWith(term)))
+  return terms.every(term => text.some(word => term.length >= 3 ? word.includes(term) : word.startsWith(term)))
     && (time!=="short" && time!=="long" || durationBucket(item)===time);
 }
