@@ -1,5 +1,5 @@
-import type { CSSProperties } from "react";
-import type { DashboardSource, OwnerDashboardModel } from "../dashboard/fetch-owner-dashboard";
+import type { CSSProperties, ReactNode } from "react";
+import { READY_SAMPLE, type DashboardSource, type OwnerDashboardModel } from "../dashboard/fetch-owner-dashboard";
 import { adminEditPath } from "@/lib/admin/admin-routes";
 
 const wrap: CSSProperties = {
@@ -113,9 +113,10 @@ const COLLECTION_LABEL: Record<string, string> = {
 
 type Props = {
   model: OwnerDashboardModel;
+  editorialTools?: ReactNode;
 };
 
-export function OwnerDashboardPanel({ model }: Props) {
+export function OwnerDashboardPanel({ model, editorialTools }: Props) {
   const {
     attention,
     readiness,
@@ -267,6 +268,8 @@ export function OwnerDashboardPanel({ model }: Props) {
         )}
       </section>
 
+      {editorialTools}
+
       <section style={section} aria-labelledby="owner-readiness-heading">
         <h2 id="owner-readiness-heading" style={sectionTitle}>
           Готовность к запуску
@@ -277,6 +280,9 @@ export function OwnerDashboardPanel({ model }: Props) {
             {readiness.criteria.some(c => c.state === "unknown") ? " - часть критериев не проверена" : readiness.allCriticalOk
               ? " - минимум для запуска закрыт"
               : " - ещё есть обязательные пробелы"}
+          </p>
+          <p style={{ margin: "0 0 0.75rem", fontSize: "0.8125rem" }}>
+            Для проверки контента панель берёт до {READY_SAMPLE} записей из каждого раздела. Если записей больше, откройте нужный раздел для полной проверки.
           </p>
           <ul
             style={{

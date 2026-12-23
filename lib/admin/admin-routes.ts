@@ -19,6 +19,7 @@ export type OwnerCollectionSlug =
   | "routes"
   | "articles"
   | "photos"
+  | "passport-pages"
   | "reviews"
   | "guides"
   | "events"

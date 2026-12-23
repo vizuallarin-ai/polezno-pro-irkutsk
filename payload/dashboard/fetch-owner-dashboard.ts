@@ -31,7 +31,7 @@ import {
 } from "@/lib/leads/crm";
 
 const DRAFT_LIMIT = 5;
-const READY_SAMPLE = 40;
+export const READY_SAMPLE = 40;
 
 /** Local API inside authenticated admin view only (never a public route). */
 const ADMIN_LOCAL = { overrideAccess: true as const };
