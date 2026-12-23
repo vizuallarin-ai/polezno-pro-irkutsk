@@ -156,7 +156,7 @@ export function BusinessForm({
       method="post"
       id={id}
       onSubmit={handleSubmit(onSubmit)}
-      className="flex flex-col gap-6 bg-card/80 p-6 lg:p-8"
+      className="sh-business-form-panel flex flex-col gap-6 bg-card/80 p-6 lg:p-8"
     >
       <input
         type="text"

@@ -96,7 +96,7 @@ export function BusinessPageContent({
             </div>
             <div className="sh-business-hero-panel" role="img" aria-label="Деловые программы в Иркутске: гости и делегации, сопровождение проектов, обучение команд">
               <p className="sh-business-hero-panel__eyebrow">Иркутск · для команд</p>
-              <h2>История города - часть вашей программы</h2>
+              <h2>История города в вашей программе</h2>
               <div className="sh-business-hero-panel__list" aria-hidden="true">
                 <p><b>01</b><i /><span>Гости и делегации</span></p>
                 <p><b>02</b><i /><span>Сопровождение проектов</span></p>
@@ -123,7 +123,7 @@ export function BusinessPageContent({
             </h2>
           </div>
 
-          <div className="flex flex-col gap-16 lg:gap-24">
+          <div className="sh-business-directions flex flex-col gap-16 lg:gap-24">
             {businessDirections.map((direction, index) => {
               const Icon = direction.icon;
               const isEven = index % 2 === 0;
@@ -131,7 +131,7 @@ export function BusinessPageContent({
                 <div
                   key={direction.id}
                   className={cn(
-                    "grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-start",
+                    "sh-business-direction grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-start",
                     !isEven && "lg:[&>div:first-child]:order-2"
                   )}
                 >
@@ -158,7 +158,7 @@ export function BusinessPageContent({
                       {direction.tags.map((tag) => (
                         <span
                           key={tag}
-                          className="text-xs uppercase tracking-widest text-muted-foreground border border-border px-3 py-1"
+                          className="sh-business-chip text-xs uppercase text-muted-foreground border border-border px-3 py-1"
                         >
                           {tag}
                         </span>
@@ -166,7 +166,7 @@ export function BusinessPageContent({
                     </div>
                     <Link
                       href={buildBusinessFormHref(direction.taskType, `direction-${direction.slug}`)}
-                      className="inline-flex items-center gap-2 text-sm font-medium text-foreground group w-fit mt-2"
+                      className="sh-context-action inline-flex items-center gap-2 text-sm font-medium text-foreground group w-fit mt-2"
                     >
                       Обсудить это направление
                       <ArrowRight
@@ -175,7 +175,7 @@ export function BusinessPageContent({
                       />
                     </Link>
                   </div>
-                  <ul className="flex flex-col gap-3 border border-border bg-card p-6 lg:p-8">
+                  <ul className="sh-business-examples flex flex-col gap-3 border border-border bg-card p-6 lg:p-8">
                     <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground mb-2">
                       Примеры задач
                     </p>
@@ -209,7 +209,7 @@ export function BusinessPageContent({
             {BUSINESS_AUDIENCES.map((item) => (
               <span
                 key={item}
-                className="text-sm border border-border bg-background px-4 py-2 text-muted-foreground"
+                className="sh-business-chip text-sm border border-border bg-background px-4 py-2 text-muted-foreground"
               >
                 {item}
               </span>
@@ -231,7 +231,7 @@ export function BusinessPageContent({
             {BUSINESS_TASK_EXAMPLES.map((task) => (
               <li
                 key={task}
-                className="flex items-start gap-3 text-sm text-muted-foreground border border-border p-4"
+                className="sh-business-benefit flex items-start gap-3 text-sm text-muted-foreground border border-border p-4"
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-baikal mt-1.5 shrink-0" />
                 {task}
@@ -301,7 +301,7 @@ export function BusinessPageContent({
             {BUSINESS_FORMATS.map((format) => (
               <div
                 key={format.title}
-                className="border border-border bg-background p-6 flex flex-col gap-2"
+                className="sh-business-format border border-border bg-background p-6 flex flex-col gap-2"
               >
                 <h3 className="font-medium">{format.title}</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
@@ -328,7 +328,7 @@ export function BusinessPageContent({
               </div>
               <Link
                 href="/map?filter=corporate"
-                className="inline-flex items-center gap-2 text-sm font-medium text-foreground group"
+                className="sh-context-action inline-flex items-center gap-2 text-sm font-medium text-foreground group"
               >
                 Все маршруты
                 <ArrowRight
@@ -428,7 +428,7 @@ export function BusinessPageContent({
                 <Link
                   key={article.slug}
                   href={`/explore/${article.slug}`}
-                  className="group flex flex-col border border-border bg-background hover:border-foreground/20 transition-colors"
+                  className="sh-business-editorial-card group flex flex-col border border-border bg-background hover:border-foreground/20 transition-colors"
                 >
                   <CityImage
                     src={article.coverUrl}

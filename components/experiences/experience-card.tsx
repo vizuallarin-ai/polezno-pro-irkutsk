@@ -155,7 +155,7 @@ export function ExperienceCard({ experience, className }: ExperienceCardProps) {
           </p>
           <h2 className="sh-card-title type-editorial text-balance text-foreground">
             <Link href={experience.href}>
-              {formatRussianText(experience.title)}
+              {formatRussianText(experience.title).replace(/ +-(?= )/g, "\u00a0-")}
             </Link>
           </h2>
           {experience.priceLabel && <p className="mt-2 text-sm font-medium">{formatRussianText(experience.priceLabel)}</p>}
