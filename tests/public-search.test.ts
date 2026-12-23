@@ -179,7 +179,7 @@ test("bounded options ignore repeated params and unknown types, and page analyti
   );
 });
 test("actual visitor entry is GET plus accessible labels, no client tracking or hydration dependency", () => {
-  const page = readFileSync("app/(site)/search/page.tsx", "utf8").replace(
+  const page = readFileSync("app/(search)/search/page.tsx", "utf8").replace(
     /\s+/gu,
     " ",
   );
