@@ -43,6 +43,7 @@ try {
     assert.ok(links.length>=2&&links.every((r,i)=>r.height>=44&&(!i||r.top>=links[i-1].bottom-1)),JSON.stringify(links));
     await assertNoHorizontalOverflow(page,w);await screenshot(page,"polish-search-"+w);
     await visit("/places/mauritanian-castle-irkutsk");await page.getByRole("button",{name:"Сохранить у себя",exact:true}).click();
+    await page.getByRole("button",{name:"Сохранено у меня",exact:true}).waitFor();
     await page.locator('[data-traveler-save] a[href="/my"]').click();await page.getByRole("heading",{name:"Мой Иркутск",exact:true}).waitFor();
     const remove=page.getByRole("button",{name:/^Убрать:/});const clear=page.getByRole("button",{name:"Очистить список",exact:true});
     await remove.waitFor();await clear.waitFor();
