@@ -191,8 +191,7 @@ export async function POST(request: NextRequest) {
         period: sanitizeLeadText(meta.period, 100) || undefined,
         street: sanitizeLeadText(meta.street, 200) || undefined,
         place: sanitizeLeadText(meta.place, 200) || undefined,
-        authorName:
-          sanitizeLeadText(meta.authorName, 200) || name,
+        authorName: sanitizeLeadText(meta.authorName, 200) || undefined,
         sourceName: sanitizeLeadText(meta.sourceName, 200) || undefined,
         rightsType: "user_permission",
         permissionConfirmed: true,

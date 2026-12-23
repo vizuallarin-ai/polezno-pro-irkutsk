@@ -117,7 +117,7 @@ export function PhotoSubmitForm() {
     <form onSubmit={onSubmit} className="space-y-6 max-w-2xl">
       <div className="grid sm:grid-cols-2 gap-4">
         <div className="space-y-2">
-          <Label htmlFor="name">Имя *</Label>
+          <Label htmlFor="name">Имя для связи с редакцией *</Label>
           <Input id="name" {...form.register("name")} />
           {form.formState.errors.name ? (
             <p className="text-xs text-destructive">{form.formState.errors.name.message}</p>
@@ -184,7 +184,7 @@ export function PhotoSubmitForm() {
 
       <div className="grid sm:grid-cols-2 gap-4">
         <div className="space-y-2">
-          <Label htmlFor="authorName">Автор фото</Label>
+          <Label htmlFor="authorName">Автор фото для публикации (необязательно)</Label>
           <Input id="authorName" {...form.register("authorName")} />
         </div>
         <div className="space-y-2">
@@ -194,7 +194,7 @@ export function PhotoSubmitForm() {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="comment">Комментарий</Label>
+        <Label htmlFor="comment">Дополнение к публичному описанию</Label>
         <Textarea id="comment" rows={2} {...form.register("comment")} />
       </div>
 
