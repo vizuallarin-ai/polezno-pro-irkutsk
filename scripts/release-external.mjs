@@ -1979,7 +1979,11 @@ else try {
       console.log(JSON.stringify({ event: "deployment-backup-pass", releaseId, targetSha: cli.sha, backupId: backup.backupId, previousSha: backup.metadata.previousProductionSha }));
       return backup;
     } },
-    { name: "stage", run: async () => stageArtifact(cli.sha, backup, artifact, temporaryDirectory, ownerMediaPackage, localLock, releaseId) },
+    { name: "stage", run: async () => {
+      // Artifact-only deployment also needs a private workspace for its manifest/runtime archive.
+      temporaryDirectory ??= mkdtempSync(path.join(os.tmpdir(), `irkportal-release-${cli.sha}-`));
+      return stageArtifact(cli.sha, backup, artifact, temporaryDirectory, ownerMediaPackage, localLock, releaseId);
+    } },
     { name: "migration", run: async () => {
       try {
         return runProductionOwnerExperienceMigration(cli.sha, backup.backupId);
