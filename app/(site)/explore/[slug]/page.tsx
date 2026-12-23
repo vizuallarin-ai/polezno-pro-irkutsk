@@ -1,3 +1,4 @@
+import { robotsForContentPresence } from "@/lib/seo/robots-policy";
 import { buildContactHref } from "@/lib/cta-constants";
 import { PlaceLinks } from "@/components/sections/place-links";
 import type { Metadata } from "next";
@@ -81,6 +82,7 @@ export async function generateMetadata({
   if (isExploreCategorySlug(slug)) {
     const meta = exploreCategoryMeta(slug)!;
     return {
+      robots: robotsForContentPresence((await getExploreMaterialsByCategory(slug)).length > 0),
       title: categoryPageTitle(meta.label),
       description: meta.seoDescription,
       alternates: { canonical: `/explore/${slug}` },

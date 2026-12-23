@@ -214,7 +214,7 @@ export const getExploreMaterial = cache(async function getExploreMaterial(
   return demo ? mapDemoMaterial(demo) : null;
 });
 
-export async function getExploreMaterialsByCategory(
+export const getExploreMaterialsByCategory = cache(async function getExploreMaterialsByCategory(
   category: string
 ): Promise<ExploreMaterialView[]> {
   const payload = await getPayloadSafe();
@@ -252,7 +252,7 @@ export async function getExploreMaterialsByCategory(
   }
 
   return merged;
-}
+});
 
 export async function getFeaturedExploreMaterials(
   limit = 6

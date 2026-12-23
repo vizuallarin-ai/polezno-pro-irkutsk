@@ -70,6 +70,7 @@ function entry(
 
 type CmsSitemapResult = {
   urls: SitemapEntry[];
+  publishedTopics: string[];
   counts: {
     articles: number;
     events: number;
@@ -86,6 +87,7 @@ type CmsSitemapResult = {
 async function getCmsSitemap(): Promise<CmsSitemapResult> {
   const empty: CmsSitemapResult = {
     urls: [],
+    publishedTopics: [],
     counts: {
       articles: 0,
       events: 0,
@@ -264,6 +266,7 @@ async function getCmsSitemap(): Promise<CmsSitemapResult> {
 
     return {
       urls,
+      publishedTopics: [...new Set(articleDocs.map(article => String(article.category || "")))],
       counts: {
         articles: articleDocs.length,
         events: eventDocs.length,
@@ -298,7 +301,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry("/privacy", { changeFrequency: "yearly", priority: 0.3 }),
   ];
 
-  const exploreCategoryUrls = EXPLORE_CATEGORIES.map((cat) =>
+  const activeTopics = new Set(process.env.DATABASE_URL ? cms.publishedTopics : DEMO_EXPLORE_MATERIALS.map(article => article.category));
+  const exploreCategoryUrls = EXPLORE_CATEGORIES.filter(cat => activeTopics.has(cat.slug)).map((cat) =>
     entry(`/explore/${cat.slug}`, {
       changeFrequency: "weekly",
       priority: 0.75,
