@@ -233,7 +233,7 @@ export default async function ExploreSlugPage({ params }: PageProps) {
           </div>
 
           <h1 className="type-page-title mb-5 max-w-[25ch] text-balance wrap-anywhere text-foreground">
-            {splitTitle ? <>{displayTitle.slice(0,titleBreak)}<span className="e5-article-subtitle">: {displayTitle.slice(titleBreak + 2)}</span></> : displayTitle}
+            {splitTitle ? <>{displayTitle.slice(0,titleBreak)}<span className="sr-only">: </span><span className="e5-article-subtitle">{displayTitle.slice(titleBreak + 2)}</span></> : displayTitle}
           </h1>
 
           {article.excerpt && (

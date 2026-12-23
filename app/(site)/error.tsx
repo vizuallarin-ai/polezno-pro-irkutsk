@@ -30,19 +30,19 @@ export default function SiteError({
         <button
           type="button"
           onClick={reset}
-          className="inline-flex min-h-[44px] items-center justify-center bg-baikal px-5 text-sm text-primary-foreground transition-colors hover:bg-baikal-light"
+          className="rounded-[var(--sh-radius-control)] inline-flex min-h-[44px] items-center justify-center bg-baikal px-5 text-sm text-primary-foreground transition-colors hover:bg-baikal-light"
         >
           Попробовать снова
         </button>
         <Link
           href="/"
-          className="inline-flex min-h-[44px] items-center justify-center border border-border px-5 text-sm text-foreground transition-colors hover:bg-muted"
+          className="rounded-[var(--sh-radius-control)] inline-flex min-h-[44px] items-center justify-center border border-border px-5 text-sm text-foreground transition-colors hover:bg-muted"
         >
           На главную
         </Link>
         <Link
           href="/contact"
-          className="inline-flex min-h-[44px] items-center justify-center text-sm text-muted-foreground underline-offset-4 hover:underline"
+          className="rounded-[var(--sh-radius-control)] inline-flex min-h-[44px] items-center justify-center text-sm text-muted-foreground underline-offset-4 hover:underline"
         >
           Написать нам
         </Link>

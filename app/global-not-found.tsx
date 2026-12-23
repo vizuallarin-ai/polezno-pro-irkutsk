@@ -20,12 +20,12 @@ export const metadata: Metadata = {
 export default function GlobalNotFound() {
   return (
     <html lang="ru">
-      <body className="min-h-screen bg-background text-foreground antialiased">
+      <body className="sh-public min-h-screen bg-background text-foreground antialiased">
         <div className="relative flex min-h-screen flex-col items-center justify-center px-6 text-center overflow-hidden">
           <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground mb-6">
             404
           </p>
-          <h1 className="font-serif text-3xl md:text-4xl text-foreground mb-4">
+          <h1 className="type-page-title text-foreground mb-4">
             Страница не найдена
           </h1>
           <p className="text-muted-foreground max-w-xs mb-12 text-sm leading-relaxed">
@@ -35,14 +35,14 @@ export default function GlobalNotFound() {
           <div className="flex flex-col sm:flex-row gap-4 items-center">
             <Link
               href="/"
-              className="inline-flex h-11 items-center justify-center gap-2 bg-foreground text-primary-foreground px-6 text-sm font-medium"
+              className="rounded-[var(--sh-radius-control)] inline-flex min-h-11 items-center justify-center gap-2 bg-foreground text-primary-foreground px-6 text-sm font-medium"
             >
               На главную
               <ArrowRight size={14} />
             </Link>
             <Link
               href="/map"
-              className="inline-flex h-11 items-center justify-center border border-border px-6 text-sm"
+              className="rounded-[var(--sh-radius-control)] inline-flex min-h-11 items-center justify-center border border-border px-6 text-sm"
             >
               Смотреть маршруты
             </Link>

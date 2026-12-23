@@ -133,7 +133,7 @@ export function ExperienceCard({ experience, className }: ExperienceCardProps) {
               style={imagePositionStyle(getExcursionCoverPosition(experience.slug))}
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             />
-            
+
           </>
         ) : ROUTE_VISUAL_LABELS[experience.slug] ? (
           <div className="sh-experience-visual" aria-hidden="true">
@@ -159,7 +159,7 @@ export function ExperienceCard({ experience, className }: ExperienceCardProps) {
               {formatRussianText(experience.title).replace(/ +-(?= )/g, "\u00a0-")}
             </Link>
           </h2>
-          
+
         </div>
 
         <p className="type-body-sm text-muted-foreground">
