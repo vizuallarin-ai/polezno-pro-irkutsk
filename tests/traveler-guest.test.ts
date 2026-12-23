@@ -11,7 +11,7 @@ import {
   saveRef,
   type Ref,
 } from "../lib/traveler/guest";
-import { isReadyRouteDoc } from "../lib/routes";
+import { isReadyRouteDoc, publicRouteFromRecord } from "../lib/routes";
 const store = () => {
   const values = new Map<string, string>();
   return {
@@ -104,4 +104,16 @@ test("editorial visibility rejects incomplete, drafts, hidden, and demo; true pu
     { ...doc, title: "" },
   ])
     assert.equal(isReadyRouteDoc(d), false);
+});
+
+test("route listing, detail and guest catalog inspect the same raw public media before projection", () => {
+  const base = { id: 33, slug: "river-walk", status: "published", title: "Прогулка у реки", description: "Самостоятельный маршрут по набережной Иркутска." };
+  const clean = { id: 7, visibility: "public", filename: "river.jpg" };
+  assert.equal(publicRouteFromRecord({ ...base, seo: { image: clean } })?.slug, base.slug);
+  for (const ref of [ { ...clean, filename: "seed-cover.jpg" }, { ...clean, visibility: "private" }, 7 ]) {
+    const raw = { ...base, seo: { image: ref } };
+    assert.equal(isReadyRouteDoc(raw), false);
+    assert.equal(publicRouteFromRecord(raw), null);
+  }
+  assert.equal(publicRouteFromRecord({ ...base, cover: 7 }), null);
 });

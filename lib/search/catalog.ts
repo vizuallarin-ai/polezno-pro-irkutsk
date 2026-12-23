@@ -1,3 +1,4 @@
+import { isReadyRouteDoc } from "@/lib/routes";
 import {
   isCmsDocPublicReady,
   isDemoPublicMarker,
@@ -189,8 +190,9 @@ export function buildCatalog(feeds: Source[]): Entry[] {
         if (kind === "service") {
           if (r.status !== "published") continue;
         } else if (
-          kind !== "place" &&
-          !isCmsDocPublicReady(kind satisfies CommercialKind, r)
+          kind === "route"
+            ? !isReadyRouteDoc(r)
+            : kind !== "place" && !isCmsDocPublicReady(kind satisfies CommercialKind, r)
         )
           continue;
         if (kind === "article" && r._status !== "published") continue;

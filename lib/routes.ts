@@ -62,11 +62,24 @@ async function cmsHasAnyRoutes(): Promise<boolean> {
   }
 }
 
+/** Gate raw anonymous CMS data, never a presentation DTO (which drops SEO image signals). */
 export function isReadyRouteDoc(doc: object): boolean {
+  const raw = doc as { cover?: unknown; seo?: { image?: unknown } | null };
+  // Explicit relations are safe to use only after public media hydration.
+  const readableMedia = (ref: unknown) =>
+    ref == null || (typeof ref === "object" && "visibility" in ref && ref.visibility === "public");
   return (
+    readableMedia(raw.cover) &&
+    readableMedia(raw.seo?.image) &&
     isPublishedRoute(doc) &&
     isPublicPublishedReady(commercialInputFromDoc("route", doc))
   );
+}
+
+export function publicRouteFromRecord(raw: object | undefined): Route | null {
+  return raw && isReadyRouteDoc(raw)
+    ? payloadRouteToRoute(payloadRouteToRouteDocument(raw))
+    : null;
 }
 
 async function fetchPublishedCmsRoutes(): Promise<Route[]> {
@@ -77,14 +90,16 @@ async function fetchPublishedCmsRoutes(): Promise<Route[]> {
     const result = await payload.find({
       collection: "routes",
       where: PUBLISHED_STATUS_WHERE,
+      draft: false,
+      overrideAccess: false,
       limit: 200,
       depth: 2,
       sort: "title",
     });
 
     return result.docs
-      .filter(isReadyRouteDoc)
-      .map((doc) => payloadRouteToRoute(payloadRouteToRouteDocument(doc)));
+      .map(publicRouteFromRecord)
+      .filter((route): route is Route => route !== null);
   } catch {
     return [];
   }
@@ -132,15 +147,15 @@ export async function getRoutePageData(slug: string): Promise<{
       try {
         const result = await payload.find({
           collection: "routes",
-          where: { slug: { equals: slug } },
+          where: { and: [PUBLISHED_STATUS_WHERE, { slug: { equals: slug } }] },
+          draft: false,
+          overrideAccess: false,
           limit: 1,
           depth: 2,
         });
 
-        const resultDoc = result.docs[0];
-        const doc = resultDoc ? payloadRouteToRouteDocument(resultDoc) : undefined;
-
-        if (!doc || !isReadyRouteDoc(doc)) {
+        const route = publicRouteFromRecord(result.docs[0]);
+        if (!route) {
           const published = await fetchPublishedCmsRoutes();
           return {
             route: null,
@@ -149,7 +164,6 @@ export async function getRoutePageData(slug: string): Promise<{
           };
         }
 
-        const route = payloadRouteToRoute(doc);
         const published = await fetchPublishedCmsRoutes();
         return {
           route,
