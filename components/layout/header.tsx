@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, useMemo } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence, type Variants, useReducedMotion } from "framer-motion";
-import { Menu, X, ChevronDown } from "lucide-react";
+import { Menu, X, ChevronDown, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { NavItem } from "@/types/navigation";
 import {
@@ -310,6 +310,7 @@ export function Header({
             </nav>
 
             <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+              <Link href="/search" prefetch={false} aria-label="Поиск по сайту" title="Поиск по сайту" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-muted focus-visible:outline-offset-2"><Search size={20} aria-hidden="true" /></Link>
               <Link className="e5-header-contact" href="/contact">Связаться с Алёной</Link>
               <button
                 ref={mobileMenuButtonRef}

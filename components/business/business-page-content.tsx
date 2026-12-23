@@ -130,8 +130,9 @@ export function BusinessPageContent({
               return (
                 <div
                   key={direction.id}
+                  id={`service-${direction.id}`}
                   className={cn(
-                    "sh-business-direction grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-start",
+                    "sh-business-direction scroll-mt-32 grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-start",
                     !isEven && "lg:[&>div:first-child]:order-2"
                   )}
                 >

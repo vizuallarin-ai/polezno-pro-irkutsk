@@ -107,7 +107,7 @@ export default async function GuidesPage() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
             {guides.map((guide) => (
-              <div key={guide.id} className="flex flex-col">
+              <div id={`guide-${guide.slug}`} key={guide.id} className="scroll-mt-32 flex flex-col">
                 <div className="relative aspect-[3/4] overflow-hidden bg-muted mb-6 grayscale hover:grayscale-0 transition-all duration-500 rounded-[var(--sh-radius-media)]">
                   {guide.photo?.url ? (
                     <Image
