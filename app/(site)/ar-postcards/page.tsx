@@ -1,3 +1,4 @@
+import { sectionMetadata } from "@/lib/seo-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, MapPin, QrCode, Sparkles } from "lucide-react";
@@ -14,7 +15,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const all = await getPublishedArPostcards();
-  return {
+  return sectionMetadata("/ar-postcards", {
     title: "Ожившие открытки Иркутска - AR-открытки и цифровые истории",
     description:
       "Физические открытки с QR-кодом: видео, аудиоистории и цифровые слои про Иркутск. Заказ по заявке - без приложения и без штампов.",
@@ -26,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
         "Отсканируйте QR-код на открытке - откроется история, маршрут и сувениры «Полезно про Иркутск».",
       url: "/ar-postcards",
     },
-  };
+  });
 }
 
 const STEPS = [

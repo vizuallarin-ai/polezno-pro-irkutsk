@@ -1,3 +1,4 @@
+import { sectionMetadata } from "@/lib/seo-metadata";
 import { publicPlaces } from "@/lib/discovery";
 import { getSiteSettings } from "@/lib/site-settings";
 import type { Metadata } from "next";
@@ -12,19 +13,19 @@ export const revalidate = 0;
 export async function generateMetadata(): Promise<Metadata> {
   const data = await getPublishedPassportData();
   if (!data) {
-    return {
+    return sectionMetadata("/passport", {
       title: "Паспорт путешественника - в разработке",
       description: "Физический паспорт и городской путеводитель по Иркутску готовятся к запуску.",
       alternates: { canonical: "/passport" },
       robots: { index: false, follow: false },
-    };
+    });
   }
-  return {
+  return sectionMetadata("/passport", {
     title: "Паспорт путешественника - Иркутск",
     description: data.project.summary,
     alternates: { canonical: "/passport" },
     robots: { index: true, follow: true },
-  };
+  });
 }
 
 export default async function PassportPage({ searchParams }: { searchParams: Promise<{ version?: string }> }) {

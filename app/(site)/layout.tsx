@@ -1,3 +1,4 @@
+import { publicShareImage } from "@/lib/seo-metadata";
 import type { Metadata } from "next";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
@@ -23,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
   const title = `${settings.projectName} - ${settings.footerTagline}`;
   const description = settings.metaDescription || settings.description;
-  const image = settings.ogImageUrl || "/og-default.jpg";
+  const image = publicShareImage(settings.ogImageUrl);
 
   return {
     metadataBase: new URL(siteUrl),

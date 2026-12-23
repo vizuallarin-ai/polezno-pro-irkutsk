@@ -36,11 +36,35 @@ function mediaUrl(field: MediaLike): string | undefined {
   return undefined;
 }
 
-function absoluteUrl(url: string | undefined): string | undefined {
-  if (!url) return undefined;
-  if (url.startsWith("http://") || url.startsWith("https://")) return url;
+/** Social previews are publicly fetched. Do not copy Payload/private URLs, signed
+ * query strings, or cross-origin media into a crawler-accessible route. */
+export function publicShareImage(input?: string | null): string {
   const base = getSiteUrl();
-  return `${base}${url.startsWith("/") ? url : `/${url}`}`;
+  const fallback = new URL("/og-default.jpg", base).href;
+  if (!input) return fallback;
+  try {
+    const url = new URL(input, base);
+    if (url.origin !== new URL(base).origin || url.username || url.password || url.search || url.hash) return fallback;
+    if (url.pathname === "/og-default.jpg") return fallback;
+    if (/^\/images\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(?:jpg|jpeg|png|webp)$/i.test(url.pathname)) return url.href;
+  } catch { /* malformed input: use the checked-in public image */ }
+  return fallback;
+}
+
+/** Next replaces nested Open Graph objects rather than merging their fields. */
+export function sectionMetadata(path: string, meta: Metadata, image?: string | null): Metadata {
+  const title = meta.openGraph?.title ?? meta.title ?? undefined;
+  const description = meta.openGraph?.description ?? meta.description ?? undefined;
+  const share = publicShareImage(image);
+  return {
+    ...meta,
+    alternates: { ...meta.alternates, ...canonicalAlternate(path) },
+    openGraph: {
+      type: "website", locale: "ru_RU", siteName: "Полезно про Иркутск",
+      ...meta.openGraph, title, description, url: absoluteCanonical(path), images: [{ url: share }],
+    },
+    twitter: { card: "summary_large_image", title, description, images: [share] },
+  };
 }
 
 /**
@@ -90,8 +114,7 @@ export function getOgImage(
     mediaUrl(site?.ogImage),
   ];
   for (const url of chain) {
-    const abs = absoluteUrl(url);
-    if (abs) return abs;
+    if (url) return publicShareImage(url);
   }
   return undefined;
 }
@@ -108,7 +131,7 @@ export function buildPageMetadata(
 ): Metadata {
   const title = getMetaTitle(doc, fallbackTitle, site);
   const description = getMetaDescription(doc, site);
-  const image = getOgImage(doc, site) ?? absoluteUrl("/og-default.jpg");
+  const image = getOgImage(doc, site) ?? publicShareImage();
   const canonicalPath = options?.path
     ? normalizeCanonicalPath(options.path)
     : undefined;

@@ -1,3 +1,4 @@
+import { sectionMetadata } from "@/lib/seo-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PrelaunchState } from "@/components/prelaunch/prelaunch-state";
@@ -22,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
     getPublishedMakers(),
   ]);
   const hasContent = products.length > 0 || makers.length > 0;
-  return {
+  return sectionMetadata("/souvenirs", {
     title: "Сувениры Иркутска - коллекция «Полезно про Иркутск»",
     description:
       "Коллекция сувениров и локальных изделий проекта «Полезно про Иркутск».",
@@ -34,7 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
         "Сувениры и изделия иркутских мастеров с историей города.",
       url: "/souvenirs",
     },
-  };
+  });
 }
 
 export default async function SouvenirsPage() {

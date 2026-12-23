@@ -1,3 +1,4 @@
+import { sectionMetadata } from "@/lib/seo-metadata";
 import { robotsForContentPresence } from "@/lib/seo/robots-policy";
 import { buildContactHref } from "@/lib/cta-constants";
 import { PlaceLinks } from "@/components/sections/place-links";
@@ -81,7 +82,7 @@ export async function generateMetadata({
 
   if (isExploreCategorySlug(slug)) {
     const meta = exploreCategoryMeta(slug)!;
-    return {
+    return sectionMetadata(`/explore/${slug}`, {
       robots: robotsForContentPresence((await getExploreMaterialsByCategory(slug)).length > 0),
       title: categoryPageTitle(meta.label),
       description: meta.seoDescription,
@@ -91,7 +92,7 @@ export async function generateMetadata({
         description: meta.seoDescription,
         url: `/explore/${slug}`,
       },
-    };
+    });
   }
 
   const article = await getPageMaterial(slug);

@@ -1,14 +1,15 @@
+import { sectionMetadata } from "@/lib/seo-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { PhotoSubmitForm } from "@/components/photos/photo-submit-form";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = sectionMetadata("/explore/photos/submit", {
   title: "Предложить фото - Фото Иркутска",
   description:
     "Отправьте своё фото Иркутска в архив «Полезно про Иркутск». Публикация только после модерации.",
   robots: { index: false, follow: true },
-};
+});
 
 export default function PhotoSubmitPage() {
   return (

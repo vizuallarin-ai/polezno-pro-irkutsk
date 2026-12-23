@@ -1,3 +1,4 @@
+import { sectionMetadata } from "@/lib/seo-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -21,7 +22,7 @@ import { getRoutesForMap } from "@/lib/routes";
 // The release is built against an empty disposable database, not the live publication set.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = sectionMetadata("/explore", {
   title: EXPLORE_PAGE_TITLE,
   description: EXPLORE_PAGE_DESCRIPTION,
   alternates: { canonical: "/explore" },
@@ -30,7 +31,7 @@ export const metadata: Metadata = {
     description: EXPLORE_PAGE_DESCRIPTION,
     url: "/explore",
   },
-};
+});
 
 export default async function ExplorePage() {
   const [materials, { routes }] = await Promise.all([

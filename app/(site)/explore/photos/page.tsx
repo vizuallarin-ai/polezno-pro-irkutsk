@@ -1,3 +1,4 @@
+import { sectionMetadata } from "@/lib/seo-metadata";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import {
@@ -13,12 +14,12 @@ import { robotsForContentPresence } from "@/lib/seo/robots-policy";
 
 export async function generateMetadata(): Promise<Metadata> {
   const photos = await getPublishedPhotos();
-  return {
+  return sectionMetadata("/explore/photos", {
     title: PHOTOS_PAGE_TITLE,
     description: PHOTOS_PAGE_DESCRIPTION,
     alternates: { canonical: "/explore/photos" },
     robots: robotsForContentPresence(photos.length > 0),
-  };
+  });
 }
 
 interface PageProps {

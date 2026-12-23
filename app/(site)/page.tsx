@@ -1,3 +1,4 @@
+import { sectionMetadata } from "@/lib/seo-metadata";
 import type { Metadata } from "next";
 import SoftHeritageHomePage from "@/components/home/soft-heritage-home";
 import { getSiteSettings } from "@/lib/site-settings";
@@ -10,7 +11,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
   const title = `${settings.projectName} - ${settings.footerTagline}`;
-  return {
+  return sectionMetadata("/", {
     title: absoluteTitle(title),
     description: settings.metaDescription,
     alternates: canonicalAlternate("/"),
@@ -18,9 +19,8 @@ export async function generateMetadata(): Promise<Metadata> {
       title: settings.projectName,
       description: settings.description,
       url: "/",
-      ...(settings.ogImageUrl ? { images: [{ url: settings.ogImageUrl }] } : {}),
     },
-  };
+  }, settings.ogImageUrl);
 }
 
 export default SoftHeritageHomePage;

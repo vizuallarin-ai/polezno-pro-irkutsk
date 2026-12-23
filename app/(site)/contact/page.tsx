@@ -1,3 +1,4 @@
+import { sectionMetadata } from "@/lib/seo-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getSiteSettings } from "@/lib/site-settings";
@@ -8,12 +9,12 @@ import type { RequestType } from "@/lib/leads-constants";
 import { draftMode } from "next/headers";
 import { getExcursionBySlug } from "@/lib/excursions";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = sectionMetadata("/contact", {
   title: "Контакты - подобрать прогулку",
   description:
     "Напишите Алёне Ямщиковой: подберём самостоятельный маршрут или формат с Алёной. Для корпоративных программ - отдельный раздел «Для бизнеса».",
   alternates: { canonical: "/contact" },
-};
+});
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 

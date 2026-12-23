@@ -1,14 +1,15 @@
+import { sectionMetadata } from "@/lib/seo-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { MakerPlacementForm } from "@/components/souvenirs/maker-placement-form";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = sectionMetadata("/souvenirs/submit-maker", {
   title: "Размещение в каталоге мастеров - Сувениры",
   description:
     "Заявка на размещение мастера или мастерской из Иркутска в каталоге сувениров «Полезно про Иркутск».",
   robots: { index: false, follow: true },
-};
+});
 
 export default function SubmitMakerPage() {
   return (

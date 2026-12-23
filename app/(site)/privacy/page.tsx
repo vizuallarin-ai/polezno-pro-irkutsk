@@ -1,13 +1,14 @@
+import { sectionMetadata } from "@/lib/seo-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = sectionMetadata("/privacy", {
   title: "Политика обработки персональных данных",
   description:
     "Политика обработки персональных данных проекта «Полезно про Иркутск».",
   alternates: { canonical: "/privacy" },
   robots: { index: true, follow: true },
-};
+});
 
 export default function PrivacyPage() {
   return (

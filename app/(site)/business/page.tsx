@@ -1,3 +1,4 @@
+import { sectionMetadata } from "@/lib/seo-metadata";
 import type { Metadata } from "next";
 import { BusinessPageContent } from "@/components/business/business-page-content";
 import { ContactCtaSection } from "@/components/contact/contact-cta-section";
@@ -8,7 +9,7 @@ import { getSiteSettings } from "@/lib/site-settings";
 import { getSiteUrl } from "@/lib/site-url";
 import { draftMode } from "next/headers";
 
-const baseMetadata: Metadata = {
+const baseMetadata: Metadata = sectionMetadata("/business", {
   title: BUSINESS_SEO.title,
   description: BUSINESS_SEO.description,
   alternates: {
@@ -19,7 +20,7 @@ const baseMetadata: Metadata = {
     description: BUSINESS_SEO.description,
     url: `${getSiteUrl()}${BUSINESS_SEO.canonicalPath}`,
   },
-};
+});
 
 export async function generateMetadata(): Promise<Metadata> {
   const { isEnabled } = await draftMode();

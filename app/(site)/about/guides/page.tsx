@@ -1,3 +1,4 @@
+import { sectionMetadata } from "@/lib/seo-metadata";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -14,13 +15,13 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const guides = await getGuides();
-  return {
+  return sectionMetadata("/about/guides", {
     title: "Гиды",
     description:
       "Авторы маршрутов и экскурсий «Полезно про Иркутск». Профили публикуются после редакционной подготовки.",
     alternates: { canonical: "/about/guides" },
     robots: robotsForContentPresence(guides.length > 0),
-  };
+  });
 }
 
 const SPEC_LABELS: Record<string, string> = {

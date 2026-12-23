@@ -1,11 +1,12 @@
+import { sectionMetadata } from "@/lib/seo-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Check, ArrowRight } from "lucide-react";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = sectionMetadata("/souvenirs/success", {
   title: "Заказ оформлен - спасибо!",
   robots: { index: false },
-};
+});
 
 export default function SouvenirsSuccessPage() {
   return (

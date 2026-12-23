@@ -1,3 +1,4 @@
+import { sectionMetadata } from "@/lib/seo-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getSiteSettings } from "@/lib/site-settings";
@@ -16,13 +17,13 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
   const { upcoming, past } = await getEvents();
   const hasAny = upcoming.length > 0 || past.length > 0;
-  return {
+  return sectionMetadata("/events", {
     title: "События в Иркутске - фестивали, концерты, выставки",
     description:
       "Календарь событий Иркутска: фестивали, концерты, выставки, ледовые события и гастрономические мероприятия.",
     alternates: { canonical: "/events" },
     robots: robotsForContentPresence(hasAny),
-  };
+  });
 }
 
 

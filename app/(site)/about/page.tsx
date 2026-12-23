@@ -1,3 +1,4 @@
+import { sectionMetadata } from "@/lib/seo-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -19,11 +20,11 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
-  return {
+  return sectionMetadata("/about", {
     title: settings.aboutSeoTitle,
     description: settings.aboutSeoDescription,
     alternates: { canonical: "/about" },
-  };
+  });
 }
 
 export default async function AboutPage() {

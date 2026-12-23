@@ -21,7 +21,7 @@ import {
   touristTripSchema,
   websiteSchema,
 } from "../lib/jsonld";
-import { buildPageMetadata, getMetaDescription, getMetaTitle } from "../lib/seo-metadata";
+import { buildPageMetadata, getMetaDescription, getMetaTitle, sectionMetadata, publicShareImage } from "../lib/seo-metadata";
 import {
   hasCompletePublishedPassportSet,
   isValidSitemapXml,
@@ -199,3 +199,14 @@ assert.equal(
 );
 
 console.log("\nAll SEO.1 contract tests passed.\n");
+
+section("public share cards expose only checked-in, crawlable assets");
+const shareFallback = publicShareImage();
+for (const candidate of ["/api/media/file/private.jpg", "/media/uploads/foo.jpg", "//other.test/p.png", "/images/x.jpg?t=private", "data:image/png;base64,test"]) {
+  assert.equal(publicShareImage(candidate), shareFallback);
+}
+assert.ok(publicShareImage("/images/irkutsk/travel.jpg").endsWith("/images/irkutsk/travel.jpg"));
+const hub = sectionMetadata("/map", { title: "Routes", description: "Test", robots: { index: false } });
+assert.equal(hub.openGraph?.url, absoluteCanonical("/map"));
+assert.deepEqual(hub.openGraph?.images, [{ url: shareFallback }]);
+assert.deepEqual(hub.robots, { index: false });
