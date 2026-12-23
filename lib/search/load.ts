@@ -12,6 +12,8 @@ import {
 import { BUSINESS_DIRECTIONS } from "@/lib/business-constants";
 import { buildCatalog, type Source, type Row } from "./catalog";
 
+import { publicMediaSignal, readinessMediaIds, withPublicMedia } from "./media";
+
 const LIMIT = 256; // The current public corpus is much smaller. Never label a bounded/error response "complete".
 const common = {
   limit: LIMIT + 1,
@@ -21,19 +23,7 @@ const common = {
   sort: "id",
 } as const;
 const title = { id: true, slug: true, title: true, status: true } as const;
-const keys = [
-  "cover",
-  "coverImage",
-  "postcardImage",
-  "photo",
-  "avatar",
-  "image",
-  "animationPosterImage",
-] as const;
-const rid = (x: unknown) =>
-  typeof x === "number" && Number.isSafeInteger(x) && x > 0 ? x : undefined;
-const row = (x: unknown): Row | undefined =>
-  x && typeof x === "object" && !Array.isArray(x) ? (x as Row) : undefined;
+const withSeo = { ...title, seo: { image: true } } as const;
 type Kind = Source["kind"];
 type Page = { docs: object[]; hasNextPage?: boolean };
 
@@ -55,7 +45,7 @@ export const loadCatalog = cache(async () => {
             collection: "articles",
             where: ARTICLE_PUBLISHED_WHERE,
             select: {
-              ...title,
+              ...withSeo,
               _status: true,
               excerpt: true,
               category: true,
@@ -78,7 +68,7 @@ export const loadCatalog = cache(async () => {
             collection: "excursions",
             where: PUBLISHED_STATUS_WHERE,
             select: {
-              ...title,
+              ...withSeo,
               shortDescription: true,
               format: true,
               cover: true,
@@ -96,7 +86,7 @@ export const loadCatalog = cache(async () => {
             collection: "routes",
             where: PUBLISHED_STATUS_WHERE,
             select: {
-              ...title,
+              ...withSeo,
               description: true,
               tags: true,
               cover: true,
@@ -118,7 +108,7 @@ export const loadCatalog = cache(async () => {
               ],
             },
             select: {
-              ...title,
+              ...withSeo,
               description: true,
               category: true,
               place: true,
@@ -143,7 +133,7 @@ export const loadCatalog = cache(async () => {
             collection: "events",
             where: upcomingEventsWhere(),
             select: {
-              ...title,
+              ...withSeo,
               description: true,
               isPast: true,
               startDate: true,
@@ -164,7 +154,7 @@ export const loadCatalog = cache(async () => {
             collection: "products",
             where: catalogProductsWhere(),
             select: {
-              ...title,
+              ...withSeo,
               shortDescription: true,
               stockStatus: true,
               gallery: true,
@@ -186,7 +176,7 @@ export const loadCatalog = cache(async () => {
             collection: "makers",
             where: MAKER_PUBLISHED_WHERE,
             select: {
-              ...title,
+              ...withSeo,
               shortDescription: true,
               placementStatus: true,
               craftType: true,
@@ -204,13 +194,14 @@ export const loadCatalog = cache(async () => {
             collection: "ar-postcards",
             where: PUBLISHED_STATUS_WHERE,
             select: {
-              ...title,
+              ...withSeo,
               shortDescription: true,
               isDiscontinued: true,
               place: true,
               street: true,
               coverImage: true,
               postcardImage: true,
+              animationPosterImage: true,
               relatedProduct: true,
               relatedPhoto: true,
               relatedRoute: true,
@@ -300,21 +291,13 @@ export const loadCatalog = cache(async () => {
     }
     // Read relation IDs first: no article/photo submitter, private relation body or unpublished target is populated.
     // Hydrate only public media signals needed by the existing content-readiness/permission checks.
-    const all = feeds.flatMap((f) => f.rows),
-      ids = new Set<number>();
-    for (const d of all) {
-      for (const k of keys) {
-        const id = rid(d[k]);
-        if (id) ids.add(id);
-      }
-      if (Array.isArray(d.gallery))
-        for (const g of d.gallery) {
-          const id = rid(row(g)?.image);
-          if (id) ids.add(id);
-        }
-    }
-    const media = new Map<number, Row>(),
-      requested = [...ids];
+    const requested = [
+      ...new Set(feeds.flatMap((f) => f.rows.flatMap(readinessMediaIds))),
+    ];
+    const media = new Map<
+      number,
+      NonNullable<ReturnType<typeof publicMediaSignal>>
+    >();
     for (let i = 0; i < requested.length; i += 200) {
       const batch = requested.slice(i, i + 200);
       const r = await p.find({
@@ -334,19 +317,16 @@ export const loadCatalog = cache(async () => {
           filename: true,
         },
       });
-      for (const m of r.docs)
-        if (m.visibility === "public") media.set(m.id, { ...m });
-    }
-    for (const d of all) {
-      for (const k of keys) {
-        const id = rid(d[k]);
-        if (id) d[k] = media.get(id);
+      for (const doc of r.docs) {
+        const m = publicMediaSignal(doc);
+        if (m) media.set(m.id, m);
       }
-      if (Array.isArray(d.gallery))
-        d.gallery = d.gallery.map((g) => ({
-          image: media.get(rid(row(g)?.image) ?? -1),
-        }));
     }
+    for (const f of feeds)
+      f.rows = f.rows.flatMap((raw) => {
+        const projected = withPublicMedia(raw, media);
+        return projected ? [projected] : [];
+      });
     return { entries: buildCatalog(feeds), limited, failed };
   } catch {
     return { entries: buildCatalog([]), limited: false, failed: true };

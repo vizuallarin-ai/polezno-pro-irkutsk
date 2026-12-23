@@ -238,3 +238,106 @@ test("media-ID links use only the very same public asset and do not replace expl
   assert(!place.related.includes("article:9"));
   assert(c.find((e) => e.id === "article:9")?.related.includes("photo:8"));
 });
+
+import {
+  readinessMediaIds,
+  publicMediaSignal,
+  withPublicMedia,
+} from "../lib/search/media";
+import { isCmsDocPublicReady } from "../lib/content-readiness";
+test("anonymous raw projection carries SEO and animation demo signals, excludes unreadable media, exposes no media metadata", () => {
+  const entities = [
+    "articles",
+    "excursions",
+    "routes",
+    "photos",
+    "events",
+    "products",
+    "makers",
+    "ar-postcards",
+  ];
+  const loader = readFileSync("lib/search/load.ts", "utf8");
+  for (const entity of entities) {
+    const at = loader.indexOf('collection: "' + entity + '"');
+    assert(at >= 0);
+    assert(
+      loader.slice(at, loader.indexOf("}),", at)).includes("...withSeo"),
+      entity,
+    );
+  }
+  assert.match(loader, /seo:\s*\{\s*image:\s*true/);
+  const raw = ready(9, "real-museum", "City museum", {
+    seo: { image: 41 },
+    cover: 42,
+  });
+  assert.deepEqual(new Set(readinessMediaIds(raw)), new Set([41, 42]));
+  const good = publicMediaSignal({
+    id: 42,
+    visibility: "public",
+    alt: "A photograph",
+    userEmail: "private@example.invalid",
+  })!;
+  assert(!("userEmail" in good));
+  assert.equal(
+    publicMediaSignal({ id: 41, visibility: "private", alt: "hidden" }),
+    undefined,
+  );
+  assert.equal(withPublicMedia(raw, new Map([[42, good]])), undefined);
+  assert.equal(
+    withPublicMedia(
+      { ...raw, seo: { image: "broken-id" } },
+      new Map([[42, good]]),
+    ),
+    undefined,
+  );
+  const pass = (r: Row) =>
+    buildCatalog([{ kind: "route", rows: [r] }]).some(
+      (e) => e.id === "route:9",
+    );
+  for (const name of ["alt", "filename", "url"]) {
+    const signal = publicMediaSignal({
+      id: 41,
+      visibility: "public",
+      [name]: "demo-artifact",
+      owner: "sensitive",
+    })!;
+    const projected = withPublicMedia(
+      raw,
+      new Map([
+        [41, signal],
+        [42, good],
+      ]),
+    )!;
+    assert.equal(
+      isCmsDocPublicReady("route", { ...raw, seo: { image: signal } }),
+      false,
+      name,
+    );
+    assert.equal(pass(projected), false, name);
+  }
+  const clean = withPublicMedia(
+    raw,
+    new Map([
+      [41, { ...good, id: 41 }],
+      [42, good],
+    ]),
+  )!;
+  assert(pass(clean));
+  assert(
+    !JSON.stringify(buildCatalog([{ kind: "route", rows: [clean] }])).includes(
+      "A photograph",
+    ),
+  );
+  const ar = { ...raw, animationPosterImage: 48 };
+  assert(readinessMediaIds(ar).includes(48));
+  assert.equal(
+    withPublicMedia(
+      ar,
+      new Map([
+        [41, { ...good, id: 41 }],
+        [42, good],
+      ]),
+    ),
+    undefined,
+  );
+});
