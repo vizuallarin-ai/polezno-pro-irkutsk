@@ -26,12 +26,14 @@ async function read(origin,path){
   return {title:m.querySelector("h1").innerText.replace(/\s+/gu," ").trim(),links,stories:m.querySelectorAll('[aria-labelledby="home-stories"] article').length,images:m.querySelectorAll("img").length};})};
  }finally{await page.close();}
 }
+const checkpoint=(complete=false)=>{if(opts.out)writeFileSync(opts.out,JSON.stringify({commit:identity.commitSha,reference:source,target,expected:paths.length,complete,rows,errors},null,2));};
 try{for(const path of paths){
  try{const before=await read(source,path),after=await read(target,path);assert.equal(before.code,200);assert.equal(after.code,200);const missing=before.links.filter(l=>!after.links.includes(l));const pass=before.title===after.title&&!missing.length&&after.stories>=before.stories&&after.images>=before.images;rows.push({path,pass,missing,referenceImages:before.images,releaseImages:after.images});if(!pass)errors.push({path,reason:"Reference content missing"});}
  catch(e){errors.push({path,reason:String(e).slice(0,200)});}
+  checkpoint();
  }
- for(const path of gates){const response=await fetch(target+path,{redirect:"error",signal:AbortSignal.timeout(60000)});if(response.status()!==404){errors.push({path,reason:"Unpublished fixture did not return HTTP 404",status:response.status});}rows.push({path,expected404:true,status:response.status});}
+ for(const path of gates){const response=await fetch(target+path,{redirect:"error",signal:AbortSignal.timeout(60000)});if(response.status!==404){errors.push({path,reason:"Unpublished fixture did not return HTTP 404",status:response.status});}rows.push({path,expected404:true,status:response.status});}
 }finally{await browser.close();}
 const result={commit:identity.commitSha,reference:source,target,expected:paths.length,rows,errors};
-if(opts.out)writeFileSync(opts.out,JSON.stringify(result,null,2));
+checkpoint(true);
 console.log(JSON.stringify({commit:result.commit,paths:paths.length,unknown:gates.length,errors}));if(errors.length)process.exitCode=1;
