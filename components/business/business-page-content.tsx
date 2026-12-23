@@ -367,6 +367,16 @@ export function BusinessPageContent({
                 Опишите контекст - вернёмся с вопросами и предложением формата.
                 Без обязательств на первом шаге.
               </p>
+              {initialTaskType !== "partner_program" && (
+                <p className="mb-4">
+                  <Link
+                    href={buildBusinessFormHref("partner_program", "business-partnership")}
+                    className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-baikal underline underline-offset-4"
+                  >
+                    Предложить участие в Паспорте путешественника
+                  </Link>
+                </p>
+              )}
               <Link
                 href="/contact"
                 className="text-sm text-muted-foreground hover:text-foreground transition-colors underline-offset-4 hover:underline"

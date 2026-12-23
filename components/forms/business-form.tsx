@@ -4,7 +4,7 @@ import { CampaignConsent, campaignForLead } from "./campaign-consent";
 import { primaryContactLinks } from "@/lib/contact-display";
 import type { SiteContacts } from "@/lib/site-settings";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { Check, ChevronDown, Loader2 } from "lucide-react";
@@ -20,6 +20,7 @@ import {
   type BusinessLeadInput,
 } from "@/lib/leads-business";
 import { CTA } from "@/lib/cta-constants";
+import { PARTNER_INTAKE_OPTIONS, partnerIntakeMessage } from "@/lib/partner-intake";
 import { FORM_STARTED_FIELD, HONEYPOT_FIELD } from "@/lib/lead-spam";
 import { trackLeadEvent } from "@/lib/analytics-events";
 
@@ -45,7 +46,8 @@ export function BusinessForm({
   fallbackContact,
 }: BusinessFormProps) {
   const [campaignChecked, setCampaignChecked] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const [submitted, setSubmitted] = useState<"business" | "partner" | null>(null);
+  const [partnerChoice, setPartnerChoice] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showOptional, setShowOptional] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -54,6 +56,7 @@ export function BusinessForm({
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(businessLeadSchema),
@@ -76,6 +79,8 @@ export function BusinessForm({
     },
   });
 
+  const isPartner = useWatch({ control, name: "taskType" }) === "partner_program";
+
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const onSubmit = async (data: any) => {
     setIsSubmitting(true);
@@ -91,6 +96,7 @@ export function BusinessForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...data,
+          message: partnerIntakeMessage(data.taskType, partnerChoice, data.message),
           ...campaignForLead(campaignChecked),
           source: "business",
           sourceType: "business",
@@ -112,7 +118,7 @@ export function BusinessForm({
         sourceBlock: initialSourceBlock,
         requestType: "business_request",
       });
-      setSubmitted(true);
+      setSubmitted(data.taskType === "partner_program" ? "partner" : "business");
     } catch {
       trackLeadEvent("lead_form_error", {
         sourceType: "business",
@@ -139,9 +145,9 @@ export function BusinessForm({
         <div>
           <h2 className="type-h2 mb-2">Заявка отправлена</h2>
           <p className="text-muted-foreground max-w-sm text-pretty">
-            Получили запрос по программе. Свяжемся по указанному контакту, чтобы
-            уточнить задачу и предложить формат. Сейчас ничего дополнительно
-            делать не нужно.
+            {submitted === "partner"
+              ? "Получили ваше предложение. Алёна свяжется с вами по указанному контакту, чтобы обсудить условия. Карточка организации не публикуется автоматически."
+              : "Получили запрос по программе. Свяжемся по указанному контакту, чтобы уточнить задачу и предложить формат. Сейчас ничего дополнительно делать не нужно."}
           </p>
         </div>
         <Link
@@ -239,12 +245,33 @@ export function BusinessForm({
         )}
       </div>
 
+      {isPartner && (
+        <div className="flex flex-col gap-2">
+          <Label htmlFor={`${id}-partner-kind`}>Вид партнёрства (необязательно)</Label>
+          <select
+            id={`${id}-partner-kind`}
+            className="flex min-h-11 w-full border border-input bg-background px-3 py-2 text-sm"
+            value={partnerChoice}
+            onChange={(event) => setPartnerChoice(event.target.value)}
+            aria-describedby={`${id}-partner-help`}
+          >
+            <option value="">Пока не определились</option>
+            {PARTNER_INTAKE_OPTIONS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+          </select>
+          <p id={`${id}-partner-help`} className="type-body-sm text-muted-foreground">
+            Алёна рассмотрит предложение и уточнит условия. Отправка заявки не добавляет организацию в список точек.
+          </p>
+        </div>
+      )}
+
       <div className="flex flex-col gap-2">
-        <Label htmlFor={`${id}-message`}>Опишите задачу *</Label>
+        <Label htmlFor={`${id}-message`}>{isPartner ? "Что вы предлагаете гостям? *" : "Опишите задачу *"}</Label>
         <Textarea
           id={`${id}-message`}
           rows={5}
-          placeholder="Даты, состав группы, цель визита, что уже продумано…"
+          placeholder={isPartner
+            ? "Например, где гость сможет поставить штамп и у кого уточнить часы работы"
+            : "Даты, состав группы, цель визита, что уже продумано…"}
           {...register("message")}
         />
         {errors.message && (
@@ -389,7 +416,7 @@ export function BusinessForm({
         className="cta-label inline-flex h-12 min-h-[44px] items-center justify-center gap-2 bg-baikal text-white px-8 type-button hover:bg-baikal-light transition-colors duration-200 active:scale-[0.98] disabled:opacity-60 w-full sm:w-auto"
       >
         {isSubmitting ? <Loader2 size={14} className="animate-spin" /> : null}
-        {isSubmitting ? "Отправляем…" : CTA.b2bPrimary.label}
+        {isSubmitting ? "Отправляем…" : isPartner ? "Отправить предложение" : CTA.b2bPrimary.label}
       </button>
     </form>
   );
