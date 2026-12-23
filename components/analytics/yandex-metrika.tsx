@@ -1,4 +1,5 @@
 "use client";
+import { campaignForVisit, CAMPAIGN_CHANGE } from "@/lib/lead-campaign";
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
@@ -36,6 +37,13 @@ export function YandexMetrikaHead() {
     catch { setChoice("unavailable"); }
   }, []);
   useEffect(() => {
+    if (choice === null) return;
+    try {
+      campaignForVisit(window.sessionStorage, choice === "yes", window.location.href);
+      window.dispatchEvent(new Event(CAMPAIGN_CHANGE));
+    } catch { /* no campaign if storage is unavailable */ }
+  }, [choice, path]);
+  useEffect(() => {
     if (choice !== "yes" || !METRIKA_ID) return;
     const w = window as CounterWindow;
     if (!initialized.current) { initialize(w); initialized.current = true; }
@@ -63,7 +71,11 @@ export function YandexMetrikaHead() {
   function save(next: "yes" | "no") {
     try { localStorage.setItem(CONSENT_KEY, next); }
     catch { setChoice("unavailable"); return; }
-    if (choice === "yes" && next === "no") { location.reload(); return; }
+    if (next === "no") {
+      try { campaignForVisit(window.sessionStorage, false); } catch { /* unavailable */ }
+      window.dispatchEvent(new Event(CAMPAIGN_CHANGE));
+      if (choice === "yes") { location.reload(); return; }
+    }
     setChoice(next);
   }
   if (!METRIKA_ID || choice === null || choice === "unavailable") return null;

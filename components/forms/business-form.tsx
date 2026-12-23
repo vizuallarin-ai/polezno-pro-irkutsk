@@ -1,4 +1,5 @@
 "use client";
+import { CampaignConsent, campaignForLead } from "./campaign-consent";
 
 import { primaryContactLinks } from "@/lib/contact-display";
 import type { SiteContacts } from "@/lib/site-settings";
@@ -43,6 +44,7 @@ export function BusinessForm({
   id = "business-form",
   fallbackContact,
 }: BusinessFormProps) {
+  const [campaignChecked, setCampaignChecked] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showOptional, setShowOptional] = useState(false);
@@ -89,6 +91,7 @@ export function BusinessForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...data,
+          ...campaignForLead(campaignChecked),
           source: "business",
           sourceType: "business",
           sourceTitle: initialSourceTitle || BUSINESS_TASK_TYPE_OPTIONS.find(({ value }) => value === data.taskType)?.label || "Для бизнеса",
@@ -379,6 +382,7 @@ export function BusinessForm({
         </div>
       )}
 
+      <CampaignConsent checked={campaignChecked} onChange={setCampaignChecked} />
       <button
         type="submit"
         disabled={isSubmitting}

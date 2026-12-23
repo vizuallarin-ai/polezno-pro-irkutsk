@@ -1,4 +1,5 @@
 "use client";
+import { CampaignConsent, campaignForLead } from "./campaign-consent";
 
 import { primaryContactLinks } from "@/lib/contact-display";
 import type { SiteContacts } from "@/lib/site-settings";
@@ -14,7 +15,6 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import {
   publicB2cLeadSchema,
-  extractUtmFromUrl,
 } from "@/lib/leads-schema";
 import { type RequestType } from "@/lib/leads-constants";
 import { CTA } from "@/lib/cta-constants";
@@ -104,6 +104,7 @@ export function LeadForm({
   fallbackContact,
 }: LeadFormProps) {
   const needsQualification = showDate || showPeopleCount || showFormat;
+  const [campaignChecked, setCampaignChecked] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [startedAt] = useState(() => Date.now());
@@ -161,14 +162,9 @@ export function LeadForm({
       requestType: defaultRequestType,
     });
 
-    const utm =
-      typeof window !== "undefined"
-        ? extractUtmFromUrl(window.location.href)
-        : {};
-
     const payload: Record<string, unknown> = {
       ...values,
-      ...utm,
+      ...campaignForLead(campaignChecked),
       eventSlug,
       serviceType,
       sourceType,
@@ -177,8 +173,7 @@ export function LeadForm({
       sourceId,
       sourceBlock,
       requestType: defaultRequestType,
-      pageUrl: typeof window !== "undefined" ? window.location.href : undefined,
-      referrer: typeof document !== "undefined" ? document.referrer : undefined,
+      pageUrl: typeof window !== "undefined" ? window.location.origin + window.location.pathname : undefined,
       consentText: values.consentAccepted ? consentText : undefined,
       consentVersion: values.consentAccepted ? consentVersion : undefined,
       [FORM_STARTED_FIELD]: startedAt,
@@ -506,6 +501,7 @@ export function LeadForm({
         </div>
       )}
 
+      <CampaignConsent checked={campaignChecked} onChange={setCampaignChecked} />
       <button
         type="submit"
         disabled={form.formState.isSubmitting}

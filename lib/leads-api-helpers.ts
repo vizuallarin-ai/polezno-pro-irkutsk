@@ -1,3 +1,4 @@
+import { acceptedCampaign, trackingUrl } from "@/lib/lead-campaign";
 import {
   preferredContactMethodSchema,
   type CompactLeadInput,
@@ -31,14 +32,10 @@ export function buildTrackingFields(
   referer: string | null
 ): Partial<CompactLeadInput> {
   return {
-    sourceUrl: sanitizeLeadText(body.sourceUrl),
-    pageUrl: sanitizeLeadText(body.pageUrl) || referer || undefined,
-    referrer: sanitizeLeadText(body.referrer) || referer || undefined,
-    utmSource: sanitizeLeadText(body.utmSource),
-    utmMedium: sanitizeLeadText(body.utmMedium),
-    utmCampaign: sanitizeLeadText(body.utmCampaign),
-    utmContent: sanitizeLeadText(body.utmContent),
-    utmTerm: sanitizeLeadText(body.utmTerm),
+    sourceUrl: trackingUrl(body.sourceUrl),
+    pageUrl: trackingUrl(body.pageUrl) || trackingUrl(referer),
+    referrer: body.campaignConsent === true ? trackingUrl(body.referrer, true) : undefined,
+    ...acceptedCampaign(body),
     sourceType: sanitizeLeadText(body.sourceType),
     sourceSlug: sanitizeLeadText(body.sourceSlug),
     sourceTitle: sanitizeLeadText(body.sourceTitle),

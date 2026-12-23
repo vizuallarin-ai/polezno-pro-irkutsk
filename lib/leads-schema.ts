@@ -9,6 +9,7 @@ const preferredValues = PREFERRED_CONTACT_OPTIONS.map((o) => o.value) as [
 export const preferredContactMethodSchema = z.enum(preferredValues);
 
 const trackingFields = {
+  campaignConsent: z.boolean().optional(),
   sourceType: z.string().optional(),
   sourceSlug: z.string().optional(),
   sourceTitle: z.string().optional(),
@@ -114,18 +115,3 @@ export const fullLeadSchema = withContactRefine(
 export type CompactLeadInput = z.infer<typeof compactLeadSchema>;
 export type PublicB2cLeadInput = z.infer<typeof publicB2cLeadSchema>;
 export type FullLeadInput = z.infer<typeof fullLeadSchema>;
-
-export function extractUtmFromUrl(url: string): Partial<CompactLeadInput> {
-  try {
-    const parsed = new URL(url);
-    return {
-      utmSource: parsed.searchParams.get("utm_source") || undefined,
-      utmMedium: parsed.searchParams.get("utm_medium") || undefined,
-      utmCampaign: parsed.searchParams.get("utm_campaign") || undefined,
-      utmContent: parsed.searchParams.get("utm_content") || undefined,
-      utmTerm: parsed.searchParams.get("utm_term") || undefined,
-    };
-  } catch {
-    return {};
-  }
-}
