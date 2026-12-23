@@ -1,3 +1,4 @@
+import { publishedPassportMedia, type PassportMedia } from "@/lib/passport-media";
 import { getPayloadClient } from "@/lib/payload";
 import type { PassportData } from "@/components/passport/passport-experience";
 
@@ -89,7 +90,7 @@ export async function getPublishedPassportData(): Promise<PassportData | null> {
 
   const hero = mediaUrl(projectHeroMedia);
   return {
-    project: toPage(project), adult: toPage(adult), child: toPage(child),
+    project: { ...toPage(project), mediaCoverageEnabled: project.mediaCoverageEnabled === true, mediaCoverage: publishedPassportMedia(project.mediaCoverageEnabled === true, rows(project.mediaCoverage) as unknown as PassportMedia[]) }, adult: toPage(adult), child: toPage(child),
     hero, heroAlt: imageAlt(projectHeroMedia, "Городская фотография Иркутска"),
     heroAuthor: captionParts[1] || "", heroSourceUrl: text(projectHeroMedia?.sourceReference), heroLicenseText: captionParts.slice(2).join(" · "),
     partners, categories: rows(categoriesResult.docs).filter((category) => category.status === "published").map((category) => ({ id: String(category.id), name: text(category.name) })),
