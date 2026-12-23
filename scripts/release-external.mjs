@@ -739,7 +739,7 @@ function runBuild(buildDatabaseUrl, buildRoot, expectedSha, ownerMediaPackage, m
   mkdirSync(path.join(buildRoot, "public/media"), { recursive: true });
   run("npm", ["run", "lint", "--", "scripts/release-external.mjs", "scripts/deploy-single-directory.mjs", "scripts/rollback-single-directory-production.mjs", "scripts/migrate-owner-experience.mjs", "lib/pm2-runtime-contract.mjs", "tests/pm2-runtime-contract.test.mjs"], { cwd: buildRoot, env: installEnv, stdio: "inherit" });
   const migrationReports = rehearseOwnerExperienceMigration(buildDatabaseUrl, buildRoot);
-  console.log(`Owner-experience migration rehearsal PASS (${migrationReports.applied.migrations.length} migrations; dry-run, apply, idempotency; only verified Places initialization may add rows).`);
+  console.log(`Owner-experience migration rehearsal PASS (${migrationReports.applied.migrations.length} migrations; dry-run, apply, idempotency; only verified Places and passport media initialization may add rows).`);
   run("npm", ["run", "typecheck"], {
     cwd: buildRoot,
     env: { ...installEnv, PHASE15_DISPOSABLE_DATABASE_URL: buildDatabaseUrl, PHASE15_PAYLOAD_SECRET: randomBytes(32).toString("hex") },
@@ -1584,7 +1584,7 @@ function runOwnerExperienceMigration(databaseUrl, buildRoot, { apply = false } =
   return parseOwnerMigrationReport(output.stdout);
 }
 
-const OWNER_MIGRATION_COUNT = 5;
+const OWNER_MIGRATION_COUNT = 6;
 
 function rehearseOwnerExperienceMigration(databaseUrl, buildRoot) {
   const before = runOwnerExperienceMigration(databaseUrl, buildRoot);

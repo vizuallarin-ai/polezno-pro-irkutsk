@@ -349,6 +349,7 @@ test("owner-experience migration gate expects the full registered plan", () => {
   const names = [...runner.matchAll(/^    name: "(\d{8}_\d{6}_[a-z_]+)",$/gmu)].map((match) => match[1]);
   assert.ok(names.includes("20261217_090000_premium_navigation"));
   assert.ok(names.includes("20261219_200000_passport_stamp_details"));
+  assert.ok(names.includes("20261222_120000_passport_media"));
   assert.equal(new Set(names).size, names.length);
   assert.equal(expected, names.length);
 });

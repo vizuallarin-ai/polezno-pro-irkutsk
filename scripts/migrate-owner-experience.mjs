@@ -10,6 +10,7 @@ import { up as homePlacesUp } from "../payload/migrations/20261216_120000_home_p
 
 import { up as premiumNavigationUp } from "../payload/migrations/20261217_090000_premium_navigation.ts";
 import { up as passportStampDetailsUp } from "../payload/migrations/20261219_200000_passport_stamp_details.ts";
+import { up as passportMediaUp } from "../payload/migrations/20261222_120000_passport_media.ts";
 
 const args = new Map();
 for (let index = 2; index < process.argv.length; index += 1) {
@@ -81,6 +82,24 @@ const MIGRATIONS = [
     tables: [],
     columns: ["stamp_image_id", "stamp_location", "opening_hours", "latitude", "longitude"]
       .flatMap((column) => [["partners", column], ["_partners_v", `version_${column}`]]),
+  },
+  {
+    name: "20261222_120000_passport_media",
+    up: passportMediaUp,
+    tables: ["passport_pages_media_coverage", "_passport_pages_v_version_media_coverage"],
+    columns: [
+      ["passport_pages", "media_coverage_enabled"],
+      ["_passport_pages_v", "version_media_coverage_enabled"],
+      ...["_order","_parent_id","id","outlet","title","description","published_at","type","image_id","url","status"]
+        .flatMap((column) => [["passport_pages_media_coverage", column], ["_passport_pages_v_version_media_coverage", column]]),
+      ["_passport_pages_v_version_media_coverage", "_uuid"],
+    ],
+    enums: [
+      ...["enum_passport_pages_media_coverage_type","enum__passport_pages_v_version_media_coverage_type"]
+        .flatMap((type) => ["article","video"].map((label) => [type,label])),
+      ...["enum_passport_pages_media_coverage_status","enum__passport_pages_v_version_media_coverage_status"]
+        .flatMap((type) => ["draft","published"].map((label) => [type,label])),
+    ],
   },
 ];
 
@@ -222,6 +241,7 @@ async function run() {
     const beforeCounts = await readTableCounts(client);
     const plan = [];
     let addedHomePlaces = 0;
+    let addedPassportMedia = 0;
 
     for (const migration of MIGRATIONS) {
       if (!apply) {
@@ -278,6 +298,22 @@ async function run() {
                 WHERE rel.path = 'places' AND rel.places_id = r.places_id)`, [oldRelations.max_id]);
           if (inserted.rows[0].count !== addedHomePlaces) throw new Error("Places initialization differs from the published passport selection.");
         }
+        if (migration.name === "20261222_120000_passport_media") {
+          const projects = await client.query("SELECT count(*)::int AS count FROM public.passport_pages WHERE key='project'");
+          if (projects.rows[0].count !== 1) throw new Error("Passport media initialization requires exactly one existing project page.");
+          const seeded = await client.query(`SELECT count(*)::int AS total,
+            count(*) FILTER (WHERE p.key='project' AND m.id='passport-media-ircity' AND m._order=1 AND m.status='published' AND m.type='article' AND m.url='https://ircity.ru/text/gorod/2026/12/21/76846604/')::int AS ircity,
+            count(*) FILTER (WHERE p.key='project' AND m.id='passport-media-yandex' AND m._order=2 AND m.status='published' AND m.type='article' AND m.url='https://travel.yandex.ru/journal/pasport-puteshestvennika-poyavilsya-v-irkutske-marshruty-ot-mestnyh-gidov-i-unikalnye-shtampy/')::int AS yandex,
+            count(*) FILTER (WHERE p.key='project' AND m.id='passport-media-vesti' AND m._order=3 AND m.status='draft' AND m.type='video' AND m.url IS NULL)::int AS vesti
+            FROM public.passport_pages_media_coverage m JOIN public.passport_pages p ON p.id=m._parent_id`);
+          const row = seeded.rows[0];
+          if (row.total !== 3 || row.ircity !== 1 || row.yandex !== 1 || row.vesti !== 1) {
+            throw new Error("Passport media initialization differs from the three approved seed records.");
+          }
+          const versions = await client.query("SELECT count(*)::int AS count FROM public._passport_pages_v_version_media_coverage");
+          if (versions.rows[0].count !== 0) throw new Error("Unexpected passport media version initialization.");
+          addedPassportMedia = row.total;
+        }
         const nextBatch = await client.query("SELECT COALESCE(MAX(batch), 0) + 1 AS next FROM public.payload_migrations");
         await client.query(
           "INSERT INTO public.payload_migrations (name, batch, created_at, updated_at) VALUES ($1, $2, now(), now())",
@@ -307,6 +343,7 @@ async function run() {
       migrations: plan,
       existingTableCountsPreserved: addedHomePlaces === 0,
       initializedHomePlaces: addedHomePlaces,
+      initializedPassportMedia: addedPassportMedia,
       appliedLedgerEntries: ledger.rows.map((row) => row.name),
     };
     console.log(JSON.stringify(result));
