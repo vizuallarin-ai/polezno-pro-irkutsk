@@ -284,7 +284,7 @@ export function Header({
                 className="sh-wordmark shrink-0 text-foreground hover:text-baikal transition-colors duration-200 whitespace-nowrap"
                 aria-label={`${formatRussianText(projectName)} - на главную`}
               >
-                {formatRussianText(projectName)}
+                {projectName.toLowerCase().trim() === "полезно про иркутск" ? <><span className="e5-brand-eyebrow">Полезно про</span><span>Иркутск</span></> : formatRussianText(projectName)}
               </Link>
               <p className="mt-0 text-[11px] md:text-xs text-muted-foreground leading-snug max-w-[19rem] text-pretty">
                 {formatRussianText(descriptor)}
@@ -303,6 +303,7 @@ export function Header({
             </nav>
 
             <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+              <Link className="e5-header-contact" href="/contact">Связаться с Алёной</Link>
               <button
                 ref={mobileMenuButtonRef}
                 onClick={() => setIsOpen(!isOpen)}

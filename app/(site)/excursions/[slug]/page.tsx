@@ -1,3 +1,4 @@
+import { licensedCover } from "@/lib/licensed-cover";
 import { PlaceLinks } from "@/components/sections/place-links";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -67,6 +68,7 @@ export default async function ExcursionDetailPage({ params }: PageProps) {
   if (!excursion) notFound();
 
   const cover = excursionCoverUrl(excursion);
+  const credit = licensedCover(cover);
   const showPrice =
     !excursion.priceOnRequest &&
     excursion.price != null &&
@@ -169,11 +171,11 @@ export default async function ExcursionDetailPage({ params }: PageProps) {
           </Link>
         </div>
 
-        {cover && (
+        {cover && (<figure>
           <div className="relative aspect-[16/10] overflow-hidden rounded-[var(--sh-radius-media)] bg-muted border border-border">
             <Image
               src={cover}
-              alt={excursion.title}
+              alt={excursion.cover?.alt || credit?.alt || excursion.title}
               fill
               className="object-cover image-art-crop"
               style={imagePositionStyle(getExcursionCoverPosition(excursion.slug))}
@@ -181,6 +183,8 @@ export default async function ExcursionDetailPage({ params }: PageProps) {
               priority
             />
           </div>
+          {credit && <figcaption className="e5-photo-credit mt-2">Фото: <a href={credit.source} target="_blank" rel="noreferrer">{credit.author}</a> · {credit.licenseUrl ? <a href={credit.licenseUrl} target="_blank" rel="license noreferrer">{credit.license}</a> : credit.license} · Изображение кадрировано</figcaption>}
+          </figure>
         )}
 
         </div>

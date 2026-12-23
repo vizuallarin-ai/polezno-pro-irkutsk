@@ -298,6 +298,7 @@ export default async function ContactPage({
                 <p className="type-eyebrow text-muted-foreground">
                   Способы связи
                 </p>
+                {settings.contact.email && <a className="inline-flex min-h-11 items-center gap-2 text-baikal underline underline-offset-4" href={`mailto:${settings.contact.email}`}>{settings.contact.email}</a>}
                 <MessengerLinks
                   contact={settings.contact}
                   sourceType="contact"

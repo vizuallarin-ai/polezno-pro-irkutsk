@@ -179,6 +179,9 @@ export default async function ExploreSlugPage({ params }: PageProps) {
     ]);
 
   const BASE_URL = getSiteUrl();
+  const displayTitle = String(article.title);
+  const titleBreak = displayTitle.indexOf(": ");
+  const splitTitle = titleBreak >= 12 && displayTitle.length > 45;
   const articleJsonLd = articleSchema({
     title: String(article.title),
     description: String(article.excerpt || ""),
@@ -199,10 +202,10 @@ export default async function ExploreSlugPage({ params }: PageProps) {
   ]);
 
   return (
-    <PublicPageFrame kind="article-detail"><article className="pt-24">
+    <PublicPageFrame kind="article-detail"><article className="e5-article pt-24">
       <JsonLd data={[articleJsonLd, breadcrumb]} />
-      <div className="mx-auto max-w-6xl px-6 py-10 lg:px-8 lg:py-12">
-        <div className="mx-auto max-w-[50rem]">
+      <div className="e5-article-shell">
+        <div className="e5-article-head">
         <ExploreBreadcrumbs
           items={[
             { label: "Исследовать", href: "/explore" },
@@ -215,6 +218,7 @@ export default async function ExploreSlugPage({ params }: PageProps) {
 
         <header className="mb-10">
           <div className="flex items-center gap-3 mb-4 flex-wrap">
+            <Link className="type-eyebrow" href={`/explore/${article.category}`}>{exploreCategoryLabel(article.category)}</Link>
             {article.readTime && (
               <>
                 <span className="type-meta text-muted-foreground flex items-center gap-1">
@@ -229,7 +233,7 @@ export default async function ExploreSlugPage({ params }: PageProps) {
           </div>
 
           <h1 className="type-page-title mb-5 max-w-[25ch] text-balance wrap-anywhere text-foreground">
-            {String(article.title)}
+            {splitTitle ? <>{displayTitle.slice(0,titleBreak)}<span className="e5-article-subtitle">: {displayTitle.slice(titleBreak + 2)}</span></> : displayTitle}
           </h1>
 
           {article.excerpt && (
@@ -237,30 +241,6 @@ export default async function ExploreSlugPage({ params }: PageProps) {
               {String(article.excerpt)}
             </p>
           )}
-        </header>
-        </div>
-
-        {article.coverUrl && (
-          <CityImage
-            src={article.coverUrl}
-            alt={coverPhoto?.imageAlt || String(article.title)}
-            aspectRatio="video"
-            sizes="(max-width: 1152px) calc(100vw - 48px), 1088px"
-            priority
-            className="mb-7 lg:mb-10"
-            rounded
-            captionBelow
-            captionClassName="border-b border-border pb-3"
-            caption={coverPhoto?.title}
-            credit={coverPhoto?.authorName}
-            creditHref={coverPhoto?.sourceUrl}
-            sourceLabel={coverPhoto?.sourceName}
-            licenseText={coverPhoto?.rightsType === "licensed" ? coverPhoto.licenseText : undefined}
-            licenseHref={coverPhoto?.rightsType === "licensed" ? getPhotoLicenseHref(coverPhoto.licenseText) : undefined}
-          />
-        )}
-
-        <div className="mx-auto max-w-3xl">
         <p className="mb-6 text-sm text-muted-foreground">
           Автор:{" "}
           {article.authorName && String(article.authorName) !== BRAND.authorName ? (
@@ -275,12 +255,37 @@ export default async function ExploreSlugPage({ params }: PageProps) {
           )}
         </p>
 
+        </header>
+        </div>
+
+        {article.coverUrl && (
+          <CityImage
+            src={article.coverUrl}
+            alt={coverPhoto?.imageAlt || String(article.title)}
+            aspectRatio="video"
+            sizes="(max-width: 1390px) 100vw, 1260px"
+            priority
+            className="e5-article-cover"
+            rounded
+            captionBelow
+            captionClassName="border-b border-border pb-3"
+            caption={coverPhoto?.title}
+            credit={coverPhoto?.authorName}
+            creditHref={coverPhoto?.sourceUrl}
+            sourceLabel={coverPhoto?.sourceName}
+            licenseText={coverPhoto?.rightsType === "licensed" ? coverPhoto.licenseText : undefined}
+            licenseHref={coverPhoto?.rightsType === "licensed" ? getPhotoLicenseHref(coverPhoto.licenseText) : undefined}
+          />
+        )}
+
         <LexicalContent
+          articleLayout
+          placeLinks={<PlaceLinks kind="articles" slug={slug} />}
           data={article.content as never}
-          className="prose-editorial mb-10 max-w-[68ch] text-foreground"
+          className="prose-editorial e5-article-body text-foreground"
         />
 
-      <PlaceLinks kind="articles" slug={slug} />
+      <div className="e5-reading-related">
         {article.relatedRoute && (
           <RelatedRouteBlock route={article.relatedRoute} />
         )}

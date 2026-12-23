@@ -3,7 +3,10 @@ import Link from "next/link";
 import styles from "./soft-heritage-home.module.css";
 import { ActionLink } from "@/components/design-system/action-link";
 import { getSiteSettings } from "@/lib/site-settings";
-import { getHomeHeroPhoto } from "@/lib/photos";
+import { getHomeHeroPhoto, getPhotoByMediaId } from "@/lib/photos";
+import { getFeaturedExploreMaterials } from "@/lib/explore";
+import { exploreCategoryLabel } from "@/lib/explore-constants";
+import { BookOpen, Compass, MapPinned, NotebookTabs, CalendarDays, GraduationCap } from "lucide-react";
 import { getFeaturedPhotos } from "@/lib/photos";
 import { getPhotoArtPosition, imagePositionStyle } from "@/lib/image-art-direction";
 import { getPhotoLicenseHref } from "@/lib/photo-license";
@@ -42,9 +45,13 @@ const scenarios = [
 ];
 
 export default async function SoftHeritageHomePage() {
-  const [settings, photo, cmsPhotos] = await Promise.all([
-    getSiteSettings(), getHomeHeroPhoto(), getFeaturedPhotos(12),
+  const [settings, photo, cmsPhotos, stories] = await Promise.all([
+    getSiteSettings(), getHomeHeroPhoto(), getFeaturedPhotos(12), getFeaturedExploreMaterials(3),
   ]);
+  const storiesWithCredits = await Promise.all(stories.map(async material => ({
+    material, photo: material.coverMediaId ? await getPhotoByMediaId(material.coverMediaId) : null,
+  })));
+  const icons = [MapPinned, CalendarDays, Compass, GraduationCap, BookOpen, NotebookTabs];
   const heroCtas = getHomeCtas("home-hero", settings.homeCtas);
   const primaryHref = heroCtas.find((cta) => cta.label === "Выбрать экскурсию")?.href ?? "/map?filter=guided";
   const hero = photo?.imageUrl && !photo.imageUrl.includes("map-preview.svg") ? photo : verifiedHeroPhoto;
@@ -82,6 +89,7 @@ export default async function SoftHeritageHomePage() {
       <div id="prototype-content" className={styles.fullHome}>
         <section className={styles.hero} aria-labelledby="hero-title">
           <div className={styles.heroCopy}>
+            <p className={styles.heroKicker}>Авторский навигатор по городу</p>
             <h1 id="hero-title">{formatRussianText("Здесь про любовь к Иркутску")}</h1>
             <p className={styles.heroLead}>{formatRussianText("Откройте город через судьбы людей, архитектуру, забытые истории и авторские экскурсии. Увидьте Иркутск, который не раскрывают обычные путеводители.")}</p>
             <div className={styles.heroActions}>
@@ -90,24 +98,14 @@ export default async function SoftHeritageHomePage() {
             </div>
           </div>
           <figure className={styles.heroPhoto}>
-            <Image src={image} alt={hero.imageAlt} fill priority sizes="(max-width: 760px) 100vw, 58vw" className="image-art-crop" style={imagePositionStyle(getPhotoArtPosition(hero.slug))} />
+            <Image src={image} alt={hero.imageAlt} fill priority sizes="(max-width: 1390px) 100vw, 1278px" className="image-art-crop" style={imagePositionStyle(getPhotoArtPosition(hero.slug))} />
             <figcaption>
               <span>{formatRussianText(hero.title)}</span>
               {hero.authorName ? <span>Фото: {formatRussianText(hero.authorName)}{photo?.sourceUrl && hero === photo ? <> · <a href={photo.sourceUrl} target="_blank" rel="noreferrer">источник</a></> : null}</span> : null}
               {hero === photo && photo?.rightsType === "licensed" && photo.licenseText ? <span>{formatRussianText(photo.licenseText)}</span> : null}
             </figcaption>
-            <span className={styles.photoIndex} aria-hidden="true">ИРКУТСК · 01</span>
+            
           </figure>
-        </section>
-
-        <section className={styles.about} aria-label="О проекте">
-          <AuthorBlock
-            name={settings.authorName}
-            role={settings.authorRole}
-            shortText={settings.authorShortText}
-            photoUrl={authorPhoto}
-            photoCredit={authorPhotoCredit}
-          />
         </section>
 
         <section className={styles.scenarios} id="scenarios" aria-labelledby="scenario-title">
@@ -119,11 +117,34 @@ export default async function SoftHeritageHomePage() {
             </div>
           </div>
           <div className={styles.scenarioGrid}>
-            {scenarios.map((scenario) => <Link id={scenario.anchorId} className={`${styles.scenarioCard} sh-card`} href={scenario.href} key={scenario.tag}>
-              <span className={styles.scenarioNumber}>{scenario.tag}</span>
+            {scenarios.map((scenario,index) => {const Icon=icons[index]; return <Link id={scenario.anchorId} className={`${styles.scenarioCard} sh-card`} href={scenario.href} key={scenario.tag}>
+              <span className={styles.scenarioNumber}><Icon size={22} strokeWidth={1.6} aria-hidden="true" /></span>
               <span className={styles.scenarioText}><strong>{formatRussianText(scenario.title)}</strong><small>{formatRussianText(scenario.description)}</small></span>
-            </Link>)}
+            </Link>})}
           </div>
+        </section>
+
+        {storiesWithCredits.length > 0 && (
+          <section aria-labelledby="home-stories" className={styles.stories}>
+            <p className={styles.eyebrow}>Исследовать</p>
+            <div className={styles.sectionHeading}><h2 id="home-stories">Город стоит того, чтобы узнать его ближе</h2><Link href="/explore">Все материалы</Link></div>
+            <div className={styles.storyGrid}>{storiesWithCredits.map(({ material, photo: credit }) => (
+              <article className={styles.story} key={material.slug}>
+                {material.coverUrl && <figure><Link href={`/explore/${material.slug}`} aria-label={material.title} tabIndex={-1}><Image src={material.coverUrl} alt={credit?.imageAlt || material.title} fill sizes="(max-width: 700px) 100vw, 50vw" /></Link>
+                {credit && <figcaption>{credit.authorName && <>Фото: {credit.authorName} </>}{credit.sourceUrl && <a href={credit.sourceUrl} target="_blank" rel="noreferrer">{credit.sourceName || "Источник"}</a>}{credit.rightsType === "licensed" && credit.licenseText && <> · <a href={getPhotoLicenseHref(credit.licenseText) || credit.sourceUrl} rel="license noreferrer">{credit.licenseText}</a></>}</figcaption>}</figure>}
+                <div className={styles.storyCopy}><p className={styles.eyebrow}>{exploreCategoryLabel(material.category)}{material.readTime ? ` · ${material.readTime} мин` : ""}</p><h3><Link href={`/explore/${material.slug}`}>{material.title}</Link></h3>{material.excerpt && <p>{material.excerpt}</p>}</div>
+              </article>))}</div>
+          </section>
+        )}
+
+        <section className={styles.about} aria-label="О проекте">
+          <AuthorBlock
+            name={settings.authorName}
+            role={settings.authorRole}
+            shortText={settings.authorShortText}
+            photoUrl={authorPhoto}
+            photoCredit={authorPhotoCredit}
+          />
         </section>
 
         <section className={styles.photos} aria-labelledby="photos-title">
@@ -150,6 +171,8 @@ export default async function SoftHeritageHomePage() {
         </section>
 
         <PlacesPreviewSection className={styles.places} />
+
+        <section className={styles.passport} aria-label="Паспорт путешественника"><div><p className={styles.eyebrow}>Путешествуйте в своём темпе</p><h2>Паспорт путешественника</h2></div><ActionLink href="/passport" label="Открыть паспорт" /></section>
 
         <section className={styles.souvenirs} aria-label="Иркутский мерч и сувениры">
           <SouvenirsPreviewSection copy={settings.homeCopy} />

@@ -97,8 +97,8 @@ export function ExperienceCard({ experience, className }: ExperienceCardProps) {
   const showGuided =
     experience.isGuidedAvailable || experience.kind === "excursion";
   const isPlaceholderCover = experience.cover?.includes("map-preview.svg") ?? false;
-  const approvedVisual = experience.kind === "route" ? APPROVED_ROUTE_VISUALS[experience.slug] : undefined;
-  const cover = !isPlaceholderCover ? experience.cover : approvedVisual?.src;
+  const approvedVisual = experience.kind === "route" && (!experience.cover || isPlaceholderCover) ? APPROVED_ROUTE_VISUALS[experience.slug] : undefined;
+  const cover = (!isPlaceholderCover && experience.cover) || approvedVisual?.src;
 
   const metaParts: string[] = [];
   if (experience.durationLabel) metaParts.push(formatRussianText(experience.durationLabel));
@@ -116,7 +116,7 @@ export function ExperienceCard({ experience, className }: ExperienceCardProps) {
   }
 
   return (
-    <article className={cn("editorial-card sh-card-interaction group", className)}>
+    <article className={cn("editorial-card e5-experience sh-card-interaction group", className)}>
       <Link
         href={experience.href}
         className={cn("editorial-card-media block", experience.kind === "route" ? "aspect-video" : "aspect-[16/10]")}
@@ -127,13 +127,13 @@ export function ExperienceCard({ experience, className }: ExperienceCardProps) {
           <>
             <Image
               src={cover}
-              alt={approvedVisual?.alt ?? ""}
+              alt={approvedVisual?.alt ?? experience.coverAlt ?? ""}
               fill
               className="object-cover image-art-crop"
               style={imagePositionStyle(getExcursionCoverPosition(experience.slug))}
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             />
-            {approvedVisual ? <span className="sh-experience-credit">{approvedVisual.credit}</span> : null}
+            
           </>
         ) : ROUTE_VISUAL_LABELS[experience.slug] ? (
           <div className="sh-experience-visual" aria-hidden="true">
@@ -148,7 +148,8 @@ export function ExperienceCard({ experience, className }: ExperienceCardProps) {
         )}
       </Link>
 
-      <div className="flex flex-1 flex-col gap-3 pt-4">
+      <div className="e5-experience-body">
+        {(approvedVisual || experience.coverCredit) && <p className="e5-photo-credit">{approvedVisual?.credit || (experience.coverCredit && <>Фото: <a href={experience.coverCredit.source} target="_blank" rel="noreferrer">{experience.coverCredit.author}</a> · {experience.coverCredit.licenseUrl ? <a href={experience.coverCredit.licenseUrl} target="_blank" rel="license noreferrer">{experience.coverCredit.license}</a> : experience.coverCredit.license}</>)}</p>}
         <div>
           <p className="type-meta uppercase text-muted-foreground mb-2">
             {experience.kind === "route" ? "Маршрут" : "Экскурсия"}
@@ -158,10 +159,10 @@ export function ExperienceCard({ experience, className }: ExperienceCardProps) {
               {formatRussianText(experience.title).replace(/ +-(?= )/g, "\u00a0-")}
             </Link>
           </h2>
-          {experience.priceLabel && <p className="mt-2 text-sm font-medium">{formatRussianText(experience.priceLabel)}</p>}
+          
         </div>
 
-        <p className="type-body-sm text-muted-foreground line-clamp-2">
+        <p className="type-body-sm text-muted-foreground">
           {formatRussianText(experience.description)}
         </p>
 
@@ -173,7 +174,11 @@ export function ExperienceCard({ experience, className }: ExperienceCardProps) {
           </p>
         )}
 
-        <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-1">
+        <div className="e5-card-actions">
+          {experience.priceLabel && <p className="e5-price">{formatRussianText(experience.priceLabel)}</p>}
+          {experience.additionalFee && <p className="e5-fee-note">
+            {experience.additionalFee.after != null ? <>Сверх группы из {experience.additionalFee.after} чел.</> : <>Сверх лимита группы</>}: <strong>{experience.additionalFee.amount.toLocaleString("ru-RU")} ₽/чел.</strong>
+          </p>}
           <Link
             href={experience.href}
             className="sh-context-action type-ui-label text-baikal"

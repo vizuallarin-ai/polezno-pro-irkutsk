@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import {
   convertLexicalToHTML,
   defaultHTMLConverters,
@@ -48,10 +49,18 @@ function safeSourceUrl(value: unknown): string | null {
 type LexicalContentProps = {
   data: SerializedEditorState | null | undefined;
   className?: string;
+  articleLayout?: boolean;
+  placeLinks?: ReactNode;
 };
 
-export function LexicalContent({ data, className }: LexicalContentProps) {
-  if (!data) return null;
+export function LexicalContent({ data, className, articleLayout, placeLinks }: LexicalContentProps) {
+  if (!data) return articleLayout ? placeLinks : null;
+  const outline: {id:string; text:string}[] = [];
+  function visibleText(node: unknown): string {
+    if (!node || typeof node !== "object") return "";
+    const item = node as {text?: unknown; children?: unknown[]};
+    return typeof item.text === "string" ? item.text : (Array.isArray(item.children) ? item.children.map(visibleText).join("") : "");
+  }
 
   // Format a cloned tree for display only. CMS source records remain untouched.
   const formattedData = formatLexicalTypography(data);
@@ -59,6 +68,16 @@ export function LexicalContent({ data, className }: LexicalContentProps) {
     data: formattedData,
     converters: ({ defaultConverters }) => ({
       ...defaultConverters,
+      heading: (args) => {
+        const converter = defaultHTMLConverters.heading;
+        if (typeof converter !== "function") return "";
+        const rendered = converter(args as never);
+        const title = visibleText(args.node).trim();
+        if (!articleLayout || !title || !/^<h[23]\b/i.test(rendered)) return rendered;
+        const id = "article-section-" + (outline.length + 1);
+        outline.push({id,text:title});
+        return rendered.replace(/^<(h[23])\b/i, '<$1 id="' + id + '"');
+      },
       upload: (args) => {
         const node = args.node as UploadNode;
         if (!node.value || typeof node.value !== "object") return "";
@@ -95,10 +114,16 @@ export function LexicalContent({ data, className }: LexicalContentProps) {
 
   if (!html) return null;
 
-  return (
+  const prose = (
     <div
       className={cn("lexical-content", className)}
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );
+  if (!articleLayout) return prose;
+  return <div className="e5-reading-grid">
+    {outline.length > 0 && <nav aria-label="Содержание статьи" className="e5-reading-nav"><p className="type-eyebrow">В этой статье</p>{outline.map(item => <a key={item.id} href={"#" + item.id}>{item.text}</a>)}</nav>}
+    {prose}
+    {placeLinks && <div className="e5-reading-aside">{placeLinks}</div>}
+  </div>;
 }

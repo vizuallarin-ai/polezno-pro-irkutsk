@@ -1,3 +1,4 @@
+import { licensedCover } from "@/lib/licensed-cover";
 import type { Route } from "@/lib/data/routes";
 import { ROUTE_FORMAT_LABELS } from "@/lib/data/routes";
 import {
@@ -101,8 +102,7 @@ function excursionPriceLabel(excursion: ExcursionDoc): string | undefined {
     const option = excursion.pricingOptions[0];
     if (option.priceUnit === "request" || option.priceAmount == null) return "По запросу";
     const unit = option.priceUnit === "person" ? "с человека" : option.groupSize ? `/ ${option.groupSize.toLowerCase()}` : "/ группа";
-    const additional = option.additionalPriceAmount != null ? `; свыше ${option.additionalAfterParticipants ?? "лимита"} - ${option.additionalPriceAmount.toLocaleString("ru-RU")} ₽/чел.` : "";
-    return `${option.priceAmount.toLocaleString("ru-RU")} ₽ ${unit}${additional}`;
+    return `${option.priceAmount.toLocaleString("ru-RU")} ₽ ${unit}`;
   }
   if (excursion.pricingDetails) return "Тарифы в описании";
   if (excursion.priceOnRequest) return "По запросу";
@@ -128,6 +128,8 @@ function excursionBadges(excursion: ExcursionDoc): ExperienceBadge[] {
 }
 
 export function excursionToExperience(excursion: ExcursionDoc): ExperienceItem {
+  const cover = excursionCoverUrl(excursion);
+  const credited = licensedCover(cover);
   const singleTariff = excursion.pricingOptions?.length === 1 ? excursion.pricingOptions[0] : undefined;
   const tariffIncludesGroupSize = singleTariff?.priceUnit === "group" &&
     singleTariff.priceAmount != null && Boolean(singleTariff.groupSize);
@@ -138,8 +140,11 @@ export function excursionToExperience(excursion: ExcursionDoc): ExperienceItem {
     title: excursion.title,
     description: excursion.shortDescription,
     href: `/excursions/${excursion.slug}`,
-    cover: excursionCoverUrl(excursion),
+    cover,
+    coverAlt: excursion.cover?.alt || credited?.alt || undefined,
+    coverCredit: credited ? credited : undefined,
     priceLabel: excursionPriceLabel(excursion),
+    additionalFee: singleTariff?.additionalPriceAmount != null ? {amount: singleTariff.additionalPriceAmount, after: singleTariff.additionalAfterParticipants ?? undefined} : undefined,
     groupSize: tariffIncludesGroupSize ? undefined : excursion.groupSize ?? undefined,
     duration: excursion.duration ?? undefined,
     durationLabel: excursion.durationText ?? undefined,
