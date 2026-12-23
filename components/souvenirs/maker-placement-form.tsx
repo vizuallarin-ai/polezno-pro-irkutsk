@@ -80,7 +80,7 @@ export function MakerPlacementForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-5 max-w-2xl sh-contact-card rounded-[var(--sh-radius-panel)] shadow-[var(--sh-shadow-card)] border border-border p-6 lg:p-8">
+    <form data-action-form onSubmit={onSubmit} className="space-y-5 max-w-2xl sh-contact-card rounded-[var(--sh-radius-panel)] shadow-[var(--sh-shadow-card)] border border-border p-6 lg:p-8">
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="maker-name">Имя / мастерская</Label>

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { useActionFormInViewport } from "@/components/layout/use-action-form-viewport";
 import Link from "next/link";
 import { MessageCircle, X, Phone } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -21,6 +22,8 @@ export function FloatingContact({
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [visible, setVisible] = useState(false);
+  const formCovered = useActionFormInViewport(pathname);
+  const available = visible && !formCovered;
 
   const isMapPage = pathname === "/map" || pathname.startsWith("/map/");
   const isContactPage = pathname === "/contact";
@@ -44,22 +47,28 @@ export function FloatingContact({
     };
   }, [pathname]);
 
+  useEffect(() => {
+    if (!formCovered) return;
+    const frame = requestAnimationFrame(() => setOpen(false));
+    return () => cancelAnimationFrame(frame);
+  }, [formCovered]);
+
   if (isMapPage || isContactPage) return null;
 
   const items = primaryContactLinks(contact);
 
   return (
     <div
-      inert={!visible}
+      inert={!available}
       className={cn(
         "fixed z-40 flex flex-col items-end gap-2 transition-all duration-300",
         "bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 md:bottom-8 md:left-8",
-        visible
+        available
           ? "pointer-events-auto translate-y-0 opacity-100"
           : "pointer-events-none translate-y-2 opacity-0"
       )}
     >
-      {open && (
+      {open && available && (
         <div className="sh-floating-contact-menu max-h-[70dvh] overflow-y-auto flex flex-col gap-1 mb-1 rounded-[var(--sh-radius-panel)] border border-white/70 bg-background/90 p-2 backdrop-blur-xl supports-[backdrop-filter]:bg-background/75">
           {items.map((item) => (
             <a

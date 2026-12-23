@@ -161,7 +161,7 @@ export function BusinessForm({
   }
 
   return (
-    <form
+    <form data-action-form
       method="post"
       id={id}
       onSubmit={handleSubmit(onSubmit)}

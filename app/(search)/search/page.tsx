@@ -163,10 +163,10 @@ export default async function SearchPage({
                   <p className="type-ui-label text-muted-foreground">
                     {kinds[e.kind]}
                   </p>
-                  <h3 className="type-card-title mt-1 text-balance">
+                  <h3 className="sh-search-result-title mt-2">
                     <Link
                       prefetch={false}
-                      className="underline-offset-4 hover:underline"
+                      className="sh-search-result-primary"
                       href={e.href}
                     >
                       {formatRussianText(e.title)}
@@ -178,14 +178,14 @@ export default async function SearchPage({
                     </p>
                   )}
                   {linked.length > 0 && (
-                    <div className="mt-4">
-                      <p className="type-ui-label">По теме</p>
-                      <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+                    <div className="mt-5 border-t border-border pt-3">
+                      <p className="type-ui-label text-muted-foreground">По теме</p>
+                      <ul className="mt-1 grid max-w-prose gap-1">
                         {linked.map((other) => (
                           <li key={other.id}>
                             <Link
                               prefetch={false}
-                              className="inline-flex min-h-11 items-center underline underline-offset-4"
+                              className="sh-search-related-link"
                               href={other.href}
                             >
                               {formatRussianText(other.title)}

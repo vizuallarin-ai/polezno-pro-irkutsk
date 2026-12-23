@@ -114,7 +114,7 @@ export function PhotoSubmitForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-6 max-w-2xl">
+    <form data-action-form onSubmit={onSubmit} className="space-y-6 max-w-2xl">
       <div className="grid sm:grid-cols-2 gap-4">
         <div className="space-y-2">
           <Label htmlFor="name">Имя для связи с редакцией *</Label>

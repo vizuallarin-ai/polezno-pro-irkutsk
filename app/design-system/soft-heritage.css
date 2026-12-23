@@ -572,3 +572,36 @@
 .sh-public .e5-text-hero .type-eyebrow{color:#c7dfd1}
 .sh-public .e5-text-hero button{display:none}
 @media(max-width:600px){.sh-public .e5-topic-index{grid-template-columns:1fr}.sh-public .e5-topic-card{min-height:0;display:grid;grid-template-columns:2rem minmax(0,1fr);column-gap:.6rem}.e5-topic-order{font-size:.72rem;margin:0;display:block}.e5-topic-order svg{display:none}.e5-topic-description{grid-column:2}.sh-public .e5-photo-viewer{height:clamp(20rem,62svh,33rem)}.sh-public [data-sh-template="ar-postcards"] .e5-text-hero>div.relative{padding:1.55rem 1.15rem}}
+
+/* Search: the result title is the primary interaction, related links are secondary. */
+.sh-public [data-sh-template="public-search"] .sh-search-result-title {
+  color: var(--sh-wave);
+  font: 600 clamp(1.1875rem, 1.65vw, 1.375rem)/1.32 var(--sh-font-interface);
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+.sh-public [data-sh-template="public-search"] .sh-search-result-primary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
+  text-underline-offset: .2em;
+}
+.sh-public [data-sh-template="public-search"] .sh-search-related-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  max-width: 100%;
+  color: var(--sh-wave);
+  font: 400 .9375rem/1.45 var(--sh-font-interface);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  overflow-wrap: anywhere;
+}
+.sh-public [data-sh-template="public-search"] :is(.sh-search-result-primary,.sh-search-related-link):focus-visible {
+  outline: var(--sh-ring);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
