@@ -43,6 +43,18 @@ const plain = (v: unknown, limit = 280) =>
         .trim()
         .slice(0, limit)
     : "";
+/** Display copy may end at a sentence or a word, never in the middle of one. */
+export function searchExcerpt(value: unknown, limit = 280): string {
+  const clean = plain(value, limit + 1);
+  if (clean.length <= limit) return clean;
+  const slice = clean.slice(0, limit - 1);
+  const lastSentence = [...slice.matchAll(/[.!?…](?=\s|$)/gu)].at(-1)?.index;
+  if (lastSentence != null && lastSentence >= limit * 0.65)
+    return slice.slice(0, lastSentence + 1);
+  const boundary = slice.search(/\s+\S*$/u);
+  return boundary <= 0 ? "…" : slice.slice(0, boundary).replace(/[,;:\s]+$/u, "") + "…";
+}
+
 const rec = (v: unknown): Row | undefined =>
   v && typeof v === "object" && !Array.isArray(v) ? (v as Row) : undefined;
 const idOf = (v: unknown): string => {
@@ -217,13 +229,10 @@ export function buildCatalog(feeds: Source[]): Entry[] {
           continue;
         href = prefixes[kind] + encodeURIComponent(slug);
       }
-      const description =
-        plain(r.excerpt) ||
-        plain(r.shortDescription) ||
-        plain(r.summary) ||
-        plain(r.description) ||
-        plain(r.bio);
-      if (isDemoPublicMarker(description)) continue;
+      const descriptionSource = [r.excerpt, r.shortDescription, r.summary, r.description, r.bio]
+        .find((value) => Boolean(plain(value)));
+      if (isDemoPublicMarker(plain(descriptionSource))) continue;
+      const description = searchExcerpt(descriptionSource);
       all.push({
         id: kind + ":" + id,
         kind,

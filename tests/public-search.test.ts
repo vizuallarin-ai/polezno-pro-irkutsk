@@ -1,4 +1,5 @@
 import test from "node:test";
+import { searchExcerpt } from "../lib/search/catalog";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { analyticsPageUrl } from "../lib/analytics-events";
@@ -340,4 +341,11 @@ test("anonymous raw projection carries SEO and animation demo signals, excludes 
     ),
     undefined,
   );
+});
+
+test("reader-facing excerpts end at a sentence or a whole word", () => {
+  assert.equal(searchExcerpt("Набережная", 12), "Набережная");
+  assert.equal(searchExcerpt("Старый город и набережная реки", 22), "Старый город и…");
+  assert.equal(searchExcerpt("Старый город. Новый маршрут", 18), "Старый город.");
+  assert.equal(searchExcerpt("Город\n  на Ангаре", 20), "Город на Ангаре");
 });
