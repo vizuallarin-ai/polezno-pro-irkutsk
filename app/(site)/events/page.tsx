@@ -10,6 +10,9 @@ import { EVENT_CATEGORY_LABELS } from "@/lib/content-labels";
 import { robotsForContentPresence } from "@/lib/seo/robots-policy";
 import { formatPublicTextFields } from "@/lib/typography/russian";
 
+// The release is built against an empty disposable database, not the live publication set.
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata(): Promise<Metadata> {
   const { upcoming, past } = await getEvents();
   const hasAny = upcoming.length > 0 || past.length > 0;

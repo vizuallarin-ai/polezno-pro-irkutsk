@@ -9,6 +9,9 @@ import { BRAND } from "@/lib/brand-constants";
 import { robotsForContentPresence } from "@/lib/seo/robots-policy";
 import { formatPublicTextFields, formatRussianText } from "@/lib/typography/russian";
 
+// The release is built against an empty disposable database, not the live publication set.
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata(): Promise<Metadata> {
   const guides = await getGuides();
   return {

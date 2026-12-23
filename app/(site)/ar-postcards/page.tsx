@@ -9,6 +9,9 @@ import { ContactCtaSection } from "@/components/contact/contact-cta-section";
 import { CTA, buildContactHref } from "@/lib/cta-constants";
 import { robotsForContentPresence } from "@/lib/seo/robots-policy";
 
+// The release is built against an empty disposable database, not the live publication set.
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata(): Promise<Metadata> {
   const all = await getPublishedArPostcards();
   return {

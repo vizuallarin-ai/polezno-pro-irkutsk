@@ -4,6 +4,9 @@ import { getSiteSettings } from "@/lib/site-settings";
 import { absoluteTitle } from "@/lib/seo/title";
 import { canonicalAlternate } from "@/lib/seo/canonical";
 
+// The release is built against an empty disposable database, not the live publication set.
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
   const title = `${settings.projectName} - ${settings.footerTagline}`;

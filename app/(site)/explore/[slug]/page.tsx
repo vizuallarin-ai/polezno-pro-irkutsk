@@ -32,7 +32,6 @@ import {
 import {
   getExploreMaterial,
   getExploreMaterialsByCategory,
-  getPublishedExploreStaticParams,
   getSimilarExploreMaterials,
 } from "@/lib/explore";
 import { getExcursionBySlug } from "@/lib/excursions";
@@ -70,7 +69,8 @@ async function getPageMaterial(slug: string) {
 }
 
 export async function generateStaticParams() {
-  return getPublishedExploreStaticParams();
+  // Generate public article and topic pages on their first request against the runtime CMS.
+  return [];
 }
 
 export async function generateMetadata({

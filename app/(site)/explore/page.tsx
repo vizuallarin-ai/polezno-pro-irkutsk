@@ -18,6 +18,9 @@ import {
 import { getFeaturedExploreMaterials } from "@/lib/explore";
 import { getRoutesForMap } from "@/lib/routes";
 
+// The release is built against an empty disposable database, not the live publication set.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: EXPLORE_PAGE_TITLE,
   description: EXPLORE_PAGE_DESCRIPTION,
@@ -62,7 +65,6 @@ export default async function ExplorePage() {
                 key={cat.slug}
                 href={`/explore/${cat.slug}`}
                 className="e5-topic-card"
-                aria-label={cat.label}
               >
                 <span className="e5-topic-order" aria-hidden="true">{String(index + 1).padStart(2, "0")} <ArrowUpRight size={17} /></span>
                 <span className="e5-topic-title">{cat.label}</span>

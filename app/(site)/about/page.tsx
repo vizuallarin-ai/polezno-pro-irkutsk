@@ -14,6 +14,9 @@ import { getFeaturedExploreMaterials } from "@/lib/explore";
 import { ExploreMaterialCard } from "@/components/explore/explore-material-card";
 import { LexicalContent } from "@/components/cms/lexical-content";
 
+// The release is built against an empty disposable database, not the live publication set.
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
   return {

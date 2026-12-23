@@ -24,7 +24,8 @@ interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
-export const dynamicParams = false;
+// The URL set at build time is empty; retain the published/readiness query as the runtime gate.
+export const dynamicParams = true;
 
 export async function generateStaticParams() {
   const slugs = await getPublishedArPostcardSlugs();
