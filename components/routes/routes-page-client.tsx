@@ -1,5 +1,6 @@
 "use client";
 
+import { catalogMatch, durationBucket } from "@/lib/catalog-search";
 import { useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -30,7 +31,6 @@ export function RoutesPageClient({
   const params = useSearchParams();
   const query = params.get("q") || "";
   const time = params.get("time") || "";
-  const normalize = (value: string) => value.toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/\s+/g," ").trim();
   function setOption(key: string, value: string) {
     const next = new URLSearchParams(window.location.search);
     if (value) next.set(key,value); else next.delete(key);
@@ -47,10 +47,7 @@ export function RoutesPageClient({
   const isCatalogEmpty = experiences.length === 0;
 
   const filteredExperiences = useMemo(
-    () => filterExperiences(experiences, activeFilter).filter(item => {
-      const match = normalize(item.title + " " + item.description).includes(normalize(query));
-      return match && (time !== "short" && time !== "long" || item.duration != null && (time === "short" ? item.duration <= 120 : item.duration > 120));
-    }),
+    () => filterExperiences(experiences, activeFilter).filter(item => catalogMatch(item,query,time)),
     [experiences, activeFilter, query, time]
   );
 
@@ -99,6 +96,7 @@ export function RoutesPageClient({
               <label><span className="sr-only">Поиск маршрута или экскурсии</span><input type="search" value={query} onChange={event => setOption("q",event.target.value)} placeholder="Найти маршрут или экскурсию" /></label>
               <label><span className="sr-only">Продолжительность прогулки</span><select value={time} onChange={event => setOption("time",event.target.value)}><option value="">Любая продолжительность</option><option value="short">До 2 часов</option><option value="long">Больше 2 часов</option></select></label>
             </div>
+            {time && experiences.some(item=>!durationBucket(item)) && <p className="text-sm text-muted-foreground">Программы с переменной длительностью можно найти без фильтра по времени.</p>}
             <ExperienceFilters
               activeFilter={activeFilter}
               onFilterChange={(id) => {

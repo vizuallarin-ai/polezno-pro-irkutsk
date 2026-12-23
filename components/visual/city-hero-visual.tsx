@@ -21,7 +21,7 @@ export type CityHeroVisualProps = {
   subtitle?: string;
   description?: string;
   ctas?: HeroCta[];
-  imageSrc?: string;
+  imageSrc?: string | null;
   imageAlt?: string;
   imageObjectPosition?: ResponsiveImagePosition;
   caption?: string;
@@ -103,7 +103,7 @@ export function CityHeroVisual({
       )}
       aria-label="Добро пожаловать в Иркутск"
     >
-      <div className="absolute inset-0">
+      {imageSrc ? <div className="absolute inset-0">
         <CityImage
           src={imageSrc}
           alt={imageAlt}
@@ -123,9 +123,9 @@ export function CityHeroVisual({
           place={place}
           captionClassName="px-6 pb-4 lg:px-8 lg:pb-6"
         />
-      </div>
+      </div> : null}
 
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-city-ink/90 via-city-ink/35 to-city-ink/20" />
+      {imageSrc ? <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-city-ink/90 via-city-ink/35 to-city-ink/20" /> : null}
 
       <div className="relative z-10 mx-auto w-full max-w-7xl px-6 pb-28 pt-32 lg:px-8 lg:pb-36 lg:pt-40">
         <div className="max-w-[min(100%,42rem)]">

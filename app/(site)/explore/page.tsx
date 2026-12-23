@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
+import { ArrowUpRight } from "lucide-react";
 import { ExploreMaterialCard } from "@/components/explore/explore-material-card";
 import { ExploreRoutesPreview } from "@/components/explore/explore-routes-preview";
 import {
@@ -56,29 +56,17 @@ export default async function ExplorePage() {
           <h2 id="explore-categories-heading" className="sr-only">
             Категории
           </h2>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-px bg-border">
-            {EXPLORE_CATEGORIES.map((cat) => (
+          <div className="e5-topic-index">
+            {EXPLORE_CATEGORIES.map((cat, index) => (
               <Link
                 key={cat.slug}
                 href={`/explore/${cat.slug}`}
-                className="group relative aspect-square overflow-hidden bg-background hover:z-10"
+                className="e5-topic-card"
                 aria-label={cat.label}
               >
-                <Image
-                  src={cat.image}
-                  alt=""
-                  fill
-                  className="object-cover opacity-35 group-hover:opacity-55 transition-opacity duration-300"
-                  sizes="(max-width: 768px) 50vw, 20vw"
-                />
-                <div className="absolute inset-0 flex flex-col justify-end p-4 bg-gradient-to-t from-background/90 via-background/20 to-transparent">
-                  <p className="text-sm font-medium text-foreground leading-snug">
-                    {cat.label}
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-1 leading-relaxed line-clamp-2">
-                    {cat.description}
-                  </p>
-                </div>
+                <span className="e5-topic-order" aria-hidden="true">{String(index + 1).padStart(2, "0")} <ArrowUpRight size={17} /></span>
+                <span className="e5-topic-title">{cat.label}</span>
+                <span className="e5-topic-description">{cat.description}</span>
               </Link>
             ))}
           </div>

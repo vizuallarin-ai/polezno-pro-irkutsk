@@ -65,9 +65,9 @@ export function PhotoDetailClient({ photo, similar, arPostcard, artifactAttribut
           {photo.pairedPhoto ? (
             <BeforeAfterPhotoBlock photo={photo} paired={photo.pairedPhoto} />
           ) : (
-            <div className="relative aspect-[16/10] max-h-[70vh] bg-muted overflow-hidden border border-border rounded-[var(--sh-radius-media)]">
+            <div className="e5-photo-viewer relative bg-muted overflow-hidden border border-border rounded-[var(--sh-radius-media)]">
               <Image
-                src={photo.imageUrl}
+                src={photo.originalImageUrl || photo.imageUrl}
                 alt={photo.imageAlt}
                 fill
                 className="object-contain"

@@ -31,9 +31,10 @@ export function PhotoCard({ photo, className, priority }: PhotoCardProps) {
       >
         <div className="relative">
           <CityImage
-            src={photo.thumbnailUrl}
+            src={photo.category === "people" && photo.originalImageUrl ? photo.originalImageUrl : photo.thumbnailUrl}
             alt={photo.imageAlt}
             aspectRatio="4/3"
+            objectPosition={photo.category === "people" ? {desktop:"50% 30%",mobile:"50% 30%"} : undefined}
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             priority={priority}
             rounded

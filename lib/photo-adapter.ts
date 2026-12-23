@@ -59,6 +59,7 @@ type MediaDoc = {
 function resolveMedia(ref: MediaDoc | string | number | null | undefined): {
   url?: string;
   thumbnailUrl?: string;
+  originalUrl?: string;
   width?: number;
   height?: number;
   alt?: string;
@@ -67,6 +68,7 @@ function resolveMedia(ref: MediaDoc | string | number | null | undefined): {
     return {};
   }
   return {
+    originalUrl: ref.url,
     url: ref.sizes?.hero?.url ?? ref.sizes?.card?.url ?? ref.url,
     thumbnailUrl: ref.sizes?.thumbnail?.url ?? ref.sizes?.card?.url ?? ref.url,
     width: ref.width,
@@ -128,6 +130,7 @@ export function photoDocToPublicPhoto(doc: PhotoDoc): PublicPhoto {
     isHomeHero: doc.isHomeHero,
     rightsType: doc.rightsType ?? "own_photo",
     licenseText: doc.licenseText,
+    originalImageUrl: media.originalUrl,
     imageUrl: media.url ?? "/images/map-preview.svg",
     thumbnailUrl: media.thumbnailUrl ?? media.url ?? "/images/map-preview.svg",
     imageWidth: media.width,

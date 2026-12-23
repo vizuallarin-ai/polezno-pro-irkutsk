@@ -52,6 +52,7 @@ export interface PublicPhoto {
   rightsType: PhotoRightsType;
   licenseText?: string;
   imageUrl: string;
+  originalImageUrl?: string;
   thumbnailUrl: string;
   imageWidth?: number;
   imageHeight?: number;

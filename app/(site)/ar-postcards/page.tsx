@@ -77,8 +77,8 @@ export default async function ArPostcardsLandingPage() {
         badge="AR-открытки"
         title="Ожившие открытки Иркутска"
         subtitle="Физическая открытка с QR-кодом - и цифровая история: видео, звук, маршруты и сувениры без туристических штампов."
-        imageSrc="/images/explore-history.svg"
-        imageAlt="Иркутск - ожившие открытки"
+        imageSrc={null}
+        className="e5-text-hero"
         ctas={[
           { label: "Смотреть открытки", href: "#catalog", variant: "primary" },
           { label: "Сувениры", href: "/souvenirs", variant: "secondary" },
