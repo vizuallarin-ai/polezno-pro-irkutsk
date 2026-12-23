@@ -98,7 +98,7 @@ export default async function SoftHeritageHomePage() {
             </div>
           </div>
           <figure className={styles.heroPhoto}>
-            <Image src={image} alt={hero.imageAlt} fill priority sizes="(max-width: 1390px) 100vw, 1278px" className="image-art-crop" style={imagePositionStyle(getPhotoArtPosition(hero.slug))} />
+            <Image src={image} alt={hero.imageAlt} fill priority sizes="(max-width: 600px) 58rem, (max-width: 820px) 54rem, (max-width: 1390px) 100vw, 1278px" className="image-art-crop" style={imagePositionStyle(getPhotoArtPosition(hero.slug))} />
             <figcaption>
               <span>{formatRussianText(hero.title)}</span>
               {hero.authorName ? <span>Фото: {formatRussianText(hero.authorName)}{photo?.sourceUrl && hero === photo ? <> · <a href={photo.sourceUrl} target="_blank" rel="noreferrer">источник</a></> : null}</span> : null}
