@@ -168,10 +168,13 @@ export async function getExperienceCatalog(options: { draft?: boolean } = {}): P
   mapRoutes: MapRoute[];
   source: "cms" | "demo";
 }> {
-  const { routes, mapRoutes, source } = await getRoutesForMap();
-  const excursions = options.draft
-    ? (await getPublishedExcursions({ draft: true })).filter((e) => e.showInRoutesPage !== false)
-    : await getExcursionsForCatalog();
+  // These independent CMS reads must not block each other or mix preview/public results.
+  const [{ routes, mapRoutes, source }, excursions] = await Promise.all([
+    getRoutesForMap(),
+    options.draft
+      ? getPublishedExcursions({ draft: true }).then(items => items.filter(e => e.showInRoutesPage !== false))
+      : getExcursionsForCatalog(),
+  ]);
 
   const experiences: ExperienceItem[] = [
     ...routes.map(routeToExperience),

@@ -30,17 +30,20 @@ assert.match(metrika, /strategy=["']lazyOnload["']/);
 assert.match(metrika, /webvisor:\s*false/);
 assert.doesNotMatch(metrika, /webvisor:\s*true/);
 
-section("Golos subsets exclude unused latin-ext");
-const layout = read("app/(site)/layout.tsx");
-assert.match(layout, /Golos_Text\(/);
-assert.doesNotMatch(layout, /latin-ext/);
-assert.match(layout, /Prata\(/);
+section("approved typefaces are self-hosted and use font-display swap");
+const fonts = read("app/fonts.css");
+assert.match(fonts, /font-family:\s*['"]?Literata/);
+assert.match(fonts, /font-family:\s*['"]?Golos Text/);
+assert.doesNotMatch(fonts, /url\(https?:/);
+for (const face of fonts.matchAll(/@font-face\s*\{([^}]+)\}/g)) {
+  if (face[1].includes("woff2")) assert.match(face[1], /font-display:\s*swap/);
+}
 
 section("featured photos query is bounded");
 const photos = read("lib/photos.ts");
 assert.match(photos, /getFeaturedPhotos\s*=\s*cache/);
 assert.match(photos, /options\?:\s*\{\s*limit\?:\s*number/);
-assert.match(photos, /getPublishedPhotos\(undefined,\s*\{\s*limit\s*\}/);
+assert.match(photos, /getPublishedPhotos\(undefined,\s*\{\s*limit:\s*limit\s*\+\s*12/);
 
 section("request memoization for settings/nav");
 assert.match(read("lib/site-settings.ts"), /export const getSiteSettings = cache\(/);
@@ -53,21 +56,21 @@ assert.match(read("components/sections/photos-preview.tsx"), /priorityCount=\{0\
 
 section("empty map catalog does not mount RouteMap");
 const mapClient = read("components/routes/routes-page-client.tsx");
-assert.match(mapClient, /Карта появится вместе с опубликованными маршрутами/);
-assert.doesNotMatch(
-  mapClient,
-  /isCatalogEmpty[\s\S]*?<RouteMap[\s\S]*?mapRoutes=\{\[\]\}/
-);
+assert.match(mapClient, /if \(isCatalogEmpty\)/);
+assert.match(mapClient, /<PrelaunchState surface="map"/);
+assert.doesNotMatch(mapClient, /<RouteMap\b/);
 
 section("Yandex Maps script loads async");
 const mapsLoader = read("lib/yandex-maps-loader.ts");
 assert.match(mapsLoader, /script\.async\s*=\s*true/);
 assert.match(mapsLoader, /cache:\s*["']force-cache["']/);
 
-section("Lenis cleans up gsap ticker");
+section("optional smooth scrolling is not in the initial site-wide bundle");
 const lenis = read("components/layout/lenis-provider.tsx");
-assert.match(lenis, /gsap\.ticker\.remove/);
-assert.match(lenis, /requestIdleCallback/);
+assert.match(lenis, /import\("lenis"\)/);
+assert.match(lenis, /active\?\.destroy/);
+assert.match(lenis, /prefers-reduced-motion: no-preference/);
+assert.doesNotMatch(lenis, /from "gsap/);
 
 section("brand OG asset stays reasonable");
 const og = path.join(root, "public/og-default.jpg");

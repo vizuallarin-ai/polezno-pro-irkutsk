@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { ARTICLE_PUBLISHED_WHERE } from "@/lib/cms-filters";
 import { formatPublicTextFields } from "@/lib/typography/russian";
 import {
@@ -180,7 +181,8 @@ function mapDemoMaterial(m: ExploreMaterial): ExploreMaterialView {
   };
 }
 
-export async function getExploreMaterial(
+// Request-scoped only: metadata and page share the same published query.
+export const getExploreMaterial = cache(async function getExploreMaterial(
   slug: string
 ): Promise<ExploreMaterialView | null> {
   if (isExploreCategorySlug(slug)) return null;
@@ -210,7 +212,7 @@ export async function getExploreMaterial(
 
   const demo = getDemoExploreMaterial(slug);
   return demo ? mapDemoMaterial(demo) : null;
-}
+});
 
 export async function getExploreMaterialsByCategory(
   category: string

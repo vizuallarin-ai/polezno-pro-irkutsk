@@ -1,58 +1,44 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import Lenis from "lenis";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useEffect } from "react";
+import type Lenis from "lenis";
 
-gsap.registerPlugin(ScrollTrigger);
-
+/** Native scrolling is always available, including throughout hydration. */
 export function LenisProvider({ children }: { children: React.ReactNode }) {
-  const lenisRef = useRef<Lenis | null>(null);
-
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    if (prefersReducedMotion) return;
-
-    let cancelled = false;
-    let tickerFn: ((time: number) => void) | null = null;
-
-    const start = () => {
-      if (cancelled) return;
-
-      const lenis = new Lenis({
-        duration: 1.2,
-        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-        smoothWheel: true,
-      });
-
-      lenisRef.current = lenis;
-      lenis.on("scroll", ScrollTrigger.update);
-
-      tickerFn = (time: number) => {
-        lenis.raf(time * 1000);
+    const eligible = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+    let generation = 0;
+    let active: Lenis | undefined;
+    let idle: number | undefined;
+    let timer: number | undefined;
+    function cancel() {
+      generation++;
+      if (idle !== undefined) window.cancelIdleCallback?.(idle);
+      if (timer !== undefined) window.clearTimeout(timer);
+      active?.destroy();
+      active = undefined;
+    }
+    function update() {
+      cancel();
+      if (!eligible.matches) return;
+      const token = generation;
+      const start = () => {
+        void import("lenis").then(({ default: SmoothScroll }) => {
+          if (token !== generation || !eligible.matches) return;
+          active = new SmoothScroll({
+            duration: 1.2,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            smoothWheel: true,
+            autoRaf: true,
+          });
+        }).catch(() => { /* Keep native scrolling on a failed optional import. */ });
       };
-      gsap.ticker.add(tickerFn);
-      gsap.ticker.lagSmoothing(0);
-    };
-
-    // Defer smooth-scroll init so it does not compete with LCP / hydration.
-    const ric = window.requestIdleCallback?.(start, { timeout: 1500 });
-    const timeoutId =
-      typeof ric === "number" ? undefined : window.setTimeout(start, 1);
-
-    return () => {
-      cancelled = true;
-      if (typeof ric === "number") window.cancelIdleCallback?.(ric);
-      if (timeoutId != null) window.clearTimeout(timeoutId);
-      if (tickerFn) gsap.ticker.remove(tickerFn);
-      lenisRef.current?.destroy();
-      lenisRef.current = null;
-    };
+      if (typeof window.requestIdleCallback === "function") idle = window.requestIdleCallback(start, { timeout: 1500 });
+      else timer = window.setTimeout(start, 200);
+    }
+    eligible.addEventListener("change", update);
+    update();
+    return () => { eligible.removeEventListener("change", update); cancel(); };
   }, []);
-
   return <>{children}</>;
 }
