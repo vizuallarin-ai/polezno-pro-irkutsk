@@ -143,7 +143,6 @@ function NavigationDropdown({ groupId, label, links }: { groupId: NavigationGrou
         aria-controls={open ? `site-mega-menu-${groupId}` : undefined}
       >
         <span data-nav-label>{label}</span>
-        <ChevronDown size={14} aria-hidden="true" className={glass.chevron} />
       </button>
       <AnimatePresence>
         {open && (
