@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type {Metadata} from "next";
 import {headers} from "next/headers";
 import {redirect} from "next/navigation";
@@ -19,11 +20,11 @@ export default async function RelatedContent({searchParams}:{searchParams:Promis
  let payload,operator:RegistryPrincipal|null=null;
  try{payload=await getPayloadClient();operator=(await payload.auth({headers:await headers()})).user as RegistryPrincipal|null;}catch{return <main className={styles.main}><h1>Связи недоступны</h1><p role="alert">Не удалось подключиться к CMS.</p></main>;}
  if(!operator)redirect("/admin/login");
- if(!canReadRelated(operator))return <main className={styles.main}><h1>Доступ ограничен</h1><a href="/admin">На главную</a></main>;
+ if(!canReadRelated(operator))return <main className={styles.main}><h1>Доступ ограничен</h1><Link href="/admin" prefetch={false}>На главную</Link></main>;
  const collection=query?.collection||"articles";
  let result:Awaited<ReturnType<typeof getRelatedView>>|null=null,list:Awaited<ReturnType<typeof listRelatedRoots>>|null=null;
  try{if(query?.id)result=await getRelatedView(payload,operator,collection,query.id);else if(query||Object.keys(params).length===0)list=await listRelatedRoots(payload,operator,collection,query?.q||"");}catch{}
- return <main className={styles.main} data-dev14><a className={styles.action} href="/admin">На главную</a>
+ return <main className={styles.main} data-dev14><Link className={styles.action} href="/admin" prefetch={false}>На главную</Link>
  <header className={styles.header}><h1>Связи материалов</h1><p>Только сохранённые в CMS отношения. Совпадение названий, координат или изображений не считается связью.</p></header>
  <form method="get" className={styles.card} style={{display:"flex",flexWrap:"wrap",alignItems:"end",gap:12}}><label>Тип материала <select style={{display:"block",minHeight:44,maxWidth:"100%"}} name="collection" defaultValue={collection}>{RELATED_COLLECTIONS.map(c=><option key={c} value={c}>{labels[c]||c}</option>)}</select></label>{" "}<label>Название или ID <input style={{display:"block",minHeight:44,maxWidth:"100%"}} name="q" defaultValue={query?.q||""} maxLength={96}/></label>{" "}<button className={styles.action} type="submit">Найти</button></form>
  {!result&&!list?<p role="alert">Не удалось загрузить данные. Повторите проверку.</p>:null}
