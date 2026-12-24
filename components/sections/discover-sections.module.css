@@ -22,7 +22,8 @@
 .tourAction{width:100%;margin-top:auto;min-height:44px;text-align:center;justify-content:center}
 .ideasSection{display:grid;gap:var(--space-6,1.5rem);padding-block:var(--space-7,2rem)}
 .ideaGrid{display:flex;flex-wrap:wrap;gap:var(--space-3, .75rem);list-style:none;padding:0;margin:0}
-.ideaItem{flex:1 1 270px;min-width:0;display:flex}
+.ideaItem{flex:1 1 calc((100% - 2*var(--space-3,.75rem))/3);min-width:0;display:flex}
+.ideaGrid:has(>.ideaItem:nth-child(4):last-child)>.ideaItem{flex-basis:calc((100% - var(--space-3,.75rem))/2)}
 .ideaLink{display:flex;align-items:start;gap:var(--space-3,.75rem);width:100%;min-height:88px;padding:var(--space-4,1rem);border:1px solid var(--border);border-radius:var(--sh-radius-panel);background:var(--card);box-shadow:var(--elevation-card,var(--sh-shadow-card));color:var(--sh-ink);transition:background .2s ease,box-shadow .2s ease,border-color .2s ease}
 .ideaIcon{flex:none;display:grid;place-items:center;width:42px;height:42px;background:var(--sh-stone);color:var(--sh-wave);border-radius:var(--sh-radius-control)}
 .ideaCopy{display:grid;gap:.3rem;min-width:0}
@@ -34,6 +35,7 @@
 .ideaLink:focus-visible,.sectionHeading a:focus-visible,.tourAction:focus-visible{outline:3px solid var(--sh-wave);outline-offset:3px}
 @media(min-width:600px) and (max-width:1023px){
   .tourGrid{grid-template-columns:1fr;gap:var(--space-4,1rem)}
+  .ideaItem{flex-basis:calc((100% - var(--space-3,.75rem))/2)}
   .tourCard:has(.tourPhoto){display:grid;grid-template-columns:minmax(0,.64fr) minmax(0,1fr);align-content:start}
   .tourPhoto{padding:1rem 0 1rem 1rem}
   .tourImage{border-radius:var(--sh-radius-control);aspect-ratio:4/3}
@@ -44,6 +46,6 @@
   .tourGrid{grid-template-columns:1fr;gap:var(--space-4,1rem)}
   .tourSection{padding-block:var(--space-6,1.5rem)}
   .tourBody{padding:1rem}
-  .ideaItem{flex-basis:100%}
+  .ideaItem,.ideaGrid:has(>.ideaItem:nth-child(4):last-child)>.ideaItem{flex-basis:100%}
 }
 @media(prefers-reduced-motion:reduce){.ideaLink{transition:none}}

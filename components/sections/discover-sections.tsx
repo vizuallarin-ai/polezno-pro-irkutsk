@@ -51,7 +51,7 @@ function DiscoverTourCard({ experience }: { experience: ExperienceItem }) {
             </div>)}
           </dl>}
           {experience.description && <p className={styles.tourDescription}>{ru(experience.description)}</p>}
-          <Link className={`sh-button sh-button--secondary ${styles.tourAction}`} aria-label={`Подробнее: ${experience.title}`} href={experience.href}>Подробнее об экскурсии</Link>
+          <Link className={`sh-button sh-button--secondary ${styles.tourAction}`} aria-label={`Подробнее об экскурсии: ${experience.title}`} href={experience.href}>Подробнее об экскурсии</Link>
         </div>
       </article>
     </li>
