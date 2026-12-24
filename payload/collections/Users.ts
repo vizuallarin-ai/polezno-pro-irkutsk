@@ -1,6 +1,7 @@
 import type { CollectionConfig } from "payload";
 import {
   adminPanelAccess,
+  minimizeEditorIdentity,
   usersCreateAccess,
   usersDeleteAccess,
   usersReadAccess,
@@ -39,6 +40,9 @@ export const Users: CollectionConfig = {
     delete: usersDeleteAccess,
   },
   hooks: {
+    // Payload applies afterRead to the copied auth user after session creation.
+    // Limit editor identity serialization, not the underlying session model.
+    afterRead: [({ doc, req }) => minimizeEditorIdentity(doc, req.user as UserWithRole)],
     beforeOperation: [guardRecovery],
     beforeChange: [(args) => {
       if (args.operation === "update") {

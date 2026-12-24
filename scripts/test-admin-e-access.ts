@@ -19,6 +19,7 @@ import {
   leadsDeleteAccess,
   makerReadAccess,
   mediaDeleteAccess,
+  minimizeEditorIdentity,
   staffOnlyRead,
   ownerOrDeveloperPanelAccess,
 } from "../payload/access";
@@ -124,6 +125,15 @@ async function main() {
     assert.equal(await read({ req: { user: { ...user, collection: "travelers" }, pathname: "/api/users/me", payloadAPI: "REST" }, id: 21 } as never), false);
     assert.equal(await read({ req: { user: { ...user, role: "verifier" }, pathname: "/api/users/me", payloadAPI: "REST" }, id: 21 } as never), false);
     assert.equal(await Users.access!.update!({ req: { user, pathname: "/admin/account", payloadAPI: "local" }, id: 21 } as never), false);
+  });
+
+  await check("editor identity responses hide session list and credentials without mutating auth data", () => {
+    const user = { id: 21, role: "editor" as const, collection: "users" };
+    const doc = { id: 21, name: "Fixture", email: "test@example.invalid", role: "editor", createdAt: "t", updatedAt: "t", sessions: [{ id: "fixture-session" }], salt: "fixture", hash: "fixture", resetPasswordToken: "fixture", unknownPrivate: "fixture" };
+    assert.deepEqual(minimizeEditorIdentity(doc, user), { id: 21, name: "Fixture", email: "test@example.invalid", role: "editor", createdAt: "t", updatedAt: "t" });
+    assert.equal(doc.sessions.length, 1);
+    assert.equal(minimizeEditorIdentity(doc, { ...user, role: "admin" }), doc);
+    assert.equal(minimizeEditorIdentity(doc, { ...user, id: 22 }), doc);
   });
 
   await check("actual Places admin/read/create/update/versions agree for staff; developer-only delete", async () => {

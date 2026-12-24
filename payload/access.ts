@@ -178,6 +178,13 @@ export const usersReadAccess: Access = (args) => {
   if (!ownSession && !ownAccount) return false;
   return { id: { equals: user.id } };
 };
+/** Auth-provider responses use a deep copy; do not expose the editor's session list or recovery metadata. */
+export function minimizeEditorIdentity(doc: Record<string, unknown>, user: (UserWithRole & { collection?: unknown }) | null | undefined): Record<string, unknown> {
+  if (roleOf(user) !== "editor" || user?.collection !== "users" || user.id == null || doc.id == null || String(doc.id) !== String(user.id)) return doc;
+  const allowed = ["id", "name", "email", "role", "createdAt", "updatedAt", "collection", "_strategy"];
+  return Object.fromEntries(allowed.filter((key) => Object.hasOwn(doc, key)).map((key) => [key, doc[key]]));
+}
+
 export const usersCreateAccess: Access = canManageUsers;
 export const usersUpdateAccess: Access = canManageUsers;
 export const usersDeleteAccess: Access = canManageUsers;
