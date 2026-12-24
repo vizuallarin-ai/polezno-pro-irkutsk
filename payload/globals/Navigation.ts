@@ -31,6 +31,7 @@ export const Navigation: GlobalConfig = {
   access: {
     read: () => true,
     update: isOwnerOrDeveloper,
+    readVersions: isOwnerOrDeveloper,
   },
   hooks: {
     afterRead: [({ doc }) => ({

@@ -252,19 +252,13 @@ try {
     context: { bypassDeleteGuards: true },
   });
 
-  let placesDenied = false;
-  try {
-    const places = await payload.find({
-      collection: "places",
-      limit: 1,
-      user: editor.user,
-      overrideAccess: false,
-    });
-    placesDenied = places.docs.length === 0;
-  } catch {
-    placesDenied = true;
-  }
-  note("editor cannot read system places", placesDenied);
+  const placesEditor = await payload.find({
+    collection: "places",
+    limit: 1,
+    user: editor.user,
+    overrideAccess: false,
+  });
+  note("editor can read places matching content write policy", Array.isArray(placesEditor.docs));
 
   const placesDev = await payload.find({
     collection: "places",

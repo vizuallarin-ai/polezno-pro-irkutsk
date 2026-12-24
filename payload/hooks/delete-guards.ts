@@ -120,7 +120,7 @@ export const usersBeforeChangeGuard: CollectionBeforeChangeHook = async ({
 
   const actor = req.user as UserWithRole | null;
   const actorRole = roleOf(actor);
-  if (!actorRole) {
+  if (!isPrivilegedRole(actorRole)) {
     throw new Error("Недостаточно прав.");
   }
 
@@ -171,7 +171,7 @@ export const usersBeforeDeleteGuard: CollectionBeforeDeleteHook = async ({
 
   const actor = req.user as UserWithRole | null;
   const actorRole = roleOf(actor);
-  if (!actorRole) {
+  if (!isPrivilegedRole(actorRole)) {
     throw new Error("Недостаточно прав для удаления пользователей.");
   }
 

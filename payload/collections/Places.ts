@@ -2,8 +2,8 @@ import type { CollectionConfig } from "payload";
 import { PLACE_CATEGORY_OPTIONS } from "@/lib/content-labels";
 import {
   canAccessSystemCollections,
-  ownerOrDeveloperRead,
-  ownerOrDeveloperPanelAccess,
+  staffOnlyRead,
+  adminPanelAccess,
   contentCrud,
 } from "../access";
 import { ADMIN_GROUP } from "../admin-groups";
@@ -22,8 +22,11 @@ export const Places: CollectionConfig = {
       "Чтобы показать страницу места, добавьте его в список достопримечательностей главной страницы в настройках сайта. Чтобы убрать страницу с сайта, снимите место с этого списка. Статьи о месте связываются в разделе «Статьи». Изменения можно вернуть через историю версий.",
   },
   access: {
-    admin: ownerOrDeveloperPanelAccess,
-    read: ownerOrDeveloperRead,
+    // The editor already owns content mutations: allow matching list/select/read.
+    // Raw collection access (including versions) stays private to staff.
+    admin: adminPanelAccess,
+    read: staffOnlyRead,
+    readVersions: staffOnlyRead,
     create: contentCrud,
     update: contentCrud,
     delete: canAccessSystemCollections,

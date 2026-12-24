@@ -146,6 +146,7 @@ export const SiteSettings: GlobalConfig = {
   access: {
     read: () => true,
     update: isOwnerOrDeveloper,
+    readVersions: isOwnerOrDeveloper,
   },
   hooks: {
     afterChange: [revalidateGlobalAfterChange],

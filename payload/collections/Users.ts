@@ -1,6 +1,6 @@
 import type { CollectionConfig } from "payload";
 import {
-  ownerOrDeveloperPanelAccess,
+  adminPanelAccess,
   usersCreateAccess,
   usersDeleteAccess,
   usersReadAccess,
@@ -28,7 +28,9 @@ export const Users: CollectionConfig = {
       "Роли: Владелец (admin), Контент-редактор (editor), Разработчик (developer). Не удаляйте последнего владельца/разработчика.",
   },
   access: {
-    admin: ownerOrDeveloperPanelAccess,
+    // Payload evaluates the auth collection's access.admin for admission to the
+    // entire Admin panel. Users CRUD below stays owner/developer-only.
+    admin: adminPanelAccess,
     read: usersReadAccess,
     create: usersCreateAccess,
     update: usersUpdateAccess,
@@ -57,10 +59,11 @@ export const Users: CollectionConfig = {
       label: "Роль",
       required: true,
       options: [...ROLE_OPTIONS],
-      defaultValue: "admin",
+      // Least privilege for invitations: a role is never implicitly owner.
+      defaultValue: "editor",
       admin: {
         description:
-          "Владелец - контент и заявки. Редактор - только контент (без заявок и пользователей). Разработчик - технический полный доступ.",
+          "По умолчанию - контент-редактор (без заявок и пользователей). Роль владельца выбирается явно; назначить разработчика может только разработчик.",
       },
     },
   ],

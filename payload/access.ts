@@ -91,7 +91,7 @@ export const staffOnlyRead: Access = ({ req: { user } }) =>
 export const developerOnlyRead: Access = ({ req: { user } }) =>
   isDeveloperRole(roleOf(user as User));
 
-/** Existing places can be selected by the owner in content relationships; mutation remains developer-only. */
+/** Legacy owner/developer-only read predicate; use staffOnlyRead for editable city content. */
 export const ownerOrDeveloperRead: Access = ({ req: { user } }) =>
   isOwnerRole(roleOf(user as User)) || isDeveloperRole(roleOf(user as User));
 

@@ -1,3 +1,4 @@
+import * as usersLeastPrivilege from "./20261224_160000_users_least_privilege";
 import * as publicHeadings from "./20261224_130000_public_headings";
 import * as mediaCrop from "./20261224_020000_media_editorial_crop";
 import * as articleSubtitle from "./20261224_100000_article_subtitle";
@@ -71,4 +72,5 @@ export const migrations = [
   { name: "20261224_090000_photo_caption_correction", up: photoCaptionCorrection.up, down: photoCaptionCorrection.down },
   { name: "20261224_100000_article_subtitle", up: articleSubtitle.up, down: articleSubtitle.down },
   { name: "20261224_130000_public_headings", up: publicHeadings.up, down: publicHeadings.down },
+  { name: "20261224_160000_users_least_privilege", up: usersLeastPrivilege.up, down: usersLeastPrivilege.down },
 ];

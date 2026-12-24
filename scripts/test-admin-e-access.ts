@@ -19,14 +19,22 @@ import {
   leadsDeleteAccess,
   makerReadAccess,
   mediaDeleteAccess,
-  ownerOrDeveloperRead,
+  staffOnlyRead,
   ownerOrDeveloperPanelAccess,
 } from "../payload/access";
 import { articleStatusSyncBeforeChange } from "../payload/hooks/article-status-sync";
 import {
   createContentDeleteGuard,
   leadsBeforeDeleteGuard,
+  usersBeforeChangeGuard,
+  usersBeforeDeleteGuard,
 } from "../payload/hooks/delete-guards";
+import { Users } from "../payload/collections/Users";
+import { Places } from "../payload/collections/Places";
+import { Leads } from "../payload/collections/Leads";
+import { Navigation } from "../payload/globals/Navigation";
+import { SiteSettings } from "../payload/globals/SiteSettings";
+import { PublicHeadings } from "../payload/globals/PublicHeadings";
 import { ROLE_OPTIONS, roleOf } from "../payload/roles";
 import { ARTICLE_VERSIONS, CONTENT_VERSIONS, GLOBAL_VERSIONS } from "../payload/versioning";
 
@@ -78,18 +86,60 @@ async function main() {
     assert.equal(contentDeleteAccess(editor), true);
   });
 
-  await check("owner may read/select existing places without mutation privileges", () => {
-    const owner = { req: { user: { role: "admin" } } } as never;
-    const editor = { req: { user: { role: "editor" } } } as never;
-    const developer = { req: { user: { role: "developer" } } } as never;
-    const anon = { req: { user: null } } as never;
-    assert.equal(ownerOrDeveloperRead(owner), true);
-    assert.equal(ownerOrDeveloperPanelAccess(owner), true);
-    assert.equal(ownerOrDeveloperRead(developer), true);
-    assert.equal(ownerOrDeveloperRead(editor), false);
-    assert.equal(ownerOrDeveloperRead(anon), false);
-    assert.equal(canAccessSystemCollections(owner), false);
-    assert.equal(canAccessSystemCollections(developer), true);
+  await check("actual auth collection admits staff without granting Users CRUD", async () => {
+    for (const role of ["admin", "editor", "developer", "verifier", "unknown", null]) {
+      const args = { req: { user: role ? { role } : null } } as never;
+      const staff = role === "admin" || role === "editor" || role === "developer";
+      const privileged = role === "admin" || role === "developer";
+      assert.equal(await Users.access!.admin!(args), staff, `admin ${role}`);
+      for (const action of ["create", "read", "update", "delete"] as const) {
+        assert.equal(await Users.access![action]!(args), privileged, `Users ${action} ${role}`);
+      }
+      assert.equal(await Leads.access!.read!(args), privileged, `CRM read ${role}`);
+      assert.equal(await Leads.access!.create!(args), privileged, `CRM create ${role}`);
+      assert.equal(await Leads.access!.update!(args), privileged, `CRM update ${role}`);
+    }
+  });
+
+  await check("actual Places admin/read/create/update/versions agree for staff; developer-only delete", async () => {
+    for (const role of ["admin", "editor", "developer", "verifier", null]) {
+      const args = { req: { user: role ? { role } : null } } as never;
+      const staff = role === "admin" || role === "editor" || role === "developer";
+      assert.equal(staffOnlyRead(args), staff);
+      assert.equal(await Places.access!.admin!(args), staff);
+      for (const action of ["read", "create", "update", "readVersions"] as const) {
+        assert.equal(await Places.access![action]!(args), staff, `Places ${action} ${role}`);
+      }
+      assert.equal(await Places.access!.delete!(args), role === "developer");
+    }
+  });
+
+  await check("current public settings remain readable; editing and historical settings are privileged", async () => {
+    for (const role of ["admin", "editor", "developer", "verifier", null]) {
+      const args = { req: { user: role ? { role } : null } } as never;
+      const privileged = role === "admin" || role === "developer";
+      for (const global of [SiteSettings, Navigation]) {
+        assert.equal(await global.access!.read!(args), true);
+        assert.equal(await global.access!.update!(args), privileged);
+        assert.equal(await global.access!.readVersions!(args), privileged);
+      }
+      const editorial = role === "admin" || role === "editor" || role === "developer";
+      assert.equal(await PublicHeadings.access!.update!(args), editorial);
+      assert.equal(await PublicHeadings.access!.readVersions!(args), editorial);
+    }
+  });
+
+  await check("role default is least-privilege and explicit bootstrap is retained", () => {
+    const role = Users.fields.find((field) => "name" in field && field.name === "role");
+    assert.ok(role && role.type === "select");
+    assert.equal(role.defaultValue, "editor");
+    assert.equal(role.required, true);
+  });
+
+  await check("defense-in-depth user guards reject non-privileged actors", async () => {
+    const editor = { req: { user: { role: "editor" } }, operation: "create", data: { role: "admin" } } as never;
+    await assert.rejects(() => usersBeforeChangeGuard(editor), /Недостаточно прав/);
+    await assert.rejects(() => usersBeforeDeleteGuard(editor), /Недостаточно прав/);
   });
 
   await check("maker public read matches placement gate", () => {

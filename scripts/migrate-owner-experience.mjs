@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { up as usersLeastPrivilegeUp } from "../payload/migrations/20261224_160000_users_least_privilege.ts";
 import { up as publicHeadingsUp, headingMigrationFields } from "../payload/migrations/20261224_130000_public_headings.ts";
 import os from "node:os";
 import { execFileSync } from "node:child_process";
@@ -130,6 +131,13 @@ const MIGRATIONS = [
     tables: ["public_headings", "_public_headings_v"],
     columns: headingMigrationFields.flatMap(name => [["public_headings", name], ["_public_headings_v", "version_" + name]]),
   },
+  {
+    name: "20261224_160000_users_least_privilege",
+    up: usersLeastPrivilegeUp,
+    tables: [],
+    columns: [],
+    defaults: [["users", "role", "'editor'::enum_users_role"]],
+  },
 ];
 
 function dropProductionProcessPrivileges() {
@@ -216,7 +224,14 @@ async function readSchemaMarkers(client, migration) {
     [enumMarkers.map(([type]) => type), enumMarkers.map(([, label]) => label)],
   ) : { rows: [] };
   const presentEnums = new Set(enums.rows.map((row) => `${row.typname}.${row.enumlabel}`));
+  const defaultMarkers = migration.defaults ?? [];
+  const defaults = defaultMarkers.length ? await client.query(
+    "SELECT table_name, column_name, column_default FROM information_schema.columns WHERE table_schema = 'public' AND (table_name, column_name) IN (SELECT * FROM unnest($1::text[], $2::text[]))",
+    [defaultMarkers.map(([table]) => table), defaultMarkers.map(([, column]) => column)],
+  ) : { rows: [] };
+  const presentDefaults = new Map(defaults.rows.map((row) => [`${row.table_name}.${row.column_name}`, row.column_default]));
   const markers = [
+    ...defaultMarkers.map(([table, column, expected]) => ({ name: `${table}.${column} default`, present: presentDefaults.get(`${table}.${column}`) === expected })),
     ...enumMarkers.map(([type, label]) => ({ name: `${type}.${label}`, present: presentEnums.has(`${type}.${label}`) })),
     ...migration.tables.map((table) => ({ name: table, present: presentTables.has(table) })),
     ...migration.columns.map(([table, column]) => ({ name: `${table}.${column}`, present: presentColumns.has(`${table}.${column}`) })),
@@ -343,6 +358,9 @@ async function run() {
           if (versions.rows[0].count !== 0) throw new Error("Unexpected passport media version initialization.");
           addedPassportMedia = row.total;
         }
+        // Verify before writing the ledger and committing so a marker mismatch rolls back.
+        const appliedSchema = await readSchemaMarkers(client, migration);
+        if (!appliedSchema.complete) throw new Error(`Schema verification failed for ${migration.name}: ${appliedSchema.missing.join(", ")}.`);
         const nextBatch = await client.query("SELECT COALESCE(MAX(batch), 0) + 1 AS next FROM public.payload_migrations");
         await client.query(
           "INSERT INTO public.payload_migrations (name, batch, created_at, updated_at) VALUES ($1, $2, now(), now())",
