@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState, useRef } from "react";
-import { publishOwnerBadge } from "@/lib/owner-inbox-badge";
+import { publishOwnerBadge,ownerBadgeStandalone,ownerBadgeDisabled,OWNER_BADGE_EVENT,OWNER_BADGE_CHANNEL } from "@/lib/owner-inbox-badge";
 import styles from "./owner-inbox.module.css";
 
 type Event = { leadId: number; createdAt: string; readAt: string | null; label: string; href: string };
@@ -22,9 +22,9 @@ export function OwnerInbox({variant="admin"}:{variant?:"admin"|"control"} = {}) 
   const [pendingId,setPendingId]=useState<number|null>(null);
   const generation = useRef(0);
   const mounted=useRef(false);
+  const badgeSuppressed=useRef(false);
   const badge = useCallback((count: number | null) => {
-    const privateStandalone = window.matchMedia("(display-mode: standalone)").matches && location.pathname.startsWith("/owner-control/") && document.querySelector('meta[name="irkportal-private-owner-shell"][content="true"]') !== null;
-    void publishOwnerBadge(navigator, count, privateStandalone);
+    void publishOwnerBadge(navigator, badgeSuppressed.current||ownerBadgeDisabled()?null:count, ownerBadgeStandalone());
   }, []);
   const refresh = useCallback(async () => {
     if(!mounted.current)return;
@@ -40,12 +40,26 @@ export function OwnerInbox({variant="admin"}:{variant?:"admin"|"control"} = {}) 
   }, [badge]);
   useEffect(() => {
     mounted.current=true;
-    badge(null); void refresh();
+    if(ownerBadgeDisabled())badge(null);
+    void refresh();
     const timer = window.setInterval(() => { if (!document.hidden) void refresh(); }, 30000);
     window.addEventListener("focus", refresh);
-    const clear = () => { ++generation.current; badge(null); };
-    window.addEventListener("pagehide", clear);
-    return () => { mounted.current=false;clear();window.clearInterval(timer);window.removeEventListener("focus", refresh);window.removeEventListener("pagehide", clear); };
+    // Closing the installed app or navigating normally preserves the last verified count.
+    const invalidate=()=>{++generation.current;};
+    const suppress=()=>{badgeSuppressed.current=true;invalidate();badge(null);};
+    const reconcile=()=>{badgeSuppressed.current=false;invalidate();void refresh();};
+    const preference=()=>{if(ownerBadgeDisabled()){suppress();void refresh();}else reconcile();};
+    let channel:BroadcastChannel|undefined;
+    if(ownerBadgeStandalone()&&typeof BroadcastChannel!=="undefined"){
+      try{channel=new BroadcastChannel(OWNER_BADGE_CHANNEL);channel.onmessage=event=>{
+        if(event.data?.kind==="owner-badge-clear")suppress();
+        else if(event.data?.kind==="owner-badge-reconcile")reconcile();
+      };}catch{}
+    }
+    window.addEventListener(OWNER_BADGE_EVENT,preference);
+    window.addEventListener("irkportal-owner-badge-session-clear",suppress);
+    window.addEventListener("pagehide", invalidate);
+    return () => { mounted.current=false;invalidate();channel?.close();window.clearInterval(timer);window.removeEventListener("focus", refresh);window.removeEventListener(OWNER_BADGE_EVENT,preference);window.removeEventListener("irkportal-owner-badge-session-clear",suppress);window.removeEventListener("pagehide", invalidate); };
   }, [refresh, badge]);
   const ack = async (leadId: number) => {
     if(pendingId!==null)return;
