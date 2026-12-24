@@ -20,9 +20,11 @@ export function SocialIconLink({ brand, href, tone = "light", label, newTab = tr
       data-social-brand={brand} data-tone={tone}
       href={safeHref} target={newTab ? "_blank" : undefined} rel={newTab ? "noopener noreferrer" : undefined}
       title={label || mark.label} aria-label={label || mark.label}>
-      {/* The downloaded official marks are local, small, and never require a third-party request. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={mark.asset} width={27} height={27} alt="" draggable={false} aria-hidden="true" />
+      <span className={styles.tile} data-social-icon-tile aria-hidden="true">
+        {/* Local official silhouette on one brand-colored tile, with no nested badge. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={mark.asset} width={23} height={23} alt="" draggable={false} />
+      </span>
       {brand === "instagram" && <span className={styles.asterisk} aria-hidden="true">*</span>}
     </a>
   );

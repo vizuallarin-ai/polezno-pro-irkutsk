@@ -1,16 +1,50 @@
+/* The anchor is an accessible hit area, not another visible square.
+   Only the smaller brand-coloured app tile casts a shadow. */
 .link[data-social-brand] {
   position: relative; display: inline-flex; align-items: center; justify-content: center;
-  flex: 0 0 48px; width: 48px; height: 48px; min-width: 44px; min-height: 44px;
-  padding: 0; border-radius: var(--sh-radius-control, 12px);
-  border: 1px solid #d5ded5; color: #172824; background: #fffefa;
-  box-shadow: var(--elevation-control, 0 1px 3px #162b2020);
-  text-decoration: none; transition: background-color 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+  flex: 0 0 44px; width: 44px; height: 44px; min-width: 44px; min-height: 44px;
+  padding: 0; border: 0; border-radius: 12px; background: transparent; box-shadow: none;
+  text-decoration: none;
 }
-.link[data-social-brand] img { display: block; width: 27px; height: 27px; object-fit: contain; }
-.link[data-social-brand="whatsapp"] img { width: 25px; height: 25px; }
-.link[data-social-brand]:hover { text-decoration: none; border-color: #9eafa2; background: #f2f6ef; box-shadow: var(--elevation-control-hover, 0 1px 3px #162b2030); }
-.link[data-social-brand][data-tone="dark"] { background: #fffefa; border-color: #b6c8bc; box-shadow: var(--elevation-control-dark); }
-.link[data-social-brand]:focus-visible { outline: 3px solid #995038; outline-offset: 3px; border-radius: var(--sh-radius-control, 12px); }
+.tile {
+  position: relative; display: grid; place-items: center;
+  width: 36px; height: 36px; max-width: 36px; flex: 0 0 36px;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgb(23 43 33 / .20), 0 3px 6px -2px rgb(23 43 33 / .24);
+  transition: box-shadow 180ms ease, filter 180ms ease, transform 180ms ease;
+}
+.link[data-social-brand="telegram"] .tile { background: linear-gradient(155deg, #1a95cb, #0879b7); }
+.link[data-social-brand="max"] .tile { background: linear-gradient(140deg, #0089ce 0%, #471aff 52%, #9500ff 100%); }
+.link[data-social-brand="whatsapp"] .tile { background: linear-gradient(150deg, #159b50, #087d3e); }
+.link[data-social-brand="instagram"] .tile {
+  background: radial-gradient(circle at 8% 112%, #f5ad48 0%, #d65b34 27%, #be2f69 53%, #8134af 80%, #5141ae 100%);
+}
+.link[data-social-brand] .tile img { display: block; width: 23px; height: 23px; object-fit: contain; }
+.link[data-social-brand="telegram"] .tile img { width: 24px; height: 24px; }
+.link[data-social-brand="max"] .tile img { width: 24px; height: 24px; }
+.link[data-tone="dark"] .tile {
+  box-shadow: 0 1px 3px rgb(4 17 14 / .35), 0 5px 9px -2px rgb(4 17 14 / .45);
+}
+.link[data-social-brand]:hover { background: transparent; box-shadow: none; text-decoration: none; }
+@media (hover: hover) and (pointer: fine) {
+  .link[data-social-brand]:hover .tile {
+    filter: brightness(1.05); transform: translateY(-1px);
+    box-shadow: 0 2px 3px rgb(23 43 33 / .22), 0 5px 10px -2px rgb(23 43 33 / .25);
+  }
+  .link[data-tone="dark"]:hover .tile {
+    box-shadow: 0 2px 4px rgb(4 17 14 / .38), 0 6px 12px -2px rgb(4 17 14 / .48);
+  }
+}
+.link[data-social-brand]:active .tile { transform: scale(.96); }
+.link[data-social-brand]:focus-visible { outline: 3px solid #995038; outline-offset: 2px; border-radius: 12px; }
 .link[data-tone="dark"]:focus-visible { outline-color: #e8edb9; }
-.asterisk { position: absolute; top: 2px; right: 4px; color: #714a37; font-size: .75rem; line-height: 1; }
-@media (prefers-reduced-motion: reduce) { .link[data-social-brand] { transition: none; } }
+.asterisk { position: absolute; top: 0; right: 0; color: #714a37; font-size: .68rem; line-height: 1; }
+.link[data-tone="dark"] .asterisk { color: #f7faf4; }
+@media (prefers-reduced-motion: reduce) {
+  .link[data-social-brand] .tile { transition: none; }
+  .link[data-social-brand]:is(:hover,:active) .tile { transform: none; }
+}
+@media (forced-colors: active) {
+  .tile { forced-color-adjust: none; box-shadow: none; }
+  .link[data-social-brand]:focus-visible { outline-color: CanvasText; }
+}
