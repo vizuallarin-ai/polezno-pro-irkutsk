@@ -78,7 +78,7 @@ export function EventCalendar({selection,data}:{selection:CalendarSelection;data
    <nav className={styles.monthNav} aria-label="Выбор месяца">
     {prev?<Link prefetch={false} href={calendarHref(prev,previousDay(prev),view)} scroll={false} className={styles.navButton} aria-label="Предыдущий месяц"><ArrowLeft size={19} aria-hidden="true"/></Link>:<span className={styles.navButton} aria-hidden="true"><ArrowLeft size={19}/></span>}
     <h3 className={styles.monthTitle} aria-live="polite">{calendarMonthLabel(month)}</h3>
-    {next?<Link prefetch={false} href={calendarHref(next,previousDay(next),view)} scroll={false} className={styles.navButton} aria-label="Следующий месяц"><ArrowRight size={19} aria-hidden="true"/></Link>:<span className={styles.navButton} aria-hidden="true"><ArrowRight size={19}/></span>}
+    {next?<Link prefetch={false} href={calendarHref(next,previousDay(next),view)} scroll={false} className={styles.navButton} aria-label="Следующий месяц"><ArrowRight size={19} data-ui-icon="" aria-hidden="true"/></Link>:<span className={styles.navButton} aria-hidden="true"><ArrowRight size={19}/></span>}
    </nav>
    <div className={styles.tools}>
     <Link prefetch={false} href={calendarHref(today.slice(0,7),today,view)} scroll={false} className={styles.todayButton}>Сегодня</Link>
@@ -100,7 +100,7 @@ export function EventCalendar({selection,data}:{selection:CalendarSelection;data
        <Link href={calendarHref(month,date,view)} prefetch={false} scroll={false}
         ref={node=>{if(node)days.current.set(date,node);else days.current.delete(date);}}
         tabIndex={date===tabDay?0:-1} onFocus={()=>setFocused(date)} onKeyDown={e=>handleKeys(e,date)}
-        aria-label={calendarDateLabel(date)+". "+(count?"Событий: "+count:"События не опубликованы")}
+        aria-label={count ? Number(date.slice(-2))+" "+count+". "+calendarDateLabel(date)+" Событий: "+count : calendarDateLabel(date)+" События не опубликованы"}
         aria-current={date===today?"date":undefined} data-date={date} data-count={count} data-selected={isSelected} data-today={date===today}>
         <span className={styles.dayNumber}>{Number(date.slice(-2))}</span>
         {count>0&&<span className={styles.dayCount}><span aria-hidden="true" className={styles.dot}/>{count}</span>}
