@@ -27,6 +27,7 @@ export default function OwnerDashboardView({initPageResult,searchParams}:AdminVi
   if(!roleOf(req.user as UserWithRole))return <Gutter><h1>Доступ ограничен</h1><p>У вашей учётной записи нет доступа к рабочему экрану.</p></Gutter>;
   const period=todayPeriod(searchParams?.period);
   return <Gutter className="dashboard">
+    <a className={styles.button} href="/admin/page-preview">Страница и её поля · Предпросмотр сайта</a>
     <Suspense fallback={<div className={styles.today} role="status" aria-busy="true"><h1>Сегодня</h1><p>Загружаем рабочие данные. Это может занять несколько секунд.</p></div>}>
       <TodayContent req={req} period={period}/>
     </Suspense>
