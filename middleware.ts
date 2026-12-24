@@ -39,16 +39,27 @@ export async function middleware(request: NextRequest) {
       if (!probe) return deny(503);
       try {
         const result = await fetch(probe, { method: "GET", headers: { Range: "bytes=0-0" }, redirect: "error", cache: "no-store", signal: AbortSignal.timeout(2000) });
-        const allowed = result.status === 206;
-        await result.body?.cancel();
-        if (!allowed) return deny(result.status >= 500 ? 503 : 404);
+        if (result.status !== 206) {
+          void result.body?.cancel().catch(() => undefined);
+          return deny(result.status >= 500 ? 503 : 404);
+        }
+        // Drain the single authorized byte; awaiting cancellation of a cloned stream can stall.
+        if ((await result.arrayBuffer()).byteLength !== 1) return deny(503);
       } catch { return deny(503); }
-      const url = request.nextUrl.clone();
-      url.searchParams.set("url", target.nativePath);
+      // A same-path middleware rewrite recursively re-enters the optimizer. Redirect
+      // alternate source spellings to the canonical native path, without cache freshness.
+      // The resulting canonical optimizer request is independently gated again.
+      if (sources[0] !== target.nativePath) {
+        const params = new URLSearchParams(request.nextUrl.searchParams);
+        params.set("url", target.nativePath);
+        return new NextResponse(null, { status: 307, headers: {
+          Location: `/_next/image?${params}`, "Cache-Control": "private, no-store, max-age=0",
+        } });
+      }
       const headers = new Headers(request.headers);
       headers.delete("authorization");
       headers.delete("cookie");
-      return NextResponse.rewrite(url, { request: { headers } });
+      return NextResponse.next({ request: { headers } });
     }
   }
   return NextResponse.next();
