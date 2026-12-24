@@ -33,7 +33,7 @@ try{
  await db.query("BEGIN");try{await down({db:drizzle(db)});assert.equal((await db.query("SELECT to_regclass('public.fact_evidence') name")).rows[0].name,null);}finally{await db.query("ROLLBACK");}
  for(const role of ["admin","editor","developer","coordinator"]){
   const email="fact-"+role+"@example.invalid";
-  const user=await p.create({collection:"users",overrideAccess:true,data:{email,password:PASSWORD,role,name:"Fact QA "+role}});
+  const user=await p.create({collection:"users",overrideAccess:true,context:{bypassDeleteGuards:true},data:{email,password:PASSWORD,role,name:"Fact QA "+role}});
   const login=await p.login({collection:"users",data:{email,password:PASSWORD}});assert.ok(login.token);
   users[role]={...user,collection:"users"};tokens[role]=login.token;
  }
