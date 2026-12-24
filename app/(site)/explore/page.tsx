@@ -1,3 +1,4 @@
+import { formatRussianText } from "@/lib/typography/russian";
 import { sectionMetadata } from "@/lib/seo-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -48,10 +49,10 @@ export default async function ExplorePage() {
             База знаний
           </p>
           <h1 className="type-page-title text-foreground mb-4">
-            {EXPLORE_H1}
+            {formatRussianText(EXPLORE_H1)}
           </h1>
           <p className="type-lead text-muted-foreground">
-            {EXPLORE_SUBTITLE}
+            {formatRussianText(EXPLORE_SUBTITLE)}
           </p>
         </header>
 
@@ -66,8 +67,8 @@ export default async function ExplorePage() {
                 href={`/explore/${cat.slug}`}
                 className="e5-topic-card"
               >
-                <span className="e5-topic-title">{cat.label}</span>
-                <span className="e5-topic-description">{cat.description}</span>
+                <span className="e5-topic-title">{formatRussianText(cat.label)}</span>
+                <span className="e5-topic-description">{formatRussianText(cat.description)}</span>
               </Link>
             ))}
           </div>

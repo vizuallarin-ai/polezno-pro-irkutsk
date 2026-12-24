@@ -1,4 +1,6 @@
 "use client";
+import { formatRussianText } from "@/lib/typography/russian";
+
 
 import { catalogMatch, durationBucket } from "@/lib/catalog-search";
 import { useMemo } from "react";
@@ -157,9 +159,7 @@ export function RoutesPageClient({
               С Алёной
             </h2>
             <p className="type-lead text-muted-foreground max-w-2xl mb-8">
-              Авторские экскурсии по городу, гастро-маршруты и программы для
-              групп - без шаблонных «обзорок». Выберите формат или напишите, и
-              соберём день под вас.
+              {formatRussianText("Авторские экскурсии по городу, гастро-маршруты и программы для групп - без шаблонных «обзорок». Выберите формат или напишите, и соберём день под вас.")}
             </p>
             <Link
               href="/map?filter=guided"

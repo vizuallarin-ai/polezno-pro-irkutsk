@@ -1,3 +1,4 @@
+import { formatRussianText } from "@/lib/typography/russian";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { getSiteSettings } from "@/lib/site-settings";
@@ -103,10 +104,10 @@ export async function ContactCtaSection({
               id={`cta-${resolvedSourceType}`}
               className="type-section-title text-foreground mb-5 max-w-[14ch]"
             >
-              {resolvedTitle}
+              {formatRussianText(resolvedTitle)}
             </h2>
             <p className="type-lead text-muted-foreground mb-8 max-w-md text-pretty">
-              {resolvedDescription}
+              {formatRussianText(resolvedDescription)}
             </p>
 
             {showMessengers && (

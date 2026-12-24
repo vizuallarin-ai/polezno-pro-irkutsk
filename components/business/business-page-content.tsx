@@ -1,3 +1,4 @@
+import { formatRussianText } from "@/lib/typography/russian";
 import type { SiteContacts } from "@/lib/site-settings";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -67,9 +68,7 @@ export function BusinessPageContent({
                 Для бизнеса
               </h1>
               <p className="type-body-lg text-muted-foreground max-w-lg mb-8">
-                Программы для компаний, отелей, ресторанов и турпроектов в
-                Иркутске - с авторским взглядом Алёны Ямщиковой и базой
-                маршрутов «Полезно про Иркутск».
+                {formatRussianText("Программы для компаний, отелей, ресторанов и турпроектов в Иркутске - с авторским взглядом Алёны Ямщиковой и базой маршрутов «Полезно про Иркутск».")}
               </p>
               <ul className="flex flex-col gap-3 mb-10">
                 {[
@@ -79,7 +78,7 @@ export function BusinessPageContent({
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-3 type-body-sm text-muted-foreground">
                     <span className="mt-2 w-1 h-1 rounded-full bg-baikal shrink-0" aria-hidden />
-                    {item}
+                    {formatRussianText(item)}
                   </li>
                 ))}
               </ul>
@@ -102,7 +101,7 @@ export function BusinessPageContent({
                 <p><b>02</b><i /><span>Сопровождение проектов</span></p>
                 <p><b>03</b><i /><span>Обучение команд</span></p>
               </div>
-              <p className="sh-business-hero-panel__note">Авторский взгляд на город и его контекст</p>
+              <p className="sh-business-hero-panel__note">{formatRussianText("Авторский взгляд на город и его контекст")}</p>
             </div>
           </div>
         </div>
@@ -147,10 +146,10 @@ export function BusinessPageContent({
                       {direction.subtitle}
                     </p>
                     <h3 className="type-editorial">
-                      {direction.title}
+                      {formatRussianText(direction.title)}
                     </h3>
                     <p className="text-muted-foreground leading-relaxed max-w-md">
-                      {direction.description}
+                      {formatRussianText(direction.description)}
                     </p>
                     <p className="type-body-sm text-muted-foreground">
                       {direction.conditions}
@@ -214,7 +213,7 @@ export function BusinessPageContent({
                 key={item}
                 className="sh-business-chip text-sm border border-border bg-background px-4 py-2 text-muted-foreground"
               >
-                {item}
+                {formatRussianText(item)}
               </span>
             ))}
           </div>
@@ -259,9 +258,9 @@ export function BusinessPageContent({
                 <span className="font-serif text-3xl font-light text-muted-foreground">
                   {step.step}
                 </span>
-                <h3 className="text-lg font-medium">{step.title}</h3>
+                <h3 className="text-lg font-medium">{formatRussianText(step.title)}</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  {step.text}
+                  {formatRussianText(step.text)}
                 </p>
               </div>
             ))}
@@ -281,9 +280,9 @@ export function BusinessPageContent({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
             {BUSINESS_WHY_POINTS.map((point) => (
               <div key={point.title} className="flex flex-col gap-2">
-                <h3 className="text-lg font-medium">{point.title}</h3>
+                <h3 className="text-lg font-medium">{formatRussianText(point.title)}</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  {point.text}
+                  {formatRussianText(point.text)}
                 </p>
               </div>
             ))}
@@ -306,9 +305,9 @@ export function BusinessPageContent({
                 key={format.title}
                 className="sh-business-format border border-border bg-background p-6 flex flex-col gap-2"
               >
-                <h3 className="font-medium">{format.title}</h3>
+                <h3 className="font-medium">{formatRussianText(format.title)}</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  {format.description}
+                  {formatRussianText(format.description)}
                 </p>
               </div>
             ))}
@@ -364,8 +363,7 @@ export function BusinessPageContent({
                 Расскажите о&nbsp;задаче
               </h2>
               <p className="text-muted-foreground leading-relaxed max-w-sm mb-8">
-                Опишите контекст - вернёмся с вопросами и предложением формата.
-                Без обязательств на первом шаге.
+                {formatRussianText("Опишите контекст - вернёмся с вопросами и предложением формата. Без обязательств на первом шаге.")}
               </p>
               {initialTaskType !== "partner_program" && (
                 <p className="mb-4">
@@ -412,13 +410,13 @@ export function BusinessPageContent({
             {BUSINESS_FAQ.map((item) => (
               <details key={item.question} className="group py-5">
                 <summary className="cursor-pointer text-sm font-medium list-none flex items-center justify-between gap-4">
-                  {item.question}
+                  {formatRussianText(item.question)}
                   <span className="text-muted-foreground group-open:rotate-45 transition-transform text-lg leading-none">
                     +
                   </span>
                 </summary>
                 <p className="text-sm text-muted-foreground leading-relaxed mt-3 pr-8">
-                  {item.answer}
+                  {formatRussianText(item.answer)}
                 </p>
               </details>
             ))}

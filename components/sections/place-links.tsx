@@ -10,7 +10,7 @@ export async function PlaceLinks({ kind, slug }: {
   if (!matches.length) return null;
   return (
     <aside className="mx-auto my-10 w-full max-w-7xl border-y border-border px-6 py-6 lg:px-8">
-      <h2 className="type-eyebrow text-muted-foreground">Места в Иркутске</h2>
+      <h2 className="type-eyebrow text-muted-foreground">{formatRussianText("Места в Иркутске")}</h2>
       {matches.slice(0, 3).map(({ place }) => (
         <Link key={place.id} href={`/places/${place.slug}`} className="type-editorial mt-3 block py-2 hover:underline">
           {formatRussianText(place.title)} →

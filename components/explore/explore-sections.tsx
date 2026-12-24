@@ -1,3 +1,4 @@
+import { formatRussianText } from "@/lib/typography/russian";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { getFeaturedPhotos } from "@/lib/photos";
@@ -25,8 +26,7 @@ export async function ExplorePhotoSection() {
               Фото Иркутска
             </h2>
             <p className="text-muted-foreground max-w-lg leading-relaxed mt-2">
-              Старые и современные снимки улиц, дворов и деталей города - с
-              фильтрами по периоду и месту.
+              {formatRussianText("Старые и современные снимки улиц, дворов и деталей города - с фильтрами по периоду и месту.")}
             </p>
           </div>
           <Link
@@ -61,8 +61,7 @@ export function ExplorePhotoPlaceholder() {
         Фото Иркутска
       </h2>
       <p className="text-muted-foreground max-w-lg leading-relaxed mb-6">
-        Старые и современные снимки улиц, дворов и деталей города - с фильтрами
-        по периоду и месту. Можно предложить своё фото.
+        {formatRussianText("Старые и современные снимки улиц, дворов и деталей города - с фильтрами по периоду и месту.")} Можно предложить своё фото.
       </p>
       <Link
         href="/explore/photos"

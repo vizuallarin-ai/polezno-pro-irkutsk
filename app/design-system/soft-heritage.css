@@ -645,3 +645,18 @@
 @media(pointer:coarse){.sh-public .photo-credit-trigger{min-height:44px}}
 .sh-public .editorial-photo-rights summary{cursor:pointer;min-height:32px}
 .sh-public .editorial-photo-rights[open]>div{margin-top:.65rem;overflow-wrap:anywhere}
+
+/* Editorial line composition: balance short semantic headings; give longer prose
+   a readable final line. Keep existing manual template sizing and let the browser
+   find natural breakpoints at spaces/punctuation (never insert hard line breaks). */
+.sh-public #main-content :where(h1:not(.sr-only),h2:not(.sr-only),h3:not(.sr-only),h4:not(.sr-only),h5:not(.sr-only),h6:not(.sr-only),.e5-topic-title){
+  text-wrap:balance;overflow-wrap:break-word
+}
+.sh-public #main-content :where(p,li,dd,figcaption,.e5-topic-description,.e5-story-deck,.e5-article-subtitle){
+  text-wrap:pretty;overflow-wrap:break-word
+}
+.sh-public #main-content :where(.photo-credit-dialog h2,.e5-experience h2,.passport-story-copy h3){text-wrap:balance}
+.sh-public #main-content :where(.sh-button,.cta-primary,.cta-secondary,.cta-label,.cta-ghost,.type-button){
+  max-width:100%;min-width:0;white-space:normal;text-wrap:balance;overflow-wrap:break-word
+}
+.sh-public #main-content :where(.sh-button,.cta-primary,.cta-secondary,.cta-label,.cta-ghost,.type-button)>svg{flex-shrink:0}

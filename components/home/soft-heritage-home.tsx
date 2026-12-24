@@ -174,7 +174,7 @@ export default async function SoftHeritageHomePage() {
           <div className={styles.sectionHeading}>
             <p className={styles.eyebrow}>Авторский фотоархив</p>
             <h2 id="photos-title">Фото Иркутска</h2>
-            <p>Городские виды, детали фасадов и люди Иркутска.</p>
+            <p>{formatRussianText("Городские виды, детали фасадов и люди Иркутска.")}</p>
           </div>
           <EditorialPhotoGrid photos={galleryPhotos} columns={4} homeComposition linkPhotos={previewPhotos.length > 0} className={styles.gallery} />
           <Link className={styles.galleryLink} href="/explore/photos">Смотреть фотоархив</Link>

@@ -14,7 +14,7 @@ export async function PlacesPreviewSection({ className = "" }: { className?: str
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <div className="sh-collection-heading mx-auto max-w-3xl">
           <h2 id="home-places-heading" className="type-section-title">Достопримечательности</h2>
-          <p className="mt-4 max-w-2xl text-muted-foreground">Иркутск раскрывается через места, архитектуру и связанные с ними истории.</p>
+          <p className="mt-4 max-w-2xl text-muted-foreground">{formatRussianText("Иркутск раскрывается через места, архитектуру и связанные с ними истории.")}</p>
         </div>
         {places.length ? <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {places.map((place) => (

@@ -1,3 +1,4 @@
+import { formatRussianText } from "@/lib/typography/russian";
 import { PhotoCredit } from "@/components/visual/photo-credit";
 import Image from "next/image";
 import Link from "next/link";
@@ -64,8 +65,8 @@ export function HomeTopicSection({
         ) : null}
         {id === "baikal" && (
           <div className="type-body mt-5 max-w-2xl space-y-3 text-pretty">
-            <p>Если хотите совместить знакомство с Иркутском и поездку к озеру, начните с дат. Сколько времени вы готовы провести в дороге, что важнее увидеть, будут ли с вами дети?</p>
-            <p>Укажите размер группы и пожелания в форме. Алёна свяжется с вами, чтобы обсудить программу и уточнить детали.</p>
+            <p>{formatRussianText("Если хотите совместить знакомство с Иркутском и поездку к озеру, начните с дат. Сколько времени вы готовы провести в дороге, что важнее увидеть, будут ли с вами дети?")}</p>
+            <p>{formatRussianText("Укажите размер группы и пожелания в форме. Алёна свяжется с вами, чтобы обсудить программу и уточнить детали.")}</p>
           </div>
         )}
         {relatedMaterials.length > 0 ? (

@@ -1,4 +1,6 @@
 "use client";
+import { formatRussianText } from "@/lib/typography/russian";
+
 
 import Link from "next/link";
 import { MapPin, Compass, Camera, Sparkles, Gift, Users } from "lucide-react";
@@ -166,15 +168,15 @@ export function PrelaunchState({
       </div>
       {headingLevel === "h3" ? (
         <h3 className="type-h3 text-foreground mb-3 max-w-xl text-balance">
-          {copy.title}
+          {formatRussianText(copy.title)}
         </h3>
       ) : (
         <h2 className="type-h2 text-foreground mb-3 max-w-xl text-balance">
-          {copy.title}
+          {formatRussianText(copy.title)}
         </h2>
       )}
       <p className="type-body-sm text-muted-foreground max-w-lg mb-6">
-        {copy.body}
+        {formatRussianText(copy.body)}
       </p>
       {copy.formats && copy.formats.length > 0 && !compact && (
         <ul className="flex flex-wrap justify-center gap-2 mb-8 max-w-lg">
@@ -183,7 +185,7 @@ export function PrelaunchState({
               key={item}
               className="sh-status-chip type-meta rounded-[var(--sh-radius-control)] border border-border bg-background px-3 py-1.5 text-muted-foreground"
             >
-              {item}
+              {formatRussianText(item)}
             </li>
           ))}
         </ul>
