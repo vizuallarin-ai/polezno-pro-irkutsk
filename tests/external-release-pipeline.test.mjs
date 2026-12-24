@@ -202,7 +202,7 @@ test("production process preflight accepts Linux-truncated Next process names on
 
 test("sanitized rehearsal excludes private and Payload relation data with their parent tables", () => {
   for (const tableName of [
-    "users", "users_rels", "users_sessions", "users_sessions_rels", "leads", "leads_rels",
+    "users", "users_rels", "users_sessions", "users_sessions_rels", "leads", "leads_rels", "owner_lead_inbox",
     "payload_preferences", "payload_preferences_rels",
     "payload_locked_documents", "payload_locked_documents_rels",
     "payload_jobs", "payload_jobs_rels", "payload_jobs_log", "payload_jobs_log_rels",
@@ -228,6 +228,7 @@ test("build snapshot compatibility compares sanitized CMS data and refuses missi
   assert.ok(args.includes("--restrict-key=IrkportalFingerprintV1"));
   assert.ok(args.includes("--exclude-table-data=public.users"));
   assert.ok(args.includes("--exclude-table-data=public.leads"));
+  assert.ok(args.includes("--exclude-table-data=public.owner_lead_inbox"));
   assert.ok(args.includes("--dbname"));
   assert.ok(args.includes("polezno_production"));
   assert.equal(args.includes("--table-data=public.articles"), false);
