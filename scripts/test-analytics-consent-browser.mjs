@@ -79,7 +79,7 @@ try {
     await record({width:w,metric,rejectPersisted:true,stats:stats()});
     await c.close();
   }
-  {
+  if(cases.has("decisions")) {
     const {c,stats}=await localContext(390,844,"reduce");const p=await c.newPage();
     await waitReady(p,"/events");await waitVisible(p,dock(p));
     assert.equal(await dock(p).evaluate(e=>getComputedStyle(e).animationName),"none","reduced-motion disabled");
@@ -111,7 +111,7 @@ try {
     await record({grant:true,grantPersisted:true,revoke:true,crossTabRevoke:true,keyboard:true,reducedMotion:true,stats:stats()});
     await c.close();
   }
-  {
+  if(cases.has("forms")) {
     const {c,stats}=await localContext(390,844);const p=await c.newPage();
     await waitReady(p,"/contact");
     const field=p.locator("[data-action-form] input:not([type=hidden])").first();
