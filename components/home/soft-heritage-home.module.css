@@ -47,7 +47,8 @@
 .story figure img{object-fit:cover}
 .story figcaption{font-size:.65rem;line-height:1.4;color:var(--muted-foreground);margin-top:.35rem}
 .storyCopy .eyebrow{margin-bottom:var(--space-2);font-size:.7rem}
-.storyCopy h3{font:600 clamp(1.14rem,1.5vw,1.55rem)/1.22 var(--sh-font-interface);letter-spacing:-.026em}
+.storyCopy h3{font:500 clamp(1.26rem,1.65vw,1.55rem)/1.2 var(--sh-font-editorial);letter-spacing:-.026em}
+.sideStories .storyCopy :global(.e5-story-deck){font-size:clamp(1.03rem,1.12vw,1.12rem);line-height:1.32}
 .storyCopy>p:last-child:not(.eyebrow){color:var(--muted-foreground);font-size:.94rem;line-height:1.55;margin-top:.6rem}
 .leadStory .storyCopy{padding-top:var(--space-4)}
 .leadStory h3{font:500 clamp(1.55rem,2.4vw,2.2rem)/1.16 var(--sh-font-editorial);letter-spacing:-.033em}
