@@ -1,0 +1,63 @@
+/* The sheet stays flat; only independent surfaces cast light from the upper left.
+   The short layer anchors the edge; longer layers have negative spread to keep
+   a little ink near the surface without tracing a grey halo around every card. */
+:root {
+  --elevation-control: 0 1px 2px rgb(21 42 35 / .10), 0 3px 6px -4px rgb(47 50 34 / .18);
+  --elevation-control-hover: 0 1px 2px rgb(21 42 35 / .11), 0 4px 9px -4px rgb(37 51 39 / .20);
+  --elevation-control-dark: 0 1px 2px rgb(6 23 19 / .24), 0 4px 9px -5px rgb(5 26 21 / .38);
+  --elevation-field: inset 0 1px 2px rgb(28 43 34 / .055), 0 1px 1px rgb(255 255 255 / .65);
+  --elevation-media: 0 1px 2px rgb(22 39 33 / .075), 0 6px 15px -9px rgb(39 52 38 / .20);
+  --elevation-card: 0 1px 2px rgb(25 43 35 / .065), 0 4px 10px -5px rgb(45 53 38 / .11), 0 12px 25px -16px rgb(40 50 36 / .17);
+  --elevation-card-hover: 0 2px 3px -1px rgb(25 43 35 / .11), 0 7px 15px -7px rgb(36 53 40 / .17), 0 18px 34px -18px rgb(40 50 36 / .22);
+  --elevation-panel: 0 1px 3px rgb(24 43 35 / .085), 0 7px 19px -10px rgb(39 53 39 / .17), 0 22px 40px -23px rgb(37 48 32 / .23);
+  --elevation-nav: 0 1px 1px rgb(26 47 37 / .055), 0 6px 15px -9px rgb(28 49 37 / .15);
+  --elevation-popover: 0 2px 5px -2px rgb(23 43 34 / .13), 0 9px 22px -8px rgb(27 49 37 / .18), 0 22px 42px -18px rgb(31 48 35 / .23);
+  --elevation-dialog: 0 2px 7px rgb(20 37 29 / .11), 0 14px 34px -12px rgb(23 43 32 / .24), 0 32px 64px -22px rgb(21 38 29 / .28);
+}
+
+/* Surface families that predate the shared city-card and sh-card components.
+   Target their actual boxes: no shadow on headings, inline links or sections
+   separated only by rules. Do not double-shadow media clipped into a card. */
+.sh-public :is(.e5-topic-card, .sh-feedback-panel, .sh-business-editorial-card, .sh-place-card),
+.sh-public #main-content :where(article, li, a, div, section)[class~="border"][class~="bg-card"],
+.sh-public .passport-atlas :is(.passport-edition-details, .passport-route-empty) {
+  box-shadow: var(--elevation-card);
+}
+.sh-public :is(.e5-filter-panel, .e5-text-hero, .e5-reading-aside aside) { box-shadow: var(--elevation-panel); }
+.sh-public :is(.e5-article-cover > div, .e5-photo-viewer) { box-shadow: var(--elevation-media); }
+.sh-public :is(.sh-button, .e5-header-contact, .cta-primary, .cta-secondary),
+.sh-public .e5-card-actions a:first-of-type,
+.sh-public :is(button, a).type-button:is(.bg-primary, .bg-baikal, .bg-destructive, .border) {
+  box-shadow: var(--elevation-control);
+}
+.sh-public :is(.cta-on-dark-primary, .cta-on-dark-secondary) { box-shadow: var(--elevation-control-dark); }
+.sh-public :is(.sh-floating-contact-button, .sh-scroll-to-top) { box-shadow: var(--elevation-card); }
+.sh-public :is(.sh-menu-panel, .sh-mega-panel, .sh-floating-contact-menu) { box-shadow: var(--elevation-popover); }
+.sh-public .sh-mobile-menu { box-shadow: var(--elevation-dialog); }
+
+/* Recessed controls read as inputs, not raised buttons. Exclude native
+   checkboxes, file controls and switches. Keyboard rings stay independent. */
+.sh-public form :is(input:not([type]), input:is([type=text],[type=search],[type=email],[type=tel],[type=url],[type=date],[type=number]), select, textarea) {
+  box-shadow: var(--elevation-field);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sh-public :is(a.sh-card-interaction, a.sh-card, a.e5-topic-card, a.sh-place-card):hover,
+  .sh-public #main-content a.editorial-card:hover { box-shadow: var(--elevation-card-hover); }
+  .sh-public :is(.sh-button, .e5-header-contact, .cta-primary, .cta-secondary):hover:not(:disabled):not([aria-disabled=true]) {
+    box-shadow: var(--elevation-control-hover);
+  }
+  .sh-public :is(.sh-floating-contact-button, .sh-scroll-to-top):hover { box-shadow: var(--elevation-card-hover); }
+}
+.sh-public :is(button, a).sh-button:is(:active, :disabled, [aria-disabled=true]),
+.sh-public button.type-button:is(:active, :disabled) { box-shadow: none; }
+
+/* All connected components resolve through these tokens. Print and high
+   contrast modes keep the real borders and outlines instead of simulated depth. */
+@media print, (forced-colors: active) {
+  :root {
+    --elevation-control: none; --elevation-control-hover: none;
+    --elevation-control-dark: none; --elevation-field: none; --elevation-media: none;
+    --elevation-card: none; --elevation-card-hover: none; --elevation-panel: none;
+    --elevation-nav: none; --elevation-popover: none; --elevation-dialog: none;
+  }
+}

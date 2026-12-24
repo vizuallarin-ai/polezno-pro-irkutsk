@@ -94,7 +94,7 @@
 .sh-public .sh-mega-panel--single .sh-mega-link { min-height: 3rem; padding: .65rem .8rem; font-size: .98rem; }
 .sh-public [data-sh-template] :where(.sh-place-card, .passport-place-card, .passport-story-card, .editorial-card, .sh-card, .city-card, .sh-store-empty, .passport-edition-details, .passport-route-empty, .sh-business-hero-panel, .sh-contact-card) { box-shadow: var(--sh-shadow-card); }
 .sh-public [data-sh-template] :where(.sh-photo-gallery > article, .sh-media, .passport-atlas .passport-hero-image, .passport-atlas .passport-edition-image, .passport-atlas .passport-place-image, .passport-atlas .passport-story-image, .editorial-card-media) { box-shadow: var(--sh-shadow-media); }
-.sh-public [data-sh-template] :where(.sh-button, .cta-primary, .cta-secondary, .cta-label, .cta-ghost, [role="tab"], input, select, textarea) { box-shadow: var(--sh-shadow-control); }
+.sh-public [data-sh-template] :where(.sh-button, .cta-primary, .cta-secondary, [role="tab"][aria-selected="true"]) { box-shadow: var(--sh-shadow-control); }
 .sh-public .sh-floating-contact-menu { box-shadow: var(--sh-shadow-nav); }
 .sh-public .sh-floating-contact-button, .sh-public .sh-scroll-to-top { box-shadow: var(--sh-shadow-control); }
 .sh-public #main-content a :where(svg.lucide-arrow-right, svg.lucide-arrow-up-right):not([data-ui-icon]) { display: none; }

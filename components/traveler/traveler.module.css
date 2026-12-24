@@ -85,6 +85,7 @@
   padding: clamp(18px, 3vw, 36px);
 }
 .collection {
+  box-shadow: var(--elevation-card);
   border: 1px solid var(--border, #d6dbd3);
   background: #fffefa;
 }
@@ -100,6 +101,7 @@
   margin: 0;
 }
 .aside {
+  box-shadow: var(--elevation-panel);
   background: #e9eee5;
   color: #183e36;
 }
@@ -147,6 +149,7 @@
 }
 .primary,
 .secondary {
+  box-shadow: var(--elevation-control);
   padding: 10px 16px;
   border-radius: var(--sh-radius-control, 12px);
   text-decoration: none;
@@ -166,6 +169,7 @@
   border-color: #587262;
 }
 .secondary:disabled {
+  box-shadow: none;
   opacity: 0.6;
   cursor: not-allowed;
 }

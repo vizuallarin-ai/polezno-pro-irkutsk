@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./fonts.css";
 @import "./design-system/soft-heritage.css";
+@import "./design-system/elevation.css";
 
 @layer utilities {
   .image-art-crop {
@@ -62,12 +63,12 @@
   --page-gutter: clamp(1.125rem, 3.9vw, 3.5rem);
   --page-width: min(calc(100% - var(--page-gutter) * 2), calc(var(--page-max) - 7rem));
   --section-gap: clamp(2.875rem,6vw,5rem);
-  --sh-shadow-media: none;
-  --sh-shadow-card: none;
-  --sh-shadow-control: none;
-  --sh-shadow-nav: 0 16px 42px -30px rgb(26 26 26 / 0.28), inset 0 1px rgb(255 255 255 / 0.82);
+  --sh-shadow-media: var(--elevation-media);
+  --sh-shadow-card: var(--elevation-card);
+  --sh-shadow-control: var(--elevation-control);
+  --sh-shadow-nav: var(--elevation-popover);
   --sh-shadow-rest: var(--sh-shadow-card);
-  --sh-shadow-hover: 0 18px 40px -26px rgb(26 26 26 / 0.26), 0 3px 8px -6px rgb(26 26 26 / 0.08);
+  --sh-shadow-hover: var(--elevation-card-hover);
 
   /* City visual system */
   --color-city-paper: #faf9f5;
@@ -76,8 +77,8 @@
   --color-city-wood: #8B6F47;
   --color-city-muted: #586762;
   --color-city-accent: #183e36;
-  --shadow-soft: 0 8px 40px -12px rgb(26 26 26 / 0.1);
-  --shadow-lift: 0 16px 48px -16px rgb(26 26 26 / 0.14);
+  --shadow-soft: var(--elevation-card);
+  --shadow-lift: var(--elevation-card-hover);
   --ease-out-premium: cubic-bezier(0.22, 1, 0.36, 1);
   --duration-premium: 220ms;
   --ease-heritage: cubic-bezier(0.2, 0.7, 0.2, 1);
