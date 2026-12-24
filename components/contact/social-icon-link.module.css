@@ -1,0 +1,16 @@
+.link[data-social-brand] {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  flex: 0 0 48px; width: 48px; height: 48px; min-width: 44px; min-height: 44px;
+  padding: 0; border-radius: var(--sh-radius-control, 12px);
+  border: 1px solid #d5ded5; color: #172824; background: #fffefa;
+  box-shadow: var(--elevation-control, 0 1px 3px #162b2020);
+  text-decoration: none; transition: background-color 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+.link[data-social-brand] img { display: block; width: 27px; height: 27px; object-fit: contain; }
+.link[data-social-brand="whatsapp"] img { width: 25px; height: 25px; }
+.link[data-social-brand]:hover { text-decoration: none; border-color: #9eafa2; background: #f2f6ef; box-shadow: var(--elevation-control-hover, 0 1px 3px #162b2030); }
+.link[data-social-brand][data-tone="dark"] { background: #fffefa; border-color: #b6c8bc; box-shadow: var(--elevation-control-dark); }
+.link[data-social-brand]:focus-visible { outline: 3px solid #995038; outline-offset: 3px; border-radius: var(--sh-radius-control, 12px); }
+.link[data-tone="dark"]:focus-visible { outline-color: #e8edb9; }
+.asterisk { position: absolute; top: 2px; right: 4px; color: #714a37; font-size: .75rem; line-height: 1; }
+@media (prefers-reduced-motion: reduce) { .link[data-social-brand] { transition: none; } }

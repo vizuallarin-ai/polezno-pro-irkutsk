@@ -14,20 +14,10 @@ import {
   MORE_NAV_LINKS,
 } from "@/lib/navigation-constants";
 import { formatRussianText } from "@/lib/typography/russian";
-import { buildTopNavigationEntries, groupMoreNavigationItems, type NavigationGroupId } from "@/lib/navigation-presentation";
+import { buildTopNavigationEntries, groupMoreNavigationItems, uniqueNavigationLinks, type NavigationGroupId } from "@/lib/navigation-presentation";
 
 function isExternalHref(href: string) {
   return href.startsWith("http://") || href.startsWith("https://");
-}
-
-function navigationDestinationKey(href: string): string {
-  try {
-    const url = new URL(href, "https://irkportal.invalid");
-    const pathname = url.pathname.length > 1 ? url.pathname.replace(/\/+$/u, "") : "/";
-    return `${url.origin}${pathname}${url.hash}`;
-  } catch {
-    return href.trim();
-  }
 }
 
 const easeInOut: [number, number, number, number] = [0.76, 0, 0.24, 1];
@@ -198,20 +188,12 @@ export function Header({
   const wasOpen = useRef(false);
   const reducedMotion = useReducedMotion();
   const visibleLinks = useMemo(() => {
-    const seen = new Set<string>();
-    const items: NavItem[] = [
+    return uniqueNavigationLinks([
       ...(allLinks ?? [...primaryLinks, ...moreLinks]),
       { id: "guest-saved", href: "/my", label: "Мой Иркутск", placement: "opportunities" },
-    ];
-    return items.filter((link) => {
-      const key = navigationDestinationKey(link.href);
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
+    ]);
   }, [allLinks, primaryLinks, moreLinks]);
   const menuLinks = visibleLinks.filter((link) => link.placement !== "main");
-  const menuPresentation = groupMoreNavigationItems(menuLinks);
   const navEntries = buildTopNavigationEntries(visibleLinks);
 
   const descriptor =

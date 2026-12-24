@@ -1,3 +1,4 @@
+import { SocialIconLink } from "@/components/contact/social-icon-link";
 import { sectionMetadata } from "@/lib/seo-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -197,8 +198,8 @@ export default async function EventsPage() {
               {channels?.telegram || channels?.max ? "Следите за анонсами в каналах проекта. Для своего события отправьте отдельный запрос." : "Можно предложить событие или уточнить возможность индивидуальной встречи."}
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
-              {channels?.telegram && <a className="sh-button sh-button--primary" href={channels.telegram}>Анонсы в Telegram</a>}
-              {channels?.max && <a className="sh-button sh-button--secondary" href={channels.max}>Анонсы в MAX</a>}
+              {channels?.telegram && <SocialIconLink brand="telegram" href={channels.telegram} label="Анонсы в Telegram" newTab={false} />}
+              {channels?.max && <SocialIconLink brand="max" href={channels.max} label="Анонсы в MAX" newTab={false} />}
               <Link className="sh-button sh-button--secondary" href={buildContactHref({ intent: "event", sourceBlock: "prelaunch-events" })}>Предложить событие</Link>
             </div>
           </section>

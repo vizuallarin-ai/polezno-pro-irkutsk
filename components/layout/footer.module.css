@@ -11,9 +11,9 @@
 .footer a:hover { text-decoration: underline; }
 .footer a:focus-visible { outline: 2px solid #e8edb9; outline-offset: 3px; border-radius: 4px; }
 .identity .links { margin-top: .35rem; }
-.contact .links { gap: 0 1.15rem; }
+.contact .links { gap: .4rem .8rem; }
 .footer .contact .phone { width: fit-content; flex-basis: 100%; color: white; font: 500 1.16rem/1.4 var(--sh-font-interface); }
-.channels .links { gap: 0 1rem; }
+.channels .links { gap: .5rem; }
 .disclaimer { max-width: 40ch; margin-top: .3rem; font-size: .75rem; line-height: 1.5; }
 .legal { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; column-gap: 1.5rem; border-top: 1px solid #476158; margin-top: clamp(1.4rem,2.5vw,2.4rem); padding-top: .6rem; }
 .legal p,.footer .legalLinks a { font-size: .75rem; color: #c1d1c9; }

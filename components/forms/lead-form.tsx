@@ -2,6 +2,8 @@
 import { CampaignConsent, campaignForLead } from "./campaign-consent";
 
 import { primaryContactLinks } from "@/lib/contact-display";
+import { socialContactLinks } from "@/lib/social-contact";
+import { SocialIconLink } from "@/components/contact/social-icon-link";
 import type { SiteContacts } from "@/lib/site-settings";
 import { useState, useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
@@ -485,12 +487,15 @@ export function LeadForm({
             >
               Повторить отправку
             </button>
-            {primaryContactLinks(fallbackContact ?? {}).map(({ href, label, external }) => (
+            {primaryContactLinks(fallbackContact ?? {}).filter((link) => link.event === "phone_click").map(({ href, label, external }) => (
               <a key={label} href={href} target={external ? "_blank" : undefined}
                 rel={external ? "noopener noreferrer" : undefined}
                 className="type-ui-label text-baikal hover:underline min-h-11 inline-flex items-center">
                 {label}
               </a>
+            ))}
+            {[...socialContactLinks(fallbackContact ?? {}).direct, ...socialContactLinks(fallbackContact ?? {}).channels].map(({ brand, href }) => (
+              <SocialIconLink key={brand} brand={brand} href={href} />
             ))}
             {fallbackContact?.email && (
               <a href={`mailto:${fallbackContact.email}`} className="type-ui-label text-baikal hover:underline min-h-11 inline-flex items-center">

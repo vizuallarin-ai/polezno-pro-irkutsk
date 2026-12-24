@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { SiteFormLink } from "@/components/contact/messenger-links";
+import { SocialIconLink } from "@/components/contact/social-icon-link";
+import { socialContactLinks } from "@/lib/social-contact";
 import { YANDEX_MAPS_TERMS_URL } from "@/lib/map-config";
 import { YANDEX_IKS_COUNTER_URL, YANDEX_WEBMASTER_INFO_URL } from "@/lib/site-links";
 import type { SiteSettingsData, SiteContacts } from "@/lib/site-settings";
@@ -19,12 +21,8 @@ export function Footer({ settings, contact: contactProp, primaryLinks, moreLinks
   const tagline = settings?.footerTagline || "Авторский навигатор по Иркутску";
   const intro = settings?.footerText || "Маршруты, экскурсии и материалы о городе.";
   const contact = contactsForDisplay(contactProp ?? settings?.contact ?? {});
-  const direct = primaryContactLinks(contact).filter((link) =>
-    link.event === "phone_click" || link.href === contact.whatsapp);
-  const channels = [
-    { href: contact.telegram, label: "Telegram" }, { href: contact.max, label: "MAX" },
-    { href: contact.vk, label: "ВКонтакте" }, { href: contact.instagram, label: "Instagram*" },
-  ].filter((link): link is { href: string; label: string } => Boolean(link.href));
+  const phone = primaryContactLinks(contact).find((link) => link.event === "phone_click");
+  const { direct, channels } = socialContactLinks(contact, true);
   const links = [...primaryLinks, ...moreLinks];
   const projectLinks = ["about", "business"].flatMap((id) => {
     const link = links.find((item) => item.id === id);
@@ -48,18 +46,17 @@ export function Footer({ settings, contact: contactProp, primaryLinks, moreLinks
           <section aria-labelledby="footer-contact-title" className={styles.contact}>
             <h2 id="footer-contact-title">Связаться с Алёной</h2>
             <div className={styles.links}>
-              {direct.map((link) => <a key={link.href} href={link.href}
-                className={link.event === "phone_click" ? styles.phone : undefined}
-                target={link.external ? "_blank" : undefined} rel={link.external ? "noopener noreferrer" : undefined}
-              >{link.label}</a>)}
-              <SiteFormLink className={styles.formLink} />
+              {phone && <a href={phone.href} className={styles.phone}>{phone.label}</a>}
+              <SiteFormLink />
+              {direct.map(({ brand, href }) => <SocialIconLink key={brand} brand={brand} href={href} tone="dark" />)}
               {contact.email && <a href={`mailto:${contact.email}`}>{contact.email}</a>}
             </div>
           </section>
-          {channels.length > 0 && <section aria-labelledby="footer-channels-title" className={styles.channels}>
+          {(channels.length > 0 || contact.vk) && <section aria-labelledby="footer-channels-title" className={styles.channels}>
             <h2 id="footer-channels-title">Читать о городе</h2>
             <div className={styles.links}>
-              {channels.map(({ href, label }) => <a key={label} href={href} target="_blank" rel="noopener noreferrer">{label}</a>)}
+              {channels.map(({ brand, href }) => <SocialIconLink key={brand} brand={brand} href={href} tone="dark" />)}
+              {contact.vk && <a href={contact.vk} target="_blank" rel="noopener noreferrer">ВКонтакте</a>}
             </div>
             {contact.instagram && <p className={styles.disclaimer}>{disclaimer}</p>}
           </section>}

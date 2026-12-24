@@ -1,3 +1,4 @@
+import { SocialIconLink } from "@/components/contact/social-icon-link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
@@ -114,16 +115,7 @@ export default async function MakerDetailPage({ params }: PageProps) {
                   Сайт
                 </a>
               )}
-              {maker.telegram && (
-                <a
-                  href={maker.telegram}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-baikal hover:underline"
-                >
-                  Telegram
-                </a>
-              )}
+              {maker.telegram && <SocialIconLink brand="telegram" href={maker.telegram} label="Telegram автора" /> }
             </div>
             {maker.legalNote && (
               <p className="text-xs text-muted-foreground mt-6 border-l-2 border-border pl-3">

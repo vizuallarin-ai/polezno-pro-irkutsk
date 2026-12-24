@@ -4,9 +4,11 @@ import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { useActionFormInViewport } from "@/components/layout/use-action-form-viewport";
 import Link from "next/link";
-import { MessageCircle, X, Phone } from "lucide-react";
+import { MessageCircle, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { primaryContactLinks } from "@/lib/contact-display";
+import { SocialIconLink } from "./social-icon-link";
+import { socialContactLinks, type SocialContactLink } from "@/lib/social-contact";
 import type { SiteContacts } from "@/lib/site-settings";
 import { leadAnalyticsProps, trackLeadEvent } from "@/lib/analytics-events";
 
@@ -55,7 +57,12 @@ export function FloatingContact({
 
   if (isMapPage || isContactPage) return null;
 
-  const items = primaryContactLinks(contact);
+  const phone = primaryContactLinks(contact).find((item) => item.event === "phone_click");
+  const { direct, channels } = socialContactLinks(contact);
+  const renderIcons = (items: SocialContactLink[]) => items.map(({ brand, href, label }) =>
+    <SocialIconLink key={brand} brand={brand} href={href}
+      {...leadAnalyticsProps("messenger_click", { sourceType: "floating_contact", cta: label })}
+      onClick={() => trackLeadEvent("messenger_click", { sourceType: "floating_contact", cta: label })} />);
 
   return (
     <div
@@ -69,33 +76,18 @@ export function FloatingContact({
       )}
     >
       {open && available && (
-        <div className="sh-floating-contact-menu max-h-[70dvh] overflow-y-auto flex flex-col gap-1 mb-1 rounded-[var(--sh-radius-panel)] border border-white/70 bg-background/90 p-2 backdrop-blur-xl supports-[backdrop-filter]:bg-background/75">
-          {items.map((item) => (
-            <a
-              key={item.label}
-              href={item.href}
-              target={item.external ? "_blank" : undefined}
-              rel={item.external ? "noopener noreferrer" : undefined}
-              {...leadAnalyticsProps(
-                item.event,
-                { sourceType: "floating_contact", cta: item.label }
-              )}
-              onClick={() =>
-                trackLeadEvent(
-                  item.event,
-                  { sourceType: "floating_contact", cta: item.label }
-                )
-              }
-              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--sh-radius-control-a)] px-3 py-2 text-sm hover:bg-muted transition-colors whitespace-nowrap"
-            >
-              {item.event === "phone_click" ? (
-                <Phone size={14} aria-hidden />
-              ) : (
-                <MessageCircle size={14} aria-hidden />
-              )}
-              {item.label}
-            </a>
-          ))}
+        <div className="sh-floating-contact-menu max-h-[70dvh] max-w-[calc(100vw-2rem)] overflow-y-auto flex flex-col gap-1 mb-1 rounded-[var(--sh-radius-panel)] border border-white/70 bg-background/90 p-2 backdrop-blur-xl supports-[backdrop-filter]:bg-background/75">
+          <div className="flex flex-wrap items-center gap-2">
+            {phone && <a href={phone.href} className="inline-flex min-h-12 items-center px-3 text-sm hover:underline"
+              {...leadAnalyticsProps("phone_click", { sourceType: "floating_contact", cta: phone.label })}
+              onClick={() => trackLeadEvent("phone_click", { sourceType: "floating_contact", cta: phone.label })}
+            >{phone.label}</a>}
+            {renderIcons(direct)}
+          </div>
+          {channels.length > 0 && <div className="px-2 py-2">
+            <p className="mb-2 text-xs text-muted-foreground">Новости и анонсы проекта</p>
+            <div className="flex flex-wrap gap-2">{renderIcons(channels)}</div>
+          </div>}
           <Link
             href={pathname === "/business" ? "#business-form" : "/contact#lead-form"}
             {...leadAnalyticsProps("cta_click", {

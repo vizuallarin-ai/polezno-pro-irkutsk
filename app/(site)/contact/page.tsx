@@ -305,6 +305,7 @@ export default async function ContactPage({
                   sourceType="contact"
                   sourceBlock="contact-page"
                   layout="column"
+                  socialDisclaimer={settings.socialDisclaimerText}
                 />
               </div>
             </div>

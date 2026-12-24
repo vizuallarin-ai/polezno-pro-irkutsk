@@ -1,5 +1,28 @@
 import type { NavItem } from "@/types/navigation";
 
+/** Keep the query and hash: distinct filters and anchors can be meaningful destinations. */
+export function navigationDestinationKey(href: string): string {
+  try {
+    const url = new URL(href.trim(), "https://irkportal.invalid");
+    const path = url.pathname.length > 1 ? url.pathname.replace(/\/+$/u, "") : "/";
+    // The local guest list has no query or tab variants.
+    if (url.origin === "https://irkportal.invalid" && path === "/my") return "/my";
+    url.searchParams.sort();
+    return `${url.origin}${path}${url.search}${url.hash}`;
+  } catch {
+    return href.trim();
+  }
+}
+
+export function uniqueNavigationLinks(items: NavItem[]): NavItem[] {
+  const seen = new Set<string>();
+  return items.filter((item) => {
+    const key = navigationDestinationKey(item.href);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
 export type MoreNavigationGroup = {
   id: "explore" | "opportunities" | "keepsakes";
   label: string;
@@ -31,7 +54,8 @@ export type TopNavigationEntry =
   | { kind: "group"; group: MoreNavigationGroup };
 
 /** Fixed product-level order; link labels, URLs, visibility and group contents remain CMS-backed. */
-export function buildTopNavigationEntries(items: NavItem[]): TopNavigationEntry[] {
+export function buildTopNavigationEntries(input: NavItem[]): TopNavigationEntry[] {
+  const items = uniqueNavigationLinks(input);
   const directIds = ["passport", "excursions", "events"];
   const entries: TopNavigationEntry[] = directIds.flatMap((id) => {
     const link = items.find((item) => item.id === id && item.placement === "main");
@@ -49,15 +73,15 @@ export function buildTopNavigationEntries(items: NavItem[]): TopNavigationEntry[
  * destinations always come from the supplied CMS-backed NavItems; this map
  * only classifies their stable destination IDs.
  */
-export function groupMoreNavigationItems(items: NavItem[]): MoreNavigationPresentation {
+export function groupMoreNavigationItems(input: NavItem[]): MoreNavigationPresentation {
+  const items = uniqueNavigationLinks(input);
   const baikal = items.find((item) => item.id === "baikal" && item.placement !== "main");
   const groups = GROUPS.map(({ id, label }) => ({
     id,
     label,
     items: items.filter((item) => item.id !== "baikal" && navigationGroupFor(item) === id && item.placement !== "main"),
   }));
-  const classifiedIds = new Set(GROUPS.flatMap((group) => group.destinations));
-  const unclassified = items.filter((item) => item.placement !== "main" && !classifiedIds.has(item.id) && item.id !== "baikal");
+  const unclassified = items.filter((item) => item.placement !== "main" && !navigationGroupFor(item) && item.id !== "baikal");
   const opportunities = groups.find((group) => group.id === "opportunities");
   if (opportunities) opportunities.items.push(...unclassified);
 
