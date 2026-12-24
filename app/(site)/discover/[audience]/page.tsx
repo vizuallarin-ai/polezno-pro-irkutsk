@@ -94,7 +94,7 @@ export default async function DiscoverPage({ params }: Props) {
         <div className="grid gap-6 md:grid-cols-3">
           {places.slice(0, 3).map(({ place, articles }) => {
             const image = place.photos?.[0]?.image;
-            const story = local && articles[0];
+            const story = local ? articles[0] : undefined;
             return <Link key={place.id} href={story ? "/explore/" + story.slug : "/places/" + place.slug}
               className="sh-place-card overflow-hidden rounded-[var(--sh-radius-card-a)] bg-card shadow-[var(--sh-shadow-card)]">
               {typeof image === "object" && image.url && <div className="relative aspect-[4/3]"><Image src={image.url} alt={image.alt || place.title} fill sizes="(max-width:767px) 100vw, 33vw" className="object-cover" /></div>}
