@@ -9,6 +9,7 @@ import type { SiteSettingsData, SiteContacts } from "@/lib/site-settings";
 import { contactsForDisplay, primaryContactLinks } from "@/lib/contact-display";
 import type { NavItem } from "@/types/navigation";
 import styles from "./footer.module.css";
+import { YandexMetrikaHead } from "@/components/analytics/yandex-metrika";
 
 interface FooterProps {
   settings?: SiteSettingsData;
@@ -66,6 +67,7 @@ export function Footer({ settings, contact: contactProp, primaryLinks, moreLinks
           <p>© {new Date().getFullYear()} {name}. Все права защищены.</p>
           <div className={styles.legalLinks}>
             <Link href={settings?.leadSettings.privacyPolicyUrl || "/privacy"}>Политика данных</Link>
+            <YandexMetrikaHead />
             <a href={YANDEX_MAPS_TERMS_URL} target="_blank" rel="noopener noreferrer">Яндекс Карты API</a>
             <a href={YANDEX_WEBMASTER_INFO_URL} target="_blank" rel="noopener noreferrer"
               aria-label="ИКС Яндекса: индекс качества сайта в Яндекс Вебмастере">

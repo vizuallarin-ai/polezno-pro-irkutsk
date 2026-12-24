@@ -3,6 +3,9 @@ import { campaignForVisit, CAMPAIGN_CHANGE } from "@/lib/lead-campaign";
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { createPortal } from "react-dom";
+import { useActionFormInViewport } from "@/components/layout/use-action-form-viewport";
+import styles from "./consent-banner.module.css";
 import { analyticsPageUrl, hasAnalyticsConsent, CONSENT_KEY, METRIKA_ID, trackAnalyticsEvent } from "@/lib/analytics-events";
 
 type Counter = ((id: number, method: string, ...args: unknown[]) => void) & { a?: unknown[][]; l?: number };
@@ -26,22 +29,96 @@ function initialize(w: CounterWindow) {
   w.__irkportalFlushMetrikaQueue?.();
 }
 
+type ConsentChoice = "pending" | "yes" | "no" | "unavailable";
+
+function readChoice(): ConsentChoice {
+  try {
+    const stored = localStorage.getItem(CONSENT_KEY);
+    return stored === "yes" || stored === "no" ? stored : "pending";
+  } catch { return "unavailable"; }
+}
+
 export function YandexMetrikaHead() {
   const path = usePathname();
-  const [choice, setChoice] = useState<string | null>(null);
+  const [choice, setChoice] = useState<ConsentChoice | null>(null);
+  const [dismissed, setDismissed] = useState(false);
+  const [manualOpen, setManualOpen] = useState(false);
+  const [editingField, setEditingField] = useState(false);
   const initialized = useRef(false);
   const lastHit = useRef("");
   const referrer = useRef("");
+  const dockRef = useRef<HTMLElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const formCovered = useActionFormInViewport(path);
+  const enabled = METRIKA_ID > 0 && choice !== null && choice !== "unavailable";
+  // A visitor concentrating on a request form is never forced to clear
+  // a consent banner. They may still open the settings explicitly later.
+  const showDock = enabled && !editingField && (manualOpen || (choice === "pending" && !dismissed && !formCovered));
+
   useEffect(() => {
     const sync = () => {
-      try { setChoice(localStorage.getItem(CONSENT_KEY) || "pending"); }
-      catch { setChoice("unavailable"); }
+      const next = readChoice();
+      // A loaded counter could otherwise keep running in a second tab
+      // after consent has been withdrawn elsewhere.
+      if (initialized.current && next !== "yes") {
+        location.reload();
+        return;
+      }
+      setChoice(next);
     };
     sync();
     const changed = (event: StorageEvent) => { if (!event.key || event.key === CONSENT_KEY) sync(); };
     window.addEventListener("storage", changed);
     return () => window.removeEventListener("storage", changed);
   }, []);
+
+  useEffect(() => {
+    const check = () => {
+      const active = document.activeElement;
+      setEditingField(active instanceof HTMLElement &&
+        !dockRef.current?.contains(active) &&
+        active.matches("input:not([type=hidden]), textarea, select, [contenteditable=true]"));
+    };
+    check();
+    const afterBlur = () => requestAnimationFrame(check);
+    document.addEventListener("focusin", check);
+    document.addEventListener("focusout", afterBlur);
+    return () => {
+      document.removeEventListener("focusin", check);
+      document.removeEventListener("focusout", afterBlur);
+    };
+  }, [path]);
+
+  useEffect(() => {
+    if (!showDock || !dockRef.current) return;
+    const root = document.documentElement;
+    const dock = dockRef.current;
+    const update = () => {
+      const inset = Number.parseFloat(getComputedStyle(dock).bottom) || 16;
+      // The panel and the floating utilities use the same bottom-safe area.
+      // Include a little breathing space for the panel's own shadow.
+      const size = Math.ceil(dock.offsetHeight + inset + 12);
+      root.style.setProperty("--analytics-dock-space", `${size}px`);
+      root.setAttribute("data-analytics-dock", "");
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(dock);
+    window.addEventListener("resize", update);
+    window.visualViewport?.addEventListener("resize", update);
+    update();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", update);
+      window.visualViewport?.removeEventListener("resize", update);
+      root.removeAttribute("data-analytics-dock");
+      root.style.removeProperty("--analytics-dock-space");
+    };
+  }, [showDock]);
+
+  useEffect(() => {
+    if (showDock && manualOpen) dockRef.current?.focus({ preventScroll: true });
+  }, [showDock, manualOpen]);
+
   useEffect(() => {
     if (choice === null) return;
     try {
@@ -50,7 +127,7 @@ export function YandexMetrikaHead() {
     } catch { /* no campaign if storage is unavailable */ }
   }, [choice, path]);
   useEffect(() => {
-    if (choice !== "yes" || !METRIKA_ID) return;
+    if (choice !== "yes" || !hasAnalyticsConsent() || !METRIKA_ID) return;
     const w = window as CounterWindow;
     if (!initialized.current) { initialize(w); initialized.current = true; }
     const url = analyticsPageUrl(location.href);
@@ -74,20 +151,74 @@ export function YandexMetrikaHead() {
     document.addEventListener("click", click);
     return () => document.removeEventListener("click", click);
   }, [choice]);
+
+  function closeDock() {
+    const restore = dockRef.current?.contains(document.activeElement);
+    const target = manualOpen ? triggerRef.current : document.getElementById("main-content");
+    setManualOpen(false);
+    setDismissed(true);
+    if (restore) requestAnimationFrame(() => target?.focus({ preventScroll: true }));
+  }
+
   function save(next: "yes" | "no") {
     try { localStorage.setItem(CONSENT_KEY, next); }
-    catch { setChoice("unavailable"); return; }
+    catch {
+      setChoice("unavailable");
+      closeDock();
+      return;
+    }
     if (next === "no") {
       try { campaignForVisit(window.sessionStorage, false); } catch { /* unavailable */ }
       window.dispatchEvent(new Event(CAMPAIGN_CHANGE));
       if (choice === "yes") { location.reload(); return; }
     }
     setChoice(next);
+    closeDock();
   }
-  if (!METRIKA_ID || choice === null || choice === "unavailable") return null;
-  return <div role="region" id="analytics-preferences" className="mx-auto max-w-7xl px-6 py-3 text-sm text-muted-foreground" aria-label="Настройки аналитики">
-    {choice === "pending" && <p>Разрешить аналитику посещений? Выбор можно изменить здесь. <a href="/privacy" className="underline">Политика конфиденциальности</a></p>}
-    {choice !== "yes" && <button className="mr-4 min-h-11 underline" onClick={() => save("yes")}>Разрешить аналитику</button>}
-    {choice !== "no" && <button className="min-h-11 underline" onClick={() => save("no")}>{choice === "yes" ? "Отключить аналитику" : "Продолжить без аналитики"}</button>}
-  </div>;
+  if (!enabled) return null;
+  return <>
+    <button
+      type="button"
+      id="analytics-preferences"
+      ref={triggerRef}
+      className={styles.preferenceButton}
+      aria-expanded={showDock}
+      aria-controls={showDock ? "analytics-consent-banner" : undefined}
+      onClick={() => { setManualOpen(true); setDismissed(false); }}
+    >Настройки аналитики</button>
+    {showDock && createPortal(
+      <aside
+        id="analytics-consent-banner"
+        role="region"
+        aria-labelledby="analytics-consent-title"
+        aria-describedby="analytics-consent-description"
+        ref={dockRef}
+        tabIndex={-1}
+        data-lenis-prevent=""
+        className={styles.dock}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            closeDock();
+          }
+        }}
+      >
+        <div className={styles.copy}>
+          <h2 id="analytics-consent-title" className={styles.heading}>
+            {choice === "pending" ? "Используем аналитику, чтобы улучшать сайт" : "Настройки аналитики"}
+          </h2>
+          <p id="analytics-consent-description" className={styles.description}>
+            {choice === "yes" ? "Сейчас аналитика разрешена. " : choice === "no" ? "Сейчас аналитика отключена. " : "Она необязательна. "}
+            Выбор можно изменить в любой момент.{" "}
+            <a href="/privacy" className={styles.privacy}>Политика конфиденциальности</a>
+          </p>
+        </div>
+        <div className={styles.actions}>
+          <button type="button" className={styles.choice} aria-pressed={choice === "yes"} onClick={() => save("yes")}>Разрешить</button>
+          <button type="button" className={styles.choice} aria-pressed={choice === "no"} onClick={() => save("no")}>Без аналитики</button>
+        </div>
+      </aside>,
+      document.body
+    )}
+  </>;
 }

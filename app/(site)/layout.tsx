@@ -6,7 +6,6 @@ import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { ScrollToTop } from "@/components/layout/scroll-to-top";
 import { FloatingContact } from "@/components/contact/floating-contact";
-import { YandexMetrikaHead } from "@/components/analytics/yandex-metrika";
 import { LenisProvider } from "@/components/layout/lenis-provider";
 import { getNavigation } from "@/lib/navigation";
 import { getSiteSettings } from "@/lib/site-settings";
@@ -103,14 +102,13 @@ export default async function SiteLayout({
               projectName={settings.projectName}
               projectDescriptor={settings.projectDescriptor}
             />
-            <main id="main-content">{children}</main>
+            <main id="main-content" tabIndex={-1}>{children}</main>
             <Footer
               settings={settings}
               contact={contact}
               primaryLinks={nav.primaryLinks}
               moreLinks={nav.moreLinks}
             />
-            <YandexMetrikaHead />
             <FloatingContact
               contact={contact}
               label={settings.leadSettings.contactCtaLabel}
