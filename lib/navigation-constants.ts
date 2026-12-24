@@ -22,7 +22,7 @@ export const NAVIGATION_ITEMS = [
   { id: "contact", href: "/contact", label: "Контакты", placement: "opportunities", required: true },
   { id: "souvenirs", href: "/souvenirs", label: "Иркутский мерч и сувениры", placement: "keepsakes", required: false },
   { id: "ar-postcards", href: "/ar-postcards", label: "AR-открытки", placement: "keepsakes", required: false },
-  { id: "baikal", href: "/#baikal", label: "Байкал", placement: "main", required: true },
+  { id: "baikal", href: "/contact?intent=baikal&sourceBlock=baikal#lead-form", label: "Байкал", placement: "main", required: true },
 ] as const satisfies readonly (NavItem & { required: boolean })[];
 
 export type NavDestinationId = (typeof NAVIGATION_ITEMS)[number]["id"];
@@ -57,7 +57,7 @@ export function resolveNavigationEditorRows(value: unknown): Array<Record<string
     if (!entry || typeof entry !== "object" || Array.isArray(entry)) return {};
     const row = entry as Record<string, unknown>;
     const definition = NAVIGATION_ITEMS.find((item) =>
-      item.id === row.itemId || (typeof row.href === "string" && item.href === row.href),
+      item.id === row.itemId || (typeof row.href === "string" && (item.href === row.href || (item.id === "baikal" && row.href === "/#baikal"))),
     );
     if (!definition) return { ...row };
     return {

@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef, useMemo, Suspense } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence, type Variants, useReducedMotion } from "framer-motion";
 import { Menu, X, ChevronDown, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -57,18 +57,27 @@ interface HeaderProps {
   projectDescriptor?: string;
 }
 
-function NavLink({
-  link,
-  className,
-  onClick,
-}: {
-  link: NavItem;
-  className: string;
-  onClick?: () => void;
-}) {
+type NavLinkProps = { link: NavItem; className: string; onClick?: () => void };
+
+function ContactIntentNavLink(props: NavLinkProps) {
+  const params = useSearchParams();
+  return <ResolvedNavLink {...props} contactIntent={params.get("intent")} />;
+}
+
+function NavLink(props: NavLinkProps) {
+  if (props.link.href.split(/[?#]/, 1)[0] === "/contact") {
+    return <Suspense fallback={<ResolvedNavLink {...props} contactIntent={null} />}>
+      <ContactIntentNavLink {...props} />
+    </Suspense>;
+  }
+  return <ResolvedNavLink {...props} />;
+}
+
+function ResolvedNavLink({ link, className, onClick, contactIntent }: NavLinkProps & { contactIntent?: string | null }) {
   const pathname = usePathname();
   const route = link.href.split(/[?#]/, 1)[0];
-  const active = Boolean(route && route !== "/" && (pathname === route || pathname.startsWith(`${route}/`)));
+  const active = Boolean(route && route !== "/" && (pathname === route || pathname.startsWith(`${route}/`)) &&
+    (route !== "/contact" || (link.id === "baikal" ? contactIntent === "baikal" : contactIntent !== "baikal")));
   const resolvedClassName = cn(className, active && "text-baikal");
   const label = (
     <>
