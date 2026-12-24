@@ -114,7 +114,7 @@ try {
   if(cases.has("forms")) {
     const {c,stats}=await localContext(390,844);const p=await c.newPage();
     await waitReady(p,"/contact");
-    const field=p.locator("[data-action-form] input:not([type=hidden])").first();
+    const field=p.locator("#contact-lead-form-name").first();
     await field.evaluate(e=>e.scrollIntoView({block:"center",behavior:"instant"}));await field.focus();await noBanner(p);await p.waitForTimeout(300);
     assert.equal(await p.evaluate(()=>document.documentElement.hasAttribute("data-analytics-dock")),false);
     assert.equal(await choice(p),null);assert.equal(stats().tagRequests,0);
