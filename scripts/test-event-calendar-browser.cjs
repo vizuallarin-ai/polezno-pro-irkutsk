@@ -33,7 +33,7 @@ let step="setup";
  await scope.locator('[data-date="2027-01-02"]').focus();await p.keyboard.press("PageDown");await p.waitForURL(/month=2027-02/);await scope.getByRole("heading",{name:/Февраль 2027/}).waitFor();await selectedLabel(/2 февраля 2027/);assert.match(await detail.innerText(),/события не опубликованы/);
  await scope.getByRole("link",{name:"Предыдущий месяц"}).click();await p.waitForURL(/month=2027-01/);await monthLabel(/Январь 2027/);
  step="mobile auto list and date selection";
- await p.setViewportSize({width:390,height:844});await nav("2027-01","2027-01-01");
+ await p.setViewportSize({width:390,height:844});await nav("2027-01","2027-01-01");await scope.waitFor({state:"visible"});await scope.getByRole("heading",{name:"События месяца"}).waitFor({state:"visible"});
  assert.equal(await scope.getByRole("grid").isVisible(),false);assert.equal(await scope.getByRole("heading",{name:"События месяца"}).isVisible(),true);
  geometryResults.push(await geometry(390,"calendar-list-390"));
  await scope.locator('input[type=date]').fill("2027-01-03");await scope.getByRole("button",{name:"Показать",exact:true}).click();await p.waitForURL(/day=2027-01-03/);await selectedLabel(/3 января 2027/);assert.match(await detail.innerText(),/события не опубликованы/);
