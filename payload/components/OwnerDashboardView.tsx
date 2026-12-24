@@ -28,7 +28,7 @@ export default function OwnerDashboardView({initPageResult,searchParams}:AdminVi
   if(!roleOf(req.user as UserWithRole))return <Gutter><h1>Доступ ограничен</h1><p>У вашей учётной записи нет доступа к рабочему экрану.</p></Gutter>;
   const period=todayPeriod(searchParams?.period);
   return <Gutter className="dashboard">
-    {roleOf(req.user as UserWithRole) === "admin" && <OwnerInbox/>}
+    {roleOf(req.user as UserWithRole) === "admin" && <><p><a href="/owner-control/inbox">Открыть центр управления</a></p><OwnerInbox/></>}
     <Suspense fallback={<div className={styles.today} role="status" aria-busy="true"><h1>Сегодня</h1><p>Загружаем рабочие данные. Это может занять несколько секунд.</p></div>}>
       <TodayContent req={req} period={period}/>
     </Suspense>

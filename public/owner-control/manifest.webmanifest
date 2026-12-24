@@ -1,0 +1,18 @@
+{
+  "id": "/owner-control/",
+  "name": "ИркПортал - Центр управления",
+  "short_name": "ИркПортал CRM",
+  "start_url": "/owner-control/inbox",
+  "scope": "/owner-control/",
+  "display": "standalone",
+  "background_color": "#f4f7f5",
+  "theme_color": "#183328",
+  "icons": [
+    {
+      "src": "/owner-control/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
