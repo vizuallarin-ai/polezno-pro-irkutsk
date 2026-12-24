@@ -13,7 +13,7 @@ export const PublicHeadings: GlobalConfig = {
     group:ADMIN_GROUP.EDITORIAL,
     description:"Редактирование видимых заголовков, подзаголовков и надзаголовков по страницам. Enter задаёт реальный перенос строки. При очистке поле возвращает исходный текст после сохранения. SEO, адреса и тексты записей здесь не меняются."
   },
-  access:{read:()=>true,update:contentCrud},
+  access:{read:()=>true,update:contentCrud,readVersions:contentCrud},
   versions:GLOBAL_VERSIONS,
   hooks:{afterChange:[revalidateGlobalAfterChange]},
   fields:[
