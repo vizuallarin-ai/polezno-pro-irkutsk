@@ -1,0 +1,19 @@
+.page{display:grid;gap:20px;max-width:1100px;margin-bottom:32px}
+.page h1,.page h2,.page h3,.page p{margin:0}
+.page h1{font-size:clamp(1.7rem,3vw,2.1rem)}.page h2{font-size:1.3rem}.muted{color:var(--theme-elevation-650)}
+.card{display:grid;gap:14px;background:var(--theme-elevation-0);border:1px solid var(--theme-elevation-200);border-radius:12px;padding:clamp(12px,2.2vw,24px);min-width:0;overflow-wrap:anywhere}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.fields label,.wide{display:grid;gap:6px;min-width:0}
+.page input,.page select,.page textarea{box-sizing:border-box;min-width:0;width:100%;min-height:44px;background:var(--theme-input-bg,var(--theme-elevation-0));color:var(--theme-text);border:1px solid var(--theme-elevation-300);border-radius:6px;padding:10px;font:inherit}
+.page textarea{min-height:96px;resize:vertical}
+.page button,.action{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--theme-elevation-400);border-radius:8px;padding:8px 14px;background:var(--theme-elevation-100);color:var(--theme-text);font:inherit;text-decoration:none;cursor:pointer;text-align:center}
+.page button:disabled{opacity:.6;cursor:not-allowed}.page button:focus-visible,.page input:focus-visible,.page select:focus-visible,.page textarea:focus-visible,.action:focus-visible{outline:2px solid var(--theme-elevation-900);outline-offset:2px}
+.primary{background:var(--theme-elevation-900)!important;color:var(--theme-elevation-0)!important}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.notice{border:1px solid var(--theme-elevation-300);border-radius:8px;padding:12px;background:var(--theme-elevation-100)}
+.error{border-color:var(--theme-error-500);color:var(--theme-error-700)}
+.status{font-weight:600;display:inline-block;background:var(--theme-elevation-100);border:1px solid var(--theme-elevation-300);border-radius:6px;padding:6px 10px}
+.claim{display:grid;gap:8px;padding:12px;margin:0;border-left:3px solid var(--theme-elevation-400);background:var(--theme-elevation-100);white-space:pre-wrap;min-width:0}
+.claim dt{font-weight:600}.claim dd{margin:0}
+.list{list-style:none;padding:0;margin:0;display:grid;gap:8px}.list li{display:grid;gap:8px;border-top:1px solid var(--theme-elevation-200);padding:10px 0}
+.history{display:grid;gap:8px}.history summary{cursor:pointer;min-height:44px;padding:10px 0}.history p{white-space:pre-wrap}
+@media(max-width:640px){.fields{grid-template-columns:minmax(0,1fr)}.actions button,.actions a{flex-grow:1}}

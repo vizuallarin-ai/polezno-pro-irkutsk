@@ -1,3 +1,4 @@
+import { default as default_factEvidenceView } from '../../../payload/components/FactEvidenceView'
 import { default as default_94030c6dca052bfa89b9b6e7d1857bda } from '../../../payload/components/LeadsListFilters'
 import { default as default_d92ad01d3e17a47629edf4183f9886b5 } from '../../../payload/components/ExcursionPublishChecklist'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -34,6 +35,7 @@ import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } f
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "./payload/components/FactEvidenceView#default": default_factEvidenceView,
   "./payload/components/LeadsListFilters#default": default_94030c6dca052bfa89b9b6e7d1857bda,
   "./payload/components/ExcursionPublishChecklist#default": default_d92ad01d3e17a47629edf4183f9886b5,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,

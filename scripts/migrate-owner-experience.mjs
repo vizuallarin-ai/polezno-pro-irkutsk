@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { up as factEvidenceUp } from "../payload/migrations/20261224_210000_fact_evidence.ts";
 import {matchesTriggerMarker} from "../lib/migration-schema-markers.mjs";
 import { up as publicLeadIdempotencyUp } from "../payload/migrations/20261224_200000_public_lead_idempotency.ts";
 import { up as crmCoordinatorUp } from "../payload/migrations/20261224_190000_crm_coordinator.ts";
@@ -173,6 +174,27 @@ const MIGRATIONS = [
     triggers: [["leads","public_lead_intake_on_insert"],["leads","public_lead_intake_immutable_fields","BEFORE",["UPDATE"]]],
     constraints: [["public_lead_intake","public_lead_intake_pkey","p","PRIMARY KEY (submission_key)"],["leads","leads_public_submission_pair","c"]],
   },
+  {
+    name: "20261224_210000_fact_evidence",
+    up: factEvidenceUp,
+    tables: ["fact_evidence","fact_evidence_audit"],
+    columns: [
+      ...["id","city_id","target_type","target_id","field_key","claim_hash","target_deleted","state","source_kind","source_url","source_note","checked_date","next_review_date","checked_by","comment","revision","updated_by","created_at","updated_at"].map(c=>["fact_evidence",c]),
+      ...["id","evidence_id","revision","actor_id","action","previous_value","current_value","created_at"].map(c=>["fact_evidence_audit",c]),
+    ],
+    triggers: [
+      ...["events","places","partners","routes","excursions","articles"].map(t=>[t,"fact_evidence_invalidate","AFTER",["UPDATE","DELETE"]]),
+      ["fact_evidence_audit","fact_evidence_audit_no_update_delete","BEFORE",["UPDATE","DELETE"]],
+    ],
+    functions: ["public.fact_evidence_claim(jsonb,text,text)","public.fact_evidence_claim_hash(jsonb)","public.fact_evidence_invalidate()","public.fact_evidence_audit_immutable()"],
+    constraints: [
+      ["fact_evidence","fact_evidence_scope","u","UNIQUE (city_id, target_type, target_id, field_key)"],
+      ...["fact_evidence_city","fact_evidence_target_field","fact_evidence_claim_missing","fact_evidence_state","fact_evidence_source","fact_evidence_url","fact_evidence_notes","fact_evidence_dates","fact_evidence_verified","fact_evidence_disputed"].map(c=>["fact_evidence",c,"c"]),
+      ["fact_evidence_audit","fact_evidence_audit_revision","u","UNIQUE (evidence_id, revision)"],
+      ["fact_evidence_audit","fact_evidence_audit_actor","c"],
+      ["fact_evidence_audit","fact_evidence_audit_evidence_id_fkey","f"],
+    ],
+  },
 ];
 
 function dropProductionProcessPrivileges() {
@@ -274,7 +296,13 @@ async function readSchemaMarkers(client, migration) {
   const constraints=constraintMarkers.length?await client.query(
     "SELECT c.relname AS table_name,p.conname,p.contype,pg_get_constraintdef(p.oid) AS definition FROM pg_constraint p JOIN pg_class c ON c.oid=p.conrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND p.convalidated"
   ):{rows:[]};
+  const functionMarkers=migration.functions ?? [];
+  const functions=functionMarkers.length?await client.query(
+    "SELECT signature,to_regprocedure(signature) IS NOT NULL AS present FROM unnest($1::text[]) AS signature",
+    [functionMarkers],
+  ):{rows:[]};
   const markers = [
+    ...functionMarkers.map(signature=>({name:signature,present:functions.rows.some(row=>row.signature===signature&&row.present===true)})),
     ...triggerMarkers.map(marker => ({
       name: marker[0] + "." + marker[1], present: triggers.rows.some(row=>matchesTriggerMarker(row,marker))
     })),
