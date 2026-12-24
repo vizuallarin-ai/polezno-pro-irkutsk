@@ -3,6 +3,9 @@
 .fullHome{padding-top:5.5rem}
 .hero,.scenarios,.stories,.about,.photos,.places,.souvenirs,.passport,.businessLinks{width:var(--page-width);margin-inline:auto}
 .hero{margin-top:var(--space-6);display:grid;align-content:end;position:relative;isolation:isolate;color:white;border-radius:var(--sh-radius-media);background:#193b3c;min-height:clamp(34rem,45vw,39rem)}
+.hero,.passport,.about :global(section.section-pad){box-shadow:var(--elevation-panel,none)}
+.story figure>a,.gallery :global(figure){box-shadow:var(--elevation-media,none)}
+.scenarioNumber{box-shadow:var(--elevation-control,none)}
 .heroPhoto{position:absolute;inset:0;z-index:-1;margin:0;border-radius:inherit;background:#17322d}
 .heroPhoto img{border-radius:inherit;object-fit:cover}
 .heroPhoto::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,#0a1f22e6,#0a1f228e 47%,#0a1f2208 84%),linear-gradient(0deg,#112b2c88,transparent 58%);pointer-events:none}

@@ -12,6 +12,8 @@ import { up as premiumNavigationUp } from "../payload/migrations/20261217_090000
 import { up as passportStampDetailsUp } from "../payload/migrations/20261219_200000_passport_stamp_details.ts";
 import { up as passportMediaUp } from "../payload/migrations/20261222_120000_passport_media.ts";
 
+import { up as photoCaptionCorrectionUp } from "../payload/migrations/20261224_090000_photo_caption_correction.ts";
+
 const args = new Map();
 for (let index = 2; index < process.argv.length; index += 1) {
   if (!process.argv[index].startsWith("--")) continue;
@@ -100,6 +102,12 @@ const MIGRATIONS = [
       ...["enum_passport_pages_media_coverage_status","enum__passport_pages_v_version_media_coverage_status"]
         .flatMap((type) => ["draft","published"].map((label) => [type,label])),
     ],
+  },
+  {
+    name: "20261224_090000_photo_caption_correction",
+    up: photoCaptionCorrectionUp,
+    tables: [],
+    columns: [],
   },
 ];
 
