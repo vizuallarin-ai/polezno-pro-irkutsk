@@ -1,3 +1,4 @@
+import * as factEvidence from "./20261224_210000_fact_evidence";
 import * as publicLeadIdempotency from "./20261224_200000_public_lead_idempotency";
 import * as crmCoordinator from "./20261224_190000_crm_coordinator";
 import * as ownerPush from "./20261224_180000_owner_push";
@@ -81,4 +82,5 @@ export const migrations = [
   { name: "20261224_180000_owner_push", up: ownerPush.up, down: ownerPush.down },
   { name: "20261224_190000_crm_coordinator", up: crmCoordinator.up, down: crmCoordinator.down },
   { name: "20261224_200000_public_lead_idempotency", up: publicLeadIdempotency.up, down: publicLeadIdempotency.down },
+  { name: "20261224_210000_fact_evidence", up: factEvidence.up, down: factEvidence.down },
 ];

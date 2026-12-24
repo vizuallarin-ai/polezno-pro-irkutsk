@@ -32,6 +32,7 @@ export default function OwnerDashboardView({initPageResult,searchParams}:AdminVi
   const period=todayPeriod(searchParams?.period);
   return <Gutter className="dashboard">
     <Link className={styles.button} href="/admin/page-preview">Страница и её поля · Предпросмотр сайта</Link>
+    <Link className={styles.button} href="/admin/fact-evidence">Проверка фактов</Link>
     {roleOf(req.user as UserWithRole) === "admin" && <section className={styles.ownerInstall} aria-label="Установка личного рабочего приложения" data-owner-install-offer><div><h2>Личный центр управления</h2><p>Заявки и уведомления на телефоне и компьютере. Установите рабочее приложение отдельно от туристического.</p></div><div className={styles.ownerInstallActions}><a href="/owner-control/inbox#install">Установить центр управления</a><a href="/owner-control/inbox">Открыть центр управления</a></div></section>}
     <Suspense fallback={<div className={styles.today} role="status" aria-busy="true"><h1>Сегодня</h1><p>Загружаем рабочие данные. Это может занять несколько секунд.</p></div>}>
       <TodayContent req={req} period={period}/>
