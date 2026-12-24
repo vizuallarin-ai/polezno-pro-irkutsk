@@ -16,7 +16,7 @@ export function PassportMediaSection({ enabled, items }: { enabled: boolean; ite
             {item.image?.url && <div className="relative mb-4 aspect-video overflow-hidden rounded-[var(--sh-radius-media)]"><Image src={item.image.url} alt={item.image.alt || item.title || item.outlet} fill sizes="(min-width:1280px) 360px, (min-width:768px) 45vw, 90vw" className="object-cover" /></div>}
             <p className="type-editorial text-baikal">{formatRussianText(item.outlet)}</p>
             {item.publishedAt && Number.isFinite(Date.parse(item.publishedAt)) && <time className="mt-2 text-sm text-muted-foreground" dateTime={item.publishedAt}>{new Date(item.publishedAt).toLocaleDateString("ru-RU", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" })}</time>}
-            <h3 className="mt-4 text-lg font-medium leading-snug text-balance">{formatRussianText(item.title)}</h3>
+            <h3 className="mt-4 text-lg font-medium leading-snug text-balance">{formatRussianText(item.title || "")}</h3>
             {item.description && <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{formatRussianText(item.description)}</p>}
             <a href={item.url} target="_blank" rel="noopener noreferrer" className="sh-context-action mt-auto pt-5 text-sm text-baikal">{item.type === "video" ? "Смотреть сюжет" : "Читать публикацию"} <span aria-label="на внешнем сайте">↗</span></a>
           </article>
