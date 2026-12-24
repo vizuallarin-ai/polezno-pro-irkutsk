@@ -35,6 +35,8 @@ try{
   const roleExpected=role==="owner"?"admin":role;assert.equal(await page.locator("[data-today-workspace]:visible").getAttribute("data-role"),roleExpected);
   assert.equal(await page.getByRole("link",{name:/Предпросмотр сайта/}).count(),1);
   assert.equal(await page.locator("a[href='/owner-control/inbox']").count(),role==="owner"?1:0);
+  assert.equal(await page.locator("[data-owner-install-offer]").count(),role==="owner"?1:0);
+  assert.equal(await page.locator("a[href='/owner-control/inbox#install']").count(),role==="owner"?1:0);
   if(role!=="owner"){
    assert.equal(inbox.status(),403);assert.equal(push.status(),403);
    await page.goto(base+"owner-control/inbox");await page.waitForURL(/\/admin(?:\/login)?(?:\?.*)?$/);assert.equal(await page.locator("[data-owner-unread]").count(),0);report.roles.push({role,denied:true,today:true,preview:true});await c.close();continue;
@@ -45,6 +47,23 @@ try{
   const shell=await page.goto(base+"owner-control/inbox");assert.equal(shell.status(),200);assert.match(shell.headers()["cache-control"],/no-store/);
   await page.locator('[data-owner-unread="1"]').waitFor();await page.getByRole("region",{name:"Непрочитанные",exact:true}).waitFor();await page.getByRole("region",{name:"Прочитанные",exact:true}).waitFor();
   assert.equal(await page.getByText("Push пока недоступен.",{exact:false}).count(),1);
+  await page.locator("#install").waitFor();
+  await page.evaluate(()=>{
+    window.ownerInstallPromptCalls=0;
+    const event=new Event("beforeinstallprompt",{cancelable:true});
+    Object.defineProperties(event,{
+      prompt:{value:async()=>{window.ownerInstallPromptCalls++;}},
+      userChoice:{value:Promise.resolve({outcome:"dismissed"})}
+    });
+    window.dispatchEvent(event);
+  });
+  const install=page.getByRole("button",{name:"Установить приложение",exact:true});
+  await install.waitFor();
+  assert.equal(await page.evaluate(()=>window.ownerInstallPromptCalls),0);
+  await install.click();
+  await page.getByText("Установка отменена.",{exact:false}).waitFor();
+  assert.equal(await page.evaluate(()=>window.ownerInstallPromptCalls),1);
+  assert.equal(await install.count(),0);
   assert.equal(await page.getByRole("button",{name:"Разрешить уведомления"}).count(),0);
   assert(!await page.content().then(s=>s.includes("@example.invalid")));
   for(const width of [1440,390,320]){

@@ -24,6 +24,7 @@ let step="setup";
  step="coordinator native dashboard";
  const coord=await login(actor);
  const work=coord.locator('[data-crm-workspace]');await work.waitFor({timeout:35000});
+ assert.equal(await coord.locator("[data-owner-install-offer]").count(),0);
  const q=work.locator('li').filter({hasText:"№"+id}).first();await q.locator('button').waitFor();assert(!(await q.innerText()).includes("Synthetic C1 browser event"));assert(!(await q.innerText()).includes("c1-browser@example.invalid"));
  assert.equal((await coord.request.get(origin+"/api/leads")).status(),403);assert.equal((await coord.request.get(origin+"/api/users")).status(),403);assert.equal((await coord.request.get(origin+"/api/admin/owner-inbox")).status(),403);assert.equal((await coord.request.get(endpoint+"?leadId="+id)).status(),404);
  const widths=[];for(const width of [1440,390,320]){
@@ -42,6 +43,7 @@ let step="setup";
  await coord.screenshot({path:path.join(out,"coordinator-detail-390.png")});
  step="owner sees same history";
  const owner=await login("owner");const ow=owner.locator('[data-crm-workspace]');await ow.waitFor({timeout:35000});
+ assert.equal(await owner.locator("[data-owner-install-offer]").count(),1);
  const oq=ow.locator('li').filter({hasText:"№"+id}).first();await oq.getByRole('button',{name:"Карточка"}).click();await ow.getByText("Назначен контакт",{exact:false}).first().waitFor({timeout:20000});await ow.getByText("Принята в работу",{exact:false}).first().waitFor();
  const od=await (await owner.request.get(endpoint+"?leadId="+id)).json();assert.deepEqual(od.history,d.history);
  await owner.screenshot({path:path.join(out,"owner-1440.png")});await owner.setViewportSize({width:390,height:844});await owner.screenshot({path:path.join(out,"owner-390.png")});

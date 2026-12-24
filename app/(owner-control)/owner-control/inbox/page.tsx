@@ -23,7 +23,7 @@ export default async function OwnerControlPage() {
       <div className={styles.brand}>{/* eslint-disable-next-line @next/next/no-img-element */}<img className={styles.mark} src="/owner-control/icon.svg" width={48} height={48} alt=""/><div><div className={styles.brandName}>ИркПортал</div><div className={styles.brandSub}>Рабочее приложение</div></div></div>
       <span className={styles.privateLabel}><span className={styles.privateDot} aria-hidden="true"/>Личный доступ</span>
     </header>
-    <div className={styles.hero}><p className={styles.eyebrow}>Рабочее пространство</p><h1>Центр управления</h1><p>Заявки и настройки уведомлений. Вся рабочая информация — в CRM.</p></div>
+    <div className={styles.hero}><p className={styles.eyebrow}>Рабочее пространство</p><h1>Центр управления</h1><p>Заявки и настройки уведомлений. Вся рабочая информация в CRM.</p></div>
     <div className={styles.grid}><OwnerInbox variant="control"/><aside className={styles.aside} aria-label="Настройки приложения">
       <h2 className={styles.asideHeading}>Управление</h2>
       <a className={styles.crmLink} href="/admin">Сегодня в CRM <span aria-hidden="true">↗</span></a>
