@@ -5,6 +5,9 @@ import {
   MAX_SAVED,
   isRef,
   parseCatalog,
+  assertCompleteCatalogPage,
+  MAX_CATALOG_PER_KIND,
+  MAX_CATALOG_ITEMS,
   projectSaved,
   publicHref,
   readSaved,
@@ -76,9 +79,9 @@ test("bad storage never causes silent overwrite and quota failures do not report
 test("resolve strictly against current public data; no stale titles or previous URLs", () => {
   const visible = parseCatalog([
     { ...place, title: "A", slug: "a" },
-    { ...route, title: "B", slug: "b", privateField: "omit" },
+    { ...route, title: "B", slug: "b" },
   ]);
-  assert.equal("privateField" in visible[1], false);
+  assert.throws(()=>parseCatalog([{...visible[1],privateField:"reject"}]),/catalog/);
   assert.equal(publicHref(visible[1]), "/map/b");
   const newer = parseCatalog([{ ...place, title: "Renamed", slug: "c" }]);
   const results = projectSaved([route, place], newer);
@@ -117,3 +120,34 @@ test("route listing, detail and guest catalog inspect the same raw public media 
   }
   assert.equal(publicRouteFromRecord({ ...base, cover: 7 }), null);
 });
+
+test("exact v1 wire contract rejects duplicates, extras, sparse/malformed rows; typed numeric collisions remain valid", () => {
+  const p={kind:"place" as const,id:"1",title:"Обычный\nзаголовок",slug:"legacy_место"};
+  const r={kind:"route" as const,id:"1",title:"Маршрут",slug:"legacy_место"};
+  assert.deepEqual(parseCatalog([p,r]),[p,r]);
+  assert.throws(()=>parseCatalog([p,p]),/catalog/);
+  assert.throws(()=>parseCatalog([p,{...p,id:"2"}]),/catalog/);
+  assert.throws(()=>parseCatalog([{...p,privateField:"must reject"}]),/catalog/);
+  assert.throws(()=>parseCatalog([{...p,title:""}]),/catalog/);
+  assert.throws(()=>parseCatalog([{...p,id:1}]),/catalog/);
+  assert.throws(()=>parseCatalog([null]),/catalog/);
+  assert.throws(()=>parseCatalog(new Array(2)),/catalog/);
+});
+test("wire bounds match native per-kind limits, complete empty distinct from malformed and oversize",()=>{
+  const places=Array.from({length:MAX_CATALOG_PER_KIND},(_,i)=>({kind:"place",id:String(i+1),title:"Place "+i,slug:"p-"+i}));
+  const routes=Array.from({length:MAX_CATALOG_PER_KIND},(_,i)=>({kind:"route",id:String(i+1),title:"Route "+i,slug:"r-"+i}));
+  assert.equal(parseCatalog([...places,...routes]).length,MAX_CATALOG_ITEMS);
+  assert.throws(()=>parseCatalog([...places,{kind:"place",id:"501",title:"Extra",slug:"p-501"}]),/catalog/);
+  assert.throws(()=>parseCatalog([...places,...routes,{kind:"place",id:"501",title:"Extra",slug:"p-501"}]),/catalog/);
+  assert.deepEqual(parseCatalog([]),[]);
+  assert.throws(()=>parseCatalog({items:[],partial:true}),/catalog/);
+});
+test("native snapshot completeness guard fails limited, inconsistent or unknown totals; complete empty stays valid",()=>{
+ assert.doesNotThrow(()=>assertCompleteCatalogPage(0,0,false,500));
+ assert.doesNotThrow(()=>assertCompleteCatalogPage(2,2,false,500));
+ assert.throws(()=>assertCompleteCatalogPage(1,2,true,500),/incomplete/);
+ assert.throws(()=>assertCompleteCatalogPage(1,2,false,500),/incomplete/);
+ assert.throws(()=>assertCompleteCatalogPage(0,undefined,false,500),/incomplete/);
+ assert.throws(()=>assertCompleteCatalogPage(0,0,undefined,500),/incomplete/);
+});
+

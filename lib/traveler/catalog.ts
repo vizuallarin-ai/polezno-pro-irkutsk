@@ -1,15 +1,15 @@
 import { isDemoPublicMarker } from "@/lib/content-readiness";
-import { publicPlaces } from "@/lib/discovery";
+import { completePublicPlaces } from "@/lib/discovery";
 import { getPayloadClient } from "@/lib/payload";
 import { isReadyRouteDoc } from "@/lib/routes";
 import { PUBLISHED_STATUS_WHERE } from "@/lib/cms-filters";
-import { parseCatalog, type CatalogItem } from "./guest";
+import { assertCompleteCatalogPage, MAX_CATALOG_PER_KIND, parseCatalog, type CatalogItem } from "./guest";
 
 /** Same editorial visibility as place and route pages. Never return demo/fallback data. */
 export async function publicTravelerCatalog(): Promise<CatalogItem[]> {
   if (!process.env.DATABASE_URL) throw Error("catalog unavailable");
   const [places, payload] = await Promise.all([
-    publicPlaces(),
+    completePublicPlaces(),
     getPayloadClient(),
   ]);
   const rows: CatalogItem[] = places
@@ -21,7 +21,7 @@ export async function publicTravelerCatalog(): Promise<CatalogItem[]> {
       slug: p.slug,
     }));
   // One bounded query: failure is explicit; a truncated list must never mean "unpublished".
-  const limit = 500;
+  const limit = MAX_CATALOG_PER_KIND;
   if (places.length > limit) throw Error("public directory too large");
   const result = await payload.find({
     collection: "routes",
@@ -42,8 +42,7 @@ export async function publicTravelerCatalog(): Promise<CatalogItem[]> {
       seo: true,
     },
   });
-  if (result.hasNextPage || result.totalDocs > limit)
-    throw Error("public directory too large");
+  assertCompleteCatalogPage(result.docs.length, result.totalDocs, result.hasNextPage, limit);
   for (const doc of result.docs) {
     if (isReadyRouteDoc(doc))
       rows.push({

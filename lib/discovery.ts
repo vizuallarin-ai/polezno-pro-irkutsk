@@ -1,4 +1,6 @@
 import { cache } from "react";
+import type { Payload } from "payload";
+import { assertCompleteCatalogPage, MAX_CATALOG_PER_KIND } from "@/lib/traveler/guest";
 import { getPayloadClient } from "@/lib/payload";
 import { upcomingEventsWhere, PUBLISHED_STATUS_WHERE, ARTICLE_PUBLISHED_WHERE, PHOTO_PUBLISHED_WHERE } from "@/lib/cms-filters";
 import { isCmsDocPublicReady } from "@/lib/content-readiness";
@@ -7,18 +9,31 @@ import type { Place } from "@/payload-types";
 const id = (v: number | { id: number } | null | undefined) => typeof v === "number" ? v : v?.id;
 
 // Places have no publication status. Only the owner's home selection is public.
-export const publicPlaces = cache(async () => {
-  if (!process.env.DATABASE_URL) return [];
-  const payload = await getPayloadClient();
+export async function readPublicPlaceSelection(payload:Payload,requireComplete = false) {
   const settings = await payload.findGlobal({ slug: "site-settings", depth: 0, select: { homeContent: true } });
   const selected = settings.homeContent?.sections?.places ?? [];
-  const ids = [...new Set(selected.map(id))].filter((n): n is number => n != null);
+  const selectedIds = selected.map(id);
+  if(requireComplete && selectedIds.some(n=>typeof n!=="number"||!Number.isSafeInteger(n)||n<=0))throw Error("invalid selection");
+  const ids = [...new Set(selectedIds)].filter((n): n is number => n != null);
+  if(requireComplete && ids.length>MAX_CATALOG_PER_KIND)throw Error("public directory too large");
   if (!ids.length) return [];
-  const { docs } = await payload.find({ collection: "places", depth: 1, where: { id: { in: ids } }, limit: ids.length });
+  const response = await payload.find({ collection: "places", depth: 1, where: { id: { in: ids } }, limit: ids.length });
+  const { docs } = response;
+  if(requireComplete){
+    assertCompleteCatalogPage(docs.length,response.totalDocs,response.hasNextPage,ids.length);
+    const actual=docs.map(p=>p.id);if(new Set(actual).size!==actual.length||actual.some(n=>!ids.includes(n)))throw Error("invalid place directory");
+  }
   const byId = new Map(docs.map(p => [p.id, p]));
   return ids.map(n => byId.get(n)).filter((p): p is Place =>
     !!p?.slug && !!p.title && !!(p.address || p.description || p.photos?.length));
-});
+}
+async function loadPublicPlaces(requireComplete=false){
+  if (!process.env.DATABASE_URL) { if (requireComplete) throw Error("catalog unavailable"); return []; }
+  return readPublicPlaceSelection(await getPayloadClient(),requireComplete);
+}
+export const publicPlaces = cache(()=>loadPublicPlaces());
+/** Guest only: incomplete native reads must fail, not look like deletion. */
+export const completePublicPlaces = cache(()=>loadPublicPlaces(true));
 
 export const discovery = cache(async () => {
   const places = await publicPlaces();
