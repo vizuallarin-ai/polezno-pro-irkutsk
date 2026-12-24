@@ -663,6 +663,11 @@ PWA отложен до согласования. Дефисы проверен�
 - Exact combined runtime 23d2fc3f0d32dd41e9268ee9bd0b3c9993b22852: 46 targeted tests (28+18), full TS, lint/build, official 15-stage read-only schema/ledger, real calendar publication/Irkutsk midnight/keyboard/4 viewports/axe, DEV08 native conflict/version/hash/browser and 5 role contexts Today/owner inbox/registry regression PASS. Preview 3191, proof artifacts in A2/DEV08/combined-acceptance-23d2fc3. Independent visual review complete. No production changes: live remains 6680fbc. DEV09 next local implementation; DEV10/11/12 follow agreed A3 dependencies. New releases require their own gates and authorization.
 
 
+### 18.0.3. Локальная приёмка DEV-09 (25.12.2026)
+
+- Журнал фактологии: точный локальный runtime fb3506a, итоговый 07ba104e; 34 поля в шести существующих CMS-коллекциях; доказательство/дата/перепроверка и private audit, при изменении конкретного поля снимается подтверждение, unrelated edit не сбрасывает статус. 16-я additive миграция, dry-run/apply/idempotent/verify, сохранение исходных count, негативный marker, empty rollback / non-empty refuse; 4 policy+52 release tests, TypeScript, exact optimized build, real native REST/roles/concurrency/privacy и 4 browser widths, axe/keyboard/error PASS. Preview 3190. Существующий контент не блокируется; публичная выдача не изменена, закрытые таблицы исключены из санитизированных снимков и fingerprint. DEV10 задания и DEV12 уведомления не реализованы здесь. Локально объединено, production 6680fbc, новая совместная 16-stage приёмка обязательна.
+
+
 ### 18.1. Продуктовая ценность и принципы
 
 - Иркутянин: открыть город заново, найти интересное рядом или на выходные, собрать прогулку, посетить событие, возвращаться за актуальными рекомендациями, сохранять личную историю открытий.
