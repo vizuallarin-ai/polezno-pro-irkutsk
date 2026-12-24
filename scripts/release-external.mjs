@@ -668,6 +668,7 @@ function prepareBuildSource(expectedSha, temporaryDirectory) {
   const rootFiles = ["eslint.config.mjs", "middleware.ts", "next.config.ts", "payload.config.ts", "package.json", "package-lock.json", "postcss.config.mjs", "tsconfig.json", "payload-types.ts"];
   const buildScripts = [
     "scripts/build-release-isolated.mjs",
+    "scripts/verify-release-schema.mjs",
     "scripts/import-owner-requirements-media.mjs",
     "scripts/cms-owner-browser-session.mjs",
     "scripts/test-passport-owner-cms.mjs",
@@ -692,6 +693,9 @@ function prepareBuildSource(expectedSha, temporaryDirectory) {
     .filter((entry) => tracked.has(entry) || [...tracked].some((file) => file.startsWith(`${entry}/`)));
   if (!sourcePaths.includes("package.json") || !sourcePaths.includes("package-lock.json")) {
     throw new Error("The exact source archive is missing the package manifest or lockfile.");
+  }
+  if (!sourcePaths.includes("scripts/verify-release-schema.mjs")) {
+    throw new Error("The exact source archive is missing the canonical schema verifier.");
   }
   const archive = path.join(temporaryDirectory, "candidate-source.tar");
   git(["archive", "--format=tar", "--output", archive, expectedSha, "--", ...sourcePaths]);
