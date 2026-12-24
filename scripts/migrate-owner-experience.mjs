@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { up as ownerPushUp } from "../payload/migrations/20261224_180000_owner_push.ts";
 import { up as ownerInboxUp } from "../payload/migrations/20261224_170000_owner_inbox.ts";
 import { up as usersLeastPrivilegeUp } from "../payload/migrations/20261224_160000_users_least_privilege.ts";
 import { up as publicHeadingsUp, headingMigrationFields } from "../payload/migrations/20261224_130000_public_headings.ts";
@@ -145,6 +146,13 @@ const MIGRATIONS = [
     tables: ["owner_lead_inbox"],
     columns: [["owner_lead_inbox", "lead_id"], ["owner_lead_inbox", "owner_id"], ["owner_lead_inbox", "created_at"], ["owner_lead_inbox", "read_at"]],
     triggers: [["leads", "owner_inbox_on_lead_insert"]],
+  },
+  {
+    name: "20261224_180000_owner_push",
+    up: ownerPushUp,
+    tables: ["owner_push_subscriptions","owner_push_deliveries"],
+    columns: [["owner_push_subscriptions","endpoint"],["owner_push_subscriptions","revoked_at"],["owner_push_deliveries","state"],["owner_push_deliveries","lease_token"],["owner_push_deliveries","attempts"]],
+    triggers: [["owner_lead_inbox","owner_push_on_inbox_insert"]],
   },
 ];
 

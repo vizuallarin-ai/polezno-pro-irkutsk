@@ -5,6 +5,7 @@ import { getPayloadClient } from "@/lib/payload";
 import { roleOf, type UserWithRole } from "@/payload/roles";
 import { OwnerInbox } from "@/payload/components/OwnerInbox";
 import { OwnerControlInstall } from "./install";
+import { OwnerPushControls } from "./push-controls";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -21,6 +22,7 @@ export default async function OwnerControlPage() {
     <p>Входящие заявки Алёны</p>
     <OwnerControlInstall />
     <OwnerInbox />
-    <p><a href="/admin">Сегодня в CRM</a> · <a href="/admin/logout">Выйти</a></p>
+    <OwnerPushControls />
+    <p><a href="/admin">Сегодня в CRM</a></p>
   </main>;
 }

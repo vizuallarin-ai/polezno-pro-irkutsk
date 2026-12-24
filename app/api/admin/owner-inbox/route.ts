@@ -40,6 +40,7 @@ export async function GET(request: NextRequest) {
       `SELECT count(*)::integer AS unread FROM public.owner_lead_inbox i
       JOIN public.users u ON u.id = i.owner_id AND u.role = 'admin'
       WHERE i.owner_id = $1 AND i.read_at IS NULL`, [owner]);
+    if (request.nextUrl.searchParams.get("countOnly") === "1") return json({unread: count.rows[0].unread});
     return json({ unread: count.rows[0].unread, events: rows.rows.map(row => ({
       leadId: row.lead_id, createdAt: row.created_at, readAt: row.read_at,
       label: "Новая заявка", href: "/admin/collections/leads/" + row.lead_id,

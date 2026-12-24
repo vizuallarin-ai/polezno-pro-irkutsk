@@ -1,0 +1,55 @@
+"use client";
+import { useEffect,useState } from "react";
+type Config={enabled:boolean;publicKey?:string};
+function base64UrlBytes(key:string) {
+ const base64=key.replace(/-/g,"+").replace(/_/g,"/");return Uint8Array.from(atob(base64+"=".repeat((4-base64.length%4)%4)),c=>c.charCodeAt(0));
+}
+async function registration(){
+ if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window))return null;
+ const reg=await navigator.serviceWorker.getRegistration("/owner-control/inbox");
+ return reg&&new URL(reg.scope).pathname==="/owner-control/"?reg:null;
+}
+async function revokeDevice(){
+ const reg=await registration();const sub=await reg?.pushManager.getSubscription();
+ if(!sub)return;
+ try{
+  const res=await fetch("/api/admin/owner-push",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({endpoint:sub.endpoint})});
+  if(!res.ok)throw Error();
+ }finally{await sub.unsubscribe();}
+}
+export function OwnerPushControls(){
+ const [cfg,setCfg]=useState<Config|null>(null),[status,setStatus]=useState(""),[busy,setBusy]=useState(false),[active,setActive]=useState(false);
+ useEffect(()=>{
+  let cancelled=false;
+  void fetch("/api/admin/owner-push",{cache:"no-store"}).then(async r=>{if(!r.ok)throw Error();return r.json();}).then(async c=>{
+   if(cancelled)return;setCfg(c);const reg=await registration();if(!cancelled)setActive(Boolean(await reg?.pushManager.getSubscription()));
+  }).catch(()=>{if(!cancelled)setCfg({enabled:false});});
+  return()=>{cancelled=true;};
+ },[]);
+ const subscribe=async()=>{
+  // Permission prompt requires deliberate device-owner click, no automatic or background opt-in.
+  if(!cfg?.enabled||!cfg.publicKey||!window.matchMedia("(display-mode: standalone)").matches){setStatus("Для push откройте установленное приложение.");return;}
+  if(!("Notification" in window)){setStatus("Устройство не поддерживает push.");return;}
+  setBusy(true);
+  try{
+   const permission=await Notification.requestPermission();
+   if(permission!=="granted"){setStatus("Разрешение не выдано. Заявки остаются в центре.");return;}
+   const reg=await registration();if(!reg)throw Error();
+   const existing=await reg.pushManager.getSubscription();
+   const sub=existing||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:base64UrlBytes(cfg.publicKey)});
+   try{
+    const response=await fetch("/api/admin/owner-push",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(sub.toJSON())});
+    if(!response.ok)throw Error();
+   }catch(e){if(!existing)await sub.unsubscribe();throw e;}
+   setActive(true);setStatus("Устройство подписано. Доставка зависит от конфигурации сервера.");
+  }catch{setStatus("Не удалось подключить устройство. Заявки остаются в центре.");}finally{setBusy(false);}
+ };
+ const revoke=async()=>{setBusy(true);try{await revokeDevice();setActive(false);setStatus("Push на этом устройстве отключён.");}catch{setActive(false);setStatus("Подписка устройства отключена или недоступна; проверьте настройки браузера.");}finally{setBusy(false);}};
+ return <section aria-label="Push уведомления"><h2>Push-уведомления</h2>
+  {!cfg?.enabled?<p>Push пока недоступен. Все новые заявки сохраняются в центре.</p>:<p>Разрешите уведомления на своём устройстве. На экране блокировки не будет имён, телефонов или текста заявки.</p>}
+  {cfg?.enabled&&!active&&<button type="button" disabled={busy} onClick={()=>void subscribe()}>Разрешить уведомления</button>}
+  {active&&<button type="button" disabled={busy} onClick={()=>void revoke()}>Отключить на устройстве</button>}
+  <p role="status">{status}</p>
+  <button type="button" disabled={busy} onClick={async()=>{setBusy(true);try{await revokeDevice();}catch{};try{await navigator.clearAppBadge?.();}catch{};location.assign("/admin/logout");}}>Выйти</button>
+ </section>;
+}
