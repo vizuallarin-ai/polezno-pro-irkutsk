@@ -135,6 +135,31 @@ test("today excludes elapsed contacts; links serialize same filters and timezone
   assert.equal(qp.get("where[and][2][nextContactAt][less_than]"),f.tomorrow);
   assert.equal(todayPeriod("1"),1);assert.equal(todayPeriod("30"),30);assert.equal(todayPeriod(["30"]),7);
 });
+test("photo rights filters preserve license/consent checks and serialize within Payload REST parser depth",async()=>{
+  const ready={status:"published",moderationStatus:"approved",permissionConfirmed:true,rightsType:"licensed",licenseText:"CC",sourceUrl:"https://example.invalid",authorName:"Synthetic"};
+  const rows=[
+    {...ready,id:1,licenseText:undefined},
+    {...ready,id:2,licenseText:""},
+    {...ready,id:3,sourceUrl:""},
+    {...ready,id:4,authorName:undefined},
+    {...ready,id:5,rightsType:"unknown"},
+    {...ready,id:6,rightsType:"own_photo",permissionConfirmed:false},
+    {...ready,id:7},
+    {...ready,id:8,status:"archived",rightsType:"unknown"},
+    {...ready,id:9,rightsType:"own_photo"},
+  ];
+  const {request}=fixture("editor",{photos:rows});
+  const m=await fetchOwnerDashboard(request,{now});
+  const metric=m.metrics.find(x=>x.id==="photo-rights")!;
+  assert.equal(metric.value,6);
+  assert.equal(metric.href,todayListHref("photos",todayFilters(now,7).filters.photoRights,"-updatedAt"));
+  const qs=new URL(metric.href,"http://localhost").searchParams;
+  const keys=[...qs.keys()].filter(k=>k.startsWith("where["));
+  assert.ok(keys.every(k=>(k.match(/\[/g)||[]).length<=10),"Payload REST qs parser must retain full property names");
+  assert.ok(keys.some(k=>k.endsWith("[licenseText][exists]")));
+  assert.ok(keys.some(k=>k.endsWith("[sourceUrl][equals]")));
+  assert.ok(keys.some(k=>k.endsWith("[authorName][exists]")));
+});
 test("failed sources are null / unknown, and verified zero stays zero",async()=>{
   const {request}=fixture("admin",{},c=>c.collection==="excursions"||c.collection==="site-settings"||c.collection==="leads"||c.collection==="photos");
   const m=await fetchOwnerDashboard(request,{now});

@@ -23,7 +23,9 @@ export function todayFilters(now: Date, period: TodayPeriod) {
   const draft: Where = { status: { equals: "draft" } };
   const published: Where = { status: { equals: "published" } };
   const working: Where = { status: { in: ["draft", "published"] } };
-  function missing(field: string): Where { return { or: [{ [field]: { exists: false } }, { [field]: { equals: "" } }] }; }
+  // Flat missing-field alternatives keep dashboard list URLs inside Payload's
+  // qs parser depth (the Local API accepts arbitrarily nested Where objects).
+  function missing(field: string): Where[] { return [{ [field]: { exists: false } }, { [field]: { equals: "" } }]; }
 
   return {
     localDate, instant, tomorrow, weekEnd, periodStart,
@@ -35,9 +37,9 @@ export function todayFilters(now: Date, period: TodayPeriod) {
       photoRights: { and: [working, { or: [
         { permissionConfirmed: { equals: false } }, { permissionConfirmed: { exists: false } },
         { rightsType: { equals: "unknown" } }, { rightsType: { exists: false } },
-        { and: [{ rightsType: { equals: "licensed" } }, { or: [missing("licenseText"), missing("sourceUrl"), missing("authorName")] }] },
+        { and: [{ rightsType: { equals: "licensed" } }, { or: [...missing("licenseText"), ...missing("sourceUrl"), ...missing("authorName")] }] },
       ] }] } as Where,
-      eventsIncomplete: { and: [working, { or: [{ startDate: { exists: false } }, missing("venue")] }] } as Where,
+      eventsIncomplete: { and: [working, { or: [{ startDate: { exists: false } }, ...missing("venue")] }] } as Where,
       eventsWeek: { and: [published, { startDate: { greater_than_equal: instant } }, { startDate: { less_than: weekEnd } }] } as Where,
       leadsNew: { status: { equals: "new" } } as Where,
       leadsReceived: { and: [{ status: { not_equals: "spam" } }, { createdAt: { greater_than_equal: periodStart } }, { createdAt: { less_than_equal: instant } }] } as Where,
