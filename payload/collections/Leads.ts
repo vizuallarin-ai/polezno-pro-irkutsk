@@ -1,9 +1,7 @@
 import type {
   CollectionBeforeValidateHook,
   CollectionConfig,
-  CollectionAfterChangeHook,
 } from "payload";
-import { sendReviewRequest } from "@/lib/email";
 import {
   ownerOrDeveloperPanelAccess,
   leadsCreateAccess,
@@ -31,29 +29,6 @@ import {
   parseLeadDate,
 } from "@/lib/leads/crm";
 import { leadsBeforeDeleteGuard } from "../hooks/delete-guards";
-
-const afterChangeHook: CollectionAfterChangeHook = async ({
-  doc,
-  previousDoc,
-}) => {
-  // Review request only on successful completion («Завершено»), never on Отказ/Спам.
-  if (
-    doc.status === "closed" &&
-    previousDoc?.status !== "closed" &&
-    doc.email &&
-    doc.name
-  ) {
-    try {
-      await sendReviewRequest({
-        to: String(doc.email),
-        name: String(doc.name),
-        serviceType: doc.serviceType ? String(doc.serviceType) : undefined,
-      });
-    } catch (err) {
-      console.error("Review request email error:", err);
-    }
-  }
-};
 
 const crmBeforeValidate: CollectionBeforeValidateHook = async ({ data }) => {
   if (!data) return data;
@@ -131,7 +106,7 @@ export const Leads: CollectionConfig = {
       "adminComment",
     ],
     description:
-      "Рабочий стол заявок: статус → следующий контакт → заметка. Не удаляйте заявки - переведите в «Завершено» или «Отказ». Жёсткое удаление только у разработчика.",
+      "Рабочий стол заявок: статус → следующий контакт → заметка. Не удаляйте заявки - переведите в «Завершено» или «Отказ». Жёсткое удаление только у разработчика. Завершение сохраняет статус; автоматический запрос отзыва отключён.",
     components: {
       beforeListTable: ["./payload/components/LeadsListFilters#default"],
     },
@@ -146,7 +121,6 @@ export const Leads: CollectionConfig = {
   hooks: {
     beforeValidate: [crmBeforeValidate],
     beforeDelete: [leadsBeforeDeleteGuard],
-    afterChange: [afterChangeHook],
   },
   defaultSort: "-createdAt",
   fields: [

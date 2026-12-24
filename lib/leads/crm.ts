@@ -33,8 +33,8 @@ export type LeadStatusDefinition = {
 
 /**
  * Machine values kept for compatibility with existing production leads.
- * New commercial values: `booked`, `declined` (do not reuse `closed` for refusal —
- * `closed` triggers the review-request email).
+ * New commercial values: `booked`, `declined` (do not reuse `closed` for refusal.
+ * `closed` records completion only; automatic review dispatch is disabled).
  */
 export const LEAD_STATUS_DEFINITIONS: readonly LeadStatusDefinition[] = [
   {
