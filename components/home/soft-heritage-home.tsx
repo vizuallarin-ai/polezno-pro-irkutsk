@@ -21,7 +21,7 @@ import type { PublicPhoto } from "@/types/photos";
 
 const approvedProjectPhotos: PublicPhoto[] = [
   { id: "portfolio-ornate-building", slug: "irkutsk-ornate-building-ilya-kiselev", title: "Декоративные детали фасада", description: "Архитектурный кадр с выразительными декоративными деталями.", category: "details", photoType: "detail", place: "Иркутск", authorName: "Илья Киселёв", rightsType: "user_permission", imageUrl: "/media/irkutsk-ornate-building-ilya-kiselev-1920x1080.webp", thumbnailUrl: "/media/irkutsk-ornate-building-ilya-kiselev-800x600.webp", imageAlt: "Декоративные детали фасада в Иркутске", relatedArticles: [], relatedRoutes: [] },
-  { id: "portfolio-wood-carving", slug: "irkutsk-wood-carving-detail-ilya-kiselev", title: "Резная деталь деревянного Иркутска", description: "Архитектурная деталь, снятая в Иркутске.", category: "wooden", photoType: "detail", place: "Иркутск", authorName: "Илья Киселёв", rightsType: "user_permission", imageUrl: "/media/irkutsk-wood-carving-detail-ilya-kiselev-1920x1080.webp", thumbnailUrl: "/media/irkutsk-wood-carving-detail-ilya-kiselev-800x600.webp", imageAlt: "Резной деревянный архитектурный элемент в Иркутске", relatedArticles: [], relatedRoutes: [] },
+  { id: "portfolio-wood-carving", slug: "irkutsk-wood-carving-detail-ilya-kiselev", title: "Деталь фасада в Иркутске", description: "Архитектурная деталь, снятая в Иркутске.", category: "details", photoType: "detail", place: "Иркутск", authorName: "Илья Киселёв", rightsType: "user_permission", imageUrl: "/media/irkutsk-wood-carving-detail-ilya-kiselev-1920x1080.webp", thumbnailUrl: "/media/irkutsk-wood-carving-detail-ilya-kiselev-800x600.webp", imageAlt: "Декоративный орнамент на фасаде в Иркутске", relatedArticles: [], relatedRoutes: [] },
   { id: "portfolio-classical-facade", slug: "irkutsk-classical-facade-ilya-kiselev", title: "Классический городской фасад", description: "Фасад в городской среде Иркутска.", category: "modern-irkutsk", photoType: "modern", place: "Иркутск", authorName: "Илья Киселёв", rightsType: "user_permission", imageUrl: "/media/irkutsk-classical-facade-ilya-kiselev-1920x1080.webp", thumbnailUrl: "/media/irkutsk-classical-facade-ilya-kiselev-800x600.webp", imageAlt: "Светлый фасад с колоннами в Иркутске", relatedArticles: [], relatedRoutes: [] },
   { id: "portfolio-alena-wooden-street", slug: "irkutsk-alena-wooden-street-anna-samoilova", title: "Алёна Ямщикова среди деревянной архитектуры", description: "Портрет автора проекта в городской среде.", category: "people", photoType: "modern", place: "Иркутск", authorName: "Анна Самойлова", rightsType: "user_permission", imageUrl: "/media/irkutsk-alena-wooden-street-anna-samoilova-1920x1080.webp", thumbnailUrl: "/media/irkutsk-alena-wooden-street-anna-samoilova-800x600.webp", imageAlt: "Алёна Ямщикова у деревянного фасада в Иркутске", relatedArticles: [], relatedRoutes: [] },
 ];
@@ -84,6 +84,26 @@ export default async function SoftHeritageHomePage() {
     ? settings.authorPhotoCredit
     : "Анна Самойлова";
 
+  const renderStory = ({ material, photo: credit }: (typeof storiesWithCredits)[number], lead = false) => (
+    <article className={lead ? `${styles.story} ${styles.leadStory}` : styles.story} key={material.slug}>
+      {material.coverUrl && <figure>
+        <Link href={`/explore/${material.slug}`} aria-label={material.title} tabIndex={-1}>
+          <Image src={material.coverUrl} alt={credit?.imageAlt || material.title} fill sizes="(max-width: 700px) 100vw, 50vw" />
+        </Link>
+        {credit && <figcaption>
+          {credit.authorName && <>Фото: {credit.authorName} </>}
+          {credit.sourceUrl && <a href={credit.sourceUrl} target="_blank" rel="noreferrer">{credit.sourceName || "Источник"}</a>}
+          {credit.rightsType === "licensed" && credit.licenseText && <> · <a href={getPhotoLicenseHref(credit.licenseText) || credit.sourceUrl} rel="license noreferrer">{credit.licenseText}</a></>}
+        </figcaption>}
+      </figure>}
+      <div className={styles.storyCopy}>
+        <p className={styles.eyebrow}>{exploreCategoryLabel(material.category)}{material.readTime ? ` · ${material.readTime} мин` : ""}</p>
+        <h3><Link href={`/explore/${material.slug}`}>{material.title}</Link></h3>
+        {material.excerpt && <p>{material.excerpt}</p>}
+      </div>
+    </article>
+  );
+
   return (
     <div className={`${styles.creativeRoot} creative-foundation-page`}>
       <div id="prototype-content" className={styles.fullHome}>
@@ -128,12 +148,12 @@ export default async function SoftHeritageHomePage() {
           <section aria-labelledby="home-stories" className={styles.stories}>
             <p className={styles.eyebrow}>Исследовать</p>
             <div className={styles.sectionHeading}><h2 id="home-stories">Город стоит того, чтобы узнать его ближе</h2><Link href="/explore">Все материалы</Link></div>
-            <div className={styles.storyGrid}>{storiesWithCredits.map(({ material, photo: credit }) => (
-              <article className={styles.story} key={material.slug}>
-                {material.coverUrl && <figure><Link href={`/explore/${material.slug}`} aria-label={material.title} tabIndex={-1}><Image src={material.coverUrl} alt={credit?.imageAlt || material.title} fill sizes="(max-width: 700px) 100vw, 50vw" /></Link>
-                {credit && <figcaption>{credit.authorName && <>Фото: {credit.authorName} </>}{credit.sourceUrl && <a href={credit.sourceUrl} target="_blank" rel="noreferrer">{credit.sourceName || "Источник"}</a>}{credit.rightsType === "licensed" && credit.licenseText && <> · <a href={getPhotoLicenseHref(credit.licenseText) || credit.sourceUrl} rel="license noreferrer">{credit.licenseText}</a></>}</figcaption>}</figure>}
-                <div className={styles.storyCopy}><p className={styles.eyebrow}>{exploreCategoryLabel(material.category)}{material.readTime ? ` · ${material.readTime} мин` : ""}</p><h3><Link href={`/explore/${material.slug}`}>{material.title}</Link></h3>{material.excerpt && <p>{material.excerpt}</p>}</div>
-              </article>))}</div>
+            <div className={styles.storyGrid}>
+              {renderStory(storiesWithCredits[0], true)}
+              {storiesWithCredits.length > 1 && <div className={styles.sideStories}>
+                {storiesWithCredits.slice(1).map((story) => renderStory(story))}
+              </div>}
+            </div>
           </section>
         )}
 
@@ -151,28 +171,15 @@ export default async function SoftHeritageHomePage() {
           <div className={styles.sectionHeading}>
             <p className={styles.eyebrow}>Авторский фотоархив</p>
             <h2 id="photos-title">Фото Иркутска</h2>
-            <p>Городские виды, детали деревянной архитектуры и люди, которые создают его сегодняшний образ.</p>
+            <p>Городские виды, детали фасадов и люди Иркутска.</p>
           </div>
-          {previewPhotos.length ? (
-            <EditorialPhotoGrid photos={galleryPhotos} columns={4} homeComposition className={styles.gallery} />
-          ) : (
-            <div className={styles.galleryFallback}>
-              <div className={styles.gallery}>
-              {galleryPhotos.map((item) => <figure className={styles.fallbackPhoto} key={item.id}>
-                <div><Image src={item.thumbnailUrl} alt={item.imageAlt} fill sizes="(max-width: 700px) 50vw, 25vw" /></div>
-              </figure>)}
-              </div>
-              <ul className="sh-home-gallery-attributions" aria-label="Авторство и условия использования фотографий">
-                {galleryPhotos.slice(0, 5).map((item) => <li key={item.id}><strong>{item.title}</strong><span>{item.authorName ? <>Фото: {item.sourceUrl ? <a href={item.sourceUrl} target="_blank" rel="noreferrer">{item.authorName}</a> : item.authorName}</> : item.sourceName ? `Источник: ${item.sourceName}` : "Авторство не указано"}</span>{item.authorName && item.sourceName && <span>Источник: {item.sourceUrl ? <a href={item.sourceUrl} target="_blank" rel="noreferrer">{item.sourceName}</a> : item.sourceName}</span>}{item.rightsType === "licensed" && item.licenseText && <span>Лицензия: {getPhotoLicenseHref(item.licenseText) ? <a href={getPhotoLicenseHref(item.licenseText)} target="_blank" rel="license noreferrer">{item.licenseText}</a> : item.licenseText}</span>}</li>)}
-              </ul>
-            </div>
-          )}
+          <EditorialPhotoGrid photos={galleryPhotos} columns={4} homeComposition linkPhotos={previewPhotos.length > 0} className={styles.gallery} />
           <Link className={styles.galleryLink} href="/explore/photos">Смотреть фотоархив</Link>
         </section>
 
         <PlacesPreviewSection className={styles.places} />
 
-        <section className={styles.passport} aria-label="Паспорт путешественника"><div><p className={styles.eyebrow}>Путешествуйте в своём темпе</p><h2>Паспорт путешественника</h2></div><ActionLink href="/passport" label="Открыть паспорт" /></section>
+        <section className={styles.passport} aria-label="Паспорт путешественника"><p className={styles.eyebrow}>Путешествуйте в своём темпе</p><h2>Паспорт путешественника</h2><ActionLink className={styles.passportAction} href="/passport" label="Открыть паспорт" /></section>
 
         <section className={styles.souvenirs} aria-label="Иркутский мерч и сувениры">
           <SouvenirsPreviewSection copy={settings.homeCopy} />

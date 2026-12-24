@@ -1,3 +1,4 @@
+import * as photoCaptionCorrection from "./20261224_090000_photo_caption_correction";
 import * as passportMedia from "./20261222_120000_passport_media";
 import * as migration_20261127_160900_phase_a_content from './20261127_160900_phase_a_content';
 import * as migration_20261128_090000_phase_a_excursion_formats from './20261128_090000_phase_a_excursion_formats';
@@ -63,4 +64,5 @@ export const migrations = [
     name: '20261219_200000_passport_stamp_details',
   },
   { name: '20261222_120000_passport_media', up: passportMedia.up, down: passportMedia.down },
+  { name: "20261224_090000_photo_caption_correction", up: photoCaptionCorrection.up, down: photoCaptionCorrection.down },
 ];

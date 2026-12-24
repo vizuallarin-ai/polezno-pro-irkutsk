@@ -70,9 +70,9 @@ const APPROVED_ROUTE_VISUALS: Record<string, { src: string; alt: string; credit:
     credit: "Фото: Илья Киселёв",
   },
   "wooden-irkutsk": {
-    src: "/media/irkutsk-wood-carving-detail-ilya-kiselev-800x600.webp",
-    alt: "Резной деревянный архитектурный элемент в Иркутске",
-    credit: "Фото: Илья Киселёв",
+    src: "/media/irkutsk-alena-wooden-street-anna-samoilova-800x600.webp",
+    alt: "Алёна Ямщикова у деревянного фасада в Иркутске",
+    credit: "Фото: Анна Самойлова",
   },
   "not-for-postcards": {
     src: "/media/irkutsk-classical-facade-ilya-kiselev-800x600.webp",

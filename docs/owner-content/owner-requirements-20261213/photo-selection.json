@@ -70,14 +70,14 @@
       "source": "irkutsk",
       "originalFilename": "DSC09373.jpg",
       "filename": "irkutsk-wood-carving-detail-ilya-kiselev.webp",
-      "title": "Резная деталь деревянного Иркутска",
-      "description": "Фактурный крупный план деревянной резьбы; подходит для материалов о деревянной архитектуре.",
-      "alt": "Резной деревянный архитектурный элемент в Иркутске",
-      "category": "wooden",
+      "title": "Деталь фасада в Иркутске",
+      "description": "Крупный план декоративного орнамента на фасаде.",
+      "alt": "Декоративный орнамент на фасаде в Иркутске",
+      "category": "details",
       "photoType": "detail",
       "place": "Иркутск",
       "isHomeHero": false,
-      "placements": ["photo-gallery", "landmarks", "wooden-architecture"]
+      "placements": ["photo-gallery", "landmarks"]
     },
     {
       "id": "owner-req-city-ornate-building",

@@ -26,14 +26,14 @@ export function HomeTopicSection({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="cta-label type-button mt-6 inline-flex items-center gap-2"
+      className="sh-button home-topic-action"
     >
       {ctaLabel}
     </a>
   ) : (
     <Link
       href={href}
-      className="cta-label type-button mt-6 inline-flex items-center gap-2"
+      className="sh-button home-topic-action"
     >
       {ctaLabel}
     </Link>
@@ -42,6 +42,7 @@ export function HomeTopicSection({
   return (
     <section
       id={id}
+      data-layout={photo ? "split" : "centered"}
       className={photo
         ? "section-pad mx-auto grid max-w-7xl gap-8 px-6 text-left lg:grid-cols-[minmax(0,1fr)_minmax(20rem,0.9fr)] lg:items-center lg:gap-16 lg:px-8"
         : "section-pad mx-auto flex max-w-4xl flex-col items-center gap-6 px-6 text-center"

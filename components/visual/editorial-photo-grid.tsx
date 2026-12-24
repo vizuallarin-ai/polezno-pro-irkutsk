@@ -12,6 +12,8 @@ interface EditorialPhotoGridProps {
   /** How many leading images get `priority` (0 for below-fold previews). */
   priorityCount?: number;
   homeComposition?: boolean;
+  /** Fallback media may not have a published detail page. */
+  linkPhotos?: boolean;
 }
 
 export function EditorialPhotoGrid({
@@ -20,6 +22,7 @@ export function EditorialPhotoGrid({
   columns = 4,
   priorityCount = 0,
   homeComposition = false,
+  linkPhotos = true,
 }: EditorialPhotoGridProps) {
   if (photos.length === 0) return null;
 
@@ -29,35 +32,38 @@ export function EditorialPhotoGrid({
     4: "grid-cols-2 lg:grid-cols-4",
   };
 
-  const renderPhoto = (photo: PublicPhoto, index: number) => (
-        <Link
-          key={photo.id}
-          href={`/explore/photos/${photo.slug}`}
-          className="group img-reveal"
-          aria-label={homeComposition ? `${photo.title}. Открыть фотографию` : undefined}
-        >
-          <CityImage
-            src={photo.thumbnailUrl}
-            alt={photo.imageAlt}
-            aspectRatio="4/3"
-            sizes={
-              columns === 4
-                ? "(max-width: 1024px) 50vw, 25vw"
-                : "(max-width: 768px) 50vw, 33vw"
-            }
-            priority={index < priorityCount}
-            rounded
-            className="border border-border city-card"
-            imageClassName="transition-transform duration-300 group-hover:scale-[1.02]"
-            caption={homeComposition ? undefined : photo.title}
-            year={homeComposition ? undefined : photo.year ?? photo.period}
-            place={homeComposition ? undefined : photo.place ?? photo.street}
-            credit={homeComposition ? undefined : photo.authorName}
-            sourceLabel={homeComposition ? undefined : photo.rightsType === "licensed" ? photo.licenseText : undefined}
-            objectPosition={getPhotoArtPosition(photo.slug)}
-          />
-        </Link>
-  );
+  const renderPhoto = (photo: PublicPhoto, index: number) => {
+    const media = (
+      <CityImage
+        src={homeComposition && index === 0 ? photo.imageUrl : photo.thumbnailUrl}
+        alt={photo.imageAlt}
+        aspectRatio="4/3"
+        sizes={
+          homeComposition
+            ? (index === 0 ? "(max-width: 600px) 100vw, 50vw" : "(max-width: 600px) 50vw, 25vw")
+            : columns === 4
+            ? "(max-width: 1024px) 50vw, 25vw"
+            : "(max-width: 768px) 50vw, 33vw"
+        }
+        priority={index < priorityCount}
+        rounded
+        className="border border-border city-card"
+        imageClassName="transition-transform duration-300 group-hover:scale-[1.02]"
+        caption={homeComposition ? undefined : photo.title}
+        year={homeComposition ? undefined : photo.year ?? photo.period}
+        place={homeComposition ? undefined : photo.place ?? photo.street}
+        credit={homeComposition ? (photo.authorName ? `Фото: ${photo.authorName}` : undefined) : photo.authorName}
+        sourceLabel={homeComposition ? undefined : photo.rightsType === "licensed" ? photo.licenseText : undefined}
+        objectPosition={getPhotoArtPosition(photo.slug)}
+      />
+    );
+    return linkPhotos ? (
+      <Link key={photo.id} href={`/explore/photos/${photo.slug}`} className="group img-reveal"
+        aria-label={homeComposition ? [photo.title, photo.authorName && `Фото: ${photo.authorName}`, "Открыть фотографию"].filter(Boolean).join(". ") : undefined}>
+        {media}
+      </Link>
+    ) : <div key={photo.id} className="sh-gallery-static">{media}</div>;
+  };
 
   const imageGrid = (
     <div className={cn("grid gap-4", gridCols[columns], className)}>
@@ -73,13 +79,21 @@ export function EditorialPhotoGrid({
   if (!homeComposition) return imageGrid;
   return <>
     {imageGrid}
-    <ul className="sh-home-gallery-attributions" aria-label="Авторство и условия использования фотографий">
-      {photos.slice(0, 5).map((photo) => <li key={photo.id}>
-        <Link className="sh-home-gallery-attribution-title" href={`/explore/photos/${photo.slug}`}>{photo.title}</Link>
-        <span>{photo.authorName ? <>Фото: {photo.sourceUrl ? <a href={photo.sourceUrl} target="_blank" rel="noreferrer">{photo.authorName}</a> : photo.authorName}</> : photo.sourceName ? <>Источник: {photo.sourceName}</> : "Авторство не указано"}</span>
-        {photo.authorName && photo.sourceName && <span>Источник: {photo.sourceUrl ? <a href={photo.sourceUrl} target="_blank" rel="noreferrer">{photo.sourceName}</a> : photo.sourceName}</span>}
-        {photo.rightsType === "licensed" && photo.licenseText && <span>Лицензия: {getPhotoLicenseHref(photo.licenseText) ? <a href={getPhotoLicenseHref(photo.licenseText)} target="_blank" rel="license noreferrer">{photo.licenseText}</a> : photo.licenseText}</span>}
-      </li>)}
-    </ul>
+    {photos.some(p => p.sourceName || p.sourceUrl || p.licenseText) && (
+      <details className="sh-home-gallery-rights">
+        <summary>Источники и лицензии фотографий</summary>
+        <ol className="sh-home-gallery-attributions">
+          {photos.slice(0, 5).map((p, index) => {
+            const licenseUrl = getPhotoLicenseHref(p.licenseText);
+            return <li key={p.id}>
+              <strong>{index + 1}. {linkPhotos ? <Link href={`/explore/photos/${p.slug}`}>{p.title}</Link> : p.title}</strong>
+              {p.authorName && <span>Фото: {p.authorName}</span>}
+              {(p.sourceName || p.sourceUrl) && <span>Источник: {p.sourceUrl ? <a href={p.sourceUrl} target="_blank" rel="noreferrer">{p.sourceName || "Оригинал"}</a> : p.sourceName}</span>}
+              {p.licenseText && <span>Лицензия: {licenseUrl ? <a href={licenseUrl} target="_blank" rel="license noreferrer">{p.licenseText}</a> : p.licenseText}</span>}
+            </li>;
+          })}
+        </ol>
+      </details>
+    )}
   </>;
 }
