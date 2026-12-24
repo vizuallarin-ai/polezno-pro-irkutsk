@@ -32,7 +32,7 @@ export async function PATCH(req:NextRequest){
     const command=parseHeadingSave(raw);
     if(!command)return json({ok:false,error:"Invalid heading"},400);
     if(!canDirectEdit(operator,command.field))return json({ok:false,error:"Not found"},404);
-    const snapshot=await saveHeading(payload,operator!,command);
+    const snapshot=await saveHeading(payload,user!,command);
     let revalidation:"requested"|"unavailable"="requested";
     try{revalidatePath("/","layout");revalidateTag("cms:public-headings","max");}catch{revalidation="unavailable";}
     return json({ok:true,changed:true,snapshot,revalidation});

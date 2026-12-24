@@ -28,6 +28,7 @@ try{
  const owner=await login("OWNER"),editor=await login("EDITOR"),developer=await login("DEVELOPER"),coordinator=await login("COORDINATOR");
  const anon=await browser.newContext();contexts.push(anon);assert.equal((await anon.request.get(getURL(title))).status(),401);
  const original=await snap(owner,title),originalSubtitle=await snap(editor,subtitle);
+ assert.equal((await save(anon,title,original.version,"blocked")).status(),401);
  assert.equal((await coordinator.request.get(getURL(title))).status(),403);
  assert.equal((await save(coordinator,title,original.version,"blocked")).status(),403);
  assert.equal((await save(owner,title,original.version,"blocked","https://example.invalid")).status(),403);
@@ -50,7 +51,9 @@ try{
  if(!conflict.snapshot){const retry=await save(developer,title,a.version,"blocked stale retry");assert.equal(retry.status(),409);conflict=await retry.json();}
  assert.ok(conflict.snapshot);assert.notEqual(conflict.snapshot.version,a.version);assert.equal((await snap(owner,subtitle)).value,two);
  const previous=await snap(owner,title);
+ const beforeNoOp=(await (await owner.request.get(native+"/versions?limit=25")).json()).docs.map(v=>v.id);
  const unchanged=await save(owner,title,previous.version,previous.value);assert.equal(unchanged.status(),200);assert.equal((await unchanged.json()).changed,false);
+ const afterNoOp=(await (await owner.request.get(native+"/versions?limit=25")).json()).docs.map(v=>v.id);assert.deepEqual(afterNoOp,beforeNoOp);
  const nativeUpdate=await editor.request.post(native,{headers:{origin:base.origin,"content-type":"application/json"},data:{[subtitle]:"DEV08 native partial"}});
  assert.equal(nativeUpdate.status(),200);assert.equal((await snap(owner,title)).value,previous.value);assert.equal((await snap(owner,subtitle)).value,"DEV08 native partial");
  const page=await owner.newPage();await page.goto(new URL("/admin/page-preview",base).href);await page.locator("[data-dev06]").waitFor();

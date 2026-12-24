@@ -53,9 +53,11 @@ test("scoped optimistic guard rejects stale expected token, unchanged writes, mi
 });
 test("advisory lock must execute inside the exact active transaction, with bounded busy result",async()=>{
  let executed=0;
- const req={transactionID:"tx1",payload:{db:{sessions:{tx1:{db:{execute:async()=>{executed++;return {rows:[{acquired:true}]};}}}},drizzle:{execute:async()=>{throw Error("pooled connection must not be used");}}}}} as unknown as PayloadRequest;
- await acquireHeadingWriteLock(req,1);assert.equal(executed,1);
+ const req={transactionID:"tx1",payload:{db:{sessions:{tx1:{db:{execute:async()=>{executed++;return executed===1?{rows:[{transaction_isolation:"read committed"}]}:{rows:[{acquired:true}]};}}}},drizzle:{execute:async()=>{throw Error("pooled connection must not be used");}}}}} as unknown as PayloadRequest;
+ await acquireHeadingWriteLock(req,1);assert.equal(executed,2);
  await assert.rejects(acquireHeadingWriteLock({...req,transactionID:"missing"} as PayloadRequest,1),/transaction unavailable/i);
- const busy={transactionID:"tx2",payload:{db:{sessions:{tx2:{db:{execute:async()=>({rows:[{acquired:false}]})}}}}}} as unknown as PayloadRequest;
+ const busy={transactionID:"tx2",payload:{db:{sessions:{tx2:{db:{execute:async()=>({rows:[{transaction_isolation:"read committed",acquired:false}]})}}}}}} as unknown as PayloadRequest;
  await assert.rejects(acquireHeadingWriteLock(busy,1),/write busy/i);
+ const stale={transactionID:"tx3",payload:{db:{sessions:{tx3:{db:{execute:async()=>({rows:[{transaction_isolation:"repeatable read"}]})}}}}}} as unknown as PayloadRequest;
+ await assert.rejects(acquireHeadingWriteLock(stale,1),/isolation unavailable/i);
 });

@@ -1,6 +1,7 @@
 import {createHash} from "node:crypto";
 import {APIError,createLocalReq,type Payload,type RequestContext,type PayloadRequest,type GlobalBeforeOperationHook,type GlobalBeforeChangeHook,type GlobalAfterChangeHook} from "payload";
-import {sql} from "drizzle-orm";
+import {sql,type SQL} from "drizzle-orm";
+import type {User} from "@/payload-types";
 import {getAdminPageFields,type RegistryPrincipal} from "./page-field-registry";
 import {canonicalHeadingValue,directHeadingEligible,headingDefault,headingRenderedValue,type HeadingSaveCommand,type HeadingSnapshot} from "./heading-edit-contract";
 import {isEditorialRole,roleOf,type UserWithRole} from "@/payload/roles";
@@ -34,9 +35,12 @@ export class HeadingUnchanged extends APIError{
 export async function acquireHeadingWriteLock(req:PayloadRequest,attempts=25){
   const tx=await req.transactionID;
   const session=tx!=null?req.payload.db.sessions?.[String(tx)]:undefined;
-  if(!session?.db)throw new APIError("Heading transaction unavailable",503,{},true);
+  const db=session?.db as {execute?:(query:SQL)=>Promise<unknown>}|undefined;
+  if(!db||typeof db.execute!=="function")throw new APIError("Heading transaction unavailable",503,{},true);
+  const isolation=await db.execute(sql`SHOW transaction_isolation`);
+  if((isolation as {rows?:Array<{transaction_isolation?:string}>}).rows?.[0]?.transaction_isolation!=="read committed")throw new APIError("Heading transaction isolation unavailable",503,{},true);
   for(let i=0;i<attempts;i++){
-    const result=await session.db.execute(sql`SELECT pg_try_advisory_xact_lock(191451205, 20261224) AS acquired`);
+    const result=await db.execute(sql`SELECT pg_try_advisory_xact_lock(191451205, 20261224) AS acquired`);
     if((result as {rows?:Array<{acquired?:boolean}>}).rows?.[0]?.acquired===true)return;
     if(i+1<attempts)await new Promise(resolve=>setTimeout(resolve,200));
   }
@@ -86,9 +90,9 @@ export async function readHeading(payload:Payload,user:RegistryPrincipal,field:s
   const doc=await payload.findGlobal({slug:"public-headings",depth:0,overrideAccess:false,user,select});
   return headingSnapshot(field,doc);
 }
-export async function saveHeading(payload:Payload,user:RegistryPrincipal,input:HeadingSaveCommand):Promise<HeadingSnapshot>{
+export async function saveHeading(payload:Payload,user:User&{collection?:unknown},input:HeadingSaveCommand):Promise<HeadingSnapshot>{
   if(!canDirectEdit(user,input.field))throw new APIError("Access denied",403,{},true);
-  const transactionID=await payload.db.beginTransaction();
+  const transactionID=await payload.db.beginTransaction({isolationLevel:"read committed"});
   if(transactionID==null)throw new APIError("Heading transaction unavailable",503,{},true);
   const command:InternalCommand={...input,locked:false,checked:false};
   const context:RequestContext={[commandKey]:command};
