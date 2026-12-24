@@ -73,7 +73,17 @@ export function PagePreviewPanel({model}:{model:PagePreviewModel}){
   const choosePage=(value:string)=>{setVerification(null);setRecordPreview(null);setReady(false);setPage(value);setSelected("");setQuery("");setStatus("Загрузка опубликованной страницы...");};
   const previewRecord=(href:string,label:string)=>{setVerification(null);if(!href.startsWith("/")||href.startsWith("//"))return;const target=new URL(href,window.location.origin);if(target.origin!==window.location.origin||target.pathname.startsWith("/admin")||target.pathname.startsWith("/api"))return;setReady(false);setRecordPreview({href:target.pathname+target.search,label});setRevision(n=>n+1);setStatus("Загрузка проверенной опубликованной страницы...");if(window.matchMedia("(max-width: 1050px)").matches)requestAnimationFrame(()=>previewRef.current?.scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}));};
   const resetRecord=()=>{if(recordPreview){setRecordPreview(null);setReady(false);setRevision(n=>n+1);setStatus("Загрузка опубликованной страницы...");}};
-  const headingSaved=(result:HeadingSaveResponse)=>{if(!pageOption||field?.id!==result.snapshot.field)return;setVerification({field:result.snapshot.field,page:pageOption.href,hash:result.snapshot.renderedHash});setReady(false);setRevision(n=>n+1);setStatus("Сохранено в CMS. Проверяем опубликованную страницу...");};
+  const headingSaved=(result:HeadingSaveResponse)=>{
+    if(!pageOption||field?.id!==result.snapshot.field)return;
+    setVerification({field:result.snapshot.field,page:pageOption.href,hash:result.snapshot.renderedHash});
+    setReady(false);setRevision(n=>n+1);setStatus("Сохранено в CMS. Проверяем опубликованную страницу...");
+    // The mobile layout puts the reloaded opaque iframe below the editor. Chromium
+    // may skip rendering it until it intersects the viewport, preventing a visible
+    // slot/hash check even though the public page has already changed. Bring the
+    // result into view after the explicit save (the existing toolbar returns back).
+    if(window.matchMedia("(max-width: 1050px)").matches)
+      requestAnimationFrame(()=>previewRef.current?.scrollIntoView({block:"start",behavior:"auto"}));
+  };
   const reload=()=>{setReady(false);setRevision(n=>n+1);setStatus("Обновление опубликованной страницы...");};
   return <section className={styles.main} data-dev06>
     <Link className={styles.back} href="/admin">← Сегодня</Link>

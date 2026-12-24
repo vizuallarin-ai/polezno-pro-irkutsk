@@ -31,7 +31,7 @@ export function PageHeadingEditor({field,available,onSaved}:{field:string;availa
       if(!response.ok||!data.ok||!data.snapshot){setError(response.status===409?"Поле сейчас занято или заблокировано другим редактором. Повторите позже.":"Сохранение не подтверждено. Проверьте текущий текст перед повтором.");return;}
       const result=data as HeadingSaveResponse;
       setSnapshot(result.snapshot);setDraft(result.snapshot.value);setConflict(null);
-      setInfo(result.changed?(result.revalidation==="requested"?"Сохранено в CMS. Проверяем опубликованную страницу.":"Сохранено в CMS, обновление кэша не подтверждено."):"Текст уже соответствует сохранённому.");
+      setInfo(result.changed?(result.revalidation==="requested"?"Сохранено в CMS. Результат проверки отображается в предпросмотре.":"Сохранено в CMS, обновление кэша не подтверждено."):"Текст уже соответствует сохранённому.");
       onSaved(result);
     }catch{if(alive.current)setError("Связь прервалась. Обновите сохранённый текст, прежде чем повторять.");}
     finally{if(alive.current)setPending(false);}
