@@ -1,5 +1,5 @@
 "use client";
-import {useState} from "react";
+import {useEffect,useState} from "react";
 import Link from "next/link";
 import {FACT_TARGETS,FACT_TARGET_TYPES,FACT_SOURCE_KINDS,FACT_STATES,factSourceLabels,factStateLabels,factField,type FactTargetType,type FactState,type FactSourceKind,type FactRef} from "@/lib/admin/fact-evidence-contract";
 import styles from "./fact-evidence.module.css";
@@ -25,11 +25,13 @@ async function request<T>(params:Record<string,string>,body?:unknown):Promise<T>
  if(!response.ok||!data)throw Error(typeof data?.error==="string"?data.error:"Не удалось загрузить журнал фактов.");
  return data as T;
 }
-export function FactEvidencePanel({canWrite}:{canWrite:boolean}){
- const [target,setTarget]=useState<FactTargetType>("events"),[query,setQuery]=useState(""),[records,setRecords]=useState<Summary[]>([]),[page,setPage]=useState(1),[total,setTotal]=useState<number|null>(null);
- const [selectedId,setSelectedId]=useState(""),[fieldKey,setFieldKey]=useState("schedule"),[detail,setDetail]=useState<Detail|null>(null),[draft,setDraft]=useState<Draft>(blank);
+export function FactEvidencePanel({canWrite,initialRef=null}:{canWrite:boolean;initialRef?:FactRef|null}){
+ const [target,setTarget]=useState<FactTargetType>(initialRef?.target??"events"),[query,setQuery]=useState(""),[records,setRecords]=useState<Summary[]>([]),[page,setPage]=useState(1),[total,setTotal]=useState<number|null>(null);
+ const [selectedId,setSelectedId]=useState(initialRef?String(initialRef.targetId):""),[fieldKey,setFieldKey]=useState(initialRef?.fieldKey??"schedule"),[detail,setDetail]=useState<Detail|null>(null),[draft,setDraft]=useState<Draft>(blank);
  const [due,setDue]=useState<Due[]|null>(null),[duePage,setDuePage]=useState(1),[dueTotal,setDueTotal]=useState(0);
  const [busy,setBusy]=useState(false),[error,setError]=useState(""),[message,setMessage]=useState("");
+ useEffect(()=>{if(!initialRef)return;let active=true;setBusy(true);setError("");setTarget(initialRef.target);setSelectedId(String(initialRef.targetId));setFieldKey(initialRef.fieldKey);
+  request<Detail>({mode:"detail",target:initialRef.target,targetId:String(initialRef.targetId),fieldKey:initialRef.fieldKey}).then(d=>{if(active)applyDetail(d);}).catch(e=>{if(active)setError(e.message);}).finally(()=>{if(active)setBusy(false);});return()=>{active=false;};},[initialRef]);
  const fields=FACT_TARGETS[target].fields;
  const policy=factField(target,fieldKey);
  function resetDetail(){setDetail(null);setDraft(blank());setMessage("");}
@@ -40,6 +42,9 @@ export function FactEvidencePanel({canWrite}:{canWrite:boolean}){
  }
  async function loadDetail(ref:FactRef){
   const next=await request<Detail>({mode:"detail",target:ref.target,targetId:String(ref.targetId),fieldKey:ref.fieldKey});
+  applyDetail(next);
+ }
+ function applyDetail(next:Detail){
   setDetail(next);const e=next.evidence;
   setDraft(e?{state:e.state,sourceKind:e.sourceKind||"",sourceUrl:e.sourceUrl||"",sourceNote:e.sourceNote||"",checkedDate:e.checkedDate||"",nextReviewDate:e.nextReviewDate||"",comment:e.comment||""}:blank());
  }

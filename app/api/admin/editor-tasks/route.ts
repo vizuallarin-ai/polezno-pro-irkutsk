@@ -5,6 +5,7 @@ import {roleOf,type UserWithRole} from "@/payload/roles";
 import {FactRejected,type FactActor} from "@/lib/admin/fact-evidence";
 import {parseTaskCommand,TASK_STATES,taskBigId,taskTarget,type TaskState} from "@/lib/admin/editor-task-contract";
 import {listEditorTasks,readEditorTask,listEditorTaskStaff,listEditorTaskTargets,runEditorTaskCommand} from "@/lib/admin/editor-tasks";
+import {listEditorialSignals} from "@/lib/admin/editorial-signals";
 export const dynamic="force-dynamic";
 export const runtime="nodejs";
 const json=(body:object,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"private, no-store, max-age=0","X-Robots-Tag":"noindex, nofollow",Vary:"Cookie, Authorization"}});
@@ -42,6 +43,7 @@ export async function GET(req:NextRequest){
    if(!target||!page||search.length>100||!validParams(q,["mode","target","page","q"]))return json({error:"Неверные параметры."},400);
    c=await connect();return json(await listEditorTaskTargets(c,a,target,search,page));
   }
+  if(mode==="signals"&&validParams(q,["mode"])){c=await connect();return json(await listEditorialSignals(c,a));}
   if(mode==="staff"&&validParams(q,["mode"])){c=await connect();return json(await listEditorTaskStaff(c,a));}
   return json({error:"Неверные параметры."},400);
  }catch(e){return error(e);}finally{await c?.end().catch(()=>undefined);}

@@ -24,7 +24,7 @@ async function api<T>(params:Record<string,string>,body?:unknown,fact=false):Pro
  if(!response.ok||!data)throw Error(typeof data?.error==="string"?data.error:"Редакционная очередь недоступна.");
  return data as T;
 }
-export function EditorTaskPanel({role,actorId}:{role:TaskActorRole;actorId:number}){
+export function EditorTaskPanel({role,actorId,initialTaskId=null}:{role:TaskActorRole;actorId:number;initialTaskId?:string|null}){
  const canWrite=role!=="developer",owner=role==="admin";
  const [filter,setFilter]=useState<Filter>("active"),[mine,setMine]=useState(false),[items,setItems]=useState<Item[]>([]),[total,setTotal]=useState<number|null>(null),[page,setPage]=useState(1),[staff,setStaff]=useState<Staff[]>([]);
  const [busy,setBusy]=useState(false),[error,setError]=useState(""),[message,setMessage]=useState("");
@@ -33,10 +33,11 @@ export function EditorTaskPanel({role,actorId}:{role:TaskActorRole;actorId:numbe
  const [attachQuery,setAttachQuery]=useState(""),[attachRecords,setAttachRecords]=useState<RecordOption[]>([]),[attachId,setAttachId]=useState("");
  const [due,setDue]=useState<Due[]|null>(null),[dueTotal,setDueTotal]=useState(0),[duePage,setDuePage]=useState(1);
  async function loadList(nextPage=1,nextFilter=filter,nextMine=mine){const r=await api<{records:Item[];total:number;page:number}>({mode:"list",state:nextFilter,page:String(nextPage),...(nextMine?{mine:"1"}:{})});setItems(r.records);setTotal(r.total);setPage(r.page);}
- useEffect(()=>{let active=true;setBusy(true);Promise.all([api<{records:Item[];total:number;page:number}>({mode:"list",state:"active"}),owner?api<{staff:Staff[]}>({mode:"staff"}):Promise.resolve({staff:[]})]).then(([r,s])=>{if(active){setItems(r.records);setTotal(r.total);setPage(r.page);setStaff(s.staff);}}).catch(e=>{if(active)setError(e.message);}).finally(()=>{if(active)setBusy(false);});return()=>{active=false;};},[owner]);
+ useEffect(()=>{let active=true;setBusy(true);Promise.all([api<{records:Item[];total:number;page:number}>({mode:"list",state:"active"}),owner?api<{staff:Staff[]}>({mode:"staff"}):Promise.resolve({staff:[]})]).then(async([r,s])=>{if(active){setItems(r.records);setTotal(r.total);setPage(r.page);setStaff(s.staff);if(initialTaskId){const d=await api<Detail>({mode:"detail",id:initialTaskId});if(active)applyDetail(d);}}}).catch(e=>{if(active)setError(e.message);}).finally(()=>{if(active)setBusy(false);});return()=>{active=false;};},[owner,initialTaskId]);
  async function run(fn:()=>Promise<void>){if(busy)return;setBusy(true);setError("");setMessage("");try{await fn();}catch(e){setError(e instanceof Error?e.message:"Не удалось выполнить действие.");}finally{setBusy(false);}}
  async function loadRecordOptions(nextPage=1){const r=await api<{records:RecordOption[];total:number;page:number}>({mode:"targets",target,q:query,page:String(nextPage)});setRecords(r.records);setRecordTotal(r.total);setRecordPage(r.page);setRecordId("");}
- async function open(id:string){const d=await api<Detail>({mode:"detail",id});setDetail(d);setNote("");setPlanAssignee(d.task.assignedTo===null?"":String(d.task.assignedTo));setPlanPriority(d.task.priority);setPlanDue(d.task.dueAt?irkutskDay(new Date(d.task.dueAt)):"");setAttachRecords([]);setAttachId("");}
+ async function open(id:string){const d=await api<Detail>({mode:"detail",id});applyDetail(d);}
+ function applyDetail(d:Detail){setDetail(d);setNote("");setPlanAssignee(d.task.assignedTo===null?"":String(d.task.assignedTo));setPlanPriority(d.task.priority);setPlanDue(d.task.dueAt?irkutskDay(new Date(d.task.dueAt)):"");setAttachRecords([]);setAttachId("");}
  async function action(body:object){const result=await api<{id:string;dedup:boolean}>({},body);await loadList(page);await open(result.id);setMessage(result.dedup?"Такая задача уже существует. Новая не создана.":"Изменение сохранено в журнале.");}
  async function loadDue(nextPage=1){const r=await api<{records:Due[];total:number;page:number}>({mode:"due",page:String(nextPage)},undefined,true);setDue(r.records);setDueTotal(r.total);setDuePage(r.page);}
  const t=detail?.task;

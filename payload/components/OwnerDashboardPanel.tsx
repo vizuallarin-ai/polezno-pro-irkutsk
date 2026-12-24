@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { OwnerDashboardModel, TodayMetric, TodayTask } from "../dashboard/fetch-owner-dashboard";
 import { OWNER_TIMEZONE } from "@/lib/leads/crm";
 import styles from "./owner-dashboard.module.css";
+import {EditorialSignalsPanel} from "./EditorialSignalsPanel";
 
 const formatDate=(value:string)=>new Intl.DateTimeFormat("ru-RU",{timeZone:OWNER_TIMEZONE,day:"numeric",month:"long",year:"numeric"}).format(new Date(value));
 const formatShort=(value:string)=>new Intl.DateTimeFormat("ru-RU",{timeZone:OWNER_TIMEZONE,day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(value));
@@ -41,6 +42,7 @@ export function OwnerDashboardPanel({model:m,editorialTools}:{model:OwnerDashboa
       <h2 id="today-errors">Часть данных недоступна</h2><p>Доступные результаты остаются на экране. Неудачная проверка не считается нулём. История предыдущей успешной проверки пока не хранится.</p>
       <ul>{m.errors.map(e=><li key={e}>{e}</li>)}</ul><a className={styles.button} href={`/admin?period=${m.period}`}>Повторить проверку</a>
     </section>}
+    <EditorialSignalsPanel/>
     <div className={styles.columns}>
       <section className={styles.panel} aria-labelledby="today-priority">
         <h2 id="today-priority">В первую очередь</h2>

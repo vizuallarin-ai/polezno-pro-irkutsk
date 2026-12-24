@@ -7,6 +7,7 @@ import { fetchEditorialShortcuts } from "../dashboard/editorial-shortcuts";
 import { EditorialShortcutsPanel } from "./EditorialShortcutsPanel";
 import { CoordinatorWorkspace } from "./CoordinatorWorkspace";
 import { OwnerInbox } from "./OwnerInbox";
+import { EditorialSignalsPanel } from "./EditorialSignalsPanel";
 import { OwnerDashboardPanel } from "./OwnerDashboardPanel";
 import { fetchOwnerDashboard } from "../dashboard/fetch-owner-dashboard";
 import { todayPeriod, type TodayPeriod } from "../dashboard/today-filters";
@@ -19,6 +20,7 @@ async function TodayContent({req,period}:{req:PayloadRequest;period:TodayPeriod}
   if(model)return <OwnerDashboardPanel model={model} editorialTools={editorialTools}/>;
   return <section className={styles.today} aria-labelledby="today-failure"><h1 id="today-failure">Сегодня</h1>
     <div role="alert" className={styles.notice}><strong>Данные недоступны</strong><p>Экран не загрузился. Повторите попытку или откройте нужный раздел меню.</p><a className={styles.button} href={`/admin?period=${period}`}>Повторить проверку</a></div>
+    <EditorialSignalsPanel/>
     {editorialTools}
   </section>;
 }
