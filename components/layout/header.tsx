@@ -226,8 +226,7 @@ export function Header({
     if (!isOpen) return;
     const panel = mobileMenuRef.current;
     if (!panel) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    // Keep the native page scrollbar and its layout gutter during drawer use.
 
     const focusable = () => [...panel.querySelectorAll<HTMLElement>(
       'a[href], button:not([disabled]), summary, input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
@@ -272,7 +271,6 @@ export function Header({
       document.removeEventListener("keydown", handleKeys);
       document.removeEventListener("focusin", containFocus);
       desktop.removeEventListener("change", closeOnDesktop);
-      document.body.style.overflow = previousOverflow;
       const opener = mobileMenuButtonRef.current;
       if (opener?.getClientRects().length) opener.focus({ preventScroll: true });
       else headerRef.current?.querySelector<HTMLElement>('a[href="/search"]')?.focus({ preventScroll: true });
