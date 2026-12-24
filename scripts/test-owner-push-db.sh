@@ -1,6 +1,6 @@
 #!/bin/bash
 set -euo pipefail
-export PATH=/opt/node-22.23.5/bin:/usr/bin:/bin
+export PATH=/opt/node-22.23.5/bin:/usr/sbin:/usr/bin:/bin
 db=irkportal_owner_push_synthetic_20261224
 role=owner_push_qa_ab1102
 qa=/root/.cache/irkportal-closeout-tools/owner-push-qa-20261224

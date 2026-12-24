@@ -5,10 +5,10 @@ import {classifyDeliveryError, deliveryTopic, GENERIC_PUSH_PAYLOAD} from "../lib
 const pub=Buffer.concat([Buffer.from([4]),Buffer.alloc(64,5)]).toString("base64url");
 const auth=Buffer.alloc(16,6).toString("base64url");
 test("push subscription rejects SSRF and malformed keys",()=>{
- for(const bad of ["http://fcm.googleapis.com/x","https://127.0.0.1/x","https://fcm.googleapis.com.evil.example/x","https://user@fcm.googleapis.com/x","https://fcm.googleapis.com:444/x","https://fcm.googleapis.com/x#token","https://fcm.googleapis.com/","https://example.invalid/x"]){
+ for(const bad of ["http://fcm.googleapis.com/x","https://127.0.0.1/x","https://fcm.googleapis.com.evil.example/x","https://user@fcm.googleapis.com/x","https://fcm.googleapis.com:444/x","https://fcm.googleapis.com/x#token","https://fcm.googleapis.com/","https://example.invalid/x","https://notify.windows.com.evil.example/x","https://evilnotify.windows.com/x"]){
   assert.equal(normalizePushEndpoint(bad),null,bad);
  }
- for(const host of ["fcm.googleapis.com","web.push.apple.com","updates.push.services.mozilla.com"])assert(normalizePushEndpoint("https://"+host+"/fake"));
+ for(const host of ["fcm.googleapis.com","web.push.apple.com","updates.push.services.mozilla.com","wns2-fake.notify.windows.com"])assert(normalizePushEndpoint("https://"+host+"/fake"));
  assert.equal(validatePushSubscription({endpoint:"https://fcm.googleapis.com/fake",keys:{auth,p256dh:"junk"}}),null);
  assert.deepEqual(validatePushSubscription({endpoint:"https://fcm.googleapis.com/fake",keys:{auth,p256dh:pub}}),{endpoint:"https://fcm.googleapis.com/fake",keys:{auth,p256dh:pub}});
 });

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import pg from "pg";
 import os from "node:os";
-import webPush from "web-push";
+import * as webPush from "web-push";
 import { ownerPushConfig } from "../lib/owner-push-config.mjs";
 import { drainOwnerPush } from "../lib/owner-push-delivery.mjs";
 const expected=process.argv.find(arg=>arg.startsWith("--expected-database="))?.split("=")[1];
