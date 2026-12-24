@@ -46,6 +46,7 @@ export default buildConfig({
     dateFormat: "dd.MM.yyyy",
     components: {
       views: {
+        pagePreview: { Component: "./payload/components/PagePreviewView#default", path: "/page-preview", exact: true, meta: { title: "Предпросмотр сайта" } },
         dashboard: {
           Component: "./payload/components/OwnerDashboardView#default",
           meta: {

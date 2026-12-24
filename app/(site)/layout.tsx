@@ -1,5 +1,6 @@
 import { getPublicHeadings } from "@/lib/public-headings-data";
 import { ManagedHeadingsProvider } from "@/components/cms/managed-text";
+import { AdminPreviewBridge } from "@/components/cms/admin-preview-bridge";
 import { publicShareImage } from "@/lib/seo-metadata";
 import type { Metadata } from "next";
 import { Header } from "@/components/layout/header";
@@ -95,6 +96,7 @@ export default async function SiteLayout({
         >
           Перейти к содержимому
         </a>
+        <AdminPreviewBridge />
         <ManagedHeadingsProvider values={headings}>
         <LenisProvider>
           <div className="sh-public">
