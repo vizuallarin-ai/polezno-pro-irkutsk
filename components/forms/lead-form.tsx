@@ -362,7 +362,7 @@ export function LeadForm({
         </div>
       )}
 
-      <div className="overflow-hidden rounded-[var(--sh-radius-panel)] border border-border bg-background/35">
+      <div className="sh-form-disclosure overflow-hidden rounded-[var(--sh-radius-panel)] border border-border bg-background/35">
         <button
           type="button"
           onClick={() => setDetailsOpen((v) => !v)}

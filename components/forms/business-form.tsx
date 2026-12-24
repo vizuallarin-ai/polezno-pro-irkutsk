@@ -286,7 +286,7 @@ export function BusinessForm({
       <button
         type="button"
         onClick={() => setShowOptional((v) => !v)}
-        className="inline-flex items-center gap-2 type-body-sm text-muted-foreground hover:text-foreground transition-colors w-fit min-h-[44px]"
+        className="sh-disclosure-button inline-flex items-center gap-2 type-body-sm text-muted-foreground hover:text-foreground transition-colors w-fit min-h-[44px]"
         aria-expanded={showOptional}
       >
         <ChevronDown

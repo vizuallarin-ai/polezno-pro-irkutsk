@@ -23,7 +23,7 @@ export function PhotoFiltersBar() {
   return (
     <div className="space-y-4">
       <div
-        className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-none snap-x snap-mandatory"
+        className="sh-filter-strip flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-none snap-x snap-mandatory"
         role="tablist"
         aria-label="Категории фото"
       >
@@ -35,7 +35,7 @@ export function PhotoFiltersBar() {
             aria-selected={active === chip.id}
             onClick={() => setParam("category", chip.id)}
             className={cn(
-              "rounded-[var(--sh-radius-control)] shrink-0 snap-start text-xs px-3 py-2 border transition-colors duration-150 whitespace-nowrap",
+              "sh-filter-chip rounded-[var(--sh-radius-control)] shrink-0 snap-start text-xs px-3 py-2 border transition-colors duration-150 whitespace-nowrap",
               active === chip.id
                 ? "bg-foreground text-primary-foreground border-foreground"
                 : "bg-background text-foreground border-border hover:bg-muted"
@@ -57,7 +57,7 @@ export function PhotoFiltersBar() {
             type="button"
             onClick={() => setParam("type", chip.id)}
             className={cn(
-              "rounded-[var(--sh-radius-control)] text-xs px-3 py-1.5 border transition-colors",
+              "sh-filter-chip rounded-[var(--sh-radius-control)] text-xs px-3 py-1.5 border transition-colors",
               photoType === chip.id
                 ? "border-foreground text-foreground"
                 : "border-border text-muted-foreground hover:text-foreground"

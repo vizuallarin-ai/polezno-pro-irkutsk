@@ -20,7 +20,7 @@ export function SouvenirVisualCard({ product }: { product: SouvenirProduct }) {
   return (
     <Link
       href={`/souvenirs/${product.slug}`}
-      className="sh-card-interaction group flex min-w-0 flex-col rounded-[var(--sh-radius-card-a)]"
+      className="sh-story-tile sh-card-interaction group flex min-w-0 flex-col rounded-[var(--sh-radius-card-a)]"
       aria-label={product.title}
     >
       <div className="relative mb-5 overflow-hidden">

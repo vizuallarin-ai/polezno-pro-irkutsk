@@ -12,7 +12,7 @@ export function BeforeAfterPhotoBlock({ photo, paired }: BeforeAfterPhotoBlockPr
     <section className="border border-border bg-card p-4 lg:p-6" aria-label="Было и стало">
       <div className="grid md:grid-cols-2 gap-4 lg:gap-6">
         <figure>
-          <div className="relative aspect-[4/3] bg-muted overflow-hidden">
+          <div className="sh-photo-pair-image relative aspect-[4/3] bg-muted overflow-hidden">
             <Image
               src={photo.imageUrl}
               alt={photo.imageAlt}
@@ -29,7 +29,7 @@ export function BeforeAfterPhotoBlock({ photo, paired }: BeforeAfterPhotoBlockPr
           </figcaption>
         </figure>
         <figure>
-          <div className="relative aspect-[4/3] bg-muted overflow-hidden">
+          <div className="sh-photo-pair-image relative aspect-[4/3] bg-muted overflow-hidden">
             <Image
               src={paired.imageUrl}
               alt={paired.imageAlt}

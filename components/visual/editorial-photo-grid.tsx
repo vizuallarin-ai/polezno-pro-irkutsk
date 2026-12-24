@@ -59,7 +59,7 @@ export function EditorialPhotoGrid({
       />
     );
     return linkPhotos ? (
-      <Link key={photo.id} href={`/explore/photos/${photo.slug}`} className="group img-reveal"
+      <Link key={photo.id} href={`/explore/photos/${photo.slug}`} className="sh-gallery-tile group img-reveal"
         aria-label={homeComposition ? [photo.title, photo.authorName && `Фото: ${photo.authorName}`, "Открыть фотографию"].filter(Boolean).join(". ") : undefined}>
         {media}
       </Link>

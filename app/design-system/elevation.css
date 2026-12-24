@@ -2,17 +2,19 @@
    The short layer anchors the edge; longer layers have negative spread to keep
    a little ink near the surface without tracing a grey halo around every card. */
 :root {
-  --elevation-control: 0 1px 2px rgb(21 42 35 / .10), 0 3px 6px -4px rgb(47 50 34 / .18);
-  --elevation-control-hover: 0 1px 2px rgb(21 42 35 / .11), 0 4px 9px -4px rgb(37 51 39 / .20);
-  --elevation-control-dark: 0 1px 2px rgb(6 23 19 / .24), 0 4px 9px -5px rgb(5 26 21 / .38);
-  --elevation-field: inset 0 1px 2px rgb(28 43 34 / .055), 0 1px 1px rgb(255 255 255 / .65);
-  --elevation-media: 0 1px 2px rgb(22 39 33 / .075), 0 6px 15px -9px rgb(39 52 38 / .20);
-  --elevation-card: 0 1px 2px rgb(25 43 35 / .065), 0 4px 10px -5px rgb(45 53 38 / .11), 0 12px 25px -16px rgb(40 50 36 / .17);
-  --elevation-card-hover: 0 2px 3px -1px rgb(25 43 35 / .11), 0 7px 15px -7px rgb(36 53 40 / .17), 0 18px 34px -18px rgb(40 50 36 / .22);
-  --elevation-panel: 0 1px 3px rgb(24 43 35 / .085), 0 7px 19px -10px rgb(39 53 39 / .17), 0 22px 40px -23px rgb(37 48 32 / .23);
-  --elevation-nav: 0 1px 1px rgb(26 47 37 / .055), 0 6px 15px -9px rgb(28 49 37 / .15);
-  --elevation-popover: 0 2px 5px -2px rgb(23 43 34 / .13), 0 9px 22px -8px rgb(27 49 37 / .18), 0 22px 42px -18px rgb(31 48 35 / .23);
-  --elevation-dialog: 0 2px 7px rgb(20 37 29 / .11), 0 14px 34px -12px rgb(23 43 32 / .24), 0 32px 64px -22px rgb(21 38 29 / .28);
+  --elevation-control: 0 2px 3px -1px rgb(22 43 34 / .24), 0 5px 10px -2px rgb(43 53 36 / .20);
+  --elevation-control-hover: 0 2px 4px -1px rgb(22 43 34 / .24), 0 8px 15px -3px rgb(35 48 32 / .23);
+  --elevation-control-dark: 0 2px 4px rgb(5 20 16 / .35), 0 7px 14px -3px rgb(4 17 14 / .40);
+  --elevation-field: inset 0 1px 3px rgb(22 43 34 / .10), 0 1px 2px rgb(22 43 34 / .13), 0 4px 8px -2px rgb(43 53 36 / .15);
+  --elevation-media: 0 2px 4px -1px rgb(22 43 34 / .21), 0 8px 16px -4px rgb(35 48 32 / .21), 0 16px 30px -13px rgb(46 44 31 / .20);
+  --elevation-media-dark: 0 2px 5px rgb(5 18 15 / .38), 0 10px 24px -5px rgb(4 17 14 / .43);
+  --elevation-card: 0 2px 4px -1px rgb(22 43 34 / .15), 0 7px 16px -4px rgb(35 48 32 / .17), 0 15px 32px -12px rgb(46 44 31 / .17);
+  --elevation-card-hover: 0 2px 5px -1px rgb(22 43 34 / .19), 0 10px 21px -4px rgb(35 48 32 / .20), 0 22px 40px -13px rgb(46 44 31 / .19);
+  --elevation-panel: 0 2px 5px -1px rgb(22 43 34 / .18), 0 9px 20px -4px rgb(35 48 32 / .21), 0 21px 38px -13px rgb(46 44 31 / .20);
+  --elevation-feature: 0 2px 6px rgb(15 31 25 / .18), 0 12px 24px -8px rgb(19 34 28 / .26), 0 26px 56px -23px rgb(25 37 25 / .29);
+  --elevation-nav: 0 2px 6px -2px rgb(22 51 41 / .18), 0 12px 24px -8px rgb(22 51 41 / .24);
+  --elevation-popover: 0 2px 5px -1px rgb(22 43 34 / .18), 0 11px 26px -7px rgb(27 49 37 / .25), 0 26px 52px -16px rgb(31 48 35 / .26);
+  --elevation-dialog: 0 3px 8px -1px rgb(20 37 29 / .22), 0 17px 38px -8px rgb(23 43 32 / .29), 0 37px 70px -18px rgb(21 38 29 / .28);
 }
 
 /* Surface families that predate the shared city-card and sh-card components.
@@ -85,6 +87,85 @@
   .sh-public .sh-archive-photo { transition: none; }
 }
 
+/* Legacy public templates still draw their controls with utility classes.
+   Only bounded button-sized links qualify; prose, breadcrumbs, menus and
+   licensing links keep their original, ink-on-paper treatment. */
+.sh-public main :is(a, button).inline-flex:where(.border, .bg-foreground, .bg-primary, .bg-baikal, .bg-white),
+.sh-public main :is(a, button):is(.cta-label, .cta-ghost),
+.sh-public main :is(.e5-filter-panel button, button[role="tab"], .sh-filter-chip, .sh-disclosure-button),
+.sh-public .passport-atlas .passport-version-tabs button {
+  box-shadow: var(--elevation-control);
+}
+.sh-public main :is(a, button).inline-flex:where(.border, .bg-foreground, .bg-primary, .bg-baikal, .bg-white):not(.sh-button, .e5-header-contact, [class*="rounded"]),
+.sh-public .sh-disclosure-button { border-radius: var(--sh-radius-control); }
+.sh-public main :is(a, button).inline-flex:where(.border-white\/40, .border-white\/50, .bg-white).type-button,
+.sh-public main .cta-on-dark-primary, .sh-public main .cta-on-dark-secondary { box-shadow: var(--elevation-control-dark); }
+
+.sh-public .e5-card-actions a + a {
+  background: var(--sh-paper);
+  border: 1px solid var(--border);
+  padding: .55rem .85rem;
+  box-shadow: var(--elevation-control);
+}
+.sh-public .sh-disclosure-button { padding: .5rem .85rem; border: 1px solid var(--border); background: var(--sh-paper); }
+.sh-public main .e5-filter-panel :is(input, select),
+.sh-public main input[type=file],
+.sh-public main button[role=checkbox] { box-shadow: var(--elevation-field); }
+.sh-public main button[role=checkbox]:focus-visible,
+.sh-public main :is(input, select, textarea):focus-visible { outline: var(--sh-ring); outline-offset: 3px; }
+
+/* An accordion owns a single silhouette in both states. Never shadow the
+   full-width head inside the shell: its lower edge divides the open content. */
+.sh-public .sh-form-disclosure,
+.sh-public .passport-atlas .passport-version-tabs { box-shadow: var(--elevation-card); }
+.sh-public .sh-form-disclosure > button:focus-visible { outline: var(--sh-ring); outline-offset: -3px; }
+.sh-public main .sh-filter-strip {
+  /* Horizontal scroll establishes vertical clipping too. Leave actual room
+     for the chips' penumbra while keeping the first label on the same axis. */
+  padding: .45rem .65rem .85rem;
+  margin: -.45rem -.65rem -.85rem;
+  scroll-padding-inline: .65rem;
+}
+
+/* Self-contained legacy cards (related reading, retail tiles, AR steps).
+   A full border and card-scale padding identify them, unlike the ruled
+   article metadata and full-width section dividers which stay flat. */
+.sh-public main :is(a, article, li, div, aside, section).border:where(.p-4, .p-5, .p-6, .p-8, .p-10):not(.animate-pulse),
+.sh-public main .sh-story-tile {
+  border-radius: var(--sh-radius-card-a);
+  box-shadow: var(--elevation-card);
+}
+.sh-public main .sh-story-tile { background: var(--card); padding-block-end: 1.15rem; }
+.sh-public main .sh-story-tile > :not(:first-child) { margin-inline: 1.1rem; }
+.sh-public main .sh-story-tile .city-card {
+  border-radius: var(--sh-radius-card-a) var(--sh-radius-card-a) 0 0;
+  box-shadow: none;
+}
+.sh-public main .sh-gallery-tile {
+  display:block;
+  border-radius: var(--radius-card);
+  box-shadow: var(--elevation-media);
+}
+.sh-public main .sh-gallery-tile .city-card { box-shadow: none; }
+.sh-public .passport-atlas .passport-section-nav { box-shadow: var(--elevation-nav); }
+.sh-public main .sh-photo-pair-image {
+  border-radius: var(--sh-radius-control);
+  box-shadow: var(--elevation-media);
+}
+.sh-public main :is(.sh-business-chip, .sh-archive-photo-tag) { box-shadow: var(--elevation-control); }
+@media (hover:hover) and (pointer:fine) {
+  .sh-public main :is(a, button).inline-flex:where(.border, .bg-foreground, .bg-primary, .bg-baikal):hover:not(:disabled),
+  .sh-public main :is(.e5-filter-panel button, .sh-disclosure-button, .sh-filter-chip):hover:not(:disabled) {
+    box-shadow: var(--elevation-control-hover);
+  }
+  .sh-public main :is(a.sh-story-tile, a.sh-gallery-tile, a.border:where(.p-4, .p-5, .p-6)):hover {
+    box-shadow: var(--elevation-card-hover);
+  }
+}
+.sh-public main :is(.sh-story-tile, .sh-gallery-tile, .sh-disclosure-button, .sh-filter-chip, .type-button, .sh-button, button[aria-pressed], .e5-card-actions a):focus-visible {
+  outline: var(--sh-ring); outline-offset: 3px;
+}
+
 /* All connected components resolve through these tokens. Print and high
    contrast modes keep the real borders and outlines instead of simulated depth. */
 @media print, (forced-colors: active) {
@@ -92,6 +173,6 @@
     --elevation-control: none; --elevation-control-hover: none;
     --elevation-control-dark: none; --elevation-field: none; --elevation-media: none;
     --elevation-card: none; --elevation-card-hover: none; --elevation-panel: none;
-    --elevation-nav: none; --elevation-popover: none; --elevation-dialog: none;
+    --elevation-feature: none; --elevation-media-dark: none; --elevation-nav: none; --elevation-popover: none; --elevation-dialog: none;
   }
 }

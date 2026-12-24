@@ -5,6 +5,7 @@
   font-family: "Golos Text", Arial, sans-serif;
 }
 .header {
+  box-shadow: var(--elevation-nav);
   border-bottom: 1px solid var(--border, #d6dbd3);
 }
 .headerInner,
@@ -32,6 +33,7 @@
 }
 .guest,
 .count {
+  box-shadow: var(--elevation-control);
   background: #e5ebe3;
   color: #26443a;
   border-radius: 99px;
@@ -198,6 +200,7 @@
   margin-top: 6px;
 }
 .bookmark {
+  box-shadow: var(--elevation-control);
   display: inline-grid;
   place-items: center;
   color: #42705c;
