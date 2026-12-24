@@ -143,7 +143,7 @@ export const leadsCreateAccess: Access = canManageLeads;
 
 export const mediaReadAccess: Access = ({ req: { user }, isReadingStaticFile }) => {
   // Native file reads must match a registered original or derivative even for staff.
-  if (isStaff({ req: { user } } as Args)) return isReadingStaticFile ? { id: { exists: true } } : true;
+  if (isStaff({ req: { user } } as Args)) return isReadingStaticFile ? ({ id: { exists: true } } as Where) : true;
   return { visibility: { equals: "public" } };
 };
 export const mediaWriteAccess: Access = canManageContent;
