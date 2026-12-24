@@ -81,7 +81,7 @@ export default async function ArPostcardsLandingPage() {
       <CityHeroVisual
         badge="AR-открытки"
         title="Ожившие открытки Иркутска"
-        subtitle="Физическая открытка с QR-кодом - и цифровая история: видео, звук, маршруты и сувениры без туристических штампов."
+        subtitle={formatRussianText("Физическая открытка с QR-кодом - и цифровая история: видео, звук, маршруты и сувениры без туристических штампов.")}
         imageSrc={null}
         className="e5-text-hero"
         ctas={[
