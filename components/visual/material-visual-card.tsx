@@ -45,6 +45,7 @@ export function MaterialVisualCard({
       <h3 className="sh-card-title type-editorial text-balance text-foreground">
         {material.title}
       </h3>
+      {material.subtitle && <p className="e5-story-deck">{material.subtitle}</p>}
       {material.excerpt && (
         <p className="type-body-sm text-muted-foreground mt-2 line-clamp-2">
           {material.excerpt}

@@ -48,6 +48,7 @@ export const loadCatalog = cache(async () => {
               ...withSeo,
               _status: true,
               excerpt: true,
+              subtitle: true,
               category: true,
               tags: true,
               street: true,

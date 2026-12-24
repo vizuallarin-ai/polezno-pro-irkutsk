@@ -13,6 +13,7 @@ import { up as passportStampDetailsUp } from "../payload/migrations/20261219_200
 import { up as mediaCropUp } from "../payload/migrations/20261224_020000_media_editorial_crop.ts";
 import { up as passportMediaUp } from "../payload/migrations/20261222_120000_passport_media.ts";
 
+import { up as articleSubtitleUp } from "../payload/migrations/20261224_100000_article_subtitle.ts";
 import { up as photoCaptionCorrectionUp } from "../payload/migrations/20261224_090000_photo_caption_correction.ts";
 
 const args = new Map();
@@ -115,6 +116,12 @@ const MIGRATIONS = [
     up: photoCaptionCorrectionUp,
     tables: [],
     columns: [],
+  },
+  {
+    name: "20261224_100000_article_subtitle",
+    up: articleSubtitleUp,
+    tables: [],
+    columns: [["articles", "subtitle"], ["_articles_v", "version_subtitle"]],
   },
 ];
 

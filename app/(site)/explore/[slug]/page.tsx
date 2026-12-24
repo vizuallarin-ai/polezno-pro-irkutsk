@@ -183,8 +183,6 @@ export default async function ExploreSlugPage({ params }: PageProps) {
 
   const BASE_URL = getSiteUrl();
   const displayTitle = String(article.title);
-  const titleBreak = displayTitle.indexOf(": ");
-  const splitTitle = titleBreak >= 12 && displayTitle.length > 45;
   const articleJsonLd = articleSchema({
     title: String(article.title),
     description: String(article.excerpt || ""),
@@ -236,8 +234,9 @@ export default async function ExploreSlugPage({ params }: PageProps) {
           </div>
 
           <h1 className="type-page-title mb-5 max-w-[25ch] text-balance wrap-anywhere text-foreground">
-            {splitTitle ? <>{displayTitle.slice(0,titleBreak)}<span className="sr-only">: </span><span className="e5-article-subtitle">{displayTitle.slice(titleBreak + 2)}</span></> : displayTitle}
+            {displayTitle}
           </h1>
+          {article.subtitle && <p className="e5-article-subtitle">{article.subtitle}</p>}
 
           {article.excerpt && (
             <p className="type-lead max-w-[60ch] text-muted-foreground">

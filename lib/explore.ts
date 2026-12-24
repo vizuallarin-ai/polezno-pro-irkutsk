@@ -38,6 +38,7 @@ type CmsArticleDoc = {
   id: string | number;
   slug: string;
   title: string;
+  subtitle?: string | null;
   excerpt?: string | null;
   category: string;
   content?: unknown;
@@ -117,6 +118,7 @@ function mapCmsDoc(doc: CmsArticleDoc, allowDraft = false): ExploreMaterialView 
     id: String(doc.id),
     slug: String(doc.slug),
     title: String(doc.title),
+    subtitle: doc.subtitle?.trim() || undefined,
     excerpt: String(doc.excerpt || ""),
     category: String(doc.category),
     content: (doc.content || null) as ExploreMaterial["content"],

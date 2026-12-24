@@ -101,6 +101,7 @@ export default async function SoftHeritageHomePage() {
       <div className={styles.storyCopy}>
         <p className={styles.eyebrow}>{exploreCategoryLabel(material.category)}{material.readTime ? ` · ${material.readTime} мин` : ""}</p>
         <h3><Link href={`/explore/${material.slug}`}>{material.title}</Link></h3>
+        {material.subtitle && <span className="e5-story-deck">{material.subtitle}</span>}
         {material.excerpt && <p>{material.excerpt}</p>}
       </div>
     </article>

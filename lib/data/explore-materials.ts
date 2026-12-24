@@ -13,6 +13,7 @@ export type ExploreMaterial = {
   id: string;
   slug: string;
   title: string;
+  subtitle?: string;
   excerpt: string;
   category: ExploreCategorySlug | string;
   content: SerializedEditorState;

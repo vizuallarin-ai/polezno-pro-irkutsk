@@ -99,6 +99,7 @@ export default async function DiscoverPage({ params }: Props) {
               className="sh-place-card overflow-hidden rounded-[var(--sh-radius-card-a)] bg-card shadow-[var(--sh-shadow-card)]">
               {typeof image === "object" && image.url && <div className="relative aspect-[4/3]"><Image src={image.url} alt={image.alt || place.title} fill sizes="(max-width:767px) 100vw, 33vw" className="object-cover" /></div>}
               <h3 className="type-editorial p-5 leading-[1.18]!">{ru(story ? story.title : place.title.replace(" - ", "\u00a0- "))} →</h3>
+              {story?.subtitle && <p className="e5-story-deck px-5 pb-5">{ru(story.subtitle)}</p>}
             </Link>;
           })}
         </div>

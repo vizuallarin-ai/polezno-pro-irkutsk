@@ -58,7 +58,7 @@ export async function getPublishedPassportData(): Promise<PassportData | null> {
       const cover = publicMedia(article.coverImage);
       const relatedPlaces = rows(article.relatedPlaces).map((place) => String(place.id));
       return {
-        id: String(article.id), title: text(article.title), slug: text(article.slug), excerpt: text(article.excerpt),
+        id: String(article.id), title: text(article.title), subtitle: text(article.subtitle), slug: text(article.slug), excerpt: text(article.excerpt),
         placeIds: relatedPlaces, image: mediaUrl(cover), imageAlt: imageAlt(cover, text(article.title)), published: true,
       };
     });

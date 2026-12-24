@@ -451,9 +451,10 @@ export function BusinessPageContent({
                     imageClassName="transition-transform duration-300 group-hover:scale-[1.02]"
                   />
                   <div className="p-5 flex flex-col gap-2 flex-1">
-                    <h3 className="text-base font-medium leading-snug group-hover:text-baikal transition-colors">
+                    <h3 className="type-editorial text-xl leading-snug group-hover:text-baikal transition-colors">
                       {article.title}
                     </h3>
+                    {article.subtitle && <p className="e5-story-deck">{article.subtitle}</p>}
                     <p className="text-sm text-muted-foreground line-clamp-2 flex-1">
                       {article.excerpt}
                     </p>

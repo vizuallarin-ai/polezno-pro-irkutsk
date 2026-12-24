@@ -31,7 +31,7 @@ export const discovery = cache(async () => {
         { relatedPlaces: { in: places.map(p => p.id) } },
         ...(media.length ? [{ coverImage: { in: media } }] : []),
       ] }] },
-      select: { slug: true, title: true, relatedPlaces: true, coverImage: true, status: true, _status: true, relatedRoute: true, relatedExcursion: true } }),
+      select: { slug: true, title: true, subtitle: true, relatedPlaces: true, coverImage: true, status: true, _status: true, relatedRoute: true, relatedExcursion: true } }),
     media.length ? payload.find({ collection: "photos", depth: 0, limit: media.length,
       where: { and: [PHOTO_PUBLISHED_WHERE, { permissionConfirmed: { equals: true } }, { image: { in: media } }] },
       select: { image: true, title: true, slug: true, authorName: true, sourceUrl: true, licenseText: true } }) : { docs: [] },

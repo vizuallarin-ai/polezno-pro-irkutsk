@@ -35,7 +35,7 @@ export const Articles: CollectionConfig = {
     group: ADMIN_GROUP.EDITORIAL,
     useAsTitle: "title",
     defaultColumns: ["title", "category", "status", "publishedAt", "updatedAt"],
-    listSearchableFields: ["title", "excerpt", "slug"],
+    listSearchableFields: ["title", "subtitle", "excerpt", "slug"],
     description:
       "Статьи раздела /explore. Канонический контроль - «Статус публикации». На сайте видны только со статусом «Опубликован» (Payload _status синхронизируется автоматически).",
     preview: (doc) => {
@@ -81,6 +81,20 @@ export const Articles: CollectionConfig = {
       type: "text",
       label: "Заголовок",
       required: true,
+    },
+    {
+      name: "subtitle",
+      type: "text",
+      label: "Подзаголовок",
+      maxLength: 240,
+      admin: { description: "Необязательно. Уточните заголовок второй строкой. На сайте она будет набрана тем же шрифтом, но мельче." },
+    },
+    {
+      name: "excerpt",
+      type: "textarea",
+      label: "Краткое описание",
+      required: true,
+      admin: { description: "В одном-двух предложениях расскажите, о чём материал. Это основной текст под подзаголовком." },
     },
     {
       name: "slug",
@@ -173,12 +187,6 @@ export const Articles: CollectionConfig = {
       type: "text",
       label: "Ссылка на видео",
       admin: { position: "sidebar" },
-    },
-    {
-      name: "excerpt",
-      type: "textarea",
-      label: "Краткое описание",
-      required: true,
     },
     {
       name: "readTime",

@@ -131,6 +131,7 @@ export const sections = [
 ];
 const tagsOf = (r: Row) =>
   [
+    r.subtitle,
     r.street,
     r.place,
     r.district,

@@ -1,4 +1,5 @@
 import * as mediaCrop from "./20261224_020000_media_editorial_crop";
+import * as articleSubtitle from "./20261224_100000_article_subtitle";
 import * as photoCaptionCorrection from "./20261224_090000_photo_caption_correction";
 import * as passportMedia from "./20261222_120000_passport_media";
 import * as migration_20261127_160900_phase_a_content from './20261127_160900_phase_a_content';
@@ -67,4 +68,5 @@ export const migrations = [
   { name: '20261222_120000_passport_media', up: passportMedia.up, down: passportMedia.down },
   { name: "20261224_020000_media_editorial_crop", up: mediaCrop.up, down: mediaCrop.down },
   { name: "20261224_090000_photo_caption_correction", up: photoCaptionCorrection.up, down: photoCaptionCorrection.down },
+  { name: "20261224_100000_article_subtitle", up: articleSubtitle.up, down: articleSubtitle.down },
 ];

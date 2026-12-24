@@ -1,7 +1,6 @@
 import { sectionMetadata } from "@/lib/seo-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import { ExploreMaterialCard } from "@/components/explore/explore-material-card";
 import { ExploreRoutesPreview } from "@/components/explore/explore-routes-preview";
 import {
@@ -61,13 +60,12 @@ export default async function ExplorePage() {
             Категории
           </h2>
           <div className="e5-topic-index">
-            {EXPLORE_CATEGORIES.map((cat, index) => (
+            {EXPLORE_CATEGORIES.map((cat) => (
               <Link
                 key={cat.slug}
                 href={`/explore/${cat.slug}`}
                 className="e5-topic-card"
               >
-                <span className="e5-topic-order" aria-hidden="true">{String(index + 1).padStart(2, "0")} <ArrowUpRight size={17} /></span>
                 <span className="e5-topic-title">{cat.label}</span>
                 <span className="e5-topic-description">{cat.description}</span>
               </Link>
