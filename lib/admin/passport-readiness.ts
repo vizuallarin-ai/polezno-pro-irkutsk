@@ -83,7 +83,7 @@ export async function getPassportReadiness(payload:Payload,user:RegistryPrincipa
  const mediaIds=[...new Set([...pointRows.values()].map(r=>refId(r.stampImage)).concat([...editionRows.values()].map(r=>refId(r.heroImage))).filter((id):id is number=>id!==null))];
  const media=new Map<number,Record<string,unknown>>();
  if(mediaIds.length){
-  try{const result=await payload.find({collection:"media",user,overrideAccess:false,depth:0,draft:false,limit:mediaIds.length,where:{id:{in:mediaIds}},select:{visibility:true,url:true}});
+  try{const result=await payload.find({collection:"media",user,overrideAccess:false,depth:0,draft:false,limit:mediaIds.length,where:{id:{in:mediaIds}},select:{visibility:true,url:true,filename:true}});
    if(result.hasNextPage)mediaState="limited";
    for(const doc of result.docs){const row=asPassportRow(doc),id=numericId(row.id);if(id!==null&&mediaIds.includes(id))media.set(id,row);}
   }catch{mediaState="unavailable";}
