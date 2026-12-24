@@ -1,3 +1,4 @@
+import { ManagedText } from "@/components/cms/managed-text";
 import { PhotoCredit } from "@/components/visual/photo-credit";
 import { licensedCover } from "@/lib/licensed-cover";
 import { PlaceLinks } from "@/components/sections/place-links";
@@ -210,7 +211,7 @@ export default async function ExcursionDetailPage({ params }: PageProps) {
         {excursion.includes && excursion.includes.length > 0 && (
           <div className="mb-8">
             <h2 className="text-sm font-medium uppercase tracking-widest text-muted-foreground mb-3">
-              Включено
+              <ManagedText field="walks_slug_01" />
             </h2>
             <ul className="list-disc pl-5 text-sm text-foreground space-y-1">
               {excursion.includes.map((item, i) => (
@@ -223,7 +224,7 @@ export default async function ExcursionDetailPage({ params }: PageProps) {
         {excursion.excludes && excursion.excludes.length > 0 && (
           <div className="mb-10">
             <h2 className="text-sm font-medium uppercase tracking-widest text-muted-foreground mb-3">
-              Не включено
+              <ManagedText field="walks_slug_02" />
             </h2>
             <ul className="list-disc pl-5 text-sm text-muted-foreground space-y-1">
               {excursion.excludes.map((item, i) => (

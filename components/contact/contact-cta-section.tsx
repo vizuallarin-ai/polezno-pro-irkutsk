@@ -1,3 +1,5 @@
+import { headingByDefault } from "@/lib/public-headings";
+import { ManagedText } from "@/components/cms/managed-text";
 import { formatRussianText } from "@/lib/typography/russian";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
@@ -104,16 +106,16 @@ export async function ContactCtaSection({
               id={`cta-${resolvedSourceType}`}
               className="type-section-title text-foreground mb-5 max-w-[14ch]"
             >
-              {formatRussianText(resolvedTitle)}
+              <ManagedText field={headingByDefault("cta", "heading", resolvedTitle)} fallback={resolvedTitle} />
             </h2>
             <p className="type-lead text-muted-foreground mb-8 max-w-md text-pretty">
-              {formatRussianText(resolvedDescription)}
+              <ManagedText field={headingByDefault("cta", "subtitle", resolvedDescription)} fallback={resolvedDescription} />
             </p>
 
             {showMessengers && (
               <div className="flex flex-col gap-3">
                 <p className="type-eyebrow text-muted-foreground">
-                  Способы связи
+                  <ManagedText field="contact_contactctasect_01" />
                 </p>
                 <MessengerLinks
                   formHref={formId ? `#${formId}` : showLeadForm ? `#lead-${resolvedSourceType}` : variant === "business" ? "#business-form" : undefined}

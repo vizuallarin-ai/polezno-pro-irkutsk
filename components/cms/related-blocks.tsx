@@ -1,3 +1,4 @@
+import { ManagedText } from "@/components/cms/managed-text";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, MapPin, Compass } from "lucide-react";
@@ -26,7 +27,7 @@ export function RelatedRouteBlock({ route }: { route: RouteRef }) {
     <aside className="mt-16 pt-10 border-t border-border">
       <h2 className="text-lg font-medium mb-4 flex items-center gap-2">
         <MapPin size={16} className="text-baikal" />
-        Связанный маршрут
+        <ManagedText field="explore_relatedblocks_01" />
       </h2>
       <Link
         href={`/map/${route.slug}`}
@@ -73,7 +74,7 @@ export function RelatedExcursionBlock({
     <aside className="mt-16 pt-10 border-t border-border">
       <h2 className="text-lg font-medium mb-4 flex items-center gap-2">
         <Compass size={16} className="text-baikal" />
-        Экскурсия по теме
+        <ManagedText field="explore_relatedblocks_02" />
       </h2>
       <Link
         href={`/excursions/${excursion.slug}`}

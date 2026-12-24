@@ -1,3 +1,4 @@
+import { ManagedText } from "@/components/cms/managed-text";
 import type { EditorialCrop } from "@/lib/editorial-crop";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -53,7 +54,7 @@ export function AuthorVisualBlock({
 
           <div className="flex flex-col gap-6">
             <p className="type-eyebrow text-muted-foreground">
-              Кто показывает вам Иркутск
+              <ManagedText field="home_authorvisualbl_01" />
             </p>
 
             <h2

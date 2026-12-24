@@ -1,4 +1,5 @@
 "use client";
+import { ManagedText } from "@/components/cms/managed-text";
 import { formatRussianText } from "@/lib/typography/russian";
 
 
@@ -63,12 +64,12 @@ export function RoutesPageClient({
       <>
         <section className="sh-route-index-hero border-b border-border bg-background pt-24 lg:pt-28">
           <div className="mx-auto max-w-7xl px-6 lg:px-8 py-12 lg:py-20">
-            <p className="type-eyebrow text-muted-foreground mb-4">Город пешком</p>
+            <p className="type-eyebrow text-muted-foreground mb-4"><ManagedText field="walks_routespageclie_01" /></p>
             <h1 className="type-page-title text-foreground mb-4">
-              Маршруты по Иркутску
+              <ManagedText field="walks_catalog_title" />
             </h1>
             <p className="type-lead text-muted-foreground max-w-2xl">
-              Авторские прогулки с Алёной - чтобы увидеть архитектуру, истории и городские детали. Выберите самостоятельный формат или прогулку вместе с автором.
+              <ManagedText field="walks_routespageclie_02" />
             </p>
           </div>
         </section>
@@ -87,11 +88,11 @@ export function RoutesPageClient({
       <section className="e5-catalog-head pt-24 lg:pt-28">
         <div className="mx-auto max-w-7xl px-6 pb-5 pt-4 lg:px-8 lg:pb-7 lg:pt-10">
           {isDraftPreview && <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"><span>Предпросмотр чернового каталога. Коммерческие условия ожидают подтверждения владельца.</span><Link href="/api/exit-preview" className="underline underline-offset-4">Выйти</Link></div>}
-          <div className="e5-catalog-intro"><div><p className="type-eyebrow">Авторские экскурсии</p><h1 className="type-page-title text-foreground">
-            Маршруты по Иркутску
+          <div className="e5-catalog-intro"><div><p className="type-eyebrow"><ManagedText field="walks_routespageclie_03" /></p><h1 className="type-page-title text-foreground">
+            <ManagedText field="walks_catalog_title" />
           </h1></div>
           <p className="type-lead text-muted-foreground max-w-2xl">
-            Выберите самостоятельный маршрут или экскурсию с Алёной.
+            <ManagedText field="walks_routespageclie_04" />
           </p></div>
           <div className="e5-filter-panel">
             <div className="e5-filter-top">
@@ -153,13 +154,13 @@ export function RoutesPageClient({
         <section className="border-t border-border bg-muted/20">
           <div className="mx-auto max-w-7xl px-6 lg:px-8 py-12 lg:py-16">
             <p className="type-eyebrow text-muted-foreground mb-3">
-              С гидом
+              <ManagedText field="walks_routespageclie_05" />
             </p>
             <h2 className="type-section-title text-foreground mb-4">
-              С Алёной
+              <ManagedText field="walks_routespageclie_06" />
             </h2>
             <p className="type-lead text-muted-foreground max-w-2xl mb-8">
-              {formatRussianText("Авторские экскурсии по городу, гастро-маршруты и программы для групп - без шаблонных «обзорок». Выберите формат или напишите, и соберём день под вас.")}
+              <ManagedText field="walks_routespageclie_07" />
             </p>
             <Link
               href="/map?filter=guided"

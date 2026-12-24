@@ -1,3 +1,5 @@
+import { headingByDefault } from "@/lib/public-headings";
+import { ManagedText } from "@/components/cms/managed-text";
 import { formatRussianText } from "@/lib/typography/russian";
 import type { SiteContacts } from "@/lib/site-settings";
 import Link from "next/link";
@@ -65,10 +67,10 @@ export function BusinessPageContent({
                 B2B-направление «Полезно про Иркутск»
               </p>
               <h1 className="type-display-xl text-foreground mb-6 max-w-[12ch]">
-                Для бизнеса
+                <ManagedText field="business_hero_title" />
               </h1>
               <p className="type-body-lg text-muted-foreground max-w-lg mb-8">
-                {formatRussianText("Программы для компаний, отелей, ресторанов и турпроектов в Иркутске - с авторским взглядом Алёны Ямщиковой и базой маршрутов «Полезно про Иркутск».")}
+                <ManagedText field="business_businesspageco_01" />
               </p>
               <ul className="flex flex-col gap-3 mb-10">
                 {[
@@ -95,7 +97,7 @@ export function BusinessPageContent({
             </div>
             <div className="sh-business-hero-panel" role="img" aria-label="Деловые программы в Иркутске: гости и делегации, сопровождение проектов, обучение команд">
               <p className="sh-business-hero-panel__eyebrow">Иркутск · для команд</p>
-              <h2>История города в вашей программе</h2>
+              <h2><ManagedText field="business_businesspageco_02" /></h2>
               <div className="sh-business-hero-panel__list" aria-hidden="true">
                 <p><b>01</b><i /><span>Гости и делегации</span></p>
                 <p><b>02</b><i /><span>Сопровождение проектов</span></p>
@@ -118,7 +120,7 @@ export function BusinessPageContent({
               id="directions-heading"
               className="type-section-title text-foreground max-w-xl"
             >
-              Пять направлений работы
+              <ManagedText field="business_businesspageco_03" />
             </h2>
           </div>
 
@@ -205,7 +207,7 @@ export function BusinessPageContent({
             Для кого
           </p>
           <h2 className="type-section-title mb-10">
-            С кем мы работаем
+            <ManagedText field="business_businesspageco_04" />
           </h2>
           <div className="flex flex-wrap gap-3">
             {BUSINESS_AUDIENCES.map((item) => (
@@ -227,7 +229,7 @@ export function BusinessPageContent({
             Примеры задач
           </p>
           <h2 className="type-section-title mb-10 max-w-lg">
-            Что обычно приходят решать
+            <ManagedText field="business_businesspageco_05" />
           </h2>
           <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {BUSINESS_TASK_EXAMPLES.map((task) => (
@@ -250,7 +252,7 @@ export function BusinessPageContent({
             Процесс
           </p>
           <h2 className="type-section-title mb-12">
-            Как проходит работа
+            <ManagedText field="business_businesspageco_06" />
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             {BUSINESS_WORKFLOW_STEPS.map((step) => (
@@ -258,9 +260,9 @@ export function BusinessPageContent({
                 <span className="font-serif text-3xl font-light text-muted-foreground">
                   {step.step}
                 </span>
-                <h3 className="text-lg font-medium">{formatRussianText(step.title)}</h3>
+                <h3 className="text-lg font-medium"><ManagedText field={headingByDefault("businesscopy", "heading", step.title)} fallback={step.title} /></h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  {formatRussianText(step.text)}
+                  <ManagedText field={headingByDefault("businesscopy", "subtitle", step.text)} fallback={step.text} />
                 </p>
               </div>
             ))}
@@ -275,14 +277,14 @@ export function BusinessPageContent({
             Экспертиза
           </p>
           <h2 className="type-section-title mb-12 max-w-lg">
-            Почему с&nbsp;Алёной
+            <ManagedText field="business_businesspageco_07" />
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
             {BUSINESS_WHY_POINTS.map((point) => (
-              <div key={point.title} className="flex flex-col gap-2">
-                <h3 className="text-lg font-medium">{formatRussianText(point.title)}</h3>
+              <div key=<ManagedText field={headingByDefault("businesscopy", "heading", point.title)} fallback={point.title} /> className="flex flex-col gap-2">
+                <h3 className="text-lg font-medium"><ManagedText field={headingByDefault("businesscopy", "heading", point.title)} fallback={point.title} /></h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  {formatRussianText(point.text)}
+                  <ManagedText field={headingByDefault("businesscopy", "subtitle", point.text)} fallback={point.text} />
                 </p>
               </div>
             ))}
@@ -297,17 +299,17 @@ export function BusinessPageContent({
             Форматы
           </p>
           <h2 className="type-section-title mb-10">
-            Как можем подключиться
+            <ManagedText field="business_businesspageco_08" />
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             {BUSINESS_FORMATS.map((format) => (
               <div
-                key={format.title}
+                key=<ManagedText field={headingByDefault("businesscopy", "heading", format.title)} fallback={format.title} />
                 className="sh-business-format border border-border bg-background p-6 flex flex-col gap-2"
               >
-                <h3 className="font-medium">{formatRussianText(format.title)}</h3>
+                <h3 className="font-medium"><ManagedText field={headingByDefault("businesscopy", "heading", format.title)} fallback={format.title} /></h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  {formatRussianText(format.description)}
+                  <ManagedText field={headingByDefault("businesscopy", "subtitle", format.description)} fallback={format.description} />
                 </p>
               </div>
             ))}
@@ -325,7 +327,7 @@ export function BusinessPageContent({
                   Маршруты
                 </p>
                 <h2 className="type-section-title">
-                  Корпоративные маршруты
+                  <ManagedText field="business_businesspageco_09" />
                 </h2>
               </div>
               <Link
@@ -360,10 +362,10 @@ export function BusinessPageContent({
                 Заявка
               </p>
               <h2 className="type-section-title mb-6">
-                Расскажите о&nbsp;задаче
+                <ManagedText field="business_businesspageco_10" />
               </h2>
               <p className="text-muted-foreground leading-relaxed max-w-sm mb-8">
-                {formatRussianText("Опишите контекст - вернёмся с вопросами и предложением формата. Без обязательств на первом шаге.")}
+                <ManagedText field="business_businesspageco_11" />
               </p>
               {initialTaskType !== "partner_program" && (
                 <p className="mb-4">
@@ -404,19 +406,19 @@ export function BusinessPageContent({
             FAQ
           </p>
           <h2 className="type-section-title mb-10">
-            Частые вопросы
+            <ManagedText field="business_businesspageco_12" />
           </h2>
           <div className="flex flex-col divide-y divide-border border-y border-border">
             {BUSINESS_FAQ.map((item) => (
-              <details key={item.question} className="group py-5">
+              <details key=<ManagedText field={headingByDefault("businesscopy", "heading", item.question)} fallback={item.question} /> className="group py-5">
                 <summary className="cursor-pointer text-sm font-medium list-none flex items-center justify-between gap-4">
-                  {formatRussianText(item.question)}
+                  <ManagedText field={headingByDefault("businesscopy", "heading", item.question)} fallback={item.question} />
                   <span className="text-muted-foreground group-open:rotate-45 transition-transform text-lg leading-none">
                     +
                   </span>
                 </summary>
                 <p className="text-sm text-muted-foreground leading-relaxed mt-3 pr-8">
-                  {formatRussianText(item.answer)}
+                  <ManagedText field={headingByDefault("businesscopy", "subtitle", item.answer)} fallback={item.answer} />
                 </p>
               </details>
             ))}
@@ -432,7 +434,7 @@ export function BusinessPageContent({
               Материалы
             </p>
             <h2 className="type-section-title mb-10">
-              Полезное для бизнеса
+              <ManagedText field="business_businesspageco_13" />
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {businessArticles.map((article) => (
@@ -485,11 +487,10 @@ export function BusinessPageContent({
       <section className="py-20 lg:py-28 bg-baikal text-white">
         <div className="mx-auto max-w-7xl px-6 lg:px-8 text-center">
           <h2 className="type-section-title mb-6 text-white">
-            Готовы обсудить проект?
+            <ManagedText field="business_businesspageco_14" />
           </h2>
           <p className="text-white/70 max-w-md mx-auto mb-10">
-            Оставьте заявку - или посмотрите маршруты, которые можно адаптировать
-            под вашу аудиторию.
+            <ManagedText field="business_businesspageco_15" />
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link

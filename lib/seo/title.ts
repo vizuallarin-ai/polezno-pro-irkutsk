@@ -26,7 +26,7 @@ export function pageTitle(
 ): string {
   const fromSeo = seoTitle?.trim();
   if (fromSeo) return stripBrandSuffix(fromSeo);
-  return stripBrandSuffix(fallbackTitle);
+  return stripBrandSuffix(fallbackTitle.replace(/[ \t]*\r?\n[ \t]*/g, " "));
 }
 
 /** Home / special pages that must not use the layout template. */

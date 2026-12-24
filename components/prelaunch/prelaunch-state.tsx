@@ -1,4 +1,6 @@
 "use client";
+import { headingByDefault } from "@/lib/public-headings";
+import { ManagedText } from "@/components/cms/managed-text";
 import { formatRussianText } from "@/lib/typography/russian";
 
 
@@ -168,15 +170,15 @@ export function PrelaunchState({
       </div>
       {headingLevel === "h3" ? (
         <h3 className="type-h3 text-foreground mb-3 max-w-xl text-balance">
-          {formatRussianText(copy.title)}
+          <ManagedText field={headingByDefault("prelaunch", "heading", copy.title)} fallback={copy.title} />
         </h3>
       ) : (
         <h2 className="type-h2 text-foreground mb-3 max-w-xl text-balance">
-          {formatRussianText(copy.title)}
+          <ManagedText field={headingByDefault("prelaunch", "heading", copy.title)} fallback={copy.title} />
         </h2>
       )}
       <p className="type-body-sm text-muted-foreground max-w-lg mb-6">
-        {formatRussianText(copy.body)}
+        <ManagedText field={headingByDefault("prelaunch", "subtitle", copy.body)} fallback={copy.body} />
       </p>
       {copy.formats && copy.formats.length > 0 && !compact && (
         <ul className="flex flex-wrap justify-center gap-2 mb-8 max-w-lg">

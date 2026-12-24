@@ -78,13 +78,13 @@ export const Articles: CollectionConfig = {
   fields: [
     {
       name: "title",
-      type: "text",
+      type: "textarea",
       label: "Заголовок",
       required: true,
     },
     {
       name: "subtitle",
-      type: "text",
+      type: "textarea",
       label: "Подзаголовок",
       maxLength: 240,
       admin: { description: "Необязательно. Уточните заголовок второй строкой. На сайте она будет набрана тем же шрифтом, но мельче." },

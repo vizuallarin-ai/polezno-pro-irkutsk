@@ -1,3 +1,4 @@
+import { ManagedText } from "@/components/cms/managed-text";
 import { sectionMetadata } from "@/lib/seo-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -22,11 +23,9 @@ export default function SubmitMakerPage() {
           <ArrowLeft size={14} />
           Сувениры
         </Link>
-        <h1 className="text-3xl font-medium mb-3">Размещение в каталоге мастеров</h1>
+        <h1 className="text-3xl font-medium mb-3"><ManagedText field="souvenirs_submitmaker_01" /></h1>
         <p className="text-muted-foreground max-w-2xl leading-relaxed mb-10">
-          Каталог - для местных мастеров и мастерских с иркутским характером.
-          Заполните форму: мы рассмотрим заявку и свяжемся с вами. Публикация -
-          только после модерации.
+          <ManagedText field="souvenirs_submitmaker_02" />
         </p>
         <MakerPlacementForm />
       </div>

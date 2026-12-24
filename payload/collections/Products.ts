@@ -67,7 +67,7 @@ export const Products: CollectionConfig = {
   fields: [
     {
       name: "title",
-      type: "text",
+      type: "textarea",
       label: "Название товара",
       required: true,
     },

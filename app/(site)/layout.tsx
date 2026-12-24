@@ -1,3 +1,5 @@
+import { getPublicHeadings } from "@/lib/public-headings-data";
+import { ManagedHeadingsProvider } from "@/components/cms/managed-text";
 import { publicShareImage } from "@/lib/seo-metadata";
 import type { Metadata } from "next";
 import { Header } from "@/components/layout/header";
@@ -53,9 +55,10 @@ export default async function SiteLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [nav, settings] = await Promise.all([
+  const [nav, settings, headings] = await Promise.all([
     getNavigation(),
     getSiteSettings(),
+    getPublicHeadings(),
   ]);
   const contact = contactsForDisplay(settings.contact);
   const sameAs = [
@@ -92,6 +95,7 @@ export default async function SiteLayout({
         >
           Перейти к содержимому
         </a>
+        <ManagedHeadingsProvider values={headings}>
         <LenisProvider>
           <div className="sh-public">
             <Header
@@ -114,6 +118,7 @@ export default async function SiteLayout({
             <ScrollToTop />
           </div>
         </LenisProvider>
+        </ManagedHeadingsProvider>
       </body>
     </html>
   );

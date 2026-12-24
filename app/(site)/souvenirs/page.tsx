@@ -1,3 +1,5 @@
+import { headingByDefault } from "@/lib/public-headings";
+import { ManagedText } from "@/components/cms/managed-text";
 import { formatRussianText } from "@/lib/typography/russian";
 import { sectionMetadata } from "@/lib/seo-metadata";
 import type { Metadata } from "next";
@@ -56,10 +58,10 @@ export default async function SouvenirsPage() {
             Сувениры
           </p>
           <h1 className="type-page-title text-foreground mb-6 max-w-3xl">
-            Память об&nbsp;Иркутске - не&nbsp;из&nbsp;сувенирной лавки
+            <ManagedText field="souvenirs_souvenirs_01" />
           </h1>
           <p className="text-muted-foreground max-w-2xl leading-relaxed mb-8">
-            {formatRussianText("Вещи о городе, созданные проектом и иркутскими мастерами.")} {!products.length && formatRussianText("Товары пока не опубликованы. Можно уточнить наличие или предложить свою работу.")}
+            <ManagedText field="souvenirs_souvenirs_02" /> {!products.length && formatRussianText("Товары пока не опубликованы. Можно уточнить наличие или предложить свою работу.")}
           </p>
           <div className="flex flex-wrap gap-3">
             <Link
@@ -84,13 +86,13 @@ export default async function SouvenirsPage() {
 
       <section className="border-b border-border bg-muted/20">
         <div className="mx-auto max-w-7xl px-6 lg:px-8 py-14 lg:py-16">
-          <h2 className="text-xl font-medium mb-8">Два направления</h2>
+          <h2 className="text-xl font-medium mb-8"><ManagedText field="souvenirs_souvenirs_03" /></h2>
           <div className="grid md:grid-cols-2 gap-6">
             <div className="border border-border bg-background p-6 lg:p-8">
               <Package size={20} className="text-baikal mb-4" />
-              <h3 className="text-lg font-medium mb-3">Мерч и издания «Полезно про Иркутск»</h3>
+              <h3 className="text-lg font-medium mb-3"><ManagedText field="souvenirs_souvenirs_04" /></h3>
               <p className="text-sm text-muted-foreground leading-relaxed mb-4">
-                {formatRussianText("Карты маршрутов, открытки без штампов, постеры деревянного Иркутска и мини-гиды - то, что мы делаем сами, в связке с маршрутами и материалами проекта.")}
+                <ManagedText field="souvenirs_souvenirs_05" />
               </p>
               <p className="text-xs text-muted-foreground">
                 {ownMerch.length > 0
@@ -100,9 +102,9 @@ export default async function SouvenirsPage() {
             </div>
             <div className="border border-border bg-background p-6 lg:p-8">
               <Users size={20} className="text-baikal mb-4" />
-              <h3 className="text-lg font-medium mb-3">Местные мастера</h3>
+              <h3 className="text-lg font-medium mb-3"><ManagedText field="souvenirs_souvenirs_06" /></h3>
               <p className="text-sm text-muted-foreground leading-relaxed mb-4">
-                {formatRussianText("Керамика, печать, текстиль и другие вещи с иркутским характером - от людей, которые живут здесь и делают руками.")}
+                <ManagedText field="souvenirs_souvenirs_07" />
               </p>
               <p className="text-xs text-muted-foreground">
                 {makers.length > 0
@@ -118,9 +120,9 @@ export default async function SouvenirsPage() {
         <div className="mx-auto max-w-7xl px-6 lg:px-8 py-14 lg:py-16">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
             <div>
-              <h2 className="text-2xl font-medium mb-2">Каталог</h2>
+              <h2 className="text-2xl font-medium mb-2"><ManagedText field="souvenirs_souvenirs_08" /></h2>
               <p className="text-sm text-muted-foreground max-w-xl">
-                {formatRussianText("Открытки, постеры, карты, мини-гиды и товары мастеров.")}
+                <ManagedText field="souvenirs_souvenirs_09" />
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -150,9 +152,9 @@ export default async function SouvenirsPage() {
       {makers.length > 0 && (
         <section className="border-b border-border bg-muted/20">
           <div className="mx-auto max-w-7xl px-6 lg:px-8 py-14 lg:py-16">
-            <h2 className="text-2xl font-medium mb-2">Мастера Иркутска</h2>
+            <h2 className="text-2xl font-medium mb-2"><ManagedText field="souvenirs_souvenirs_10" /></h2>
             <p className="text-sm text-muted-foreground mb-8 max-w-xl">
-              Люди и мастерские, чьи работы можно заказать через заявку на сайте.
+              <ManagedText field="souvenirs_souvenirs_11" />
             </p>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               {makers.map((maker) => (
@@ -166,7 +168,7 @@ export default async function SouvenirsPage() {
       {products.length > 0 && (
       <section className="border-b border-border">
         <div className="mx-auto max-w-7xl px-6 lg:px-8 py-14 lg:py-16">
-          <h2 className="text-2xl font-medium mb-8">Как заказать</h2>
+          <h2 className="text-2xl font-medium mb-8"><ManagedText field="souvenirs_souvenirs_12" /></h2>
           <ol className="grid md:grid-cols-3 gap-8">
             {[
               {
@@ -189,9 +191,9 @@ export default async function SouvenirsPage() {
                 <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-3">
                   {item.step}
                 </p>
-                <p className="font-medium mb-2">{formatRussianText(item.title)}</p>
+                <p className="font-medium mb-2"><ManagedText field={headingByDefault("souvsteps", "heading", item.title)} fallback={item.title} /></p>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  {formatRussianText(item.text)}
+                  <ManagedText field={headingByDefault("souvsteps", "subtitle", item.text)} fallback={item.text} />
                 </p>
               </li>
             ))}
@@ -204,9 +206,9 @@ export default async function SouvenirsPage() {
         <div className="mx-auto max-w-7xl px-6 lg:px-8 py-14 lg:py-16">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border border-border bg-background p-8">
             <div>
-              <h2 className="text-xl font-medium mb-2">Вы мастер из Иркутска?</h2>
+              <h2 className="text-xl font-medium mb-2"><ManagedText field="souvenirs_souvenirs_13" /></h2>
               <p className="text-sm text-muted-foreground max-w-lg leading-relaxed">
-                {formatRussianText("Размещение в каталоге - по заявке и модерации. Без регистрации продавца и комиссии маркетплейса на этом этапе.")}
+                <ManagedText field="souvenirs_souvenirs_14" />
               </p>
             </div>
             <Link
@@ -223,7 +225,7 @@ export default async function SouvenirsPage() {
         <div className="mx-auto max-w-7xl px-6 lg:px-8 py-14 lg:py-16">
           <h2 className="text-xl font-medium mb-6 flex items-center gap-2">
             <MapPin size={18} className="text-baikal" />
-            Связанные материалы
+            <ManagedText field="souvenirs_souvenirs_15" />
           </h2>
           <RelatedMaterialLinks>
             <RelatedMaterialLink href="/map">

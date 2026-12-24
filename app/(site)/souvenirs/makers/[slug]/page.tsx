@@ -1,3 +1,4 @@
+import { ManagedText } from "@/components/cms/managed-text";
 import { SocialIconLink } from "@/components/contact/social-icon-link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -127,7 +128,7 @@ export default async function MakerDetailPage({ params }: PageProps) {
 
         {maker.story != null && (
           <div className="max-w-3xl mb-16">
-            <h2 className="text-lg font-medium mb-4">О мастере</h2>
+            <h2 className="text-lg font-medium mb-4"><ManagedText field="souvenirs_slug_01" /></h2>
             <LexicalContent
               data={maker.story as never}
               className="prose-editorial text-foreground"
@@ -137,7 +138,7 @@ export default async function MakerDetailPage({ params }: PageProps) {
 
         {products.length > 0 && (
           <section>
-            <h2 className="text-xl font-medium mb-8">Товары в каталоге</h2>
+            <h2 className="text-xl font-medium mb-8"><ManagedText field="souvenirs_slug_02" /></h2>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
               {products.map((product) => (
                 <ProductCard key={product.id} product={product} />

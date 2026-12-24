@@ -143,7 +143,7 @@ export const Photos: CollectionConfig = {
   fields: [
     {
       name: "title",
-      type: "text",
+      type: "textarea",
       label: "Название / подпись",
       required: true,
     },

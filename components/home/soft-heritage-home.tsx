@@ -1,3 +1,5 @@
+import { headingByDefault } from "@/lib/public-headings";
+import { ManagedText } from "@/components/cms/managed-text";
 import { editorialCropProps } from "@/lib/editorial-crop";
 import Image from "next/image";
 import Link from "next/link";
@@ -111,9 +113,9 @@ export default async function SoftHeritageHomePage() {
       <div id="prototype-content" className={styles.fullHome}>
         <section className={styles.hero} aria-labelledby="hero-title">
           <div className={styles.heroCopy}>
-            <p className={styles.heroKicker}>Авторский навигатор по городу</p>
-            <h1 id="hero-title">{formatRussianText("Здесь про любовь к Иркутску")}</h1>
-            <p className={styles.heroLead}>{formatRussianText("Откройте город через судьбы людей, архитектуру, забытые истории и авторские экскурсии. Увидьте Иркутск, который не раскрывают обычные путеводители.")}</p>
+            <p className={styles.heroKicker}><ManagedText field="home_hero_eyebrow" /></p>
+            <h1 id="hero-title"><ManagedText field="home_hero_title" /></h1>
+            <p className={styles.heroLead}><ManagedText field="home_hero_subtitle" /></p>
             <div className={styles.heroActions}>
               <ActionLink className={styles.primaryButton} href={primaryHref} label="Выбрать экскурсию" />
               <ActionLink className={styles.secondaryButton} href="/explore" label="Исследовать город" variant="secondary" />
@@ -132,7 +134,7 @@ export default async function SoftHeritageHomePage() {
 
         <section className={styles.scenarios} id="scenarios" aria-labelledby="scenario-title">
           <div className={styles.sectionHeading}>
-            <h2 id="scenario-title">{formatRussianText("Что вы хотите сделать?")}</h2>
+            <h2 id="scenario-title"><ManagedText field="home_scenario_heading" /></h2>
             <div className="flex flex-wrap gap-3">
               <Link className="sh-button sh-button--secondary" href="/discover/guest">Для гостей города</Link>
               <Link className="sh-button sh-button--secondary" href="/discover/local">Для иркутян</Link>
@@ -141,15 +143,15 @@ export default async function SoftHeritageHomePage() {
           <div className={styles.scenarioGrid}>
             {scenarios.map((scenario,index) => {const Icon=icons[index]; return <Link id={scenario.anchorId} className={`${styles.scenarioCard} sh-card`} href={scenario.href} key={scenario.tag}>
               <span className={styles.scenarioNumber}><Icon size={22} strokeWidth={1.6} aria-hidden="true" /></span>
-              <span className={styles.scenarioText}><strong>{formatRussianText(scenario.title)}</strong><small>{formatRussianText(scenario.description)}</small></span>
+              <span className={styles.scenarioText}><strong><ManagedText field={headingByDefault("homeScenario", "heading", scenario.title)} fallback={scenario.title} /></strong><small><ManagedText field={headingByDefault("homeScenario", "subtitle", scenario.description)} fallback={scenario.description} /></small></span>
             </Link>})}
           </div>
         </section>
 
         {storiesWithCredits.length > 0 && (
           <section aria-labelledby="home-stories" className={styles.stories}>
-            <p className={styles.eyebrow}>Исследовать</p>
-            <div className={styles.sectionHeading}><h2 id="home-stories">Город стоит того, чтобы узнать его ближе</h2><Link href="/explore">Все материалы</Link></div>
+            <p className={styles.eyebrow}><ManagedText field="home_editorial_eyebrow" /></p>
+            <div className={styles.sectionHeading}><h2 id="home-stories"><ManagedText field="home_editorial_heading" /></h2><Link href="/explore">Все материалы</Link></div>
             <div className={styles.storyGrid}>
               {renderStory(storiesWithCredits[0], true)}
               {storiesWithCredits.length > 1 && <div className={styles.sideStories}>
@@ -172,9 +174,9 @@ export default async function SoftHeritageHomePage() {
 
         <section className={styles.photos} aria-labelledby="photos-title">
           <div className={styles.sectionHeading}>
-            <p className={styles.eyebrow}>Авторский фотоархив</p>
-            <h2 id="photos-title">Фото Иркутска</h2>
-            <p>{formatRussianText("Городские виды, детали фасадов и люди Иркутска.")}</p>
+            <p className={styles.eyebrow}><ManagedText field="home_photos_eyebrow" /></p>
+            <h2 id="photos-title"><ManagedText field="home_photo_heading" /></h2>
+            <p><ManagedText field="home_softheritageho_01" /></p>
           </div>
           <EditorialPhotoGrid photos={galleryPhotos} columns={4} homeComposition linkPhotos={previewPhotos.length > 0} className={styles.gallery} />
           <Link className={styles.galleryLink} href="/explore/photos">Смотреть фотоархив</Link>
@@ -182,7 +184,7 @@ export default async function SoftHeritageHomePage() {
 
         <PlacesPreviewSection className={styles.places} />
 
-        <section className={styles.passport} aria-label="Паспорт путешественника"><p className={styles.eyebrow}>{formatRussianText("Путешествуйте в своём темпе")}</p><h2>Паспорт путешественника</h2><ActionLink className={styles.passportAction} href="/passport" label="Открыть паспорт" /></section>
+        <section className={styles.passport} aria-label="Паспорт путешественника"><p className={styles.eyebrow}><ManagedText field="home_passport_eyebrow" /></p><h2><ManagedText field="home_passport_heading" /></h2><ActionLink className={styles.passportAction} href="/passport" label="Открыть паспорт" /></section>
 
         <section className={styles.souvenirs} aria-label="Иркутский мерч и сувениры">
           <SouvenirsPreviewSection copy={settings.homeCopy} />
@@ -202,7 +204,7 @@ export default async function SoftHeritageHomePage() {
         </section>
 
         <section className={styles.finalCta} aria-labelledby="final-title">
-          <p className={styles.eyebrow}>До встречи в городе</p><h2 id="final-title">{formatRussianText("Готовы гулять и узнавать город?")}</h2>
+          <p className={styles.eyebrow}><ManagedText field="home_final_eyebrow" /></p><h2 id="final-title"><ManagedText field="home_final_heading" /></h2>
           <div><ActionLink className={styles.finalPrimary} href={primaryHref} label="Выбрать экскурсию" /><ActionLink className={styles.finalSecondary} href="/contact" label="Связаться с Алёной" variant="secondary" /></div>
         </section>
       </div>

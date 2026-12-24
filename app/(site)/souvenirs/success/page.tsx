@@ -1,3 +1,4 @@
+import { ManagedText } from "@/components/cms/managed-text";
 import { sectionMetadata } from "@/lib/seo-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -19,11 +20,10 @@ export default function SouvenirsSuccessPage() {
         Заказ оформлен
       </p>
       <h1 className="type-page-title text-foreground mb-4">
-        Спасибо за покупку
+        <ManagedText field="souvenirs_success_01" />
       </h1>
       <p className="text-muted-foreground max-w-sm leading-relaxed mb-10">
-        Подтверждение придёт на вашу почту. Если это платный маршрут -
-        PDF-файл и аудиогид будут в письме.
+        <ManagedText field="souvenirs_success_02" />
       </p>
 
       <div className="flex flex-col sm:flex-row gap-4">

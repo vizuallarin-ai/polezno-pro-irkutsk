@@ -1,3 +1,5 @@
+import { headingByDefault } from "@/lib/public-headings";
+import { ManagedText } from "@/components/cms/managed-text";
 import { sectionMetadata } from "@/lib/seo-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -277,13 +279,13 @@ export default async function ContactPage({
           <div className="lg:sticky lg:top-32 lg:self-start flex flex-col gap-10">
             <div>
               <p className="type-eyebrow text-muted-foreground mb-4">
-                {chrome.eyebrow}
+                <ManagedText field={headingByDefault("chrome", "eyebrow", chrome.eyebrow)} fallback={chrome.eyebrow} />
               </p>
               <h1 className="type-page-title text-foreground mb-6 max-w-[14ch] leading-[1.14]!">
-                {intent === "event" && slug ? sourceTitle : chrome.title}
+                {intent === "event" && slug ? sourceTitle : <ManagedText field={headingByDefault("chrome", "heading", chrome.title)} fallback={chrome.title} />}
               </h1>
               <p className="type-lead text-muted-foreground mb-4 max-w-sm text-pretty">
-                {chrome.description}
+                <ManagedText field={headingByDefault("chrome", "subtitle", chrome.description)} fallback={chrome.description} />
               </p>
               <p className="type-body-sm text-muted-foreground mb-8 max-w-sm text-pretty">
                 Для программ компаний и делегаций - раздел{" "}
@@ -297,7 +299,7 @@ export default async function ContactPage({
               </p>
               <div className="flex flex-col gap-3">
                 <p className="type-eyebrow text-muted-foreground">
-                  Способы связи
+                  <ManagedText field="contact_contact_01" />
                 </p>
                 {settings.contact.email && <a className="inline-flex min-h-11 items-center gap-2 text-baikal underline underline-offset-4" href={`mailto:${settings.contact.email}`}>{settings.contact.email}</a>}
                 <MessengerLinks
@@ -311,7 +313,7 @@ export default async function ContactPage({
             </div>
 
             <div>
-              <h2 className="type-ui-label mb-4">С чем можно обратиться</h2>
+              <h2 className="type-ui-label mb-4"><ManagedText field="contact_contact_02" /></h2>
               <ul className="flex flex-col gap-2 type-body-sm text-muted-foreground">
                 <li>Самостоятельная прогулка по городу</li>
                 <li>Прогулка с Алёной</li>
@@ -330,7 +332,7 @@ export default async function ContactPage({
           </div>
 
           <div id="lead-form" className="scroll-mt-28">
-            <h2 className="type-section-title mb-6 lg:hidden leading-[1.14]!">{intent === "event" && slug ? sourceTitle : chrome.title}</h2>
+            <h2 className="type-section-title mb-6 lg:hidden leading-[1.14]!">{intent === "event" && slug ? sourceTitle : <ManagedText field={headingByDefault("chrome", "heading", chrome.title)} fallback={chrome.title} />}</h2>
             <ContactForm
               key={JSON.stringify([sourceBlock, sourceTitle, slug])}
               consentText={settings.leadSettings.consentText}

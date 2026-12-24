@@ -1,4 +1,5 @@
 "use client";
+import { ManagedText } from "@/components/cms/managed-text";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -282,7 +283,7 @@ export function RouteSidebar({
   return (
     <div className={cn("flex flex-col h-full", className)}>
       <div className="px-5 py-5 border-b border-border">
-        <h1 className="text-base font-medium mb-1">Маршруты по Иркутску</h1>
+        <h1 className="text-base font-medium mb-1"><ManagedText field="walks_routesidebar_01" /></h1>
         <p className="text-xs text-muted-foreground">
           {routes.length} {routes.length === 1 ? "маршрут" : routes.length < 5 ? "маршрута" : "маршрутов"}
         </p>

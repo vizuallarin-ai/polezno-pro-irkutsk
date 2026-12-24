@@ -87,7 +87,7 @@ export const Excursions: CollectionConfig = {
     },
     {
       name: "title",
-      type: "text",
+      type: "textarea",
       label: "Название",
       required: true,
     },
@@ -168,7 +168,7 @@ export const Excursions: CollectionConfig = {
         {
           type: "row",
           fields: [
-            { name: "variantName", type: "text", label: "Вариант программы", admin: { width: "60%" } },
+            { name: "variantName", type: "textarea", label: "Вариант программы", admin: { width: "60%" } },
             { name: "durationText", type: "text", label: "Длительность", admin: { width: "40%" } },
           ],
         },

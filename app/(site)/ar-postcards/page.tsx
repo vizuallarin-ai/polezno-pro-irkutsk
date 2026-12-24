@@ -1,3 +1,5 @@
+import { headingByDefault } from "@/lib/public-headings";
+import { ManagedText } from "@/components/cms/managed-text";
 import { formatRussianText } from "@/lib/typography/russian";
 import { sectionMetadata } from "@/lib/seo-metadata";
 import type { Metadata } from "next";
@@ -80,8 +82,8 @@ export default async function ArPostcardsLandingPage() {
     <div className="sh-template" data-sh-template="ar-postcards">
       <CityHeroVisual
         badge="AR-открытки"
-        title="Ожившие открытки Иркутска"
-        subtitle={formatRussianText("Физическая открытка с QR-кодом - и цифровая история: видео, звук, маршруты и сувениры без туристических штампов.")}
+        title="Ожившие открытки Иркутска" titleField="postcards_hero_title"
+        subtitleField="postcards_hero_subtitle" subtitle={formatRussianText("Физическая открытка с QR-кодом - и цифровая история: видео, звук, маршруты и сувениры без туристических штампов.")}
         imageSrc={null}
         className="e5-text-hero"
         ctas={[
@@ -94,10 +96,10 @@ export default async function ArPostcardsLandingPage() {
         <div className="mx-auto max-w-7xl px-6 lg:px-8 py-14 lg:py-16">
           <h2 className="text-2xl font-medium mb-2 flex items-center gap-2">
             <QrCode size={20} className="text-baikal" />
-            Как это работает
+            <ManagedText field="postcards_arpostcards_01" />
           </h2>
           <p className="text-sm text-muted-foreground mb-8 max-w-xl">
-            {formatRussianText("Четыре шага от бумажной открытки до прогулки по городу.")}
+            <ManagedText field="postcards_arpostcards_02" />
           </p>
           <ol className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {STEPS.map((item) => (
@@ -105,9 +107,9 @@ export default async function ArPostcardsLandingPage() {
                 <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-3">
                   {item.step}
                 </p>
-                <p className="font-medium mb-2">{formatRussianText(item.title)}</p>
+                <p className="font-medium mb-2"><ManagedText field={headingByDefault("arsteps", "heading", item.title)} fallback={item.title} /></p>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  {formatRussianText(item.text)}
+                  <ManagedText field={headingByDefault("arsteps", "subtitle", item.text)} fallback={item.text} />
                 </p>
               </li>
             ))}
@@ -121,10 +123,10 @@ export default async function ArPostcardsLandingPage() {
             <div>
               <h2 className="text-2xl font-medium mb-2 flex items-center gap-2">
                 <Sparkles size={20} className="text-baikal" />
-                Каталог оживших открыток
+                <ManagedText field="postcards_arpostcards_03" />
               </h2>
               <p className="text-sm text-muted-foreground max-w-xl">
-                {formatRussianText("Каждая открытка - отдельная страница с эффектом и связями с городом.")}
+                <ManagedText field="postcards_arpostcards_04" />
               </p>
             </div>
           </div>
@@ -143,7 +145,7 @@ export default async function ArPostcardsLandingPage() {
 
       <section className="border-b border-border bg-muted/20">
         <div className="mx-auto max-w-7xl px-6 lg:px-8 py-14 lg:py-16">
-          <h2 className="text-xl font-medium mb-6">Куда ведут открытки</h2>
+          <h2 className="text-xl font-medium mb-6"><ManagedText field="postcards_arpostcards_05" /></h2>
           <div className="grid md:grid-cols-3 gap-6">
             <Link
               href="/souvenirs"
@@ -183,9 +185,9 @@ export default async function ArPostcardsLandingPage() {
         <div className="mx-auto max-w-7xl px-6 lg:px-8 py-14 lg:py-16">
           <div className="border border-border bg-muted/30 p-8 lg:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
-              <h2 className="text-xl font-medium mb-2">{formatRussianText("Написать о направлении")}</h2>
+              <h2 className="text-xl font-medium mb-2"><ManagedText field="postcards_arpostcards_06" /></h2>
               <p className="text-sm text-muted-foreground max-w-lg leading-relaxed">
-                {formatRussianText("Напишите нам, чтобы узнать больше об открытках и историях города.")}
+                <ManagedText field="postcards_arpostcards_07" />
               </p>
             </div>
             <Link
@@ -203,7 +205,7 @@ export default async function ArPostcardsLandingPage() {
 
       <section className="border-b border-border bg-muted/20">
         <div className="mx-auto max-w-7xl px-6 lg:px-8 py-14 lg:py-16">
-          <h2 className="text-xl font-medium mb-8">Частые вопросы</h2>
+          <h2 className="text-xl font-medium mb-8"><ManagedText field="postcards_arpostcards_08" /></h2>
           <dl className="space-y-6 max-w-2xl">
             {FAQ.map((item) => (
               <div key={item.q}>
@@ -220,10 +222,10 @@ export default async function ArPostcardsLandingPage() {
       <section>
         <div className="mx-auto max-w-7xl px-6 lg:px-8 py-14 lg:py-20 text-center">
           <h2 className="type-section-title mb-4">
-            Откройте Иркутск с&nbsp;открытки
+            <ManagedText field="postcards_arpostcards_09" />
           </h2>
           <p className="text-muted-foreground mb-8 max-w-md mx-auto">
-            {formatRussianText("Выберите сюжет в каталоге или загляните в раздел сувениров.")}
+            <ManagedText field="postcards_arpostcards_10" />
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <Link

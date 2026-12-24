@@ -1,3 +1,4 @@
+import { ManagedText } from "@/components/cms/managed-text";
 import Link from "next/link";
 import { SiteFormLink } from "@/components/contact/messenger-links";
 import { SocialIconLink } from "@/components/contact/social-icon-link";
@@ -44,7 +45,7 @@ export function Footer({ settings, contact: contactProp, primaryLinks, moreLinks
             </nav>}
           </div>
           <section aria-labelledby="footer-contact-title" className={styles.contact}>
-            <h2 id="footer-contact-title">Связаться с Алёной</h2>
+            <h2 id="footer-contact-title"><ManagedText field="shared_footer_01" /></h2>
             <div className={styles.links}>
               {phone && <a href={phone.href} className={styles.phone}>{phone.label}</a>}
               <SiteFormLink />
@@ -53,7 +54,7 @@ export function Footer({ settings, contact: contactProp, primaryLinks, moreLinks
             </div>
           </section>
           {(channels.length > 0 || contact.vk) && <section aria-labelledby="footer-channels-title" className={styles.channels}>
-            <h2 id="footer-channels-title">Читать о городе</h2>
+            <h2 id="footer-channels-title"><ManagedText field="shared_footer_02" /></h2>
             <div className={styles.links}>
               {channels.map(({ brand, href }) => <SocialIconLink key={brand} brand={brand} href={href} tone="dark" />)}
               {contact.vk && <a href={contact.vk} target="_blank" rel="noopener noreferrer">ВКонтакте</a>}

@@ -66,7 +66,7 @@ export const Makers: CollectionConfig = {
   fields: [
     {
       name: "title",
-      type: "text",
+      type: "textarea",
       label: "Имя / название мастерской",
       required: true,
     },

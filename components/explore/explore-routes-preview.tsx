@@ -1,3 +1,4 @@
+import { ManagedText } from "@/components/cms/managed-text";
 import Link from "next/link";
 import { ArrowRight, MapPin } from "lucide-react";
 import type { Route } from "@/lib/data/routes";
@@ -17,7 +18,7 @@ export function ExploreRoutesPreview({ routes }: { routes: Route[] }) {
             id="explore-routes-heading"
             className="type-section-title"
           >
-            Прогулки по теме
+            <ManagedText field="explore_exploreroutesp_01" />
           </h2>
         </div>
         <Link

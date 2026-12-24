@@ -164,7 +164,7 @@ export const ArPostcards: CollectionConfig = {
     },
     {
       name: "title",
-      type: "text",
+      type: "textarea",
       label: "Название",
       required: true,
     },

@@ -1,3 +1,4 @@
+import { ManagedText } from "@/components/cms/managed-text";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { ProductCard } from "@/components/souvenirs/product-card";
@@ -21,7 +22,7 @@ export async function SouvenirsPreviewSection({
               {copy.souvenirsEyebrow}
             </p>
             <h2 className="type-section-title text-foreground mb-3">
-              Иркутский мерч и сувениры
+              <ManagedText field="home_souvenirsprevi_01" />
             </h2>
             {copy.souvenirsTitle && copy.souvenirsTitle !== "Иркутский мерч и сувениры" && (
               <p className="type-editorial mb-3">{copy.souvenirsTitle}</p>

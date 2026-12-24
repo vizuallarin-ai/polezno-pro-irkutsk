@@ -1,3 +1,4 @@
+import { ManagedText } from "@/components/cms/managed-text";
 import { formatRussianText } from "@/lib/typography/russian";
 import { sectionMetadata } from "@/lib/seo-metadata";
 import type { Metadata } from "next";
@@ -46,13 +47,13 @@ export default async function ExplorePage() {
       <div className="mx-auto max-w-7xl px-6 lg:px-8 py-16">
         <header className="mb-16 max-w-3xl">
           <p className="type-eyebrow text-muted-foreground mb-4">
-            База знаний
+            <ManagedText field="explore_explore_01" />
           </p>
           <h1 className="type-page-title text-foreground mb-4">
-            {formatRussianText(EXPLORE_H1)}
+            <ManagedText field="explore_page_title" />
           </h1>
           <p className="type-lead text-muted-foreground">
-            {formatRussianText(EXPLORE_SUBTITLE)}
+            <ManagedText field="explore_page_subtitle" />
           </p>
         </header>
 
@@ -67,8 +68,8 @@ export default async function ExplorePage() {
                 href={`/explore/${cat.slug}`}
                 className="e5-topic-card"
               >
-                <span className="e5-topic-title">{formatRussianText(cat.label)}</span>
-                <span className="e5-topic-description">{formatRussianText(cat.description)}</span>
+                <span className="e5-topic-title"><ManagedText field={"explore_cat_" + cat.slug.replace(/-/g, "_") + "_title"} fallback={cat.label} /></span>
+                <span className="e5-topic-description"><ManagedText field={"explore_cat_" + cat.slug.replace(/-/g, "_") + "_subtitle"} fallback={cat.description} /></span>
               </Link>
             ))}
           </div>
@@ -80,7 +81,7 @@ export default async function ExplorePage() {
               id="explore-featured-heading"
               className="type-section-system text-foreground mb-10"
             >
-              Избранные материалы
+              <ManagedText field="explore_explore_02" />
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
               {materials.map((material) => (

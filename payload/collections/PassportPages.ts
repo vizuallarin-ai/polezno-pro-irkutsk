@@ -20,7 +20,7 @@ export const PassportPages: CollectionConfig = {
       { label: "О проекте", value: "project" }, { label: "Взрослый паспорт", value: "adult" }, { label: "Детский паспорт", value: "child" },
     ] },
     { name: "status", type: "select", label: "Статус", defaultValue: "draft", required: true, options: [...CONTENT_STATUS_OPTIONS], admin: { position: "sidebar" } },
-    { name: "title", type: "text", label: "Заголовок", required: true },
+    { name: "title", type: "textarea", label: "Заголовок", required: true },
     { name: "summary", type: "textarea", label: "Краткое описание" },
     { name: "description", type: "textarea", label: "Описание" },
     { name: "rules", type: "textarea", label: "Правила использования" },
@@ -43,7 +43,7 @@ export const PassportPages: CollectionConfig = {
       admin: { condition: (data) => data.key === "project", description: "Перетаскивайте строки для изменения порядка. Черновики скрыты от посетителей." },
       fields: [
         { name: "outlet", type: "text", label: "Название СМИ", required: true },
-        { name: "title", type: "text", label: "Заголовок карточки" },
+        { name: "title", type: "textarea", label: "Заголовок карточки" },
         { name: "description", type: "textarea", label: "Краткое описание" },
         { name: "publishedAt", type: "date", label: "Дата публикации", admin: { date: { pickerAppearance: "dayOnly" } } },
         { name: "type", type: "select", label: "Тип публикации", required: true, defaultValue: "article", options: [{ label: "Статья", value: "article" }, { label: "Видеосюжет", value: "video" }] },

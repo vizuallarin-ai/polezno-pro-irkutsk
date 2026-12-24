@@ -1,3 +1,4 @@
+import { ManagedText } from "@/components/cms/managed-text";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { CTA, assistWalkHref } from "@/lib/cta-constants";
@@ -31,7 +32,7 @@ export function ContentContinue({
       aria-labelledby="content-continue-heading"
     >
       <h2 id="content-continue-heading" className="text-lg font-medium mb-6">
-        Куда дальше
+        <ManagedText field="explore_contentcontinu_01" />
       </h2>
       <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <li>

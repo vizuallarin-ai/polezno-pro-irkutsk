@@ -85,8 +85,8 @@ export const BusinessServices: CollectionConfig = {
         description: "Черновик виден в предпросмотре для staff, опубликованная услуга - на сайте.",
       },
     },
-    { name: "title", type: "text", label: "Название направления", required: true },
-    { name: "subtitle", type: "text", label: "Короткая подпись" },
+    { name: "title", type: "textarea", label: "Название направления", required: true },
+    { name: "subtitle", type: "textarea", label: "Короткая подпись" },
     { name: "description", type: "textarea", label: "Описание", required: true },
     {
       name: "conditions",

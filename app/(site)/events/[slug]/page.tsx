@@ -1,3 +1,4 @@
+import { ManagedText } from "@/components/cms/managed-text";
 import { discovery, sameVenue } from "@/lib/discovery";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -206,7 +207,7 @@ export default async function EventPage({ params }: PageProps) {
 
         {links.length > 0 && (
           <section className="my-8">
-            <h2 className="type-editorial">По теме события</h2>
+            <h2 className="type-editorial"><ManagedText field="events_slug_01" /></h2>
             {links.map(([title, href]) => (
               <Link key={href} href={href} className="flex min-h-11 items-center underline underline-offset-4">{title}</Link>
             ))}

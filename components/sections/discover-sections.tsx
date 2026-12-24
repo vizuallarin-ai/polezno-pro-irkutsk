@@ -1,3 +1,4 @@
+import { ManagedText } from "@/components/cms/managed-text";
 import { PhotoCredit } from "@/components/visual/photo-credit";
 import Image from "next/image";
 import Link from "next/link";
@@ -56,12 +57,12 @@ function DiscoverTourCard({ experience }: { experience: ExperienceItem }) {
   );
 }
 
-export function DiscoverTourSection({ title, tours }: { title: string; tours: ExperienceItem[] }) {
+export function DiscoverTourSection({ title, titleField, tours }: { title: string; titleField?: string; tours: ExperienceItem[] }) {
   if (!tours.length) return null;
   return (
     <section className={styles.tourSection} aria-labelledby="discover-tours-title" data-discover-tours>
       <div className={styles.sectionHeading}>
-        <h2 className="type-section-title" id="discover-tours-title">{title}</h2>
+        <h2 className="type-section-title" id="discover-tours-title"><ManagedText field={titleField} fallback={title} /></h2>
         <Link className="sh-button sh-button--primary" href="/map?filter=guided">Все экскурсии с Алёной</Link>
       </div>
       <ul className={styles.tourGrid}>
@@ -71,10 +72,10 @@ export function DiscoverTourSection({ title, tours }: { title: string; tours: Ex
   );
 }
 
-export function DiscoverIdeasSection({ title, ideas }: { title: string; ideas: DiscoverIdea[] }) {
+export function DiscoverIdeasSection({ title, titleField, ideas }: { title: string; titleField?: string; ideas: DiscoverIdea[] }) {
   return (
     <section data-contact-options className={styles.ideasSection} aria-labelledby="discover-ideas-title">
-      <h2 className="type-section-title" id="discover-ideas-title">{title}</h2>
+      <h2 className="type-section-title" id="discover-ideas-title"><ManagedText field={titleField} fallback={title} /></h2>
       <ul className={styles.ideaGrid}>
         {ideas.map(item => {
           const { Icon, description } = ideaVisuals[item.kind];

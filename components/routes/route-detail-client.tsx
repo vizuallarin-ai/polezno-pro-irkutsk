@@ -1,4 +1,5 @@
 "use client";
+import { ManagedText } from "@/components/cms/managed-text";
 
 import {SaveControl} from "@/components/traveler/save-control";
 import { CatalogBackLink } from "@/components/routes/catalog-back-link";
@@ -276,14 +277,14 @@ export function RouteDetailClient({
 
       <section id="route-points" className="border-b border-border">
         <div className="mx-auto max-w-7xl px-6 lg:px-8 py-8 lg:py-12">
-          <h2 className="type-section-title mb-6">Остановки маршрута</h2>
+          <h2 className="type-section-title mb-6"><ManagedText field="walks_routedetailcli_01" /></h2>
           <RoutePointsList points={route.points} />
         </div>
       </section>
 
       <section className="border-b border-border">
         <div className="mx-auto max-w-7xl px-6 lg:px-8 py-12 lg:py-16">
-          <h2 className="text-xl font-medium mb-6">Как можно пройти</h2>
+          <h2 className="text-xl font-medium mb-6"><ManagedText field="walks_routedetailcli_02" /></h2>
           <RoutePassageBlock
             route={route}
             guidedHref={guideHref}
@@ -308,7 +309,7 @@ export function RouteDetailClient({
       {similar.length > 0 && (
         <section className="border-t border-border">
           <div className="mx-auto max-w-7xl px-6 lg:px-8 py-12 lg:py-16">
-            <h2 className="text-xl font-medium mb-8">Похожие маршруты</h2>
+            <h2 className="text-xl font-medium mb-8"><ManagedText field="walks_routedetailcli_03" /></h2>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {similar.map((r) => (
                 <RouteVisualCard key={r.id} route={r} />

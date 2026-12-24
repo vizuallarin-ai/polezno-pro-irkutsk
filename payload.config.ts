@@ -1,3 +1,4 @@
+import { PublicHeadings } from "./payload/globals/PublicHeadings";
 import sharp from "sharp";
 import { buildConfig } from "payload";
 import { postgresAdapter } from "@payloadcms/db-postgres";
@@ -74,7 +75,7 @@ export default buildConfig({
     PassportCategories,
     PassportPages,
   ],
-  globals: [SiteSettings, Navigation],
+  globals: [SiteSettings, Navigation, PublicHeadings],
   editor: lexicalEditor({
     features: ({ defaultFeatures }) => defaultFeatures.map((feature) =>
       feature.key === "link" ? RelativeSafeLinkFeature() : feature,

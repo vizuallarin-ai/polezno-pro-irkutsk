@@ -1,3 +1,4 @@
+import { ManagedText } from "@/components/cms/managed-text";
 import { formatRussianText } from "@/lib/typography/russian";
 import { sectionMetadata } from "@/lib/seo-metadata";
 import type { Metadata } from "next";
@@ -74,7 +75,7 @@ export default async function AboutPage() {
             <div className="flex flex-col gap-12">
               <div>
                 <p className="type-eyebrow text-muted-foreground mb-6">
-                  Манифест
+                  <ManagedText field="about_about_01" />
                 </p>
                 <h1 className="sr-only">О проекте - манифест «Полезно про Иркутск»</h1>
                 <VisualQuoteBlock
@@ -109,7 +110,7 @@ export default async function AboutPage() {
               <Separator />
 
               <div>
-                <h2 className="type-h2 text-foreground mb-8">Наши ценности</h2>
+                <h2 className="type-h2 text-foreground mb-8"><ManagedText field="about_about_02" /></h2>
                 <div className="flex flex-col gap-8">
                   {settings.aboutCopy.values.map((value, index) => (
                     <div key={value.id} className="flex gap-6">
@@ -134,12 +135,12 @@ export default async function AboutPage() {
               <div className="grid sm:grid-cols-2 gap-4">
                 <CityDetailCard
                   meta="Деталь города"
-                  title="Деревянный Иркутск"
+                  title="Деревянный Иркутск" titleField="about_wooden_title" descriptionField="about_wooden_subtitle"
                   description={formatRussianText("Резные наличники, трамваи и дворы-проходняки - то, что редко попадает в открытки.")}
                 />
                 <CityDetailCard
                   meta="Деталь города"
-                  title="Слои истории"
+                  title="Слои истории" titleField="about_layers_title" descriptionField="about_layers_subtitle"
                   description={formatRussianText("Декабристы, советский авангард и современная жизнь - в одном городе, без упрощений.")}
                 />
               </div>
@@ -184,13 +185,13 @@ export default async function AboutPage() {
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
               <div>
                 <p className="type-eyebrow text-muted-foreground mb-3">
-                  От автора
+                  <ManagedText field="about_about_03" />
                 </p>
                 <h2
                   id="about-explore-heading"
                   className="type-h2 text-foreground"
                 >
-                  Материалы, с которых можно начать
+                  <ManagedText field="about_about_04" />
                 </h2>
               </div>
               <Link

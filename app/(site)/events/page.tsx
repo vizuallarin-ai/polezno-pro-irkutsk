@@ -1,3 +1,4 @@
+import { ManagedText } from "@/components/cms/managed-text";
 import { SocialIconLink } from "@/components/contact/social-icon-link";
 import { sectionMetadata } from "@/lib/seo-metadata";
 import type { Metadata } from "next";
@@ -187,15 +188,15 @@ export default async function EventsPage() {
             Событийный Иркутск
           </p>
           <h1 className="type-display-l text-foreground max-w-[18ch]">
-            Что происходит в&nbsp;городе
+            <ManagedText field="events_title" />
           </h1>
         </div>
 
         {!hasAny ? (
           <section className="max-w-2xl border-y border-border py-6">
-            <h2 className="type-h3">Ближайшие события пока не опубликованы</h2>
+            <h2 className="type-h3"><ManagedText field="events_events_01" /></h2>
             <p className="mt-3 text-muted-foreground">
-              {channels?.telegram || channels?.max ? "Следите за анонсами в каналах проекта. Для своего события отправьте отдельный запрос." : "Можно предложить событие или уточнить возможность индивидуальной встречи."}
+              {channels?.telegram || channels?.max ? <ManagedText field="events_events_02" /> : <ManagedText field="events_events_03" />}
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
               {channels?.telegram && <SocialIconLink brand="telegram" href={channels.telegram} label="Анонсы в Telegram" newTab={false} />}
@@ -207,7 +208,7 @@ export default async function EventsPage() {
           <>
             {upcoming.length > 0 && (
               <section className="mb-7 lg:mb-12">
-                <h2 className="type-h2 mb-6">Ближайшие</h2>
+                <h2 className="type-h2 mb-6"><ManagedText field="events_events_04" /></h2>
                 <div className="flex flex-col gap-0">
                   {upcoming.map((event) => (
                     <EventRow key={event.id} event={event as never} />
@@ -219,7 +220,7 @@ export default async function EventsPage() {
             {past.length > 0 && (
               <section>
                 <h2 className="type-h2 mb-6 text-muted-foreground">
-                  Прошедшие
+                  <ManagedText field="events_events_05" />
                 </h2>
                 <div className="flex flex-col gap-0 opacity-80">
                   {past.map((event) => (

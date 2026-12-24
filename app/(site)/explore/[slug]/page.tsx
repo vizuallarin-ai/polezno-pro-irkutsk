@@ -1,3 +1,4 @@
+import { ManagedText } from "@/components/cms/managed-text";
 import { getPhotoArtifactAttribution } from "@/lib/photo-artifact-attribution";
 import { sectionMetadata } from "@/lib/seo-metadata";
 import { robotsForContentPresence } from "@/lib/seo/robots-policy";
@@ -140,13 +141,13 @@ export default async function ExploreSlugPage({ params }: PageProps) {
 
           <header className="mb-16 max-w-2xl">
             <p className="type-eyebrow text-muted-foreground mb-4">
-              Исследовать Иркутск
+              <ManagedText field="explore_slug_01" />
             </p>
             <h1 className="type-page-title text-foreground mb-4">
-              {categoryMeta.label}
+              <ManagedText field={"explore_cat_" + slug.replace(/-/g, "_") + "_title"} fallback={categoryMeta.label} />
             </h1>
             <p className="type-lead text-muted-foreground">
-              {categoryMeta.description}
+              <ManagedText field={"explore_cat_" + slug.replace(/-/g, "_") + "_subtitle"} fallback={categoryMeta.description} />
             </p>
           </header>
 

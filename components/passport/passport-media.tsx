@@ -1,3 +1,4 @@
+import { ManagedText } from "@/components/cms/managed-text";
 import { formatRussianText } from "@/lib/typography/russian";
 import Image from "next/image";
 import type { PassportMedia } from "@/lib/passport-media";
@@ -8,8 +9,8 @@ export function PassportMediaSection({ enabled, items }: { enabled: boolean; ite
   if (!publications.length) return null;
   return (
     <section aria-labelledby="passport-media-heading" className="mx-auto max-w-7xl px-6 py-12 lg:px-8 lg:py-16">
-      <h2 id="passport-media-heading" className="type-section-title">СМИ о нас</h2>
-      <p className="mt-4 max-w-2xl text-muted-foreground">{formatRussianText("О паспорте путешественника рассказывают городские и туристические издания")}</p>
+      <h2 id="passport-media-heading" className="type-section-title"><ManagedText field="passport_press_heading" /></h2>
+      <p className="mt-4 max-w-2xl text-muted-foreground"><ManagedText field="passport_passportmedia_01" /></p>
       <div className="mt-7 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         {publications.map((item, index) => (
           <article key={item.url + index} className="flex min-w-0 flex-col rounded-[var(--sh-radius-card-a)] border border-border bg-card p-5 md:p-6">

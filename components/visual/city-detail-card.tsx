@@ -1,7 +1,10 @@
+import { ManagedText } from "@/components/cms/managed-text";
 import { cn } from "@/lib/utils";
 
 interface CityDetailCardProps {
   title: string;
+  titleField?: string;
+  descriptionField?: string;
   description?: string;
   meta?: string;
   className?: string;
@@ -11,6 +14,8 @@ interface CityDetailCardProps {
 /** Small editorial detail block — one city fact per card. */
 export function CityDetailCard({
   title,
+  titleField,
+  descriptionField,
   description,
   meta,
   className,
@@ -28,7 +33,7 @@ export function CityDetailCard({
           {meta}
         </p>
       )}
-      <h3 className="text-base font-medium text-foreground mb-2">{title}</h3>
+      <h3 className="text-base font-medium text-foreground mb-2"><ManagedText field={titleField} fallback={title} /></h3>
       {description && (
         <p className="text-sm text-muted-foreground leading-relaxed">
           {description}

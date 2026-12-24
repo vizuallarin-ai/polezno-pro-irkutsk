@@ -1,3 +1,4 @@
+import { ManagedText } from "@/components/cms/managed-text";
 import { sectionMetadata } from "@/lib/seo-metadata";
 import { publicPlaces } from "@/lib/discovery";
 import { getSiteSettings } from "@/lib/site-settings";
@@ -46,13 +47,12 @@ export default async function PassportPage({ searchParams }: { searchParams: Pro
     <div className="pt-24 sh-template" data-sh-template="passport">
       <section className="mx-auto grid min-h-[calc(100svh-6rem)] max-w-7xl items-center gap-12 px-6 py-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20 lg:px-8 lg:py-24">
         <div className="max-w-2xl">
-          <p className="type-eyebrow mb-6 text-muted-foreground">Новый проект «Полезно про Иркутск»</p>
+          <p className="type-eyebrow mb-6 text-muted-foreground"><ManagedText field="passport_passport_01" /></p>
           <h1 className="type-page-title max-w-xl text-foreground" style={{ fontSize: "clamp(1.75rem, 6vw, 4rem)", lineHeight: 1.04 }}>
-            <span className="block">Паспорт</span>
-            <span className="block whitespace-nowrap">путешественника</span>
+            <ManagedText field="passport_fallback_title" />
           </h1>
           <p className="type-lead mt-8 max-w-xl text-muted-foreground">
-            Физический паспорт соединит прогулки по Иркутску с цифровым городским путеводителем. Сейчас готовятся материалы, а правила и условия приобретения уточняются.
+            <ManagedText field="passport_passport_02" />
           </p>
           <p className="mt-8 inline-flex min-h-10 items-center border-y border-border py-2 type-ui-label text-foreground">Готовится к запуску</p>
           <div className="mt-10">

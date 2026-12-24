@@ -23,7 +23,7 @@ const approvedHomePhotoFilter: Where = {
 };
 
 const homeTopicContentFields = (topic: typeof HOME_TOPIC_DEFAULTS.baikal | typeof HOME_TOPIC_DEFAULTS.club) => [
-  { name: "title", type: "text" as const, label: "Название направления", defaultValue: topic.title },
+  { name: "title", type: "textarea" as const, label: "Название направления", defaultValue: topic.title },
   { name: "description", type: "textarea" as const, label: "Вводное описание", defaultValue: topic.description || undefined },
   { name: "body", type: "textarea" as const, label: "Основной текст", admin: { description: "Необязательно. Показывается отдельным абзацем; не добавляйте неподтверждённые предложения." } },
   {
@@ -67,7 +67,7 @@ const homeScenarioFields = HOME_SCENARIO_DEFAULTS.map((scenario) => ({
   type: "group" as const,
   label: scenario.title,
   fields: [
-    { name: "title", type: "text" as const, label: "Название", defaultValue: scenario.title },
+    { name: "title", type: "textarea" as const, label: "Название", defaultValue: scenario.title },
     { name: "description", type: "textarea" as const, label: "Описание", defaultValue: scenario.description },
     { name: "body", type: "textarea" as const, label: "Дополнительный текст", admin: { description: "Необязательно. Показывается в карточке сценария отдельным абзацем." } },
     { name: "ctaLabel", type: "text" as const, label: "Подпись действия", defaultValue: scenario.ctaLabel },
@@ -264,15 +264,15 @@ export const SiteSettings: GlobalConfig = {
             },
             {
               name: "heroTitle",
-              type: "text",
-              label: "Заголовок первого экрана",
+              type: "textarea",
+              label: "Заголовок первого экрана (предыдущий шаблон)",
               defaultValue: "Здесь про любовь к Иркутску",
-              admin: { description: "Этот текст и подзаголовок выводятся на главной странице." },
+              admin: { description: "В активной версии главной используйте «Редакция / Заголовки страниц / Главная». Старое значение сохранено для прежних шаблонов." },
             },
             {
               name: "heroSubtitle",
               type: "textarea",
-              label: "Подзаголовок первого экрана",
+              label: "Подзаголовок первого экрана (предыдущий шаблон)",
               defaultValue:
                 "Всё, чтобы влюбиться в этот город с великой историей",
             },
@@ -357,7 +357,7 @@ export const SiteSettings: GlobalConfig = {
                   admin: { description: "Для гостей и иркутян название, описание, дополнительный текст и связанные материалы также используются на страницах подборок. Если опубликованные материалы не выбраны, сайт показывает обычную подборку экскурсий." },
                   fields: [
                     { name: "eyebrow", type: "text", label: "Надзаголовок", defaultValue: HOME_COPY_DEFAULTS.scenariosEyebrow },
-                    { name: "title", type: "text", label: "Заголовок блока", defaultValue: HOME_COPY_DEFAULTS.scenariosTitle },
+                    { name: "title", type: "textarea", label: "Заголовок блока", defaultValue: HOME_COPY_DEFAULTS.scenariosTitle },
                     ...homeScenarioFields,
                   ],
                 },
@@ -371,8 +371,8 @@ export const SiteSettings: GlobalConfig = {
                       type: "group",
                       label: "Отзывы и подход",
                       fields: [
-                        { name: "reviewsTitle", type: "text", label: "Заголовок при наличии опубликованных отзывов", defaultValue: HOME_COPY_DEFAULTS.trustReviewsTitle },
-                        { name: "approachTitle", type: "text", label: "Заголовок без опубликованных отзывов", defaultValue: HOME_COPY_DEFAULTS.trustApproachTitle },
+                        { name: "reviewsTitle", type: "textarea", label: "Заголовок при наличии опубликованных отзывов", defaultValue: HOME_COPY_DEFAULTS.trustReviewsTitle },
+                        { name: "approachTitle", type: "textarea", label: "Заголовок без опубликованных отзывов", defaultValue: HOME_COPY_DEFAULTS.trustApproachTitle },
                         {
                           name: "highlights",
                           type: "group",
@@ -392,7 +392,7 @@ export const SiteSettings: GlobalConfig = {
                       label: "Фотоархив",
                       fields: [
                         { name: "eyebrow", type: "text", label: "Надзаголовок", defaultValue: HOME_COPY_DEFAULTS.photosEyebrow },
-                        { name: "title", type: "text", label: "Заголовок", defaultValue: HOME_COPY_DEFAULTS.photosTitle },
+                        { name: "title", type: "textarea", label: "Заголовок", defaultValue: HOME_COPY_DEFAULTS.photosTitle },
                         { name: "description", type: "textarea", label: "Описание", defaultValue: HOME_COPY_DEFAULTS.photosDescription },
                         { name: "ctaLabel", type: "text", label: "Подпись ссылки", defaultValue: HOME_COPY_DEFAULTS.photosCtaLabel },
                       ],
@@ -411,7 +411,7 @@ export const SiteSettings: GlobalConfig = {
                       label: "Статьи и материалы",
                       fields: [
                         { name: "eyebrow", type: "text", label: "Надзаголовок", defaultValue: HOME_COPY_DEFAULTS.exploreEyebrow },
-                        { name: "title", type: "text", label: "Заголовок", defaultValue: HOME_COPY_DEFAULTS.exploreTitle },
+                        { name: "title", type: "textarea", label: "Заголовок", defaultValue: HOME_COPY_DEFAULTS.exploreTitle },
                         { name: "description", type: "textarea", label: "Описание", defaultValue: HOME_COPY_DEFAULTS.exploreDescription },
                         { name: "ctaLabel", type: "text", label: "Подпись ссылки", defaultValue: HOME_COPY_DEFAULTS.exploreCtaLabel },
                       ],
@@ -422,7 +422,7 @@ export const SiteSettings: GlobalConfig = {
                       label: "Мерч и сувениры",
                       fields: [
                         { name: "eyebrow", type: "text", label: "Надзаголовок", defaultValue: HOME_COPY_DEFAULTS.souvenirsEyebrow },
-                        { name: "title", type: "text", label: "Заголовок", defaultValue: HOME_COPY_DEFAULTS.souvenirsTitle },
+                        { name: "title", type: "textarea", label: "Заголовок", defaultValue: HOME_COPY_DEFAULTS.souvenirsTitle },
                         { name: "description", type: "textarea", label: "Описание", defaultValue: HOME_COPY_DEFAULTS.souvenirsDescription },
                         { name: "ctaLabel", type: "text", label: "Подпись ссылки", defaultValue: HOME_COPY_DEFAULTS.souvenirsCtaLabel },
                       ],
@@ -433,7 +433,7 @@ export const SiteSettings: GlobalConfig = {
                       label: "Программы для бизнеса",
                       fields: [
                         { name: "eyebrow", type: "text", label: "Надзаголовок", defaultValue: HOME_COPY_DEFAULTS.businessEyebrow },
-                        { name: "title", type: "text", label: "Заголовок", defaultValue: HOME_COPY_DEFAULTS.businessTitle },
+                        { name: "title", type: "textarea", label: "Заголовок", defaultValue: HOME_COPY_DEFAULTS.businessTitle },
                         { name: "description", type: "textarea", label: "Описание", defaultValue: HOME_COPY_DEFAULTS.businessDescription },
                         { name: "ctaLabel", type: "text", label: "Подпись ссылки", defaultValue: HOME_COPY_DEFAULTS.businessCtaLabel },
                       ],
@@ -458,7 +458,7 @@ export const SiteSettings: GlobalConfig = {
                       label: "Заключительный блок",
                       fields: [
                         { name: "eyebrow", type: "text", label: "Надзаголовок", defaultValue: HOME_COPY_DEFAULTS.finalEyebrow },
-                        { name: "title", type: "text", label: "Заголовок", defaultValue: HOME_COPY_DEFAULTS.finalTitle },
+                        { name: "title", type: "textarea", label: "Заголовок", defaultValue: HOME_COPY_DEFAULTS.finalTitle },
                         { name: "description", type: "textarea", label: "Описание (если пусто, используется текст по наличию опубликованных маршрутов)", defaultValue: "" },
                       ],
                     },
@@ -514,7 +514,7 @@ export const SiteSettings: GlobalConfig = {
                   type: "group" as const,
                   label: `Ценность ${index + 1}`,
                   fields: [
-                    { name: "title", type: "text" as const, label: "Название", defaultValue: value.label },
+                    { name: "title", type: "textarea" as const, label: "Название", defaultValue: value.label },
                     { name: "text", type: "textarea" as const, label: "Описание", defaultValue: value.text },
                   ],
                 })),

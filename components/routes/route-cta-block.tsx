@@ -1,3 +1,4 @@
+import { ManagedText } from "@/components/cms/managed-text";
 import Link from "next/link";
 import { ArrowRight, Lock } from "lucide-react";
 import type { Route } from "@/lib/data/routes";
@@ -109,10 +110,10 @@ export function RouteIndexCtaBlock() {
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <div className="max-w-2xl">
           <h2 className="type-h2 text-white mb-4 max-w-none">
-            Нужен маршрут под ваш день?
+            <ManagedText field="walks_routectablock_01" />
           </h2>
           <p className="type-body text-white/80 mb-8">
-            Соберём программу: город, еда, Байкал - без шаблонных экскурсий.
+            <ManagedText field="walks_routectablock_02" />
           </p>
           <div className="flex flex-col sm:flex-row gap-3">
             <Link

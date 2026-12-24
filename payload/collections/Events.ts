@@ -63,7 +63,7 @@ export const Events: CollectionConfig = {
   fields: [
     {
       name: "title",
-      type: "text",
+      type: "textarea",
       label: "Название события",
       required: true,
     },

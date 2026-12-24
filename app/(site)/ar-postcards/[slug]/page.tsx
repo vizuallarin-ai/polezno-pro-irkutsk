@@ -1,3 +1,4 @@
+import { ManagedText } from "@/components/cms/managed-text";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
@@ -202,7 +203,7 @@ export default async function ArPostcardDetailPage({ params }: PageProps) {
         )}
 
         <div id="postcard-question" className="mt-16 pt-10 border-t border-border scroll-mt-24">
-          <h2 className="text-lg font-medium mb-4">Вопрос по открытке?</h2>
+          <h2 className="text-lg font-medium mb-4"><ManagedText field="postcards_slug_01" /></h2>
           <ArPostcardPreorderForm
             postcard={postcard}
             sourceType="ar_postcard_question"

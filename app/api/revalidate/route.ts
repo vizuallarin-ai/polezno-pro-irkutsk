@@ -35,6 +35,7 @@ export async function POST(request: NextRequest) {
 
     const paths = pathsForRevalidate(body);
     const tags = tagsForRevalidate(body);
+    if (body.collection === "public-headings") revalidatePath("/", "layout");
 
     for (const path of paths) {
       revalidatePath(path);

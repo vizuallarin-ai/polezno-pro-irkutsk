@@ -51,7 +51,7 @@ export const Guides: CollectionConfig = {
   fields: [
     {
       name: "name",
-      type: "text",
+      type: "textarea",
       label: "Имя",
       required: true,
     },

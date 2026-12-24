@@ -662,3 +662,9 @@
   max-width:100%;min-width:0;white-space:normal;text-wrap:balance;overflow-wrap:break-word
 }
 .sh-public #main-content :where(.sh-button,.cta-primary,.cta-secondary,.cta-label,.cta-ghost,.type-button)>svg{flex-shrink:0}
+
+/* Explicit editor line breaks are presentation only, with a mobile safety valve. */
+.sh-public .managed-public-copy,.sh-public #main-content :where(h1,h2,h3,h4,h5,h6,.e5-story-deck,.e5-article-subtitle,.type-subtitle,.type-lead,.e5-topic-title,.e5-topic-description){
+  white-space:pre-line;overflow-wrap:anywhere;min-width:0;
+}
+.sh-public #main-content :where(h1,h2,h3,h4,h5,h6,.managed-public-copy){word-break:normal}

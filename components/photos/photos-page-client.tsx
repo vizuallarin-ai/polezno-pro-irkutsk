@@ -1,4 +1,5 @@
 "use client";
+import { ManagedText } from "@/components/cms/managed-text";
 import { formatRussianText } from "@/lib/typography/russian";
 
 
@@ -31,10 +32,10 @@ export function PhotosPageClient({
             Исследовать
           </p>
           <h1 className="text-3xl lg:text-4xl font-medium tracking-tight mb-4 max-w-3xl">
-            Фото Иркутска
+            <ManagedText field="photos_title" />
           </h1>
           <p className="text-muted-foreground max-w-2xl leading-relaxed mb-8">
-            {formatRussianText("Старые и современные фотографии города: улицы, фасады, дворы, детали и места, по которым можно увидеть, как менялся Иркутск.")}
+            <ManagedText field="photos_photospageclie_01" />
           </p>
           {!catalogEmpty && (
             <div className="flex flex-col sm:flex-row gap-3">
@@ -78,9 +79,9 @@ export function PhotosPageClient({
       <section className="border-t border-border">
         <div className="mx-auto max-w-7xl px-6 lg:px-8 py-10 lg:py-12 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
           <div>
-            <h2 className="text-xl font-medium mb-2">Хотите увидеть город вживую?</h2>
+            <h2 className="text-xl font-medium mb-2"><ManagedText field="photos_photospageclie_02" /></h2>
             <p className="text-sm text-muted-foreground max-w-lg leading-relaxed">
-              Перейдите к материалам о городе или напишите - подберём прогулку.
+              <ManagedText field="photos_photospageclie_03" />
             </p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 shrink-0">

@@ -1,3 +1,4 @@
+import { up as publicHeadingsUp, headingMigrationFields } from "../payload/migrations/20261224_130000_public_headings.ts";
 #!/usr/bin/env node
 import os from "node:os";
 import { execFileSync } from "node:child_process";
@@ -122,6 +123,12 @@ const MIGRATIONS = [
     up: articleSubtitleUp,
     tables: [],
     columns: [["articles", "subtitle"], ["_articles_v", "version_subtitle"]],
+  },
+  {
+    name: "20261224_130000_public_headings",
+    up: publicHeadingsUp,
+    tables: ["public_headings", "_public_headings_v"],
+    columns: headingMigrationFields.flatMap(name => [["public_headings", name], ["_public_headings_v", "version_" + name]]),
   },
 ];
 

@@ -1,3 +1,4 @@
+import { ManagedText } from "@/components/cms/managed-text";
 import { PhotoCredit } from "@/components/visual/photo-credit";
 import Image from "next/image";
 import Link from "next/link";
@@ -99,7 +100,7 @@ export function PhotoDetailClient({ photo, similar, arPostcard, artifactAttribut
 
           {artifactAttribution?.modificationNote ? (
             <section className="mt-5 max-w-3xl border-l-2 border-border pl-4 text-sm text-muted-foreground" aria-label="Сведения об адаптации фотографии">
-              <h2 className="mb-1 font-medium text-foreground">Об изменениях</h2>
+              <h2 className="mb-1 font-medium text-foreground"><ManagedText field="photos_photodetailcli_01" /></h2>
               <p className="leading-relaxed">{artifactAttribution.modificationNote}</p>
             </section>
           ) : null}</details>}
@@ -107,7 +108,7 @@ export function PhotoDetailClient({ photo, similar, arPostcard, artifactAttribut
           {photo.description ? (
             <div className="mt-8 max-w-3xl">
               <h2 className="text-sm uppercase tracking-wide text-muted-foreground mb-3">
-                Описание
+                <ManagedText field="photos_photodetailcli_02" />
               </h2>
               <p className="text-muted-foreground leading-relaxed whitespace-pre-line">
                 {photo.description}
@@ -156,7 +157,7 @@ export function PhotoDetailClient({ photo, similar, arPostcard, artifactAttribut
       {photo.relatedArticles.length > 0 ? (
         <section className="border-b border-border">
           <div className="mx-auto max-w-7xl px-6 lg:px-8 py-10">
-            <h2 className="text-lg font-medium mb-4">Связанные материалы</h2>
+            <h2 className="text-lg font-medium mb-4"><ManagedText field="photos_photodetailcli_03" /></h2>
             <RelatedMaterialLinks>
               {photo.relatedArticles.map((item) => (
                 <RelatedMaterialLink key={item.slug} href={`/explore/${item.slug}`}>{item.title}</RelatedMaterialLink>
@@ -183,7 +184,7 @@ export function PhotoDetailClient({ photo, similar, arPostcard, artifactAttribut
       {similar.length > 0 ? (
         <section>
           <div className="mx-auto max-w-7xl px-6 lg:px-8 py-10 lg:py-14">
-            <h2 className="text-lg font-medium mb-6">Похожие фото</h2>
+            <h2 className="text-lg font-medium mb-6"><ManagedText field="photos_photodetailcli_04" /></h2>
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {similar.map((item) => (
                 <PhotoCard key={item.id} photo={item} />

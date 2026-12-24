@@ -1,3 +1,4 @@
+import { ManagedText } from "@/components/cms/managed-text";
 import { sectionMetadata } from "@/lib/seo-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -18,7 +19,7 @@ export default function PrivacyPage() {
           Документ
         </p>
         <h1 className="type-page-title mb-8">
-          Политика обработки персональных данных
+          <ManagedText field="privacy_privacy_01" />
         </h1>
 
         <div className="prose-editorial text-muted-foreground">
@@ -30,45 +31,36 @@ export default function PrivacyPage() {
           </p>
 
           <h2 className="text-lg text-foreground font-medium">
-            Какие данные мы можем получить
+            <ManagedText field="privacy_privacy_02" />
           </h2>
           <p>
-            Имя, контакт для связи (телефон, email, мессенджер), текст
-            сообщения и технические данные о странице, с которой отправлена
-            заявка (URL, источник перехода, UTM-метки).
+            <ManagedText field="privacy_privacy_03" />
           </p>
 
           <h2 className="text-lg text-foreground font-medium">
-            Зачем мы их используем
+            <ManagedText field="privacy_privacy_04" />
           </h2>
           <p>
-            Чтобы ответить на ваш запрос, подготовить маршрут, программу,
-            уточнить заказ или обработать предложение для фотоархива. Данные не
-            используются для массовых рассылок без отдельного согласия.
+            <ManagedText field="privacy_privacy_05" />
           </p>
 
           <h2 className="text-lg text-foreground font-medium">
-            Хранение и доступ
+            <ManagedText field="privacy_privacy_06" />
           </h2>
           <p>
-            Заявки сохраняются в защищённой админ-панели сайта. Доступ имеют
-            только уполномоченные лица проекта. Мы не передаём данные третьим
-            лицам без законных оснований.
+            <ManagedText field="privacy_privacy_07" />
           </p>
 
-          <h2 className="text-lg text-foreground font-medium">Аналитика посещений</h2>
+          <h2 className="text-lg text-foreground font-medium"><ManagedText field="privacy_privacy_08" /></h2>
           <p>
-            При вашем согласии сайт использует Яндекс Метрику для измерения посещений и действий.
-            Данные, которые вы вводите в формы, в аналитику не передаются. Вы можете изменить выбор
-            в <a href="#analytics-preferences" className="underline underline-offset-2">настройках аналитики внизу страницы</a>.
+            <ManagedText field="privacy_privacy_09" /> <a href="#analytics-preferences" className="underline underline-offset-2">настройках аналитики внизу страницы</a>.
           </p>
 
           <h2 className="text-lg text-foreground font-medium">
-            Ваши права
+            <ManagedText field="privacy_privacy_10" />
           </h2>
           <p>
-            Вы можете запросить уточнение, обновление или удаление своих данных,
-            написав на контактный email, указанный на странице{" "}
+            <ManagedText field="privacy_privacy_11" />{" "}
             <Link href="/contact" className="underline underline-offset-2">
               контактов
             </Link>

@@ -28,7 +28,7 @@ import { validateRequiredSlug } from "../validators";
 const routePointFields = [
   {
     name: "title",
-    type: "text" as const,
+    type: "textarea" as const,
     label: "Название точки",
     required: true,
   },
@@ -135,7 +135,7 @@ export const Routes: CollectionConfig = {
             },
             {
               name: "title",
-              type: "text",
+              type: "textarea",
               label: "Название маршрута",
               required: true,
             },

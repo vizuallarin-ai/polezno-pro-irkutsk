@@ -1,3 +1,4 @@
+import { ManagedText } from "@/components/cms/managed-text";
 import { formatRussianText } from "@/lib/typography/russian";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -23,10 +24,10 @@ export async function ExplorePhotoSection() {
               id="explore-photos-heading"
               className="type-section-title"
             >
-              Фото Иркутска
+              <ManagedText field="explore_exploresection_01" />
             </h2>
             <p className="text-muted-foreground max-w-lg leading-relaxed mt-2">
-              {formatRussianText("Старые и современные снимки улиц, дворов и деталей города - с фильтрами по периоду и месту.")}
+              <ManagedText field="explore_exploresection_02" />
             </p>
           </div>
           <Link
@@ -58,10 +59,10 @@ export function ExplorePhotoPlaceholder() {
         id="explore-photos-heading"
         className="type-section-title mb-3"
       >
-        Фото Иркутска
+        <ManagedText field="explore_exploresection_01" />
       </h2>
       <p className="text-muted-foreground max-w-lg leading-relaxed mb-6">
-        {formatRussianText("Старые и современные снимки улиц, дворов и деталей города - с фильтрами по периоду и месту.")} Можно предложить своё фото.
+        <ManagedText field="explore_exploresection_02" /> <ManagedText field="explore_exploresection_03" />
       </p>
       <Link
         href="/explore/photos"
@@ -85,11 +86,10 @@ export function ExploreBottomCta() {
           id="explore-cta-heading"
           className="text-xl font-medium tracking-tight mb-2"
         >
-          Хотите увидеть город с гидом?
+          <ManagedText field="explore_exploresection_04" />
         </h2>
         <p className="text-sm text-muted-foreground max-w-md leading-relaxed">
-          Подберём маршрут, экскурсию или программу под ваш визит - без
-          туристических штампов.
+          <ManagedText field="explore_exploresection_05" />
         </p>
       </div>
       <Link

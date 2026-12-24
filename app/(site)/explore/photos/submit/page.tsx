@@ -1,3 +1,4 @@
+import { ManagedText } from "@/components/cms/managed-text";
 import { sectionMetadata } from "@/lib/seo-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -22,11 +23,9 @@ export default function PhotoSubmitPage() {
           <ArrowLeft size={14} />
           Фото Иркутска
         </Link>
-        <h1 className="text-3xl font-medium mb-3">Предложить фото</h1>
+        <h1 className="text-3xl font-medium mb-3"><ManagedText field="photos_submit_01" /></h1>
         <p className="text-muted-foreground max-w-2xl leading-relaxed mb-10">
-          Фотоархив собирает визуальную память города. Заполните форму - после
-          проверки администратор может опубликовать снимок с указанием
-          авторства.
+          <ManagedText field="photos_submit_02" />
         </p>
         <PhotoSubmitForm />
       </div>

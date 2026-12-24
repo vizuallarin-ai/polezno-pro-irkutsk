@@ -1,3 +1,4 @@
+import { ManagedText } from "@/components/cms/managed-text";
 import { sectionMetadata } from "@/lib/seo-metadata";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -95,7 +96,7 @@ export default async function GuidesPage() {
             Команда
           </p>
           <h1 className="type-page-title text-foreground">
-            Наши гиды
+            <ManagedText field="about_guides_01" />
           </h1>
           <p className="mt-4 text-muted-foreground leading-relaxed max-w-md">
             Автор проекта - {BRAND.authorName}. Узнайте больше о наших прогулках и гидах.

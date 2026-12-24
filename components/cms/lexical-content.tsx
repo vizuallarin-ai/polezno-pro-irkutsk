@@ -1,3 +1,4 @@
+import { ManagedText } from "@/components/cms/managed-text";
 import type { ReactNode } from "react";
 import {
   convertLexicalToHTML,
@@ -125,7 +126,7 @@ export function LexicalContent({ data, className, articleLayout, placeLinks }: L
   );
   if (!articleLayout) return prose;
   return <div className="e5-reading-grid">
-    {outline.length > 0 && <nav aria-label="Содержание статьи" className="e5-reading-nav"><p className="type-eyebrow">В этой статье</p>{outline.map(item => <a key={item.id} href={"#" + item.id}>{item.text}</a>)}</nav>}
+    {outline.length > 0 && <nav aria-label="Содержание статьи" className="e5-reading-nav"><p className="type-eyebrow"><ManagedText field="explore_lexicalcontent_01" /></p>{outline.map(item => <a key={item.id} href={"#" + item.id}>{item.text}</a>)}</nav>}
     {prose}
     {placeLinks && <div className="e5-reading-aside">{placeLinks}</div>}
   </div>;

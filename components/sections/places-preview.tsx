@@ -1,3 +1,4 @@
+import { ManagedText } from "@/components/cms/managed-text";
 import Image from "next/image";
 import { PLACE_CATEGORY_LABELS } from "@/lib/content-labels";
 import Link from "next/link";
@@ -13,8 +14,8 @@ export async function PlacesPreviewSection({ className = "" }: { className?: str
     <section className={`section-pad ${className}`.trim()} id="home-places" aria-labelledby="home-places-heading">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <div className="sh-collection-heading mx-auto max-w-3xl">
-          <h2 id="home-places-heading" className="type-section-title">Достопримечательности</h2>
-          <p className="mt-4 max-w-2xl text-muted-foreground">{formatRussianText("Иркутск раскрывается через места, архитектуру и связанные с ними истории.")}</p>
+          <h2 id="home-places-heading" className="type-section-title"><ManagedText field="home_placespreview_01" /></h2>
+          <p className="mt-4 max-w-2xl text-muted-foreground"><ManagedText field="home_placespreview_02" /></p>
         </div>
         {places.length ? <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {places.map((place) => (

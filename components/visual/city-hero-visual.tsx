@@ -1,4 +1,5 @@
 "use client";
+import { useManagedText } from "@/components/cms/managed-text";
 
 import Link from "next/link";
 import { ArrowDown } from "lucide-react";
@@ -18,7 +19,9 @@ export type HeroCta = {
 export type CityHeroVisualProps = {
   badge?: string;
   title?: string;
+  titleField?: string;
   subtitle?: string;
+  subtitleField?: string;
   description?: string;
   ctas?: HeroCta[];
   imageSrc?: string | null;
@@ -35,7 +38,7 @@ export type CityHeroVisualProps = {
 };
 
 function renderTitle(title: string) {
-  if (title.trim().replace(/\s+/g, " ") === "Иркутск без штампов") {
+  if (!title.includes("\n") && title.trim().replace(/\s+/g, " ") === "Иркутск без штампов") {
     return (
       <>
         <span className="block">
@@ -50,7 +53,7 @@ function renderTitle(title: string) {
       </>
     );
   }
-  if (title.trim().replace(/\s+/g, " ") === "Здесь про любовь к Иркутску") {
+  if (!title.includes("\n") && title.trim().replace(/\s+/g, " ") === "Здесь про любовь к Иркутску") {
     return (
       <>
         Здесь про любовь к{"\u00a0"}
@@ -82,6 +85,8 @@ export function CityHeroVisual({
   title = "Иркутск без штампов",
   subtitle = "Маршруты, экскурсии и подборка мест - от Алёны Ямщиковой, которая живёт в этом городе.",
   description,
+  titleField,
+  subtitleField,
   ctas = [],
   imageSrc = "/images/explore-history.svg",
   imageAlt = "Иркутск - вид города",
@@ -95,6 +100,8 @@ export function CityHeroVisual({
   place,
   className,
 }: CityHeroVisualProps) {
+  const visibleTitle = useManagedText(titleField, title);
+  const visibleSubtitle = useManagedText(subtitleField, subtitle);
   return (
     <section
       className={cn(
@@ -133,10 +140,10 @@ export function CityHeroVisual({
             {badge}
           </p>
           <h1 className="city-hero-title type-display-xl text-primary-foreground">
-            {renderTitle(title)}
+            {renderTitle(visibleTitle)}
           </h1>
           <p className="mt-8 max-w-lg type-lead text-primary-foreground/75">
-            {subtitle}
+            {visibleSubtitle}
           </p>
           {description && <p className="mt-5 max-w-xl type-body text-primary-foreground/80">{description}</p>}
           {ctas.length > 0 && (

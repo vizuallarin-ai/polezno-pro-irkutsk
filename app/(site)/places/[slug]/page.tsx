@@ -1,3 +1,4 @@
+import { ManagedText } from "@/components/cms/managed-text";
 import { PhotoCredit } from "@/components/visual/photo-credit";
 import {SaveControl} from "@/components/traveler/save-control";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -93,7 +94,7 @@ export default async function PlacePage({ params }: Props) {
         </div>
       </div>
       {links.length > 0 && <section className="mt-12">
-        <h2 className="type-section-title mb-6">Продолжить знакомство</h2>
+        <h2 className="type-section-title mb-6"><ManagedText field="places_slug_01" /></h2>
         {links.map(([kind, title, href]) => <Link key={href} href={href} className="grid gap-2 border-t border-border py-5 hover:text-baikal md:grid-cols-[1fr_2fr]">
           <span className="type-eyebrow text-muted-foreground">{kind}</span>
           <span className="type-editorial">{ru(title)} →</span>

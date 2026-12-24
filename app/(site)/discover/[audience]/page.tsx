@@ -1,3 +1,4 @@
+import { ManagedText } from "@/components/cms/managed-text";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -62,13 +63,11 @@ export default async function DiscoverPage({ params }: Props) {
     <article data-sh-template="discover" className="mx-auto max-w-7xl px-6 pb-20 pt-32 lg:px-8">
       <header className="grid gap-8 pb-12 lg:grid-cols-2 lg:items-end">
         <div>
-          <p className="type-eyebrow mb-5 text-muted-foreground">{local ? "Для иркутян" : "Для гостей города"}</p>
-          <h1 className="type-page-title max-w-[16ch] text-balance leading-[1.12]!">{ru(title)}</h1>
+          <p className="type-eyebrow mb-5 text-muted-foreground">{local ? <ManagedText field="discover_audience_01" /> : <ManagedText field="discover_audience_02" />}</p>
+          <h1 className="type-page-title max-w-[16ch] text-balance leading-[1.12]!">{scenario && scenario.title !== preset?.title ? ru(scenario.title) : <ManagedText field={local ? "discover_local_title" : "discover_guest_title"} fallback={title} />}</h1>
         </div>
         <div>
-          <p className="type-lead max-w-xl text-pretty">{ru(intro ?? (local
-            ? "Посмотрите на привычные улицы через детали фасадов или выберите прогулку с Алёной. Что вам ближе сегодня?"
-            : "Начните с исторического центра. Выберите экскурсию по времени или откройте на карте место, до которого хочется дойти самостоятельно."))}</p>
+          <p className="type-lead max-w-xl text-pretty">{intro ? ru(intro) : <ManagedText field={local ? "discover_local_intro" : "discover_guest_intro"} />}</p>
           <div className="mt-6 flex flex-wrap gap-3">
             {tours.some(e => e.filters.includes("1-2h")) && <Link className="sh-button sh-button--primary" href="/map?filter=1-2h">Прогулки на 1–2 часа</Link>}
             {(walks.length > 0 || places.length > 0) && <Link className="sh-button sh-button--secondary" href={walks.length ? "/map?filter=self-guided" : "#places"}>Самостоятельно</Link>}
@@ -77,7 +76,7 @@ export default async function DiscoverPage({ params }: Props) {
       </header>
       {scenario?.body && <p className="mb-9 max-w-2xl whitespace-pre-line">{ru(scenario.body)}</p>}
       {selected.length > 0 && <section className="border-y border-border py-9">
-        <h2 className="type-section-title mb-5">Подборка Алёны</h2>
+        <h2 className="type-section-title mb-5"><ManagedText field="discover_audience_03" /></h2>
         {selected.map(item => (
           <Link className="type-editorial block border-t border-border py-5 hover:text-baikal" key={item.href} href={item.href}>
             {ru(item.title)} →
@@ -85,11 +84,11 @@ export default async function DiscoverPage({ params }: Props) {
         ))}
       </section>}
       {selected.length === 0 && !!tours.length && <DiscoverTourSection
-        title={local && choices.length ? "Необычные прогулки" : "С Алёной по городу"}
+        title={local && choices.length ? "Необычные прогулки" : "С Алёной по городу"} titleField={local && choices.length ? "discover_local_tours" : "discover_guest_tours"}
         tours={(choices.length ? choices : tours).slice(0, 3)}
       />}
       {places.length > 0 && <section id="places" className="scroll-mt-28 py-12">
-        <h2 className="type-section-title mb-8">{local ? "Истории знакомых улиц" : "Достопримечательности"}</h2>
+        <h2 className="type-section-title mb-8">{local ? <ManagedText field="discover_audience_04" /> : <ManagedText field="discover_audience_05" />}</h2>
         <div className="grid gap-6 md:grid-cols-3">
           {places.slice(0, 3).map(({ place, articles }) => {
             const image = place.photos?.[0]?.image;
@@ -104,7 +103,7 @@ export default async function DiscoverPage({ params }: Props) {
         </div>
         {!places.length && <Link href="/explore">Открыть городские истории →</Link>}
       </section>}
-      <DiscoverIdeasSection title={local ? "Ещё идеи для выходных" : "Что ещё успеть"} ideas={ideas} />
+      <DiscoverIdeasSection title={local ? "Ещё идеи для выходных" : "Что ещё успеть"} titleField={local ? "discover_local_ideas" : "discover_guest_ideas"} ideas={ideas} />
     </article>
   );
 }
