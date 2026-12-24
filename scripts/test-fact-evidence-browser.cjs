@@ -19,25 +19,35 @@ const password="Synthetic-fact-evidence-local-20261224!";
   const p=await owner.newPage();await p.goto(url("/admin"),{waitUntil:"domcontentloaded"});await p.getByRole("link",{name:"Проверка фактов",exact:true}).click();
   await p.waitForURL(/\/admin\/fact-evidence/);await p.getByRole("heading",{name:"Проверка фактов",exact:true}).waitFor();
   await p.getByLabel("Поиск по названию").fill("Fact QA Browser fixture");await p.getByRole("button",{name:"Найти записи"}).click();
-  await p.getByLabel("Запись",{exact:true}).locator("option",{hasText:"Fact QA Browser fixture"}).waitFor({state:"attached"});
-  const selected=await p.getByLabel("Запись",{exact:true}).locator("option",{hasText:"Fact QA Browser fixture"}).getAttribute("value");
-  await p.getByLabel("Запись",{exact:true}).selectOption(selected);await p.getByLabel("Факт / поле",{exact:true}).selectOption("price");
+  await p.getByRole("combobox",{name:"Запись",exact:true}).locator("option",{hasText:"Fact QA Browser fixture"}).waitFor({state:"attached"});
+  const selected=await p.getByRole("combobox",{name:"Запись",exact:true}).locator("option",{hasText:"Fact QA Browser fixture"}).getAttribute("value");
+  await p.getByRole("combobox",{name:"Запись",exact:true}).selectOption(selected);await p.getByRole("combobox",{name:"Факт / поле",exact:true}).selectOption("price");
   await p.getByRole("button",{name:"Открыть факт"}).click();await p.locator("[data-fact-state=unverified]").waitFor();
-  await p.getByLabel("Состояние",{exact:true}).selectOption("verified");await p.getByLabel("Тип источника",{exact:true}).selectOption("official");
+  await p.getByRole("combobox",{name:"Состояние",exact:true}).selectOption("verified"); await p.getByRole("button",{name:"Сохранить проверку"}).click(); await p.getByRole("alert").filter({hasText:"Неверные данные проверки."}).waitFor(); assert.equal(await p.locator("[data-fact-state=unverified]").count(),1); await p.getByRole("combobox",{name:"Тип источника",exact:true}).selectOption("official");
   await p.getByLabel("Ссылка на источник (http/https)").fill("https://example.invalid/fact");const check=p.getByLabel("Дата фактической проверки");await check.fill(await check.getAttribute("max"));
   await p.getByLabel("Пояснение к источнику").fill("Synthetic browser private evidence");await p.getByLabel("Редакционный комментарий").fill("Synthetic browser check");
-  await p.getByRole("button",{name:"Сохранить проверку"}).click();await p.locator("[data-fact-state=verified]").waitFor();await p.getByText("Проверка сохранена в журнале.").waitFor();
-  const geometry=[];for(const width of [1440,768,390,320]){await p.setViewportSize({width,height:1000});await p.evaluate(()=>document.fonts.ready);await p.getByRole("heading",{name:"Fact QA Browser fixture",exact:true}).scrollIntoViewIfNeeded();const g=await p.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,form:[...document.querySelectorAll("form")].map(f=>({width:f.clientWidth,scroll:f.scrollWidth}))}));assert(g.document<=width+1&&g.form.every(f=>f.scroll<=f.width+1),JSON.stringify(g));geometry.push(g);await p.screenshot({path:path.join(out,"fact-evidence-"+width+".png")});}
+  await p.getByRole("button",{name:"Сохранить проверку"}).click();await p.locator("[data-fact-state=verified]").waitFor();await p.getByRole("status").filter({hasText:"Проверка сохранена в журнале."}).waitFor();
   const detail=url("/api/admin/fact-evidence?"+new URLSearchParams({mode:"detail",target:"events",targetId:selected,fieldKey:"price"}));
+  const beforeNative=await (await owner.request.get(detail)).json();
+  await p.getByLabel("Поиск по названию").focus();await p.keyboard.press("Tab");assert.equal(await p.evaluate(()=>document.activeElement?.textContent?.trim()),"Найти записи");
+  await p.getByRole("combobox",{name:"Состояние",exact:true}).focus();await p.keyboard.press("Tab");assert.equal(await p.evaluate(()=>document.activeElement?.labels?.[0]?.firstChild?.textContent?.trim()),"Тип источника");
+  const axePath="D:/AI_WORKSPACE/Projects/PoleznoProIrkutsk/Artifacts/design-evolution/NIGHT2/axe.min.js";
+  assert(fs.existsSync(axePath),"Required accessibility test library unavailable");
+  await p.addScriptTag({path:axePath});
+  const axes=await p.evaluate(async()=>{const root=[...document.querySelectorAll("h1")].find(h=>h.textContent==="Проверка фактов").parentElement.parentElement;const r=await axe.run(root,{runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21a","wcag21aa"]}});return r.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.html)}));});
+  assert(!axes.some(x=>["critical","serious"].includes(x.impact)),JSON.stringify(axes));
+  const geometry=[];for(const width of [1440,768,390,320]){await p.setViewportSize({width,height:1000});await p.evaluate(()=>document.fonts.ready);await p.getByRole("heading",{name:"Fact QA Browser fixture",exact:true}).scrollIntoViewIfNeeded();const g=await p.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,form:[...document.querySelectorAll("form")].map(f=>({width:f.clientWidth,scroll:f.scrollWidth}))}));assert(g.document<=width+1&&g.form.every(f=>f.scroll<=f.width+1),JSON.stringify(g));geometry.push(g);await p.screenshot({path:path.join(out,"fact-evidence-"+width+".png")});}
+
   for(const [role,c] of [["owner",owner],["editor",editor],["developer",developer]]){const r=await c.request.get(detail);assert.equal(r.status(),200,role);assert.equal((await r.json()).evidence.state,"verified");assert.match(r.headers()["cache-control"],/private.*no-store/i);}
   for(const c of [coordinator,anon])assert.equal((await c.request.get(detail)).status(),403);
   const dev=await developer.newPage();await dev.goto(url("/admin/fact-evidence"));await dev.getByText("Технический доступ: только чтение.",{exact:true}).waitFor();assert.equal(await dev.getByRole("button",{name:"Сохранить проверку"}).count(),0);
   const denied=await coordinator.newPage();await denied.goto(url("/admin/fact-evidence"));assert.equal(await denied.getByRole("heading",{name:"Проверка фактов",exact:true}).count(),0);
-  const native=await editor.request.patch(url("/api/events/"+selected),{headers:{origin,"content-type":"application/json"},data:{price:"600"}});assert.equal(native.status(),200);
-  const invalidated=await (await editor.request.get(detail)).json();assert.equal(invalidated.evidence.state,"unverified");assert.equal(invalidated.evidence.checkedBy,null);assert.equal(invalidated.claim.value,"600");
+  const native=await editor.request.patch(url("/api/events/"+selected),{headers:{origin,"content-type":"application/json"},data:{price:beforeNative.claim.value==="600"?"700":"600"}});assert.equal(native.status(),200);
+  const invalidated=await (await editor.request.get(detail)).json();assert.equal(invalidated.evidence.state,"unverified");assert.equal(invalidated.evidence.checkedBy,null);assert.notEqual(invalidated.claim.value,beforeNative.claim.value);
+  await p.getByRole("button",{name:"Показать факты"}).click(); const dueRow=p.locator("li").filter({hasText:"События · #"+selected+" · Стоимость"}); await dueRow.waitFor(); await dueRow.getByRole("button",{name:"Открыть для проверки"}).click(); await p.locator("[data-fact-state=unverified]").waitFor(); await p.setViewportSize({width:320,height:1000}); await p.screenshot({path:path.join(out,"fact-evidence-320-full.png"),fullPage:true});
   const raw=await anon.request.get(url("/api/events/"+selected));assert.equal(raw.status(),200);assert(!(await raw.text()).includes("Synthetic browser private evidence"));
   assert.notEqual((await anon.request.get(url("/api/fact-evidence"))).status(),200);
-  fs.writeFileSync(path.join(out,"browser-fact-evidence-proof.json"),JSON.stringify({sha,geometry,ownerUI:true,editorNativeUpdate:true,developerReadOnly:true,coordinatorAnonDenied:true,privateNotesNotPublic:true},null,2));
+  fs.writeFileSync(path.join(out,"browser-fact-evidence-proof.json"),JSON.stringify({sha,geometry,axes,keyboard:true,errorAlert:true,successStatus:true,ownerUI:true,editorNativeUpdate:true,developerReadOnly:true,coordinatorAnonDenied:true,privateNotesNotPublic:true},null,2));
   console.log("FACT_EVIDENCE_BROWSER_PASS",sha);
  }finally{await Promise.all(contexts.map(c=>c.close().catch(()=>{})));await browser.close();}
 })().catch(err=>{console.error(err?.message||err);process.exit(1)});
