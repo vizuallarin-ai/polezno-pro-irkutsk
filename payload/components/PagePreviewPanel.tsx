@@ -14,11 +14,11 @@ export function PagePreviewPanel({model}:{model:PagePreviewModel}){
   const [width,setWidth]=useState<Width>(1440);
   const [available,setAvailable]=useState(0);
   const [revision,setRevision]=useState(0);
-  const [loaded,setLoaded]=useState(0);
+  const [ready,setReady]=useState(false);
   const [status,setStatus]=useState("Загрузка опубликованной страницы...");
   const viewportRef=useRef<HTMLDivElement>(null);
   const frameRef=useRef<HTMLIFrameElement>(null);
-  const previousHighlight=useRef<HTMLElement|null>(null);
+
   const pageOption=model.pages.find(p=>p.href===page);
   const fields=useMemo(()=>model.fields.filter(f=>(page===unavailable?(f.needsRecord||!f.locations.length):f.locations.some(l=>l.page===page))&&
     (!query.trim()||[f.label,f.id,f.fieldPath,f.storage].join(" ").toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))),[model.fields,page,query]);
@@ -33,44 +33,34 @@ export function PagePreviewPanel({model}:{model:PagePreviewModel}){
     observer.observe(node);
     return ()=>observer.disconnect();
   },[page]);
-  const highlight=useCallback(()=>{
-    const frame=frameRef.current;
-    if(!frame||!pageOption)return;
-    try{
-      const doc=frame.contentDocument;
-      if(!doc||doc.location.origin!==window.location.origin||doc.location.pathname+doc.location.search!==pageOption.href){
-        setStatus("Не удалось открыть выбранную страницу.");return;
-      }
-      if(previousHighlight.current){previousHighlight.current.style.removeProperty("outline");previousHighlight.current.style.removeProperty("outline-offset");}
-      previousHighlight.current=null;
-      const slot=field?.isHeading?Array.from(doc.querySelectorAll<HTMLElement>("[data-content-key]")).find(el=>el.dataset.contentKey===field.id):undefined;
-      const anchor=location?.anchor?doc.getElementById(location.anchor):undefined;
-      const target=slot||anchor;
-      if(target){
-        target.style.outline="3px solid #e29b26";
-        target.style.outlineOffset="4px";
-        previousHighlight.current=target;
-        target.scrollIntoView({block:"center",inline:"nearest"});
-        setStatus(slot?"Выбранное поле выделено на странице.":"Выделена секция; точное поле зависит от содержимого.");
-      }else{
-        setStatus(field?.needsRecord?"Открыта общая страница. Для изменения выберите запись в CMS.":"Страница открыта. Выбранное поле не найдено в текущей версии; оно может быть условным.");
-      }
-    }catch{setStatus("Предпросмотр недоступен. Откройте опубликованную страницу отдельно.");}
+  const postSelection=useCallback(()=>{
+    if(!field||!pageOption)return;
+    // The sandboxed child has an opaque origin ("null"). Only public field IDs/anchors leave this view.
+    frameRef.current?.contentWindow?.postMessage({type:"irkportal-preview-select",page:pageOption.href,id:field.id,heading:field.isHeading,anchor:location?.anchor},"*");
   },[field,location,pageOption]);
-  useEffect(()=>{if(!loaded)return; const frame=requestAnimationFrame(highlight); return ()=>cancelAnimationFrame(frame);},[highlight,loaded]);
-  function lockFrame(){
-    try{
-      const doc=frameRef.current?.contentDocument;
-      if(doc){
-        // No link/form/button actions in this read-only public snapshot. The sandbox blocks scripts and form submission.
-        doc.addEventListener("click",event=>event.preventDefault(),{capture:true});
-        doc.addEventListener("submit",event=>event.preventDefault(),{capture:true});
-      }
-    }catch{/* cross-origin documents are never used as editable previews */}
-    setLoaded(n=>n+1);
-  }
-  const choosePage=(value:string)=>{setLoaded(0);setPage(value);setSelected("");setQuery("");setStatus("Загрузка опубликованной страницы...");};
-  const reload=()=>{setLoaded(0);setRevision(n=>n+1);setStatus("Обновление опубликованной страницы...");};
+  useEffect(()=>{
+    function onMessage(event:MessageEvent){
+      if(event.source!==frameRef.current?.contentWindow||event.origin!=="null"||!pageOption)return;
+      const msg=event.data;
+      if(!msg||msg.page!==pageOption.href)return;
+      if(msg.type==="irkportal-preview-ready"){setReady(true);postSelection();return;}
+      if(!field||msg.type!=="irkportal-preview-result"||msg.id!==field.id)return;
+      setReady(true);
+      if(msg.result==="slot")setStatus("Выбранное поле выделено на странице.");
+      else if(msg.result==="section")setStatus("Выделена секция; точное поле зависит от содержимого.");
+      else if(msg.result==="absent")setStatus(field.needsRecord?"Открыта общая страница. Для изменения выберите запись в CMS.":"Страница открыта. Выбранное поле не найдено в текущей версии; оно может быть условным.");
+    }
+    window.addEventListener("message",onMessage);
+    postSelection();
+    return ()=>window.removeEventListener("message",onMessage);
+  },[field,postSelection,pageOption,revision]);
+  useEffect(()=>{
+    if(!pageOption)return;
+    const timer=window.setTimeout(()=>{if(!ready)setStatus("Предпросмотр ещё не подтверждён. Обновите или откройте страницу отдельно.");},12000);
+    return ()=>window.clearTimeout(timer);
+  },[pageOption,ready,revision]);
+  const choosePage=(value:string)=>{setReady(false);setPage(value);setSelected("");setQuery("");setStatus("Загрузка опубликованной страницы...");};
+  const reload=()=>{setReady(false);setRevision(n=>n+1);setStatus("Обновление опубликованной страницы...");};
   return <section className={styles.main} data-dev06>
     <Link className={styles.back} href="/admin">← Сегодня</Link>
     <header className={styles.header}><p className={styles.eyebrow}>Редактор сайта / Предпросмотр</p><h1>Страница и её поля</h1><p>Выберите страницу, найдите текст или изображение, затем откройте исходное поле в CMS. Слева - редактирование в существующей CMS, справа - опубликованная версия без действий и отправки форм.</p></header>
@@ -100,12 +90,12 @@ export function PagePreviewPanel({model}:{model:PagePreviewModel}){
           {pageOption&&<a href={pageOption.href} target="_blank" rel="noopener noreferrer">Открыть страницу ↗</a>}
         </div>
         {pageOption?<><p className={styles.status} role="status">{status}</p>
-          <div ref={viewportRef} className={styles.viewport} data-preview-width={width}>
+          <div ref={viewportRef} className={styles.viewport} data-preview-width={width} data-preview-ready={ready}>
             <div className={styles.frameHolder} style={{width:width*scale,height:height*scale}}>
-              <iframe key={page+":"+revision} ref={frameRef} src={pageOption.href} title={"Опубликованная страница "+pageOption.label} sandbox="allow-same-origin" onLoad={lockFrame}
-                style={{width,height,transform:"scale("+scale+")"}}/>
+              <iframe key={page+":"+revision} ref={frameRef} src={pageOption.href} title={"Опубликованная страница "+pageOption.label} name="irkportal-admin-preview-v1" sandbox="allow-scripts" tabIndex={-1} onLoad={postSelection}
+                style={{width,height,transform:"scale("+scale+")",pointerEvents:ready?"auto":"none"}}/>
             </div>
-          </div><p className={styles.note}>Масштаб подогнан под доступное пространство. Реальная ширина окна: {width} px. Скрипты и отправка форм отключены.</p></>:<div className={styles.empty}><h2>Нет фиксированной страницы</h2><p>Редактирование доступно в CMS. Предпросмотр конкретной записи появится после отдельной проверки её размещения и доступа.</p></div>}
+          </div><p className={styles.note}>Масштаб подогнан под доступное пространство. Реальная ширина окна: {width} px. Действия и отправка форм отключены; страница изолирована от админки.</p></>:<div className={styles.empty}><h2>Нет фиксированной страницы</h2><p>Редактирование доступно в CMS. Предпросмотр конкретной записи появится после отдельной проверки её размещения и доступа.</p></div>}
       </section>
     </div>
   </section>;

@@ -14,7 +14,7 @@ if(out)await fs.mkdir(out,{recursive:true});
 const rows=[];
 try{
  const anon=await browser.newContext();const ap=await anon.newPage();await ap.goto(new URL("/admin/page-preview",base).href);
- assert.match(ap.url(),/\/admin\/login/);assert.equal(await ap.locator("[data-dev06]").count(),0);await anon.close();
+ assert.equal(await ap.locator("[data-dev06]").count(),0);await ap.waitForURL(/\/admin\/login/,{timeout:30000});assert.equal(await ap.locator("[data-dev06]").count(),0);await anon.close();
  for(const role of ["OWNER","EDITOR","DEVELOPER"]){
   const email=process.env["DEV06_"+role+"_EMAIL"],password=process.env["DEV06_"+role+"_PASSWORD"];assert.ok(email&&password);
   const c=await browser.newContext({viewport:{width:1440,height:1000}});
@@ -27,15 +27,17 @@ try{
   await page.locator("[data-dev06]").waitFor();
   assert.match(page.url(),/\/admin\/page-preview/);
   const frame=page.locator("iframe");
-  assert.equal(await frame.getAttribute("sandbox"),"allow-same-origin");
+  assert.equal(await frame.getAttribute("sandbox"),"allow-scripts");
+  await page.locator("[data-preview-ready=true]").waitFor();
   await page.locator("#preview-field").selectOption("home_hero_title");
+  await page.locator("[data-selected-field=home_hero_title]").waitFor();
   await page.getByRole("status").filter({hasText:"Выбранное поле выделено"}).waitFor();
   assert.equal(await page.locator("[data-selected-field] a").getAttribute("href"),"/admin/globals/public-headings");
   assert.equal(await frame.getAttribute("src"),"/");
   for(const size of [1440,390,320]){
    await page.setViewportSize({width:size,height:1000});
    await page.locator("button[data-width='"+size+"']").click();
-   await page.waitForFunction(w=>document.querySelector("iframe")?.contentWindow?.innerWidth===w,size);
+   const inner=page.frames().find(f=>f.parentFrame()&&new URL(f.url()).pathname==="/"); assert.ok(inner); await inner.waitForFunction(w=>window.innerWidth===w,size); assert.ok(await inner.locator('[data-content-key="home_hero_title"]').first().isVisible()); await inner.waitForFunction(()=>Array.from(document.querySelectorAll('[data-content-key="home_hero_title"]')).some(el=>el.style.outlineWidth==="3px")); assert.ok(await inner.evaluate(()=>{try{void parent.document.title;return false;}catch{return true;}}));
    assert.equal(await page.locator("button[data-width='"+size+"']").getAttribute("aria-pressed"),"true");
    const fit=await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2);
    assert.ok(fit,role+" horizontal overflow "+size);
@@ -51,7 +53,7 @@ try{
    await page.locator("#preview-search").fill("site-settings:authorPhoto");
    assert.equal(await page.locator("[data-selected-field]").count(),0);
   }
-  await c.close();
+  assert.ok(!rejected.some(origin=>origin.includes("mc.yandex.ru"))); await c.close();
  }
 }finally{await browser.close();}
 console.log(JSON.stringify({sha,anonymous:true,rows}));
