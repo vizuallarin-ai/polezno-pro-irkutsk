@@ -473,10 +473,11 @@
 
 /* DESIGN.E5: shared navigation, fields, panels and type. Menus retain their
    disclosure/focus behavior; structural separators are intentionally straight. */
+.sh-public { --sh-header-panel-height: 5.5rem; }
 .sh-public .sh-site-header, .sh-public .sh-site-header[data-scrolled="true"] { padding:0; background:var(--sh-paper); border-bottom:1px solid var(--border); }
 .sh-public .sh-header-shell { width:var(--page-width); max-width:none; padding:0; }
-.sh-public .sh-site-header .sh-header-panel { height:5.5rem; padding:0; gap:1.5rem; border:0; border-radius:0; background:transparent; box-shadow:none; backdrop-filter:none; }
-.sh-public .sh-site-header[data-scrolled="true"] .sh-header-panel {height:4.5rem;box-shadow:none;background:transparent;border-radius:0}
+.sh-public .sh-site-header .sh-header-panel {height:var(--sh-header-panel-height); padding:0; gap:1.5rem; border:0; border-radius:0; background:transparent; box-shadow:none; backdrop-filter:none; }
+.sh-public .sh-site-header[data-scrolled="true"] .sh-header-panel {height:var(--sh-header-panel-height);box-shadow:none;background:transparent;border-radius:0}
 .sh-public .sh-wordmark {font:550 clamp(1.22rem,1.8vw,1.75rem)/1.14 var(--sh-font-editorial);letter-spacing:-.05em}
 .sh-public .sh-header-brand p {font-size:.72rem; color:var(--muted-foreground)}
 .sh-public .sh-site-footer {background:#172d28}
@@ -492,7 +493,8 @@
 .sh-public :where([data-sh-template]) .sh-feedback-panel::before,.sh-public .sh-business-hero-panel::before {display:none}
 .sh-public .sh-header-panel button[aria-controls="site-mobile-menu"] {border-radius:var(--sh-radius-control)}
 @media(max-width:820px) {
-  .sh-public .sh-site-header .sh-header-panel,.sh-public .sh-site-header[data-scrolled="true"] .sh-header-panel {height:4.2rem;gap:.65rem}
+  .sh-public { --sh-header-panel-height: 4.2rem; }
+  .sh-public .sh-site-header .sh-header-panel,.sh-public .sh-site-header[data-scrolled="true"] .sh-header-panel {gap:.65rem}
 }
 
 /* Catalog: photo, information, commercial terms, action in that order. */

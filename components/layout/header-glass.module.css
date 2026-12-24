@@ -51,9 +51,6 @@
   }
 }
 
-/* Keep the compact masthead clear of the top and bottom edges. */
-:global(.sh-public) header.glass[data-scrolled="true"] :global(.sh-header-brand) p { display: none; }
-
 /* Navigation categories form a single typographic row; only utility controls
    and the contact CTA are physically raised. */
 :global(.sh-public) header.glass :global(.sh-header-panel) > div:last-child { gap: .5rem; }

@@ -44,15 +44,12 @@
    flush to the top when the main navigation is out of the way. */
 @media (min-width: 768px) {
   :global(.sh-public) .atlas .sectionNav {
-    top: calc(4.5rem + env(safe-area-inset-top, 0px));
+    top: calc(var(--sh-header-panel-height, 5.5rem) + 1px + env(safe-area-inset-top, 0px));
     transition: top .28s cubic-bezier(.22,.68,.2,1);
   }
   :global(body:has(.sh-site-header[data-hidden="true"]:not(:focus-within))) .atlas .sectionNav {
     top: env(safe-area-inset-top, 0px);
   }
-}
-@media (min-width: 768px) and (max-width: 820px) {
-  :global(.sh-public) .atlas .sectionNav { top: calc(4.2rem + env(safe-area-inset-top, 0px)); }
 }
 
 /* Match the page's actual content grid, not the legacy 16px full-width
