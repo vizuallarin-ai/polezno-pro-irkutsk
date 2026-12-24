@@ -1,9 +1,10 @@
 import { getAdminPageFields, resolvePageFieldTarget, type RegistryPrincipal } from "./page-field-registry";
+import { directHeadingEligible } from "./heading-edit-contract";
 import { PAGE_SURFACES } from "./page-field-locations";
 import { EXPLORE_CATEGORIES } from "@/lib/explore-constants";
 
 export type PreviewLocation={page:string; section:string; state:string; anchor?:string};
-export type PreviewField={id:string; label:string; fieldPath:string; storage:string; editHref:string; isHeading:boolean; needsRecord:boolean; state:string; locations:PreviewLocation[]};
+export type PreviewField={id:string; label:string; fieldPath:string; storage:string; editHref:string; isHeading:boolean; needsRecord:boolean; directEdit:boolean; state:string; locations:PreviewLocation[]};
 export type PreviewPage={href:string; label:string};
 export type PagePreviewModel={pages:PreviewPage[];fields:PreviewField[]};
 
@@ -33,7 +34,7 @@ export function buildPagePreviewModel(principal:RegistryPrincipal|null|undefined
     }):[];
     return [{id:field.id,label:field.owner.kind==="collection"?(recordFieldLabels[field.fieldPath]||field.sectionLabel):field.sectionLabel,fieldPath:field.fieldPath,storage:field.owner.slug,editHref,
       isHeading:field.owner.kind==="global"&&field.owner.slug==="public-headings",
-      needsRecord:field.owner.kind==="collection",state:field.state,locations}];
+      needsRecord:field.owner.kind==="collection",directEdit:directHeadingEligible(field),state:field.state,locations}];
   });
   return {pages:[...pages.values()].sort((a,b)=>a.href==="/"?-1:b.href==="/"?1:a.href.localeCompare(b.href)),fields};
 }
