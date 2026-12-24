@@ -1,5 +1,6 @@
 "use client";
 import { useEffect,useState } from "react";
+import styles from "../owner-control.module.css";
 type Config={enabled:boolean;publicKey?:string};
 function base64UrlBytes(key:string) {
  const base64=key.replace(/-/g,"+").replace(/_/g,"/");return Uint8Array.from(atob(base64+"=".repeat((4-base64.length%4)%4)),c=>c.charCodeAt(0));
@@ -45,11 +46,15 @@ export function OwnerPushControls(){
   }catch{setStatus("Не удалось подключить устройство. Заявки остаются в центре.");}finally{setBusy(false);}
  };
  const revoke=async()=>{setBusy(true);try{await revokeDevice();setActive(false);setStatus("Push на этом устройстве отключён.");}catch{setActive(false);setStatus("Подписка устройства отключена или недоступна; проверьте настройки браузера.");}finally{setBusy(false);}};
- return <section aria-label="Push уведомления"><h2>Push-уведомления</h2>
-  {!cfg?.enabled?<p>Push пока недоступен. Все новые заявки сохраняются в центре.</p>:<p>Разрешите уведомления на своём устройстве. На экране блокировки не будет имён, телефонов или текста заявки.</p>}
-  {cfg?.enabled&&!active&&<button type="button" disabled={busy} onClick={()=>void subscribe()}>Разрешить уведомления</button>}
-  {active&&<button type="button" disabled={busy} onClick={()=>void revoke()}>Отключить на устройстве</button>}
-  <p role="status">{status}</p>
-  <button type="button" disabled={busy} onClick={async()=>{setBusy(true);try{await revokeDevice();}catch{};try{await navigator.clearAppBadge?.();}catch{};location.assign("/admin/logout");}}>Выйти</button>
- </section>;
+ const badgeLabel=cfg===null?"Проверяем":active?"Подписано":cfg.enabled?"Не подключено":"Недоступны";
+ return <>
+  <section className={styles.card} aria-label="Push уведомления">
+   <div className={styles.cardTop}><h3>Push-уведомления</h3><span className={`${styles.statusBadge} ${active?styles.statusActive:cfg?.enabled?"":styles.statusDisabled}`}>{badgeLabel}</span></div>
+   {cfg===null?<p role="status">Проверяем настройки доставки…</p>:!cfg.enabled?<p>Push пока недоступен. Все заявки сохраняются в центре, даже без уведомлений на устройстве.</p>:<p>Разрешите уведомления на своём устройстве. Имена, телефоны и текст заявки на экране блокировки не отображаются.</p>}
+   {cfg?.enabled&&!active&&<button className={styles.button} type="button" disabled={busy} onClick={()=>void subscribe()}>Разрешить уведомления</button>}
+   {active&&<button className={styles.button} type="button" disabled={busy} onClick={()=>void revoke()}>Отключить на устройстве</button>}
+   {status&&<p className={styles.status} role="status">{status}</p>}
+  </section>
+  <section className={styles.card} aria-label="Сеанс"><h3>Безопасность</h3><p>При выходе подписка этого устройства будет отключена.</p><button className={styles.logout} type="button" disabled={busy} onClick={async()=>{setBusy(true);try{await revokeDevice();}catch{};try{await navigator.clearAppBadge?.();}catch{};location.assign("/admin/logout");}}>Выйти из аккаунта</button></section>
+ </>;
 }
