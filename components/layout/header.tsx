@@ -79,12 +79,7 @@ function ResolvedNavLink({ link, className, onClick, contactIntent }: NavLinkPro
   const active = Boolean(route && route !== "/" && (pathname === route || pathname.startsWith(`${route}/`)) &&
     (route !== "/contact" || (link.id === "baikal" ? contactIntent === "baikal" : contactIntent !== "baikal")));
   const resolvedClassName = cn(className, active && "text-baikal");
-  const label = (
-    <>
-      {formatRussianText(link.label)}
-      <span className={cn("absolute -bottom-0.5 left-0 h-px w-0 bg-foreground transition-all duration-300 group-hover:w-full", active && "w-full")} />
-    </>
-  );
+  const label = <span data-nav-label>{formatRussianText(link.label)}</span>;
 
   if (link.href === "/my") {
     // Switching document roots keeps public-page analytics out of the private, device-only list.
@@ -143,12 +138,12 @@ function NavigationDropdown({ groupId, label, links }: { groupId: NavigationGrou
         ref={triggerRef}
         type="button"
         onClick={() => setOpen((value) => !value)}
-        className={cn("sh-nav-disclosure inline-flex min-h-12 items-center gap-2 px-3 font-semibold text-foreground/85 transition-colors hover:text-foreground", glass.disclosure)}
+        className={cn("sh-nav-disclosure font-semibold text-foreground/85", glass.category, glass.disclosure)}
         aria-expanded={open}
         aria-controls={open ? `site-mega-menu-${groupId}` : undefined}
       >
-        {label}
-        <ChevronDown size={15} aria-hidden="true" className={cn("transition-transform", open && "rotate-180")} />
+        <span data-nav-label>{label}</span>
+        <ChevronDown size={14} aria-hidden="true" className={glass.chevron} />
       </button>
       <AnimatePresence>
         {open && (
@@ -282,8 +277,7 @@ export function Header({
     };
   }, [isOpen]);
 
-  const navLinkClass =
-    "relative group inline-flex min-h-12 items-center px-3 text-[length:var(--sh-nav-size)] font-semibold text-foreground/85 hover:text-foreground transition-colors duration-200 focus-visible:outline-offset-2";
+  const navLinkClass = cn("relative font-semibold text-foreground/85", glass.category);
 
   return (
     <>

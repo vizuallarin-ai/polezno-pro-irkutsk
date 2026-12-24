@@ -51,29 +51,51 @@
   box-shadow: inset 0 0 0 1px rgb(37 70 53 / .12), var(--elevation-control, 0 2px 4px rgb(23 43 33 / .14), 0 5px 9px -3px rgb(23 43 33 / .2));
   transition: background-color 180ms ease, box-shadow 180ms ease;
 }
-:global(.sh-public) header.glass :global(.sh-header-panel) .disclosure {
-  position: relative;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  transition: color 200ms ease;
+/* Each rubric uses the same two-row hit area. The empty second row on
+   direct destinations reserves exactly the space occupied by chevrons. */
+:global(.sh-public) header.glass :global(.sh-header-panel) .category {
+  position: relative; display: grid;
+  grid-template-rows: max-content 13px;
+  grid-template-columns: max-content;
+  align-content: center; justify-content: center; justify-items: center;
+  gap: 2px; min-width: 44px; min-height: 52px; height: 52px;
+  padding: .3rem .5rem;
+  font-size: .9rem; line-height: 1.2;
+  border: 0; border-radius: var(--sh-radius-control);
+  background: transparent; box-shadow: none; text-decoration: none;
+  transition: background-color 180ms ease, box-shadow 180ms ease, color 180ms ease;
 }
-:global(.sh-public) header.glass :global(.sh-header-panel) .disclosure::after {
-  content: "";
-  position: absolute;
-  bottom: -.125rem;
-  left: 0;
-  width: 0;
-  height: 1px;
-  background: currentColor;
-  transition: width 240ms ease;
+:global(.sh-public) header.glass :global(.sh-header-panel) .category > [data-nav-label] {
+  grid-row: 1;
 }
-:global(.sh-public) header.glass :global(.sh-header-panel) .disclosure:is(:hover, :focus-visible, [aria-expanded="true"])::after {
-  width: 100%;
+:global(.sh-public) header.glass :global(.sh-header-panel) .chevron {
+  grid-row: 2; width: 14px; height: 13px;
+  transition: transform 230ms var(--ease-heritage);
 }
-:global(.sh-public) header.glass :global(.sh-header-panel) .disclosure:focus-visible {
+:global(.sh-public) header.glass :global(.sh-header-panel) .disclosure[aria-expanded="true"] .chevron {
+  transform: rotate(180deg);
+}
+@media (hover: hover) and (pointer: fine) {
+  :global(.sh-public) header.glass :global(.sh-header-panel) .category:hover {
+    color: var(--sh-wave);
+    background: rgb(224 233 225 / .56);
+    box-shadow: inset 0 0 0 1px rgb(22 51 41 / .20), inset 0 1px 3px rgb(22 51 41 / .13);
+    text-decoration: none;
+  }
+}
+:global(.sh-public) header.glass :global(.sh-header-panel) .disclosure[aria-expanded="true"] {
+  color: var(--sh-wave);
+  background: rgb(224 233 225 / .72);
+  box-shadow: inset 0 0 0 1px rgb(22 51 41 / .22), inset 0 2px 4px rgb(22 51 41 / .17);
+}
+:global(.sh-public) header.glass :global(.sh-header-panel) .category:active {
+  background: rgb(215 227 217 / .84);
+  box-shadow: inset 0 0 0 1px rgb(22 51 41 / .28), inset 0 3px 6px rgb(22 51 41 / .24);
+}
+:global(.sh-public) header.glass :global(.sh-header-panel) .category:focus-visible {
   outline: var(--sh-ring);
   outline-offset: 3px;
+  text-decoration: none;
 }
 :global(.sh-public) header.glass :global(.sh-header-panel) .primary {
   box-shadow: var(--elevation-control, 0 2px 4px rgb(23 43 33 / .14), 0 5px 9px -3px rgb(23 43 33 / .2));
@@ -99,19 +121,15 @@
 :global(.sh-public) .mobileClose:active {
   box-shadow: inset 0 1px 4px rgb(23 43 33 / .16);
 }
-:global(.sh-public) header.glass :global(.sh-header-panel) .disclosure[aria-expanded="true"] {
-  color: var(--sh-wave);
-  background: transparent;
-  box-shadow: none;
-}
+
 @media (prefers-reduced-motion: reduce) {
-  :global(.sh-public) header.glass :global(.sh-header-panel) :is(.tool,.disclosure,.primary),
-  :global(.sh-public) header.glass :global(.sh-header-panel) .disclosure::after,
+  :global(.sh-public) header.glass :global(.sh-header-panel) :is(.tool,.category,.primary),
+  :global(.sh-public) header.glass :global(.sh-header-panel) .chevron,
   :global(.sh-public) .mobileClose { transition: none; }
 }
 @media print, (forced-colors: active) {
   :global(.sh-public) header.glass:global(.sh-site-header)[data-scrolled],
-  :global(.sh-public) header.glass :global(.sh-header-panel) :is(.tool,.disclosure,.primary),
+  :global(.sh-public) header.glass :global(.sh-header-panel) :is(.tool,.category,.primary),
   :global(.sh-public) header.glass :global(.sh-mega-panel),
   :global(.sh-public) .mobileClose,
   :global(.sh-public) .mobileToolbar { box-shadow: none; }
