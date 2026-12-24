@@ -108,7 +108,7 @@ export async function fetchOwnerDashboard(req: PayloadRequest, options?: { perio
 
   const [excursions,routes,articles,photos,reviews,guides,draftExcursions,draftRoutes,draftArticles,reviewDrafts,photosTotal,photosPending,photoRights,eventsIncomplete,eventsWeek,newLeads,overdue,dueToday,unscheduled,leadsWeek,received,siteSettings] = await Promise.all([
     find("excursionDocs",{collection:"excursions",where:f.published,limit:READY_SAMPLE,sort:"-updatedAt",select:{title:true,slug:true,status:true,shortDescription:true,price:true,priceOnRequest:true,cover:true},depth:1}),
-    find("routeDocs",{collection:"routes",where:f.published,limit:READY_SAMPLE,sort:"-updatedAt",select:{title:true,slug:true,status:true,description:true,price:true,coverImage:true,coverUrl:true},depth:1}),
+    find("routeDocs",{collection:"routes",where:f.published,limit:READY_SAMPLE,sort:"-updatedAt",select:{title:true,slug:true,status:true,description:true,price:true,coverUrl:true},depth:1}),
     find("articleDocs",{collection:"articles",where:{and:[f.published,{_status:{equals:"published"}}]},limit:READY_SAMPLE,sort:"-updatedAt",select:{title:true,slug:true,status:true,_status:true,coverImage:true,coverUrl:true},depth:1}),
     find("photoDocs",{collection:"photos",where:f.photosPublished,limit:READY_SAMPLE,sort:"-updatedAt",select:{title:true,slug:true,status:true,moderationStatus:true,image:true,imageAlt:true},depth:1}),
     find("reviewDocs",{collection:"reviews",where:f.published,limit:READY_SAMPLE,sort:"-updatedAt",select:{author:true,text:true,city:true,status:true}}),
