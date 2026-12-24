@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import pg from "pg";
 import {NextRequest} from "next/server";
 import {getPayload} from "payload";
-import config from "../payload.config.ts";
-import {GET,POST} from "../app/api/admin/coordinator-crm/route.ts";
-import {POST as submit} from "../app/api/public/leads/route.ts";
-import {sendReviewRequest} from "../lib/email.ts";
+
+
+
+
 import {parseCrmCommand} from "../lib/leads/coordinator.ts";
 import {canManageContent,canManageLeads,canManageUsers,contentDeleteAccess,staffOnlyRead,adminPanelAccess,staffPanelAdmission} from "../payload/access.ts";
 const dbName="irkportal_phase15_rel20261224193000c10001";
@@ -19,6 +19,10 @@ globalThis.fetch=async (input,opts)=>{
  if(value.hostname==="api.resend.com"){calls.push(value.pathname);return new Response(JSON.stringify({id:"synthetic-test"}),{status:200,headers:{"Content-Type":"application/json"}});}
  throw Error("Unexpected fetch blocked by test sink");
 };
+const {default:config}=await import("../payload.config.ts");
+const {GET,POST}=await import("../app/api/admin/coordinator-crm/route.ts");
+const {POST:submit}=await import("../app/api/public/leads/route.ts");
+const {sendReviewRequest}=await import("../lib/email.ts");
 const db=new pg.Client({connectionString:url.href});await db.connect();
 const p=await getPayload({config}), sessions={}, ids={};
 const origin="http://127.0.0.1:3178";
