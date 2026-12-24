@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { up as ownerInboxUp } from "../payload/migrations/20261224_170000_owner_inbox.ts";
 import { up as usersLeastPrivilegeUp } from "../payload/migrations/20261224_160000_users_least_privilege.ts";
 import { up as publicHeadingsUp, headingMigrationFields } from "../payload/migrations/20261224_130000_public_headings.ts";
 import os from "node:os";
@@ -138,6 +139,13 @@ const MIGRATIONS = [
     columns: [],
     defaults: [["users", "role", "'editor'::enum_users_role"]],
   },
+  {
+    name: "20261224_170000_owner_inbox",
+    up: ownerInboxUp,
+    tables: ["owner_lead_inbox"],
+    columns: [["owner_lead_inbox", "lead_id"], ["owner_lead_inbox", "owner_id"], ["owner_lead_inbox", "created_at"], ["owner_lead_inbox", "read_at"]],
+    triggers: [["leads", "owner_inbox_on_lead_insert"]],
+  },
 ];
 
 function dropProductionProcessPrivileges() {
@@ -230,7 +238,13 @@ async function readSchemaMarkers(client, migration) {
     [defaultMarkers.map(([table]) => table), defaultMarkers.map(([, column]) => column)],
   ) : { rows: [] };
   const presentDefaults = new Map(defaults.rows.map((row) => [`${row.table_name}.${row.column_name}`, row.column_default]));
+  const triggerMarkers = migration.triggers ?? [];
+  const triggers = triggerMarkers.length ? await client.query(
+    "SELECT event_object_table, trigger_name FROM information_schema.triggers WHERE trigger_schema = 'public' AND event_object_schema = 'public' AND event_manipulation = 'INSERT' AND action_timing = 'AFTER'",
+  ) : { rows: [] };
+  const presentTriggers = new Set(triggers.rows.map(row => row.event_object_table + "." + row.trigger_name));
   const markers = [
+    ...triggerMarkers.map(([table,name]) => ({ name: table + "." + name, present: presentTriggers.has(table + "." + name) })),
     ...defaultMarkers.map(([table, column, expected]) => ({ name: `${table}.${column} default`, present: presentDefaults.get(`${table}.${column}`) === expected })),
     ...enumMarkers.map(([type, label]) => ({ name: `${type}.${label}`, present: presentEnums.has(`${type}.${label}`) })),
     ...migration.tables.map((table) => ({ name: table, present: presentTables.has(table) })),
