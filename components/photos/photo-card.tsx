@@ -21,13 +21,13 @@ export function PhotoCard({ photo, className, priority }: PhotoCardProps) {
   return (
     <article
       className={cn(
-        "group overflow-hidden transition-shadow duration-200 hover:shadow-soft",
+        "sh-archive-photo group",
         className
       )}
     >
       <Link
         href={`/explore/photos/${photo.slug}`}
-        className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        className="block"
       >
         <div className="relative">
           <CityImage

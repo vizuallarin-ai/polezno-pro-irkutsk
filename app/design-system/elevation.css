@@ -51,6 +51,38 @@
 .sh-public :is(button, a).sh-button:is(:active, :disabled, [aria-disabled=true]),
 .sh-public button.type-button:is(:active, :disabled) { box-shadow: none; }
 
+/* Archive photographs are one card: the container casts the shadow, while
+   its link clips the media and caption along the same radius. The container
+   does not clip the link's outside keyboard outline. */
+.sh-public .sh-archive-photo {
+  min-width: 0;
+  border-radius: var(--sh-radius-card-a);
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: var(--elevation-card);
+  transition: box-shadow var(--sh-motion-card) var(--ease-heritage);
+}
+.sh-public .sh-archive-photo > a {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  overflow: clip;
+}
+.sh-public .sh-archive-photo > a:focus-visible { outline: var(--sh-ring); outline-offset: 3px; }
+.sh-public .sh-archive-photo > a .city-card {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.sh-public :is(.editorial-card, .passport-story-card, .passport-place-card)
+  :is(.editorial-card-media, .passport-story-image, .passport-place-image) { --sh-shadow-media: none; }
+@media (hover: hover) and (pointer: fine) {
+  .sh-public .sh-archive-photo:hover { box-shadow: var(--elevation-card-hover); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sh-public .sh-archive-photo { transition: none; }
+}
+
 /* All connected components resolve through these tokens. Print and high
    contrast modes keep the real borders and outlines instead of simulated depth. */
 @media print, (forced-colors: active) {
