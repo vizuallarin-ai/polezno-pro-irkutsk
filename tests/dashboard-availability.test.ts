@@ -30,6 +30,11 @@ function matches(row:Row,where:Where|undefined):boolean{
 function fixture(role:string,rows:Record<string,Row[]>={},fail:(c:Call)=>boolean=()=>false){
   const calls:Call[]=[];
   const request={user:{id:123,role},payload:{}} as unknown as PayloadRequest;
+  function project(row:Row, select:Record<string,unknown>):Row {
+    return Object.fromEntries(Object.entries(row)
+      .filter(([key])=>key==="id"||Object.hasOwn(select,key))
+      .map(([key,v])=>[key,v&&typeof v==="object"&&!Array.isArray(v)&&typeof select[key]==="object"?project(v as Row,select[key] as Record<string,unknown>):v]));
+  }
   function verify(c:Call){
     calls.push(c);assert.equal(c.req,request);assert.equal(c.user,request.user);assert.equal(c.overrideAccess,false);
     if(fail(c))throw Error("synthetic unavailable");
@@ -40,7 +45,7 @@ function fixture(role:string,rows:Record<string,Row[]>={},fail:(c:Call)=>boolean
       const c={...a,op:"find"};verify(c);
       let list=(rows[a.collection]??[]).filter(r=>matches(r,a.where));
       if(a.sort){const field=a.sort.replace(/^-/,"");list=[...list].sort((x,y)=>String(x[field]??"").localeCompare(String(y[field]??""))*(a.sort?.startsWith("-")?-1:1))}
-      const docs=list.slice(0,a.limit??5).map(r=>a.select?Object.fromEntries(Object.entries(r).filter(([k])=>k==="id"||Object.hasOwn(a.select!,k))):r);
+      const docs=list.slice(0,a.limit??5).map(r=>a.select?project(r,a.select):r);
       return {docs,totalDocs:list.length};
     },
     findGlobal:async(a:Omit<Call,"op"|"collection">)=>{verify({...a,op:"global",collection:"site-settings"});return {contact:{phone:"SYNTHETIC_PUBLIC_CONTACT"},leadSettings:{leadNotificationEnabled:false}}},
@@ -82,6 +87,36 @@ test("41+ readiness records explicitly distinguish 40 inspected, total and uncer
   const a=m.samples.find(x=>x.id==="articles")!;
   assert.equal(a.total,41);assert.equal(a.checked,40);assert.equal(a.ready,0);
   assert.equal(m.readiness.criteria.find(c=>c.id==="excursion")?.state,"unknown");
+});
+test("readiness projections preserve own media and descriptions used by canonical classifier",async()=>{
+  const ready=(id:number)=>({id,title:"Local content",slug:"content-"+id,status:"published",_status:"published"});
+  const demoAlt={id:100,alt:"demo-placeholder"};
+  const demoSeo={image:{id:101,filename:"seed-example.jpg"}};
+  const {request,calls}=fixture("editor",{
+    routes:[{...ready(1),cover:demoAlt},{...ready(2),seo:demoSeo}],
+    excursions:[{...ready(3),shortDescription:"Walk",seo:demoSeo},{...ready(4),shortDescription:"Walk"}],
+    articles:[{...ready(5),seo:demoSeo},ready(6)],
+    photos:[
+      {...ready(7),moderationStatus:"approved",description:"demo-placeholder"},
+      {...ready(8),moderationStatus:"approved",seo:demoSeo},
+      {...ready(9),moderationStatus:"approved",image:demoAlt},
+      {...ready(10),moderationStatus:"approved"},
+      {...ready(11),moderationStatus:"approved"},
+    ],
+  });
+  const m=await fetchOwnerDashboard(request,{now});
+  const sample=(id:string)=>m.samples.find(x=>x.id===id)!;
+  assert.equal(sample("routes").total,2);
+  assert.equal(sample("routes").ready,0,"route cover.alt and seo.image must not disappear");
+  assert.equal(m.readiness.criteria.find(c=>c.id==="route")?.state,"fail");
+  assert.equal(sample("excursions").ready,1);
+  assert.equal(sample("articles").ready,1);
+  assert.equal(sample("photos").ready,2,"photo description, own image and seo.image all veto demo content");
+  assert.equal(m.readiness.criteria.find(c=>c.id==="photos")?.state,"warn","two real photos are not enough");
+  const photoQuery=calls.find(c=>c.collection==="photos"&&c.limit===40);
+  assert.deepEqual(photoQuery?.select?.seo,{image:true});
+  assert.equal(photoQuery?.select?.description,true);
+  assert.ok(!photoQuery?.select?.submittedByName&&!photoQuery?.select?.submittedByContact&&!photoQuery?.select?.submittedByEmail);
 });
 test("today excludes elapsed contacts; links serialize same filters and timezone boundaries",async()=>{
   const rows=[syntheticLead(1,"in_progress","2026-12-24T03:29:59.999Z"),syntheticLead(2,"replied","2026-12-24T03:30:00.000Z"),syntheticLead(3,"booked","2026-12-24T15:59:59.999Z"),syntheticLead(4,"booked","2026-12-24T16:00:00.000Z"),syntheticLead(5,"closed","2026-12-23T01:00:00.000Z"),syntheticLead(6,"new"),syntheticLead(7,"replied")];

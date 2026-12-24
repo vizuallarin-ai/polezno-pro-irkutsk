@@ -20,7 +20,7 @@ export type TodayAgendaItem = { id: string; title: string; href: string; at: str
 export type TodaySample = { id: string; label: string; checked: number | null; total: number | null; ready: number | null; href: string };
 type Action = { label: string; href: string; external?: boolean };
 type Result = { state: "ok"; docs: Row[]; total: number; href: string } | { state: "unavailable"; docs: []; total: null; href: string };
-type Query = { collection: CollectionSlug; where?: Where; sort?: string; limit?: number; depth?: number; draft?: boolean; select?: Record<string, boolean> };
+type Query = { collection: CollectionSlug; where?: Where; sort?: string; limit?: number; depth?: number; draft?: boolean; select?: Record<string, boolean | Record<string, boolean>> };
 type Source =
   | "excursionDocs" | "routeDocs" | "articleDocs" | "photoDocs" | "reviewDocs" | "guideDocs"
   | "draftExcursions" | "draftRoutes" | "draftArticles" | "reviewDrafts" | "photosTotal"
@@ -84,7 +84,7 @@ export async function fetchOwnerDashboard(req: PayloadRequest, options?: { perio
     try {
       // Payload's paginated result includes DB-backed totalDocs. Limit is only
       // the inspected/visible row count; it must never become the metric total.
-      const res = await payload.find({ ...access, ...q, pagination:true, page:1, depth:q.depth ?? 0, limit:q.limit ?? ROW_LIMIT } as Parameters<Payload["find"]>[0]);
+      const res = await payload.find({ ...access, ...q, pagination:true, page:1, depth:q.depth ?? 0, populate:{media:{alt:true,filename:true,url:true}}, limit:q.limit ?? ROW_LIMIT } as Parameters<Payload["find"]>[0]);
       const docs = res.docs as unknown as Row[];
       if (!Array.isArray(docs) || !validCount(res.totalDocs) || docs.length > res.totalDocs || docs.length !== Math.min(res.totalDocs,q.limit ?? ROW_LIMIT)) return unknown(key,href);
       return {state:"ok",docs,total:res.totalDocs,href};
@@ -107,10 +107,10 @@ export async function fetchOwnerDashboard(req: PayloadRequest, options?: { perio
   }
 
   const [excursions,routes,articles,photos,reviews,guides,draftExcursions,draftRoutes,draftArticles,reviewDrafts,photosTotal,photosPending,photoRights,eventsIncomplete,eventsWeek,newLeads,overdue,dueToday,unscheduled,leadsWeek,received,siteSettings] = await Promise.all([
-    find("excursionDocs",{collection:"excursions",where:f.published,limit:READY_SAMPLE,sort:"-updatedAt",select:{title:true,slug:true,status:true,shortDescription:true,price:true,priceOnRequest:true,cover:true},depth:1}),
-    find("routeDocs",{collection:"routes",where:f.published,limit:READY_SAMPLE,sort:"-updatedAt",select:{title:true,slug:true,status:true,description:true,price:true,coverUrl:true},depth:1}),
-    find("articleDocs",{collection:"articles",where:{and:[f.published,{_status:{equals:"published"}}]},limit:READY_SAMPLE,sort:"-updatedAt",select:{title:true,slug:true,status:true,_status:true,coverImage:true,coverUrl:true},depth:1}),
-    find("photoDocs",{collection:"photos",where:f.photosPublished,limit:READY_SAMPLE,sort:"-updatedAt",select:{title:true,slug:true,status:true,moderationStatus:true,image:true,imageAlt:true},depth:1}),
+    find("excursionDocs",{collection:"excursions",where:f.published,limit:READY_SAMPLE,sort:"-updatedAt",select:{title:true,slug:true,status:true,shortDescription:true,price:true,priceOnRequest:true,cover:true,seo:{image:true}},depth:1}),
+    find("routeDocs",{collection:"routes",where:f.published,limit:READY_SAMPLE,sort:"-updatedAt",select:{title:true,slug:true,status:true,description:true,price:true,cover:true,seo:{image:true}},depth:1}),
+    find("articleDocs",{collection:"articles",where:{and:[f.published,{_status:{equals:"published"}}]},limit:READY_SAMPLE,sort:"-updatedAt",select:{title:true,slug:true,status:true,_status:true,coverImage:true,seo:{image:true}},depth:1}),
+    find("photoDocs",{collection:"photos",where:f.photosPublished,limit:READY_SAMPLE,sort:"-updatedAt",select:{title:true,slug:true,status:true,moderationStatus:true,description:true,image:true,seo:{image:true}},depth:1}),
     find("reviewDocs",{collection:"reviews",where:f.published,limit:READY_SAMPLE,sort:"-updatedAt",select:{author:true,text:true,city:true,status:true}}),
     find("guideDocs",{collection:"guides",limit:READY_SAMPLE,sort:"-updatedAt",select:{name:true,slug:true,isActive:true,photo:true},depth:1}),
     find("draftExcursions",{collection:"excursions",where:f.draft,sort:"-updatedAt",select:titleSelect}),
