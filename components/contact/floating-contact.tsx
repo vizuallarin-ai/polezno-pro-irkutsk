@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { useActionFormInViewport } from "@/components/layout/use-action-form-viewport";
 import Link from "next/link";
@@ -24,6 +24,7 @@ export function FloatingContact({
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [visible, setVisible] = useState(false);
+  const floatingRef = useRef<HTMLDivElement>(null);
   const formCovered = useActionFormInViewport(pathname);
   const available = visible && !formCovered;
 
@@ -37,17 +38,35 @@ export function FloatingContact({
           const { top, bottom } = section.getBoundingClientRect();
           return top < window.innerHeight && bottom > window.innerHeight - 100;
         });
-      setVisible(window.scrollY > 300 && !covered);
-      if (covered) setOpen(false);
+      // The privacy choice is an actual control, not a decorative footer. Hide
+      // the floating panel only when its occupied box would intercept it.
+      const floating = floatingRef.current?.getBoundingClientRect();
+      const analyticsCovered = Boolean(floating && Array.from(
+        document.querySelectorAll<HTMLElement>("#analytics-preferences :is(button, a[href])")
+      ).some((control) => {
+        const rect = control.getBoundingClientRect();
+        const margin = 10;
+        return rect.bottom > 0 && rect.top < window.innerHeight &&
+          floating.left - margin < rect.right && floating.right + margin > rect.left &&
+          floating.top - margin < rect.bottom && floating.bottom + margin > rect.top;
+      }));
+      setVisible(window.scrollY > 300 && !covered && !analyticsCovered);
+      if (covered || analyticsCovered) setOpen(false);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
+    document.addEventListener("focusin", onScroll);
+    // Consent UI can appear or change height after hydration without a scroll.
+    const resizeObserver = new ResizeObserver(onScroll);
+    resizeObserver.observe(document.body);
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
+      document.removeEventListener("focusin", onScroll);
+      resizeObserver.disconnect();
     };
-  }, [pathname]);
+  }, [pathname, open]);
 
   useEffect(() => {
     if (!formCovered) return;
@@ -66,6 +85,7 @@ export function FloatingContact({
 
   return (
     <div
+      ref={floatingRef}
       inert={!available}
       className={cn(
         "fixed z-40 flex flex-col items-end gap-2 transition-all duration-300",
