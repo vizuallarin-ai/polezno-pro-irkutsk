@@ -8,6 +8,7 @@ import { Menu, X, ChevronDown, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { nextHeaderScroll } from "@/lib/header-scroll";
 import glass from "./header-glass.module.css";
+import mobile from "./mobile-menu.module.css";
 import type { NavItem } from "@/types/navigation";
 import {
   PRIMARY_NAV_LINKS,
@@ -23,32 +24,21 @@ function isExternalHref(href: string) {
 const easeInOut: [number, number, number, number] = [0.76, 0, 0.24, 1];
 
 const menuVariants: Variants = {
-  closed: { opacity: 0, x: "100%" },
-  open: {
-    opacity: 1,
-    x: 0,
-    transition: { duration: 0.4, ease: easeInOut },
-  },
-  exit: {
-    opacity: 0,
-    x: "100%",
-    transition: { duration: 0.3, ease: easeInOut },
-  },
+  closed: { opacity: 0, x: 24 },
+  open: { opacity: 1, x: 0, transition: { duration: .24, ease: easeInOut } },
+  exit: { opacity: 0, x: 24, transition: { duration: .18, ease: easeInOut } },
 };
 
+// Every top-level item, including disclosures, uses this same stagger.
+const MOBILE_ENTRY_STAGGER = .038;
+const MOBILE_ENTRY_DURATION = .18;
 const linkVariants: Variants = {
-  closed: { opacity: 0, y: 20 },
+  closed: { opacity: 0, x: 8 },
   open: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: {
-      delay: 0.1 + i * 0.07,
-      duration: 0.4,
-      ease: [0.25, 0.46, 0.45, 0.94] as [number, number, number, number],
-    },
+    opacity: 1, x: 0,
+    transition: { delay: i * MOBILE_ENTRY_STAGGER, duration: MOBILE_ENTRY_DURATION, ease: [0.22, 0.7, 0.2, 1] as [number, number, number, number] },
   }),
 };
-
 interface HeaderProps {
   primaryLinks?: NavItem[];
   moreLinks?: NavItem[];
@@ -182,13 +172,12 @@ export function Header({
 }: HeaderProps) {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
-  const [mobileGroup, setMobileGroup] = useState<string | null>("explore");
+  const [mobileGroup, setMobileGroup] = useState<string | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isHidden, setIsHidden] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
-  const wasOpen = useRef(false);
   const reducedMotion = useReducedMotion();
   const visibleLinks = useMemo(() => {
     return uniqueNavigationLinks([
@@ -234,48 +223,61 @@ export function Header({
   }, [pathname]);
 
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-      wasOpen.current = true;
-      mobileMenuRef.current?.querySelector<HTMLElement>("button, a")?.focus();
-      const handleKeys = (event: KeyboardEvent) => {
-        if (event.key === "Escape") {
-          event.preventDefault();
-          setIsOpen(false);
-          return;
-        }
-        if (event.key !== "Tab" || !mobileMenuRef.current) return;
-        const focusable = [...mobileMenuRef.current.querySelectorAll<HTMLElement>(
-          'a[href], button:not([disabled]), summary, input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-        )].filter((element) => element.offsetParent !== null);
-        if (!focusable.length) return;
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-        if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault();
-          last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first.focus();
-        }
-      };
-      document.addEventListener("keydown", handleKeys);
-      return () => {
-        document.removeEventListener("keydown", handleKeys);
-        document.body.style.overflow = "";
-        if (wasOpen.current) {
-          wasOpen.current = false;
-          mobileMenuButtonRef.current?.focus();
-        }
-      };
-    } else {
-      document.body.style.overflow = "";
-    }
+    if (!isOpen) return;
+    const panel = mobileMenuRef.current;
+    if (!panel) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const focusable = () => [...panel.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), summary, input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    )].filter((element) => {
+      if (!element.getClientRects().length || element.closest("[inert]")) return false;
+      const collapsed = element.closest("details:not([open])");
+      return !collapsed || Boolean(collapsed.querySelector("summary")?.contains(element));
+    });
+    const focusFirst = () => focusable()[0]?.focus({ preventScroll: true });
+    focusFirst();
+
+    const handleKeys = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setIsOpen(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const nodes = focusable();
+      if (!nodes.length) return;
+      const first = nodes[0], last = nodes[nodes.length - 1];
+      if (!panel.contains(document.activeElement)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus({ preventScroll: true });
+      } else if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    const containFocus = (event: FocusEvent) => {
+      if (event.target instanceof Node && !panel.contains(event.target)) focusFirst();
+    };
+    const desktop = window.matchMedia("(min-width: 1366px)");
+    const closeOnDesktop = () => { if (desktop.matches) setIsOpen(false); };
+    document.addEventListener("keydown", handleKeys);
+    document.addEventListener("focusin", containFocus);
+    desktop.addEventListener("change", closeOnDesktop);
     return () => {
-      document.body.style.overflow = "";
+      document.removeEventListener("keydown", handleKeys);
+      document.removeEventListener("focusin", containFocus);
+      desktop.removeEventListener("change", closeOnDesktop);
+      document.body.style.overflow = previousOverflow;
+      const opener = mobileMenuButtonRef.current;
+      if (opener?.getClientRects().length) opener.focus({ preventScroll: true });
+      else headerRef.current?.querySelector<HTMLElement>('a[href="/search"]')?.focus({ preventScroll: true });
     };
   }, [isOpen]);
-
   const navLinkClass = cn("relative font-semibold text-foreground/85", glass.category);
 
   return (
@@ -311,7 +313,7 @@ export function Header({
               <Link className={cn("e5-header-contact", glass.primary)} href="/contact">Связаться с Алёной</Link>
               <button
                 ref={mobileMenuButtonRef}
-                onClick={() => setIsOpen(!isOpen)}
+                onClick={() => { if (!isOpen) setMobileGroup(null); setIsOpen(!isOpen); }}
                 className={cn("min-[1366px]:hidden ml-auto flex items-center justify-center w-12 h-12 rounded-[14px_8px_14px_8px] border border-border bg-background text-foreground hover:bg-muted transition-colors", glass.tool)}
                 aria-label={isOpen ? "Закрыть меню" : "Открыть меню"}
                 aria-expanded={isOpen}
@@ -327,54 +329,80 @@ export function Header({
       <AnimatePresence>
         {isOpen && (
           <motion.div
+            key="mobile-menu-scrim"
+            className={mobile.scrim}
+            data-mobile-menu-scrim=""
+            aria-hidden="true"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reducedMotion ? 0 : .18 }}
+            onClick={() => setIsOpen(false)}
+          />
+        )}
+        {isOpen && (
+          <motion.div
             key="mobile-menu"
             id="site-mobile-menu"
             ref={mobileMenuRef}
             role="dialog"
             aria-modal="true"
             aria-label="Навигация по сайту"
+            data-lenis-prevent=""
             variants={reducedMotion ? undefined : menuVariants}
-            initial={reducedMotion ? { opacity: 0 } : "closed"}
-            animate={reducedMotion ? { opacity: 1, transition: { duration: 0.01 } } : "open"}
-            exit={reducedMotion ? { opacity: 0, transition: { duration: 0.01 } } : "exit"}
-            className="sh-mobile-menu fixed inset-0 z-50 flex flex-col overflow-y-auto px-6 pb-10"
+            initial={reducedMotion ? false : "closed"}
+            animate={reducedMotion ? { opacity: 1, x: 0, transition: { duration: 0 } } : "open"}
+            exit={reducedMotion ? { opacity: 0, transition: { duration: 0 } } : "exit"}
+            className={cn("sh-mobile-menu", mobile.drawer)}
           >
-            <div className={cn("sh-mobile-menu-toolbar sticky top-0 z-20 -mx-6 mb-3 flex shrink-0 justify-end px-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2", glass.mobileToolbar)}>
+            <div className={mobile.toolbar}>
+              <p className={mobile.title}>Меню</p>
               <button
+                type="button"
                 onClick={() => setIsOpen(false)}
-                className={cn("flex h-12 w-12 items-center justify-center rounded-[14px_8px_14px_8px] border border-border bg-card text-foreground shadow-sm", glass.mobileClose)}
+                className={cn("flex items-center justify-center border border-border bg-card text-foreground", glass.mobileClose, mobile.close)}
                 aria-label="Закрыть меню"
               >
-                <X size={20} />
+                <X size={20} aria-hidden="true" />
               </button>
             </div>
 
-            <nav className="sh-mobile-navigation" aria-label="Основная навигация">
-              {navEntries.map((entry, i) => entry.kind === "link" ? (
+            <nav className={cn("sh-mobile-navigation", mobile.navigation)} aria-label="Основная навигация">
+              {navEntries.map((entry, i) => (
                 <motion.div
-                  key={entry.link.id}
+                  key={entry.kind === "link" ? entry.link.id : entry.group.id}
+                  data-mobile-entry={entry.kind === "link" ? entry.link.id : entry.group.id}
                   custom={i}
-                  variants={linkVariants}
-                  initial="closed"
-                  animate="open"
+                  className={mobile.entry}
+                  variants={reducedMotion ? undefined : linkVariants}
+                  initial={reducedMotion ? false : "closed"}
+                  animate={reducedMotion ? { opacity: 1, x: 0, transition: { duration: 0 } } : "open"}
                 >
-                  <NavLink
-                    link={entry.link}
-                    className="rounded-[14px_6px_14px_6px] border-b border-border/60 px-4 py-3 text-xl sm:text-2xl font-medium tracking-tight text-foreground hover:bg-muted/70 hover:text-baikal transition-colors duration-200 block"
-                    onClick={() => setIsOpen(false)}
-                  />
+                  {entry.kind === "link" ? (
+                    <NavLink
+                      link={entry.link}
+                      className={mobile.row}
+                      onClick={() => setIsOpen(false)}
+                    />
+                  ) : (
+                    <details className={cn("sh-mobile-group", mobile.group)} open={mobileGroup === entry.group.id}>
+                      <summary onClick={(event) => {
+                        event.preventDefault();
+                        setMobileGroup((current) => current === entry.group.id ? null : entry.group.id);
+                      }}>
+                        <span>{entry.group.label}</span>
+                        <ChevronDown size={15} className={mobile.chevron} aria-hidden="true" />
+                      </summary>
+                      <ul>
+                        {entry.group.items.map((link) => (
+                          <li key={link.id}>
+                            <NavLink link={link} className={cn("sh-mobile-group-link", mobile.child)} onClick={() => setIsOpen(false)} />
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  )}
                 </motion.div>
-              ) : (
-                <details key={entry.group.id} className="sh-mobile-group" open={mobileGroup === entry.group.id}>
-                  <summary onClick={(event) => { event.preventDefault(); setMobileGroup((current) => current === entry.group.id ? null : entry.group.id); }}>{entry.group.label}<ChevronDown size={18} aria-hidden="true" /></summary>
-                  <ul>
-                    {entry.group.items.map((link) => (
-                      <li key={link.id}>
-                        <NavLink link={link} className="sh-mobile-group-link" onClick={() => setIsOpen(false)} />
-                      </li>
-                    ))}
-                  </ul>
-                </details>
               ))}
             </nav>
           </motion.div>
