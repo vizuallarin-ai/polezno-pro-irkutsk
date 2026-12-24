@@ -3,6 +3,8 @@ import pg from "pg";
 import {getPayloadClient} from "@/lib/payload";
 import {roleOf,type UserWithRole} from "@/payload/roles";
 import {confirmCrmActor,parseCrmCommand,runCrmCommand,CrmRejected,type CrmActor} from "@/lib/leads/coordinator";
+import {parseCrmReadQuery} from "@/lib/leads/queue-contract";
+import {readCrmQueue,readCrmDetail} from "@/lib/leads/queue-read";
 export const dynamic="force-dynamic";
 export const runtime="nodejs";
 const json=(body:object,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"private, no-store, max-age=0","X-Robots-Tag":"noindex, nofollow",Vary:"Cookie, Authorization"}});
@@ -16,24 +18,13 @@ export async function GET(req:NextRequest){
  let c:pg.Client|undefined;
  try{
   const a=await actor(req);if(!a)return json({error:"Forbidden"},403);
+  const query=parseCrmReadQuery(req.nextUrl.searchParams,a.role);if(!query)return json({error:"Invalid query"},400);
   c=await connect();await c.query("BEGIN");await confirmCrmActor(c,a,true);
-  const leadId=req.nextUrl.searchParams.get("leadId");
-  if(leadId!==null){
-   const id=Number(leadId);if(!Number.isSafeInteger(id)||id<=0)return json({error:"Invalid lead"},400);
-   const {rows}=await c.query(`SELECT l.id,l.name,l.contact,l.email,l.phone,l.message,l.status,l.request_type,l.next_contact_at,l.created_at,a.coordinator_id FROM public.leads l LEFT JOIN public.crm_lead_assignments a ON a.lead_id=l.id WHERE l.id=$1 AND ($2='admin' OR a.coordinator_id=$3)`,[id,a.role,a.id]);
-   if(!rows.length)return json({error:"Not found"},404);
-   const history=await c.query("SELECT id::text,actor_id,kind,coordinator_id,next_contact_at,created_at FROM public.crm_lead_activity WHERE lead_id=$1 ORDER BY id DESC LIMIT 100",[id]);
-   return json({lead:rows[0],history:history.rows});
+  if(query.mode==="detail"){
+   const detail=await readCrmDetail(c,a,query.leadId,query.historyPage);await c.query("COMMIT");
+   return detail?json(detail):json({error:"Not found"},404);
   }
-  // Single-city Irkutsk MVP, explicit owner provisioning only. Unclaimed queue
-  // exposes only request type/time/status. Assigned details are fetched singly.
-  const {rows}=await c.query(`SELECT l.id,l.status,l.request_type,l.next_contact_at,l.created_at,a.coordinator_id,
- CASE WHEN $1='admin' OR a.coordinator_id=$2 THEN l.name ELSE NULL END AS name
- FROM public.leads l LEFT JOIN public.crm_lead_assignments a ON a.lead_id=l.id
- WHERE ($1='admin' OR a.coordinator_id=$2 OR (a.coordinator_id IS NULL AND l.status NOT IN ('closed','declined','spam')))
- ORDER BY (l.status IN ('closed','declined','spam')),l.created_at DESC,l.id DESC LIMIT 50`,[a.role,a.id]);
-  const coordinators=a.role==="admin"?(await c.query("SELECT id, name FROM public.users WHERE role::text='coordinator' ORDER BY id LIMIT 50")).rows:[];
-  return json({role:a.role,actorId:a.id,scope:"irkutsk-single-city",leads:rows,coordinators});
+  const data=await readCrmQueue(c,a,query.filters);await c.query("COMMIT");return json(data);
  }catch(e){return json({error:"CRM unavailable"},e instanceof CrmRejected?e.status:503);}
  finally{await c?.end().catch(()=>undefined);}
 }
