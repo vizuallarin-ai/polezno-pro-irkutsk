@@ -27,3 +27,16 @@
 .empty{padding:18px;border:1px dashed var(--theme-elevation-350);border-radius:8px;margin-top:12px}
 @media(max-width:1050px){.layout{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:390px){.controls,.preview{padding:10px}.toolbar{gap:4px}.toolbar button,.toolbar a{padding:6px 9px}}
+
+.recordPicker{border:1px solid var(--theme-elevation-150);border-radius:8px;margin:12px 0;padding:10px;display:grid;gap:8px;min-width:0}
+.recordPicker h3,.recordPicker h4{font-size:.9rem;margin:4px 0}
+.recordSearch,.recordResult{display:grid;gap:8px;min-width:0}
+.recordResult p{margin:4px 0}
+.recordPicker button{min-height:44px;background:var(--theme-elevation-0);color:var(--theme-text);border:1px solid var(--theme-elevation-350);border-radius:8px;padding:8px;cursor:pointer;font:inherit}
+.recordPicker button:disabled{opacity:.5;cursor:default}
+.recordPicker button:focus-visible{outline:2px solid #c47b0a;outline-offset:3px}
+.recordPages{display:flex;align-items:center;justify-content:space-between;gap:3px;flex-wrap:wrap}
+.usageList{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.usageList li{border:1px solid var(--theme-elevation-150);border-radius:8px;background:var(--theme-elevation-0);padding:8px;display:grid;gap:6px;overflow-wrap:anywhere}
+.usageList li span{font-size:.78rem}
+.usageList a{min-height:44px;display:flex;align-items:center;text-decoration:underline}
