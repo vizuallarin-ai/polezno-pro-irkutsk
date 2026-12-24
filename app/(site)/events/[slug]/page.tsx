@@ -101,6 +101,7 @@ function formatDate(dateStr: string) {
     day: "numeric",
     month: "long",
     year: "numeric",
+    timeZone: "Asia/Irkutsk",
   });
 }
 

@@ -1,3 +1,6 @@
+import { EventCalendar } from "@/components/events/event-calendar";
+import { calendarSelection, formatEventCivilRange, projectCalendarEvent, eventListWhere } from "@/lib/events/calendar";
+import { getMonthCalendarEvents } from "@/lib/events/calendar-server";
 import { ManagedText } from "@/components/cms/managed-text";
 import { SocialIconLink } from "@/components/contact/social-icon-link";
 import { sectionMetadata } from "@/lib/seo-metadata";
@@ -31,22 +34,24 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function getEvents() {
   try {
-    if (!process.env.DATABASE_URL) return { upcoming: [], past: [] };
+    if (!process.env.DATABASE_URL) return { upcoming: [], past: [], unavailable:true };
     const { getPayloadClient } = await import("@/lib/payload");
-    const { upcomingEventsWhere, pastEventsWhere } = await import("@/lib/cms-filters");
+    const now=new Date();
     const payload = await getPayloadClient();
 
     const [upcomingRes, pastRes] = await Promise.all([
       payload.find({
         collection: "events",
-        where: upcomingEventsWhere(),
+        where: eventListWhere(now,"upcoming"),
+        overrideAccess:false,
         limit: 50,
         sort: "startDate",
         depth: 1,
       }),
       payload.find({
         collection: "events",
-        where: pastEventsWhere(),
+        where: eventListWhere(now,"past"),
+        overrideAccess:false,
         limit: 20,
         sort: "-startDate",
         depth: 1,
@@ -54,32 +59,13 @@ async function getEvents() {
     ]);
 
     return {
-      upcoming: upcomingRes.docs.map(formatPublicTextFields),
-      past: pastRes.docs.map(formatPublicTextFields),
+      upcoming: upcomingRes.docs.filter(doc=>projectCalendarEvent(doc)!==null).map(formatPublicTextFields),
+      past: pastRes.docs.filter(doc=>projectCalendarEvent(doc)!==null).map(formatPublicTextFields),
+      unavailable:false,
     };
   } catch {
-    return { upcoming: [], past: [] };
+    return { upcoming: [], past: [], unavailable:true };
   }
-}
-
-function formatEventDate(startDate: string, endDate?: string | null) {
-  const start = new Date(startDate);
-  const options: Intl.DateTimeFormatOptions = {
-    day: "numeric",
-    month: "long",
-  };
-
-  if (!endDate) {
-    return start.toLocaleDateString("ru-RU", options);
-  }
-
-  const end = new Date(endDate);
-  if (start.toDateString() === end.toDateString()) return start.toLocaleDateString("ru-RU", options);
-  if (start.getFullYear() === end.getFullYear() && start.getMonth() === end.getMonth()) {
-    return `${start.getDate()}–${end.toLocaleDateString("ru-RU", options)}`;
-  }
-
-  return `${start.toLocaleDateString("ru-RU", options)} - ${end.toLocaleDateString("ru-RU", options)}`;
 }
 
 function EventRow({
@@ -110,7 +96,7 @@ function EventRow({
     >
       <div className="text-sm text-muted-foreground">
         <p className="font-medium text-foreground text-base">
-          {formatEventDate(
+          {formatEventCivilRange(
             String(event.startDate),
             event.endDate ? String(event.endDate) : undefined
           )}
@@ -143,11 +129,11 @@ function EventRow({
           <h2 className="sh-card-title type-editorial mb-2 text-pretty leading-snug text-foreground">
             {String(event.title)}
           </h2>
-          <p className="text-sm text-muted-foreground flex items-center gap-1.5">
+          {(event.venue||event.address)&&<p className="text-sm text-muted-foreground flex items-center gap-1.5">
             <MapPin size={12} className="shrink-0" />
-            {String(event.venue)}
+            {event.venue||""}
             {event.address && ` · ${event.address}`}
-          </p>
+          </p>}
           {event.description && (
             <p className="text-sm text-muted-foreground mt-2 line-clamp-2 leading-relaxed">
               {String(event.description)}
@@ -175,8 +161,9 @@ function EventRow({
   );
 }
 
-export default async function EventsPage() {
-  const { upcoming, past } = await getEvents();
+export default async function EventsPage({searchParams}: {searchParams:Promise<{month?:string|string[];day?:string|string[];view?:string|string[]}>}) {
+  const selection=calendarSelection(await searchParams);
+  const [{upcoming,past,unavailable},calendar]=await Promise.all([getEvents(),getMonthCalendarEvents(selection.month)]);
   const hasAny = upcoming.length > 0 || past.length > 0;
 
   const channels = hasAny ? null : contactsForDisplay((await getSiteSettings()).contact);
@@ -192,7 +179,9 @@ export default async function EventsPage() {
           </h1>
         </div>
 
-        {!hasAny ? (
+        <EventCalendar selection={selection} data={calendar}/>
+
+        {unavailable ? <section className="max-w-2xl border-y border-border py-6"><h2 className="type-h3">Список событий временно недоступен</h2><p className="mt-3 text-muted-foreground">Попробуйте обновить страницу позже.</p><Link className="sh-button sh-button--secondary mt-4" href={buildContactHref({intent:"event",sourceBlock:"calendar-unavailable"})}>Обсудить мероприятие</Link></section> : !hasAny ? (
           <section className="max-w-2xl border-y border-border py-6">
             <h2 className="type-h3"><ManagedText field="events_events_01" /></h2>
             <p className="mt-3 text-muted-foreground">
