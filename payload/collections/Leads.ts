@@ -150,6 +150,8 @@ export const Leads: CollectionConfig = {
   },
   defaultSort: "-createdAt",
   fields: [
+    {name:"publicSubmissionKey",type:"text",admin:{hidden:true},access:{read:()=>false,create:()=>false,update:()=>false}},
+    {name:"publicSubmissionFingerprint",type:"text",admin:{hidden:true},access:{read:()=>false,create:()=>false,update:()=>false}},
     {
       type: "tabs",
       tabs: [

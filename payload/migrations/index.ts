@@ -1,3 +1,4 @@
+import * as publicLeadIdempotency from "./20261224_200000_public_lead_idempotency";
 import * as crmCoordinator from "./20261224_190000_crm_coordinator";
 import * as ownerPush from "./20261224_180000_owner_push";
 import * as ownerInbox from './20261224_170000_owner_inbox';
@@ -79,4 +80,5 @@ export const migrations = [
   { name: "20261224_170000_owner_inbox", up: ownerInbox.up, down: ownerInbox.down },
   { name: "20261224_180000_owner_push", up: ownerPush.up, down: ownerPush.down },
   { name: "20261224_190000_crm_coordinator", up: crmCoordinator.up, down: crmCoordinator.down },
+  { name: "20261224_200000_public_lead_idempotency", up: publicLeadIdempotency.up, down: publicLeadIdempotency.down },
 ];
