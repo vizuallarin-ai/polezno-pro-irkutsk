@@ -9,7 +9,7 @@ import {revalidateGlobalAfterChange} from "@/payload/hooks/revalidate";
 import {PUBLIC_HEADING_DEFAULTS} from "@/lib/public-headings";
 
 const commandKey=Symbol("public-headings-direct-write");
-type InternalCommand=HeadingSaveCommand&{locked:boolean;checked:boolean};
+type InternalCommand=HeadingSaveCommand&{locked:boolean;checked:boolean;beforeValues?:Record<string,string>};
 function commandFrom(context:RequestContext):InternalCommand|undefined{
   const cmd=Reflect.get(context,commandKey);
   return cmd&&typeof cmd==="object"?cmd as InternalCommand:undefined;
@@ -70,6 +70,7 @@ export function checkHeadingScope(command:InternalCommand,originalDoc:unknown,da
     if(key!==command.field&&Object.prototype.hasOwnProperty.call(data,key)&&canonicalHeadingValue(key,data)!==canonicalHeadingValue(key,originalDoc))
       throw new APIError("Unexpected heading change",409,{},true);
   }
+  command.beforeValues=Object.fromEntries(Object.keys(PUBLIC_HEADING_DEFAULTS).filter(key=>key!==command.field).map(key=>[key,canonicalHeadingValue(key,originalDoc)]));
   command.checked=true;
 }
 export const comparePublicHeadingWrite:GlobalBeforeChangeHook=({context,originalDoc,data})=>{
@@ -90,6 +91,13 @@ export async function readHeading(payload:Payload,user:RegistryPrincipal,field:s
   const doc=await payload.findGlobal({slug:"public-headings",depth:0,overrideAccess:false,user,select});
   return headingSnapshot(field,doc);
 }
+export function assertHeadingResult(command:InternalCommand,updated:unknown):HeadingSnapshot{
+  if(!command.locked||!command.checked||!command.beforeValues)throw new APIError("Heading write guard unavailable",503,{},true);
+  const snapshot=headingSnapshot(command.field,updated);
+  if(snapshot.value!==command.value)throw new APIError("Unexpected saved heading",409,{},true);
+  for(const [key,value] of Object.entries(command.beforeValues))if(canonicalHeadingValue(key,updated)!==value)throw new APIError("Unrelated heading changed",409,{},true);
+  return snapshot;
+}
 export async function saveHeading(payload:Payload,user:User&{collection?:unknown},input:HeadingSaveCommand):Promise<HeadingSnapshot>{
   if(!canDirectEdit(user,input.field))throw new APIError("Access denied",403,{},true);
   const transactionID=await payload.db.beginTransaction({isolationLevel:"read committed"});
@@ -101,11 +109,10 @@ export async function saveHeading(payload:Payload,user:User&{collection?:unknown
     // Explicit outer tx: if context or hook execution is missing, the scoped update
     // and version cannot commit. Payload can roll it back itself on hook failure.
     const req=await createLocalReq({user,context,req:{transactionID}},payload);
-    const select:Record<string,true>={[input.field]:true};
-    const updated=await payload.updateGlobal({slug:"public-headings",data:{[input.field]:input.value},depth:0,user,req,context,overrideAccess:false,overrideLock:false,select});
+    // Do not project the write response: Payload may persist the DB result as a full version.
+    const updated=await payload.updateGlobal({slug:"public-headings",data:{[input.field]:input.value},depth:0,user,req,context,overrideAccess:false,overrideLock:false});
     if(!command.locked||!command.checked||!payload.db.sessions?.[String(transactionID)])throw new APIError("Heading write guard unavailable",503,{},true);
-    const snapshot=headingSnapshot(input.field,updated);
-    if(snapshot.value!==input.value)throw new APIError("Unexpected saved heading",409,{},true);
+    const snapshot=assertHeadingResult(command,updated);
     await payload.db.commitTransaction(transactionID);committed=true;
     return snapshot;
   }finally{if(!committed)await payload.db.rollbackTransaction(transactionID).catch(()=>undefined);}

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import type {PayloadRequest} from "payload";
 import {getPageField,PAGE_FIELD_REGISTRY} from "@/lib/admin/page-field-registry";
 import {canonicalHeadingValue,directHeadingEligible,headingDefault,headingRenderedValue,parseHeadingSave} from "@/lib/admin/heading-edit-contract";
-import {acquireHeadingWriteLock,canDirectEdit,checkHeadingScope,headingSnapshot,HeadingConflict,HeadingUnchanged} from "@/lib/admin/heading-edit";
+import {acquireHeadingWriteLock,assertHeadingResult,canDirectEdit,checkHeadingScope,headingSnapshot,HeadingConflict,HeadingUnchanged} from "@/lib/admin/heading-edit";
 import {buildPagePreviewModel} from "@/lib/admin/page-preview";
 const owner={id:1,collection:"users",role:"admin" as const};
 const editor={id:2,collection:"users",role:"editor" as const};
@@ -43,6 +43,9 @@ test("scoped optimistic guard rejects stale expected token, unchanged writes, mi
  const current=headingSnapshot(title,base);
  const command={field:title,expected:current.version,value:"Новый текст",locked:true,checked:false};
  checkHeadingScope(command,base,{...base,[title]:command.value});assert.equal(command.checked,true);
+ assert.equal(assertHeadingResult(command,{...base,[title]:command.value}).value,command.value);
+ assert.throws(()=>assertHeadingResult(command,{...base,[title]:command.value,[subtitle]:"unexpected"}),/Unrelated heading changed/);
+ assert.throws(()=>assertHeadingResult(command,{[title]:command.value}),/Unrelated heading changed/);
  assert.throws(()=>checkHeadingScope({...command,checked:false,locked:false},base,{[title]:command.value}),/lock unavailable/i);
  assert.throws(()=>checkHeadingScope({...command,checked:false}, {...base,[title]:"Конкурентное изменение"},{[title]:command.value}),HeadingConflict);
  assert.throws(()=>checkHeadingScope({...command,checked:false,value:base[title]},base,{[title]:base[title]}),HeadingUnchanged);
