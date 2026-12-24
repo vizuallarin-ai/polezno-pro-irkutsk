@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type {Metadata} from "next";
 import {headers} from "next/headers";
 import {redirect} from "next/navigation";
@@ -83,14 +84,14 @@ function Report({report}:{report:MediaRightsReport}){
 export default async function MediaRightsPage({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){
   let payload:Awaited<ReturnType<typeof getPayloadClient>>,operator:RegistryPrincipal|null=null;
   try{payload=await getPayloadClient();operator=(await payload.auth({headers:await headers()})).user as RegistryPrincipal|null;}
-  catch{return <main className={styles.main}><section className={styles.warning} role="alert" data-dev11-report="unavailable"><h1>Данные недоступны</h1><p>Не удалось проверить доступ к CMS.</p><a className={styles.action} href="/admin/media-rights">Повторить</a></section></main>;}
+  catch{return <main className={styles.main}><section className={styles.warning} role="alert" data-dev11-report="unavailable"><h1>Данные недоступны</h1><p>Не удалось проверить доступ к CMS.</p><Link className={styles.action} href="/admin/media-rights" prefetch={false}>Повторить</Link></section></main>;}
   if(!operator)redirect("/admin/login");
-  if(!canReadMediaRights(operator))return <main className={styles.main}><h1>Доступ ограничен</h1><a className={styles.action} href="/admin">← Сегодня</a></main>;
+  if(!canReadMediaRights(operator))return <main className={styles.main}><h1>Доступ ограничен</h1><Link className={styles.action} href="/admin" prefetch={false}>← Сегодня</Link></main>;
   const params=await searchParams,query=parseRightsQuery(new URLSearchParams(Object.entries(params).flatMap(([k,v])=>typeof v==="string"?[[k,v]]:[])));
   let report:MediaRightsReport|null=null;
   if(query)try{report=await getMediaRightsReport(payload,operator,query);}catch{}
   return <main className={styles.main} data-dev11>
-    <a className={styles.action} href="/admin">← Сегодня</a>
+    <Link className={styles.action} href="/admin" prefetch={false}>← Сегодня</Link>
     <header className={styles.header}><p className={styles.eyebrow}>Редакционная проверка</p><h1>Права на медиа</h1>
       <p>Проверьте, где используются файлы и какие данные о правах записаны в CMS. Отчёт не изменяет материалы, не блокирует публикацию и не является юридическим подтверждением разрешения на каждое использование.</p></header>
     {!query?<p className={styles.warning} role="alert">Некорректный фильтр. <a href={href("all")}>Открыть все записи</a></p>:!report||report.state==="unavailable"?<section className={styles.warning} role="alert" data-dev11-report="unavailable"><h2>Данные недоступны</h2><p>Не удалось получить отчёт. Количество файлов и пробелов неизвестно.</p><a className={styles.action} href={href(query.filter,query.page)}>Повторить проверку</a></section>:<Report report={report}/>}

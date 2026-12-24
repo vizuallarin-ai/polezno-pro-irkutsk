@@ -126,11 +126,11 @@ export function photoEvidence(row: Row, publication: RightsPublication, now: Dat
     moderationDate,reasons,href:"/admin/collections/photos/"+id};
 }
 
-const useKey = (use: RightsUse) => [use.source,use.recordId,use.field,use.publication,use.mediaId??"unknown"].join("|");
+const usageKey = (use: RightsUse) => [use.source,use.recordId,use.field,use.publication,use.mediaId??"unknown"].join("|");
 export function deduplicateRightsUses(input: readonly RightsUse[]): RightsUse[] {
   const unique=new Map<string,RightsUse>();
   for(const use of input){
-    const key=useKey(use),prev=unique.get(key);
+    const key=usageKey(use),prev=unique.get(key);
     // Duplicate scans of identical live/draft snapshots should not multiply the
     // occurrence count. Repeated entries inside one array have already counted.
     if(!prev||prev.occurrences<use.occurrences)unique.set(key,use);
@@ -147,7 +147,7 @@ export function buildRightsRows(input: {
     const list=photos.get(evidence.mediaId)||[];list.push(evidence);photos.set(evidence.mediaId,list);
   }
   for(const use of deduplicateRightsUses(input.uses)){
-    const key=use.mediaId==null?"unknown:"+useKey(use):"media:"+use.mediaId;
+    const key=use.mediaId==null?"unknown:"+usageKey(use):"media:"+use.mediaId;
     const list=grouped.get(key)||[];list.push(use);grouped.set(key,list);
   }
   const rows: RightsRow[]=[];
