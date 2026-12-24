@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { up as crmCoordinatorUp } from "../payload/migrations/20261224_190000_crm_coordinator.ts";
 import { up as ownerPushUp } from "../payload/migrations/20261224_180000_owner_push.ts";
 import { up as ownerInboxUp } from "../payload/migrations/20261224_170000_owner_inbox.ts";
 import { up as usersLeastPrivilegeUp } from "../payload/migrations/20261224_160000_users_least_privilege.ts";
@@ -153,6 +154,14 @@ const MIGRATIONS = [
     tables: ["owner_push_subscriptions","owner_push_deliveries"],
     columns: [["owner_push_subscriptions","endpoint"],["owner_push_subscriptions","revoked_at"],["owner_push_deliveries","state"],["owner_push_deliveries","lease_token"],["owner_push_deliveries","attempts"]],
     triggers: [["owner_lead_inbox","owner_push_on_inbox_insert"]],
+  },
+  {
+    name: "20261224_190000_crm_coordinator",
+    up: crmCoordinatorUp,
+    tables: ["crm_lead_assignments","crm_lead_activity"],
+    columns: [["crm_lead_assignments","coordinator_id"],["crm_lead_activity","actor_id"],["crm_lead_activity","kind"],["crm_lead_activity","next_contact_at"]],
+    enums: [["enum_users_role","coordinator"]],
+    triggers: [["crm_lead_activity","crm_activity_no_update_delete"]],
   },
 ];
 

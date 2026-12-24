@@ -6,6 +6,7 @@ import type { Access, AccessArgs, FieldAccess, Where } from "payload";
 import { PHOTO_PUBLISHED_WHERE, MAKER_PUBLISHED_WHERE } from "@/lib/cms-filters";
 import {
   isContentEditorRole,
+  isEditorialRole,
   isDeveloperRole,
   isOwnerRole,
   isPrivilegedRole,
@@ -34,13 +35,13 @@ export const isOwnerOrDeveloper = ({ req: { user } }: Args): boolean => {
 
 /** Any signed-in CMS operator (Owner / Editor / Developer). */
 export const isStaff = ({ req: { user } }: Args): boolean =>
-  roleOf(user as User) != null;
+  isEditorialRole(roleOf(user as User));
 
 /** @deprecated Use isOwner — kept for older call sites during ADMIN.E. */
 export const isAdmin = isOwner;
 
 export const canManageContent = ({ req: { user } }: Args): boolean =>
-  roleOf(user as User) != null;
+  isEditorialRole(roleOf(user as User));
 
 export const canManageLeads = isOwnerOrDeveloper;
 
@@ -52,9 +53,11 @@ export const canHardDelete = isDeveloper;
 
 /** /admin panel: all three roles. */
 export const adminPanelAccess = ({ req: { user } }: Args): boolean =>
-  roleOf(user as User) != null;
+  isEditorialRole(roleOf(user as User));
 
 /** Owner+Developer only surfaces (leads list, etc.). */
+export const staffPanelAdmission = ({ req: { user } }: Args): boolean => roleOf(user as User) != null;
+
 export const ownerOrDeveloperPanelAccess = isOwnerOrDeveloper;
 
 /** Developer-only admin visibility for system collections. */
@@ -155,7 +158,7 @@ export const photoReadAccess: Access = ({ req: { user } }) => {
 export const contentDeleteAccess: Access = ({ req: { user } }) => {
   const role = roleOf(user as User);
   if (isDeveloperRole(role)) return true;
-  if (role == null) return false;
+  if (!isEditorialRole(role)) return false;
   // Narrowing for non-dev happens in beforeDelete (status must be archived).
   return true;
 };
@@ -171,7 +174,7 @@ export const usersReadAccess: Access = (args) => {
   if (canManageUsers(args)) return true;
   const { req, id } = args;
   const user = req.user as (UserWithRole & { collection?: unknown }) | null | undefined;
-  if (roleOf(user) !== "editor" || user?.collection !== "users" || user.id == null) return false;
+  if (!["editor", "coordinator"].includes(roleOf(user) || "") || user?.collection !== "users" || user.id == null) return false;
   if (id != null && String(id) !== String(user.id)) return false;
   const ownSession = req.payloadAPI === "REST" && req.pathname === "/api/users/me" && id != null;
   const ownAccount = req.payloadAPI === "local" && req.pathname === "/admin/account";
@@ -180,7 +183,7 @@ export const usersReadAccess: Access = (args) => {
 };
 /** Auth-provider responses use a deep copy; do not expose the editor's session list or recovery metadata. */
 export function minimizeEditorIdentity(doc: Record<string, unknown>, user: (UserWithRole & { collection?: unknown }) | null | undefined): Record<string, unknown> {
-  if (roleOf(user) !== "editor" || user?.collection !== "users" || user.id == null || doc.id == null || String(doc.id) !== String(user.id)) return doc;
+  if (!["editor", "coordinator"].includes(roleOf(user) || "") || user?.collection !== "users" || user.id == null || doc.id == null || String(doc.id) !== String(user.id)) return doc;
   const allowed = ["id", "name", "email", "role", "createdAt", "updatedAt", "collection", "_strategy"];
   return Object.fromEntries(allowed.filter((key) => Object.hasOwn(doc, key)).map((key) => [key, doc[key]]));
 }

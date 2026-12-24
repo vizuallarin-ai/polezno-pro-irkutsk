@@ -1,6 +1,6 @@
 import type { CollectionConfig } from "payload";
 import {
-  adminPanelAccess,
+  staffPanelAdmission,
   minimizeEditorIdentity,
   usersCreateAccess,
   usersDeleteAccess,
@@ -33,7 +33,7 @@ export const Users: CollectionConfig = {
   access: {
     // Payload evaluates the auth collection's access.admin for admission to the
     // entire Admin panel. Users CRUD below stays owner/developer-only.
-    admin: adminPanelAccess,
+    admin: staffPanelAdmission,
     read: usersReadAccess,
     create: usersCreateAccess,
     update: usersUpdateAccess,
