@@ -9,7 +9,7 @@ const roleLabel={admin:"Владелец",editor:"Редактор",developer:"�
 const stateLabels={ok:"Готово",warn:"Уточнить",fail:"Требует внимания",unknown:"Не проверено"} as const;
 
 function Metric({metric:m}:{metric:TodayMetric}){
-  return <li className={styles.metric}>
+  return <li className={styles.metric} data-today-metric={m.id} data-count={m.value===null?"unavailable":m.value}>
     <a className={styles.metricLink} href={m.href}>
       <span className={styles.metricLabel}>{m.label}</span>
       <strong className={m.value===null?styles.unknown:styles.metricValue}>{m.value===null?"Ошибка":m.value.toLocaleString("ru-RU")}</strong>
@@ -19,7 +19,7 @@ function Metric({metric:m}:{metric:TodayMetric}){
   </li>;
 }
 function Task({task:t}:{task:TodayTask}){
-  return <li className={styles.task} data-priority={t.priority}>
+  return <li className={styles.task} data-today-task data-priority={t.priority}>
     <div className={styles.taskCopy}><div className={styles.taskTags}><span className={styles.priority}>{t.priorityLabel}</span><span>{t.kind}</span></div>
       <h3>{t.title}</h3><p>{t.detail}</p>
       <div className={styles.taskMeta}><span>{t.responsibility}</span><span>{t.dueAt?<time dateTime={t.dueAt}>{formatShort(t.dueAt)}</time>:"Срок не задан"}</span>{t.total>1&&<span>В списке: {t.total}</span>}</div>
