@@ -1,3 +1,4 @@
+import { PhotoCredit } from "@/components/visual/photo-credit";
 import {SaveControl} from "@/components/traveler/save-control";
 import { JsonLd } from "@/components/seo/json-ld";
 import { absoluteCanonical } from "@/lib/seo/canonical";
@@ -81,12 +82,11 @@ export default async function PlacePage({ params }: Props) {
             return <figure key={image.id}>
               <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--sh-radius-card-a)] shadow-[var(--sh-shadow-card)]">
                 <Image src={image.url} alt={image.alt || place.title} fill sizes="(min-width: 1280px) 654px, (min-width: 1024px) 54vw, calc(100vw - 48px)" className="object-cover" />
+                {photo && <Link className="photo-credit-overlay" href={`/explore/photos/${photo.slug}`}><PhotoCredit author={photo.authorName} linked /></Link>}
               </div>
               <figcaption className="mt-3 text-sm leading-relaxed text-muted-foreground">
                 {caption?.trim() && <p>{ru(caption)}</p>}
-                {photo ? <Link className="inline-flex min-h-11 items-center underline underline-offset-4" href={`/explore/photos/${photo.slug}`}>
-                  {photo.authorName ? "Фото: " + photo.authorName : "О фотографии"} →
-                </Link> : !caption?.trim() && image.caption}
+                {!photo && !caption?.trim() && image.caption}
               </figcaption>
             </figure>;
           })}

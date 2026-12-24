@@ -1,3 +1,4 @@
+import { PhotoCredit } from "@/components/visual/photo-credit";
 import { licensedCover } from "@/lib/licensed-cover";
 import { PlaceLinks } from "@/components/sections/place-links";
 import type { Metadata } from "next";
@@ -182,8 +183,8 @@ export default async function ExcursionDetailPage({ params }: PageProps) {
               sizes="(min-width: 1152px) 578px, (min-width: 1024px) 54vw, calc(100vw - 48px)"
               priority
             />
+            {credit && <PhotoCredit className="photo-credit-overlay" author={credit.author} sourceUrl={credit.source} license={credit.license} licenseUrl={credit.licenseUrl} modification="Изображение кадрировано." />}
           </div>
-          {credit && <figcaption className="e5-photo-credit mt-2">Фото: <a href={credit.source} target="_blank" rel="noreferrer">{credit.author}</a> · {credit.licenseUrl ? <a href={credit.licenseUrl} target="_blank" rel="license noreferrer">{credit.license}</a> : credit.license} · Изображение кадрировано</figcaption>}
           </figure>
         )}
 

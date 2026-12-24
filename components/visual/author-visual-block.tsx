@@ -46,6 +46,7 @@ export function AuthorVisualBlock({
             className="city-card overflow-hidden"
             rounded
             caption={name}
+            preserveCaption
             credit={photoCredit}
             place="Иркутск"
           />

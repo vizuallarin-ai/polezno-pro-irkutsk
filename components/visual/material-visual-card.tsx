@@ -7,8 +7,10 @@ import type { ExploreMaterialView } from "@/lib/explore";
 
 export function MaterialVisualCard({
   material,
+  photoCredit,
 }: {
   material: ExploreMaterialView;
+  photoCredit?: string;
 }) {
   const visual = resolveVisualImage({
     coverUrl: material.coverUrl,
@@ -25,6 +27,8 @@ export function MaterialVisualCard({
         <CityImage
           src={visual.src}
           editorialCrop={material.editorialCrop}
+          credit={photoCredit}
+          creditLinked
           alt={visual.alt}
           aspectRatio="4/3"
           sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"

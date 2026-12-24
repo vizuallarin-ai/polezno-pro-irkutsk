@@ -1,3 +1,4 @@
+import { getPhotoArtifactAttribution } from "@/lib/photo-artifact-attribution";
 import { sectionMetadata } from "@/lib/seo-metadata";
 import { robotsForContentPresence } from "@/lib/seo/robots-policy";
 import { buildContactHref } from "@/lib/cta-constants";
@@ -274,6 +275,8 @@ export default async function ExploreSlugPage({ params }: PageProps) {
             captionClassName="border-b border-border pb-3"
             caption={coverPhoto?.title}
             credit={coverPhoto?.authorName}
+            creditModification={coverPhoto ? getPhotoArtifactAttribution(coverPhoto.slug)?.modificationNote : undefined}
+            creditPhotoTitle={coverPhoto ? getPhotoArtifactAttribution(coverPhoto.slug)?.sourceTitle : undefined}
             creditHref={coverPhoto?.sourceUrl}
             sourceLabel={coverPhoto?.sourceName}
             licenseText={coverPhoto?.rightsType === "licensed" ? coverPhoto.licenseText : undefined}

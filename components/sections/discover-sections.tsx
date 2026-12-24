@@ -1,3 +1,4 @@
+import { PhotoCredit } from "@/components/visual/photo-credit";
 import Image from "next/image";
 import Link from "next/link";
 import { CalendarDays, BookOpen, Baby, Camera, Gift, Mountain, MapPinned, Users, type LucideIcon } from "lucide-react";
@@ -33,11 +34,8 @@ function DiscoverTourCard({ experience }: { experience: ExperienceItem }) {
             <div className={styles.tourImage}>
               <Image src={cover} alt={experience.coverAlt || ""} fill sizes="(max-width: 599px) 100vw, (max-width: 1023px) 34vw, 33vw"
                 className="image-art-crop" style={imagePositionStyle(getExcursionCoverPosition(experience.slug))} />
+              {credit && <PhotoCredit className="photo-credit-overlay" author={credit.author} sourceUrl={credit.source} license={credit.license} licenseUrl={credit.licenseUrl} modification="Изображение кадрировано для отображения на сайте." />}
             </div>
-            {credit && <figcaption className={styles.photoCredit}>
-              Фото: <a href={credit.source} target="_blank" rel="noreferrer">{credit.author}</a>
-              {" · "}{credit.licenseUrl ? <a href={credit.licenseUrl} target="_blank" rel="license noreferrer">{credit.license}</a> : credit.license}
-            </figcaption>}
           </figure>
         )}
         <div className={styles.tourBody}>

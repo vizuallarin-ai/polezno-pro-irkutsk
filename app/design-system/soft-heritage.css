@@ -612,3 +612,26 @@
   outline-offset: 3px;
   border-radius: 2px;
 }
+
+/* Compact byline; the dialog keeps attribution legible without stretching the image grid. */
+.sh-public .photo-credit-badge{display:inline-flex;align-items:center;justify-content:center;gap:.32rem;max-width:100%;padding:.32rem .55rem;border:1px solid rgb(255 255 255 / .15);border-radius:.5rem;background:rgb(17 42 39 / .91);color:#fff;font:500 .69rem/1.35 var(--sh-font-interface);text-align:left;text-wrap:pretty;overflow-wrap:anywhere;box-shadow:var(--elevation-control-dark);text-shadow:none}
+.sh-public .photo-credit-trigger{cursor:pointer;min-height:32px}
+.sh-public .photo-credit-trigger svg{flex-shrink:0;opacity:.85}
+.sh-public .photo-credit-trigger:is(:hover,:focus-visible){background:#112e29;color:#fff}
+.sh-public .photo-credit-trigger:focus-visible{outline:2px solid white;outline-offset:2px}
+.sh-public .photo-credit-overlay{position:absolute;z-index:3;bottom:.65rem;right:.65rem;max-width:calc(100% - 1.3rem)}
+.sh-public .photo-credit-dialog{position:fixed;inset:0;margin:auto;width:min(34rem,calc(100% - 2rem));max-height:calc(100dvh - 2rem);padding:clamp(1rem,4vw,1.6rem);overflow:auto;border:1px solid var(--border);border-radius:var(--sh-radius-panel);background:var(--background);color:var(--foreground);text-align:left;box-shadow:var(--elevation-dialog);text-shadow:none;font:400 .95rem/1.5 var(--sh-font-interface)}
+.sh-public .photo-credit-dialog::backdrop{background:rgb(13 33 29 / .6);backdrop-filter:blur(4px)}
+.sh-public .photo-credit-dialog__heading{display:flex;align-items:center;justify-content:space-between;gap:.55rem;margin-bottom:.75rem}
+.sh-public .photo-credit-dialog__heading h2{margin:0;font:500 1.5rem/1.2 var(--sh-font-editorial)}
+.sh-public .photo-credit-dialog__close{border-radius:50%;border:1px solid var(--border);width:44px;height:44px;display:grid;place-items:center;flex:none;color:var(--foreground)}
+.sh-public .photo-credit-dialog__close:focus-visible{outline:2px solid var(--sh-wave);outline-offset:2px}
+.sh-public .photo-credit-dialog__title{font-weight:550;margin-bottom:1rem}
+.sh-public .photo-credit-dialog dl{display:grid;gap:.85rem;margin:0}
+.sh-public .photo-credit-dialog dt{color:var(--muted-foreground);font-size:.76rem;line-height:1.35;font-weight:600}
+.sh-public .photo-credit-dialog dd{margin:.15rem 0 0;overflow-wrap:anywhere}
+.sh-public .photo-credit-dialog a{color:var(--sh-wave);text-decoration:underline;text-underline-offset:.18em}
+.sh-public .credit-photo-frame{position:relative;min-width:0}
+@media(pointer:coarse){.sh-public .photo-credit-trigger{min-height:44px}}
+.sh-public .editorial-photo-rights summary{cursor:pointer;min-height:32px}
+.sh-public .editorial-photo-rights[open]>div{margin-top:.65rem;overflow-wrap:anywhere}

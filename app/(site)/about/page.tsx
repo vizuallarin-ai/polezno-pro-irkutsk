@@ -58,6 +58,7 @@ export default async function AboutPage() {
                 className="border border-border city-card"
                 rounded
                 caption={authorName}
+                preserveCaption
                 credit={settings.authorPhotoCredit || (!settings.authorPhotoUrl ? "Анна Самойлова" : undefined)}
                 place="Иркутск"
               />

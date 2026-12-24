@@ -10,7 +10,8 @@ import { exploreCategoryLabel } from "@/lib/explore-constants";
 import { BookOpen, Compass, MapPinned, NotebookTabs, CalendarDays, GraduationCap } from "lucide-react";
 import { getFeaturedPhotos } from "@/lib/photos";
 import { getPhotoArtPosition, imagePositionStyle } from "@/lib/image-art-direction";
-import { getPhotoLicenseHref } from "@/lib/photo-license";
+import { PhotoCredit } from "@/components/visual/photo-credit";
+import { getPhotoArtifactAttribution } from "@/lib/photo-artifact-attribution";
 import { AuthorBlock } from "@/components/sections/author-block";
 import { HomeTopicSection } from "@/components/sections/home-topic-section";
 import { EditorialPhotoGrid } from "@/components/visual/editorial-photo-grid";
@@ -92,11 +93,9 @@ export default async function SoftHeritageHomePage() {
         <Link href={`/explore/${material.slug}`} aria-label={material.title} tabIndex={-1}>
           <Image src={material.coverUrl} {...editorialCropProps(material.editorialCrop)} alt={credit?.imageAlt || material.title} fill sizes="(max-width: 700px) 100vw, 50vw" />
         </Link>
-        {credit && <figcaption>
-          {credit.authorName && <>Фото: {credit.authorName} </>}
-          {credit.sourceUrl && <a href={credit.sourceUrl} target="_blank" rel="noreferrer">{credit.sourceName || "Источник"}</a>}
-          {credit.rightsType === "licensed" && credit.licenseText && <> · <a href={getPhotoLicenseHref(credit.licenseText) || credit.sourceUrl} rel="license noreferrer">{credit.licenseText}</a></>}
-        </figcaption>}
+        {credit && <figcaption className="photo-credit-overlay"><PhotoCredit author={credit.authorName} sourceLabel={credit.sourceName} sourceUrl={credit.sourceUrl}
+          license={credit.licenseText} photoTitle={getPhotoArtifactAttribution(credit.slug)?.sourceTitle || credit.title}
+          modification={getPhotoArtifactAttribution(credit.slug)?.modificationNote || "Изображение кадрировано для отображения на сайте."} /></figcaption>}
       </figure>}
       <div className={styles.storyCopy}>
         <p className={styles.eyebrow}>{exploreCategoryLabel(material.category)}{material.readTime ? ` · ${material.readTime} мин` : ""}</p>
@@ -123,9 +122,9 @@ export default async function SoftHeritageHomePage() {
           <figure className={styles.heroPhoto}>
             <Image src={image} alt={hero.imageAlt} fill priority sizes="(max-width: 600px) 58rem, (max-width: 820px) 54rem, (max-width: 1390px) 100vw, 1278px" className="image-art-crop" style={imagePositionStyle(getPhotoArtPosition(hero.slug))} {...editorialCropProps(heroCrop)} />
             <figcaption>
-              <span>{formatRussianText(hero.title)}</span>
-              {hero.authorName ? <span>Фото: {formatRussianText(hero.authorName)}{photo?.sourceUrl && hero === photo ? <> · <a href={photo.sourceUrl} target="_blank" rel="noreferrer">источник</a></> : null}</span> : null}
-              {hero === photo && photo?.rightsType === "licensed" && photo.licenseText ? <span>{formatRussianText(photo.licenseText)}</span> : null}
+              <PhotoCredit author={hero.authorName} sourceLabel={hero === photo ? photo?.sourceName : undefined}
+                sourceUrl={hero === photo ? photo?.sourceUrl : undefined} license={hero === photo ? photo?.licenseText : undefined}
+                photoTitle={hero.title} modification={hero === photo && photo?.rightsType === "licensed" ? getPhotoArtifactAttribution(hero.slug)?.modificationNote || "Изображение кадрировано для отображения на сайте." : undefined} />
             </figcaption>
 
           </figure>

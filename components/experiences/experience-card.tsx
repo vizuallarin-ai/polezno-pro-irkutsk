@@ -1,3 +1,4 @@
+import { PhotoCredit } from "@/components/visual/photo-credit";
 import Link from "next/link";
 import Image from "next/image";
 import { MapPin, ArrowRight } from "lucide-react";
@@ -117,6 +118,7 @@ export function ExperienceCard({ experience, className }: ExperienceCardProps) {
 
   return (
     <article className={cn("editorial-card e5-experience sh-card-interaction group", className)}>
+      <div className="credit-photo-frame">
       <Link
         href={experience.href}
         className={cn("editorial-card-media block", experience.kind === "route" ? "aspect-video" : "aspect-[16/10]")}
@@ -147,9 +149,12 @@ export function ExperienceCard({ experience, className }: ExperienceCardProps) {
           </div>
         )}
       </Link>
+      {cover && (approvedVisual || experience.coverCredit) && <PhotoCredit className="photo-credit-overlay" author={approvedVisual?.credit || experience.coverCredit?.author}
+        sourceUrl={approvedVisual ? undefined : experience.coverCredit?.source} license={approvedVisual ? undefined : experience.coverCredit?.license} licenseUrl={approvedVisual ? undefined : experience.coverCredit?.licenseUrl}
+        modification={!approvedVisual && experience.coverCredit ? "Изображение кадрировано для отображения на сайте." : undefined} />}
+      </div>
 
       <div className="e5-experience-body">
-        {(approvedVisual || experience.coverCredit) && <p className="e5-photo-credit">{approvedVisual?.credit || (experience.coverCredit && <>Фото: <a href={experience.coverCredit.source} target="_blank" rel="noreferrer">{experience.coverCredit.author}</a> · {experience.coverCredit.licenseUrl ? <a href={experience.coverCredit.licenseUrl} target="_blank" rel="license noreferrer">{experience.coverCredit.license}</a> : experience.coverCredit.license}</>)}</p>}
         <div>
           <p className="type-meta uppercase text-muted-foreground mb-2">
             {experience.kind === "route" ? "Маршрут" : "Экскурсия"}

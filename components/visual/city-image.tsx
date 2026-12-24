@@ -2,6 +2,7 @@ import { editorialCropProps, type EditorialCrop } from "@/lib/editorial-crop";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { imagePositionStyle, type ResponsiveImagePosition } from "@/lib/image-art-direction";
+import { PhotoCredit } from "./photo-credit";
 import { CityImagePlaceholder } from "./city-image-placeholder";
 
 export type CityImageAspectRatio =
@@ -32,6 +33,10 @@ export type CityImageProps = {
   licenseText?: string;
   licenseHref?: string;
   sourceLabel?: string;
+  creditLinked?: boolean;
+  creditModification?: string;
+  creditPhotoTitle?: string;
+  preserveCaption?: boolean;
   year?: string | number;
   place?: string;
   aspectRatio?: CityImageAspectRatio;
@@ -70,6 +75,10 @@ export function CityImage({
   licenseText,
   licenseHref,
   sourceLabel,
+  creditLinked = false,
+  creditModification,
+  creditPhotoTitle,
+  preserveCaption = false,
   year,
   place,
   aspectRatio = "16/10",
@@ -90,7 +99,11 @@ export function CityImage({
 }: CityImageProps) {
   const hasImage = Boolean(src);
   const metaLine = formatMetaLine(year, place);
-  const hasCaptionBlock = Boolean(caption || credit || sourceLabel || licenseText || metaLine);
+  const hasCredit = Boolean(credit || sourceLabel || licenseText);
+  const hasCaptionBlock = Boolean(caption || metaLine || (preserveCaption && hasCredit));
+  const compactCredit = !preserveCaption && hasCredit ? <div className="photo-credit-overlay"><PhotoCredit author={credit} sourceLabel={sourceLabel} sourceUrl={creditHref}
+    license={licenseText} licenseUrl={licenseHref} photoTitle={creditPhotoTitle || caption}
+    modification={creditModification || (licenseText ? "Изображение кадрировано для отображения на сайте." : undefined)} linked={creditLinked} /></div> : null;
 
   const separateCaption = captionBelow && hasCaptionBlock && !overlay;
   const mediaClassName = cn(
@@ -134,7 +147,7 @@ export function CityImage({
 
   return (
     <figure className={cn(!separateCaption && mediaClassName, className)}>
-      {separateCaption ? <div className={mediaClassName}>{media}</div> : media}
+      {separateCaption ? <div className={mediaClassName}>{media}{compactCredit}</div> : <>{media}{compactCredit}</>}
 
       {hasCaptionBlock && (
         <figcaption
@@ -167,7 +180,7 @@ export function CityImage({
               {metaLine}
             </p>
           )}
-          {(credit || sourceLabel || licenseText) && (
+          {preserveCaption && hasCredit && (
             <p
               className={cn(
                 "text-[11px]",

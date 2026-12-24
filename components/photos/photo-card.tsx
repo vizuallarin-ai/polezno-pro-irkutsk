@@ -33,6 +33,8 @@ export function PhotoCard({ photo, className, priority }: PhotoCardProps) {
           <CityImage
             src={(photo.editorialCrop || photo.category === "people") && photo.originalImageUrl ? photo.originalImageUrl : photo.thumbnailUrl}
             editorialCrop={photo.editorialCrop}
+            credit={photo.authorName}
+            creditLinked
             alt={photo.imageAlt}
             aspectRatio="4/3"
             objectPosition={photo.category === "people" ? {desktop:"50% 30%",mobile:"50% 30%"} : undefined}
@@ -56,11 +58,6 @@ export function PhotoCard({ photo, className, priority }: PhotoCardProps) {
             {yearLabel ? <span>{yearLabel}</span> : null}
             {placeLabel ? <span className="line-clamp-1">{placeLabel}</span> : null}
           </div>
-          {photo.authorName ? (
-            <p className="text-[11px] text-muted-foreground">
-              Автор: {photo.authorName}
-            </p>
-          ) : null}
           <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
             {PHOTO_CATEGORY_LABELS[photo.category]}
           </p>

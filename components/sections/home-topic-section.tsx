@@ -1,3 +1,4 @@
+import { PhotoCredit } from "@/components/visual/photo-credit";
 import Image from "next/image";
 import Link from "next/link";
 import type { HomeTopic } from "@/lib/home-content";
@@ -94,18 +95,8 @@ export function HomeTopicSection({
               sizes="(max-width: 1023px) 100vw, 45vw"
               className="object-cover"
             />
+            {(photo.credit || photo.licenseText || photo.creditHref) && <PhotoCredit className="photo-credit-overlay" author={photo.credit} sourceUrl={photo.creditHref} license={photo.licenseText} licenseUrl={photo.licenseHref} modification={photo.licenseText ? "Изображение кадрировано для отображения на сайте." : undefined} />}
           </div>
-          {photo.credit || photo.licenseText ? (
-            <figcaption className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-              {photo.credit ? (
-                photo.creditHref ? (
-                  <a href={photo.creditHref} target="_blank" rel="noopener noreferrer">
-                    Автор фото: {photo.credit}
-                  </a>
-                ) : (
-                  `Автор фото: ${photo.credit}`
-                )
-              ) : null}
               {photo.credit && photo.licenseText ? " · " : null}
               {photo.licenseText ? (
                 photo.licenseHref ? (

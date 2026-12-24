@@ -1,3 +1,4 @@
+import { PhotoCredit } from "@/components/visual/photo-credit";
 import Image from "next/image";
 import Link from "next/link";
 import { RelatedMaterialLink, RelatedMaterialLinks } from "@/components/design-system/related-material-links";
@@ -75,6 +76,8 @@ export function PhotoDetailClient({ photo, similar, arPostcard, artifactAttribut
                 sizes="(max-width: 1200px) 100vw, 1200px"
                 priority
               />
+              <PhotoCredit className="photo-credit-overlay" author={photo.authorName} sourceLabel={photo.sourceName} sourceUrl={photo.sourceUrl}
+                license={photo.licenseText} photoTitle={artifactAttribution?.sourceTitle || photo.title} modification={artifactAttribution?.modificationNote} />
             </div>
           )}
 
@@ -88,19 +91,18 @@ export function PhotoDetailClient({ photo, similar, arPostcard, artifactAttribut
             <Meta label="Права" value={PHOTO_RIGHTS_LABELS[photo.rightsType] ?? "-"} />
           </dl>
 
-          {(photo.sourceUrl || photo.licenseText) && (
-            <p className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+          {(photo.sourceUrl || photo.licenseText || artifactAttribution?.modificationNote) && <details className="mt-5 text-sm text-muted-foreground"><summary className="cursor-pointer min-h-11 inline-flex items-center underline underline-offset-4">Источник и лицензия фотографии</summary>
+            {(photo.sourceUrl || photo.licenseText) && <p className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
               {photo.sourceUrl && <a href={photo.sourceUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2">{artifactAttribution?.sourceTitle ? `Исходное изображение: ${artifactAttribution.sourceTitle}` : "Страница оригинала на Wikimedia Commons"}</a>}
               {photo.licenseText && (getPhotoLicenseHref(photo.licenseText) ? <a href={getPhotoLicenseHref(photo.licenseText)} target="_blank" rel="license noreferrer" className="underline underline-offset-2">{photo.licenseText}</a> : <span>{photo.licenseText}</span>)}
-            </p>
-          )}
+            </p>}
 
           {artifactAttribution?.modificationNote ? (
             <section className="mt-5 max-w-3xl border-l-2 border-border pl-4 text-sm text-muted-foreground" aria-label="Сведения об адаптации фотографии">
               <h2 className="mb-1 font-medium text-foreground">Об изменениях</h2>
               <p className="leading-relaxed">{artifactAttribution.modificationNote}</p>
             </section>
-          ) : null}
+          ) : null}</details>}
 
           {photo.description ? (
             <div className="mt-8 max-w-3xl">

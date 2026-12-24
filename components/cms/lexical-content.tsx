@@ -103,7 +103,10 @@ export function LexicalContent({ data, className, articleLayout, placeLinks }: L
         const sourceHTML = sourceUrl
           ? `<a class="editorial-inline-photo__source" href="${escapeHTML(sourceUrl)}" target="_blank" rel="noopener noreferrer">Источник фотографии</a>`
           : "";
-        const captionContent = captionHTML + creditHTML + sourceHTML;
+        const authorMatch = credit.match(/^(?:Фото|Автор(?: фотографии)?):\s*([^·;\n]+?)(?=\s+[-—]\s+|[·;\n]|$)/iu);
+        const authorLabel = authorMatch ? "Фото: " + authorMatch[1].trim() : "Авторство фотографии";
+        const rightsHTML = credit || sourceUrl ? `<details class="editorial-photo-rights"><summary class="photo-credit-badge">${escapeHTML(authorLabel)}</summary><div>${creditHTML}${sourceHTML}</div></details>` : "";
+        const captionContent = captionHTML + rightsHTML;
 
         return `<figure class="editorial-inline-photo">${imageHTML}${
           captionContent ? `<figcaption>${captionContent}</figcaption>` : ""

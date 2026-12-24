@@ -1,4 +1,6 @@
 "use client";
+import { PhotoCredit } from "@/components/visual/photo-credit";
+
 
 import { useRef } from "react";
 import Link from "next/link";
@@ -94,24 +96,8 @@ export function ScenarioPicker({
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                         className="object-cover"
                       />
+                      {(scenario.photo.credit || scenario.photo.licenseText || scenario.photo.creditHref) && <PhotoCredit className="photo-credit-overlay" author={scenario.photo.credit} sourceUrl={scenario.photo.creditHref} license={scenario.photo.licenseText} licenseUrl={scenario.photo.licenseHref} modification={scenario.photo.licenseText ? "Изображение кадрировано для отображения на сайте." : undefined} />}
                     </div>
-                    <figcaption className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-                      {scenario.photo.credit && (
-                        scenario.photo.creditHref ? (
-                          <a href={scenario.photo.creditHref} target="_blank" rel="noopener noreferrer">
-                            Автор фото: {scenario.photo.credit}
-                          </a>
-                        ) : `Автор фото: ${scenario.photo.credit}`
-                      )}
-                      {scenario.photo.credit && scenario.photo.licenseText ? " · " : ""}
-                      {scenario.photo.licenseText && (
-                        scenario.photo.licenseHref ? (
-                          <a href={scenario.photo.licenseHref} target="_blank" rel="license noreferrer">
-                            {scenario.photo.licenseText}
-                          </a>
-                        ) : scenario.photo.licenseText
-                      )}
-                    </figcaption>
                   </figure>
                 ) : null}
                 <Link
