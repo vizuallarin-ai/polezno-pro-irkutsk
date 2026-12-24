@@ -57,6 +57,8 @@ export async function getRelatedView(payload:Payload,user:RegistryPrincipal,coll
  const root=canonicalCityRef(collection,id)!;
  const scopes:Scope[]=[],edges:Edge[]=[];
  const index=await loadCatalog().then(publicIndex).catch(()=>({state:"unavailable",refs:[]} as PublicTargetIndex));
+ const homeApplicable=relations.some(a=>a.source==="site-settings"&&a.target===collection);
+ const homeScope=!homeApplicable?"not-applicable":roleOf(user)==="editor"?"not-permitted":"included";
  const allowed=relations.filter(a=>a.source!=="site-settings"||roleOf(user)!=="editor");
  const add=(a:NativeAssociation,view:View,direction:Edge["direction"],other:CanonicalCityRef|null,occurrences:number,record:Summary|null)=>{
   edges.push({direction,path:a.path,meaning:a.meaning,view,other,occurrences,record,membership:membership(other,index)});
@@ -75,7 +77,7 @@ export async function getRelatedView(payload:Payload,user:RegistryPrincipal,coll
    for(const a of outgoing){const d=diagnoseNativeAssociation(a,r);if(d.malformedCount)scope.state="limited";if(d.refs.length>CAP)scope.state="limited";for(const v of d.refs.slice(0,CAP))add(a,view,"outgoing",v.ref,v.occurrences,null);}
   }catch{scope.state="unavailable";}
  }
- if(!found)return {state:scopes.some(s=>s.state==="unavailable")?"unavailable":"missing",root:null,edges:[],scopes,indexState:index.state,placeSelection:"unknown"};
+ if(!found)return {state:scopes.some(s=>s.state==="unavailable")?"unavailable":"missing",root:null,edges:[],scopes,homeScope,indexState:index.state,placeSelection:"unknown"};
  const incoming=allowed.filter(a=>a.target===collection&&a.source!=="site-settings"&&a.source!=="navigation");
  for(const source of [...new Set(incoming.map(a=>a.source))]){
   const c=source as CityCollection, fields=incoming.filter(a=>a.source===source);
@@ -120,6 +122,6 @@ export async function getRelatedView(payload:Payload,user:RegistryPrincipal,coll
   placeSelection=member==="present"?"standalone-selected":edition&&member==="absent-in-complete-index"?"edition-selected-only":"unknown";
  }
  const state=scopes.some(s=>s.state!=="complete")||index.state!=="ready"?"limited":"complete";
- return {state,root:rootRecord,edges,scopes,indexState:index.state,placeSelection};
+ return {state,root:rootRecord,edges,scopes,homeScope,indexState:index.state,placeSelection};
 }
 
