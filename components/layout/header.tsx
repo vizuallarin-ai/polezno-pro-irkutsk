@@ -6,6 +6,8 @@ import { usePathname } from "next/navigation";
 import { motion, AnimatePresence, type Variants, useReducedMotion } from "framer-motion";
 import { Menu, X, ChevronDown, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { nextHeaderScroll } from "@/lib/header-scroll";
+import glass from "./header-glass.module.css";
 import type { NavItem } from "@/types/navigation";
 import {
   PRIMARY_NAV_LINKS,
@@ -189,6 +191,8 @@ export function Header({
   const [isOpen, setIsOpen] = useState(false);
   const [mobileGroup, setMobileGroup] = useState<string | null>("explore");
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isHidden, setIsHidden] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
   const wasOpen = useRef(false);
@@ -215,22 +219,31 @@ export function Header({
     "Авторский навигатор по городу от Алёны Ямщиковой";
 
   useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
     let frame = 0;
-    const update = () => {
-      if (frame) return;
-      frame = window.requestAnimationFrame(() => {
-        setIsScrolled(window.scrollY > 24);
-        frame = 0;
-      });
+    let state = { anchor: Math.max(0, window.scrollY), hidden: false };
+    const sync = () => {
+      frame = 0;
+      // Clamp rubber-band overscroll at either edge on touch browsers.
+      const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const y = Math.max(0, Math.min(window.scrollY, max));
+      const pinned = isOpen || header.contains(document.activeElement)
+        || Boolean(header.querySelector('[aria-expanded="true"]'));
+      state = nextHeaderScroll(state, y, header.offsetHeight, pinned);
+      setIsScrolled(y > 24);
+      setIsHidden(state.hidden);
     };
+    const update = () => { if (!frame) frame = requestAnimationFrame(sync); };
     update();
     window.addEventListener("scroll", update, { passive: true });
+    header.addEventListener("focusin", update);
     return () => {
       window.removeEventListener("scroll", update);
-      if (frame) window.cancelAnimationFrame(frame);
+      header.removeEventListener("focusin", update);
+      cancelAnimationFrame(frame);
     };
-  }, []);
-
+  }, [isOpen, pathname]);
   useEffect(() => {
     setIsOpen(false);
   }, [pathname]);
@@ -283,7 +296,7 @@ export function Header({
 
   return (
     <>
-      <header className="sh-site-header fixed inset-x-0 top-0 z-40" data-scrolled={isScrolled ? "true" : "false"}>
+      <header ref={headerRef} className={cn("sh-site-header fixed inset-x-0 top-0 z-40", glass.glass)} data-scrolled={isScrolled} data-hidden={isHidden && !isOpen}>
         <div className="sh-header-shell mx-auto max-w-[92rem] px-3 sm:px-5 lg:px-8">
           <div className="sh-header-panel flex items-center justify-between gap-4 lg:gap-8 px-4 sm:px-6">
             <div className="sh-header-brand flex min-w-0 flex-col justify-center gap-1">

@@ -1,0 +1,39 @@
+/* Higher specificity than the legacy E5 paper bar, independent of CSS chunk order. */
+:global(.sh-public) header.glass:global(.sh-site-header)[data-scrolled] {
+  --glass-ink: #172a25;
+  padding: env(safe-area-inset-top, 0px) 0 0;
+  color: var(--glass-ink);
+  background: #f6f7f1;
+  border-bottom: 1px solid rgb(29 65 54 / .13);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .65);
+  transform: translateY(0);
+  transition: transform 340ms cubic-bezier(.22,.7,.2,1);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :global(.sh-public) header.glass:global(.sh-site-header)[data-scrolled] {
+    background: linear-gradient(110deg, rgb(252 251 245 / .85), rgb(247 249 243 / .75) 58%, rgb(251 251 245 / .8));
+    -webkit-backdrop-filter: saturate(145%) blur(19px);
+    backdrop-filter: saturate(145%) blur(19px);
+  }
+}
+:global(.sh-public) header.glass:global(.sh-site-header)[data-scrolled="true"] {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .75), var(--elevation-nav, 0 3px 14px rgb(22 51 41 / .07));
+}
+:global(.sh-public) header.glass:global(.sh-site-header)[data-hidden="true"]:not(:focus-within) {
+  transform: translateY(calc(-100% - 1rem));
+  transition: transform 290ms cubic-bezier(.48,.04,.62,.98);
+}
+:global(.sh-public) header.glass :global(.sh-header-brand) p { color: #3a5146; }
+@media (prefers-reduced-motion: reduce) {
+  :global(.sh-public) header.glass:global(.sh-site-header)[data-hidden],
+  :global(.sh-public) header.glass:global(.sh-site-header)[data-hidden]:not(:focus-within),
+  :global(.sh-public) header.glass:global(.sh-site-header) :global(.sh-header-panel) { transition: none; }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  :global(.sh-public) header.glass:global(.sh-site-header)[data-scrolled] {
+    background: var(--sh-paper); backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
+}
+
+/* Keep the compact masthead clear of the top and bottom edges. */
+:global(.sh-public) header.glass[data-scrolled="true"] :global(.sh-header-brand) p { display: none; }

@@ -2,11 +2,10 @@ import Link from "next/link";
 import { SiteFormLink } from "@/components/contact/messenger-links";
 import { YANDEX_MAPS_TERMS_URL } from "@/lib/map-config";
 import { YANDEX_IKS_COUNTER_URL, YANDEX_WEBMASTER_INFO_URL } from "@/lib/site-links";
-import { CityTextureDivider } from "@/components/visual/city-texture-divider";
 import type { SiteSettingsData, SiteContacts } from "@/lib/site-settings";
 import { contactsForDisplay, primaryContactLinks } from "@/lib/contact-display";
 import type { NavItem } from "@/types/navigation";
-import { groupMoreNavigationItems } from "@/lib/navigation-presentation";
+import styles from "./footer.module.css";
 
 interface FooterProps {
   settings?: SiteSettingsData;
@@ -15,191 +14,68 @@ interface FooterProps {
   moreLinks: NavItem[];
 }
 
-export function Footer({
-  settings,
-  contact: contactProp,
-  primaryLinks,
-  moreLinks,
-}: FooterProps) {
-  const projectName = settings?.projectName || "Полезно про Иркутск";
+export function Footer({ settings, contact: contactProp, primaryLinks, moreLinks }: FooterProps) {
+  const name = settings?.projectName || "Полезно про Иркутск";
   const tagline = settings?.footerTagline || "Авторский навигатор по Иркутску";
-  const footerText =
-    settings?.footerText ||
-    "Маршруты, экскурсии и материалы о городе - без туристических штампов.";
-  const contact = contactProp ?? contactsForDisplay(settings?.contact ?? {});
-  const instagram = contact.instagram;
-  const email = contact.email;
-  const disclaimer =
-    settings?.socialDisclaimerText ||
+  const intro = settings?.footerText || "Маршруты, экскурсии и материалы о городе.";
+  const contact = contactsForDisplay(contactProp ?? settings?.contact ?? {});
+  const direct = primaryContactLinks(contact).filter((link) =>
+    link.event === "phone_click" || link.href === contact.whatsapp);
+  const channels = [
+    { href: contact.telegram, label: "Telegram" }, { href: contact.max, label: "MAX" },
+    { href: contact.vk, label: "ВКонтакте" }, { href: contact.instagram, label: "Instagram*" },
+  ].filter((link): link is { href: string; label: string } => Boolean(link.href));
+  const links = [...primaryLinks, ...moreLinks];
+  const projectLinks = ["about", "business"].flatMap((id) => {
+    const link = links.find((item) => item.id === id);
+    return link ? [link] : [];
+  });
+  const disclaimer = settings?.socialDisclaimerText ||
     "* Instagram принадлежит компании Meta, признанной экстремистской организацией и запрещённой в РФ.";
-  const { groups: moreGroups, baikal } = groupMoreNavigationItems(moreLinks);
 
   return (
-    <footer className="sh-site-footer relative city-texture-pattern" role="contentinfo">
-      <div className="sh-site-footer__inner mx-auto max-w-7xl px-6 lg:px-8 py-16 lg:py-20">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="flex flex-col gap-6 lg:col-span-4">
-            <div>
-              <Link href="/" className="inline-flex flex-col gap-1 mb-4">
-                <span className="text-2xl font-normal tracking-tight text-primary-foreground">
-                  {projectName}
-                </span>
-                <span className="text-sm text-primary-foreground/75 font-light">
-                  {tagline}
-                </span>
-              </Link>
-              <p className="text-sm text-primary-foreground/80 leading-relaxed max-w-sm">
-                {footerText}
-              </p>
-              <div className="flex items-center gap-4 mt-6 flex-wrap">
-                {primaryContactLinks(contact).map(({ href, label, external }) => (
-                  <a key={label} href={href} target={external ? "_blank" : undefined}
-                    rel={external ? "noopener noreferrer" : undefined}
-                    className="text-xs uppercase tracking-widest text-primary-foreground/80 hover:text-primary-foreground">
-                    {label}
-                  </a>
-                ))}
-                <SiteFormLink className="text-xs uppercase tracking-widest" />
-                {instagram && (
-                  <a
-                    href={instagram}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs uppercase tracking-widest text-primary-foreground/80 hover:text-primary-foreground transition-colors duration-200"
-                  >
-                    Instagram*
-                  </a>
-                )}
-                {settings?.contact.vk && (
-                  <a
-                    href={settings.contact.vk}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs uppercase tracking-widest text-primary-foreground/80 hover:text-primary-foreground transition-colors duration-200"
-                  >
-                    ВКонтакте
-                  </a>
-                )}
-              </div>
-
-              {instagram && (
-                <p className="text-xs leading-relaxed text-primary-foreground/80 mt-4 max-w-md">
-                  {disclaimer}
-                </p>
-              )}
+    <footer className={`sh-site-footer ${styles.footer}`} aria-label="Подвал сайта">
+      <div className={styles.inner}>
+        <div className={styles.main}>
+          <div className={styles.identity}>
+            <Link href="/" className={styles.name}>{name}</Link>
+            <p className={styles.tagline}>{tagline}</p>
+            {intro !== tagline && <p className={styles.intro}>{intro}</p>}
+            {projectLinks.length > 0 && <nav aria-label="О портале" className={styles.links}>
+              {projectLinks.map((link) => <Link key={link.id} href={link.href}>{link.label}</Link>)}
+            </nav>}
+          </div>
+          <section aria-labelledby="footer-contact-title" className={styles.contact}>
+            <h2 id="footer-contact-title">Связаться с Алёной</h2>
+            <div className={styles.links}>
+              {direct.map((link) => <a key={link.href} href={link.href}
+                className={link.event === "phone_click" ? styles.phone : undefined}
+                target={link.external ? "_blank" : undefined} rel={link.external ? "noopener noreferrer" : undefined}
+              >{link.label}</a>)}
+              <SiteFormLink className={styles.formLink} />
+              {contact.email && <a href={`mailto:${contact.email}`}>{contact.email}</a>}
             </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:col-span-8 lg:gap-x-8 lg:gap-y-10">
-            <section>
-            <h2 className="text-xs uppercase tracking-[.15em] text-primary-foreground/80 mb-4">
-              Основные разделы
-            </h2>
-            <ul className="grid gap-1">
-              {primaryLinks.map((link) => (
-                <li key={link.id}>
-                  <Link
-                    href={link.href}
-                    className="text-sm text-primary-foreground/85 hover:text-primary-foreground transition-colors duration-200"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            </section>
-            {moreGroups.map((group) => (
-              <section key={group.id}>
-                <h2 className="text-xs uppercase tracking-[.15em] text-primary-foreground/80 mb-4">
-                  {group.label}
-                </h2>
-                <ul className="grid gap-1">
-                  {group.items.map((link) => (
-                <li key={link.id}>
-                  {link.external ? (
-                    <a
-                      href={link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-sm text-primary-foreground/85 hover:text-primary-foreground transition-colors duration-200"
-                    >
-                      {link.label}
-                    </a>
-                  ) : (
-                    <Link
-                      href={link.href}
-                      className="text-sm text-primary-foreground/85 hover:text-primary-foreground transition-colors duration-200"
-                    >
-                      {link.label}
-                    </Link>
-                  )}
-                </li>
-              ))}
-                </ul>
-              </section>
-            ))}
-            {baikal ? (
-              <section className="rounded-[1rem_.4rem_1rem_.4rem] border border-white/20 bg-white/10 px-4 py-3">
-                <h2 className="text-xs uppercase tracking-[.15em] text-primary-foreground/80 mb-2">Байкал</h2>
-                {baikal.external ? (
-                  <a href={baikal.href} target="_blank" rel="noopener noreferrer" className="text-sm font-medium">{baikal.label}</a>
-                ) : <Link href={baikal.href} className="text-sm font-medium">{baikal.label}</Link>}
-              </section>
-            ) : null}
-            <section>
-              <h2 className="text-xs uppercase tracking-[.15em] text-primary-foreground/80 mb-4">Контакты</h2>
-              <Link href="/contact" className="text-sm">Связаться с Алёной</Link>
-            </section>
-          </div>
+          </section>
+          {channels.length > 0 && <section aria-labelledby="footer-channels-title" className={styles.channels}>
+            <h2 id="footer-channels-title">Читать о городе</h2>
+            <div className={styles.links}>
+              {channels.map(({ href, label }) => <a key={label} href={href} target="_blank" rel="noopener noreferrer">{label}</a>)}
+            </div>
+            {contact.instagram && <p className={styles.disclaimer}>{disclaimer}</p>}
+          </section>}
         </div>
-
-        <CityTextureDivider className="mt-16 mb-8 opacity-30" />
-
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-            <p className="text-xs text-primary-foreground/80">
-              © {new Date().getFullYear()} {projectName}. Все права защищены.
-            </p>
-            <a
-              href={YANDEX_WEBMASTER_INFO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-block shrink-0 opacity-80 hover:opacity-100 transition-opacity duration-200"
-              aria-label="Индекс качества сайта (ИКС) в Яндекс Вебмастере"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={YANDEX_IKS_COUNTER_URL}
-                width={88}
-                height={31}
-                alt="ИКС - индекс качества сайта в Яндексе"
-                className="rounded-lg"
-              />
+        <div className={styles.legal}>
+          <p>© {new Date().getFullYear()} {name}. Все права защищены.</p>
+          <div className={styles.legalLinks}>
+            <Link href={settings?.leadSettings.privacyPolicyUrl || "/privacy"}>Политика данных</Link>
+            <a href={YANDEX_MAPS_TERMS_URL} target="_blank" rel="noopener noreferrer">Яндекс Карты API</a>
+            <a href={YANDEX_WEBMASTER_INFO_URL} target="_blank" rel="noopener noreferrer"
+              aria-label="Индекс качества сайта (ИКС) в Яндекс Вебмастере">
+              <span className={styles.counter} aria-hidden="true">
+                ИКС Яндекса
+                <span className={styles.counterImage} style={{ backgroundImage: `url("${YANDEX_IKS_COUNTER_URL}")` }} />
+              </span>
             </a>
-          </div>
-          <div className="flex items-center gap-6 flex-wrap">
-            <Link
-              href={settings?.leadSettings.privacyPolicyUrl || "/privacy"}
-              className="text-xs text-primary-foreground/65 hover:text-primary-foreground transition-colors duration-200"
-            >
-              Политика данных
-            </Link>
-            <a
-              href={YANDEX_MAPS_TERMS_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-xs text-primary-foreground/65 hover:text-primary-foreground transition-colors duration-200"
-            >
-              Яндекс Карты API
-            </a>
-            {email && (
-              <a
-                href={`mailto:${email}`}
-                className="text-xs text-primary-foreground/65 hover:text-primary-foreground transition-colors duration-200"
-              >
-                {email}
-              </a>
-            )}
           </div>
         </div>
       </div>
