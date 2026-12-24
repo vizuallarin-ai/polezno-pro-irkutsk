@@ -10,7 +10,7 @@ const dbName=process.env.TASK_QA_DB,url=new URL(process.env.DATABASE_URL||"");
 assert.match(dbName||"",/^irkportal_phase15_rel\d{14}[a-f0-9]{6}$/u);
 assert.equal(url.hostname,"127.0.0.1");assert.equal(url.pathname,"/"+dbName);assert.match(url.username,/^phase15_builder_/);
 assert(!process.env.RESEND_API_KEY&&!process.env.SMTP_HOST&&!process.env.OWNER_PUSH_DELIVERY_ENABLED);
-const origin=new URL(process.env.NEXT_PUBLIC_SERVER_URL||"");assert.equal(origin.protocol,"http:");assert.equal(origin.hostname,"127.0.0.1");assert.match(origin.port,/^31\d\d$/);
+const origin=new URL(process.env.NEXT_PUBLIC_SERVER_URL||"");assert.equal(origin.protocol,"http:");assert.equal(origin.hostname,"127.0.0.1");assert.match(origin.port,/^3[12]\d\d$/);
 globalThis.fetch=async()=>{throw Error("External fetch prohibited for synthetic EditorTask gate");};
 const {default:config}=await import("../payload.config.ts");
 const {GET,POST}=await import("../app/api/admin/editor-tasks/route.ts");
@@ -35,14 +35,14 @@ try{
  assert.deepEqual((await db.query("SELECT (SELECT count(*)::int FROM users) u,(SELECT count(*)::int FROM editor_tasks) t,(SELECT count(*)::int FROM articles) a,(SELECT count(*)::int FROM events) e")).rows[0],{u:0,t:0,a:0,e:1});
  await db.query("BEGIN");try{await down({db:drizzle(db)});assert.equal((await db.query("SELECT to_regclass('public.editor_tasks') name")).rows[0].name,null);}finally{await db.query("ROLLBACK");}
  for(const [key,role] of [["admin","admin"],["editor","editor"],["other","editor"],["developer","developer"],["coordinator","coordinator"]]){
-  const email="task-"+key+"@example.invalid";const doc=await payload.create({collection:"users",overrideAccess:true,context:{bypassDeleteGuards:true},data:{email,password:PASSWORD,role,name:"Task QA "+key}});
+  const email="task-"+key+"@example.invalid";const doc=await payload.create({collection:"users",overrideAccess:true,context:{bypassDeleteGuards:true},data:{email,password:PASSWORD,role,name:key==="other"?("  "+"\t"+"A".repeat(90)+"\n  "):"Task QA "+key}});
   users[key]={...doc,collection:"users"};tokens[key]=(await payload.login({collection:"users",data:{email,password:PASSWORD}})).token;
  }
  assert.equal((await ok(get("admin",{mode:"list"}))).total,0);
  assert.equal((await get("anonymous",{mode:"list"})).status,403);
  assert.equal((await get("coordinator",{mode:"list"})).status,403);
- assert.equal((await get("editor",{mode:"staff"})).status,403);
- const staff=await ok(get("admin",{mode:"staff"}));assert.equal(staff.staff.length,3);assert(staff.staff.every(r=>Object.keys(r).every(k=>["id","role"].includes(k))));
+ assert.equal((await get("editor",{mode:"staff"})).status,403);assert.equal((await get("developer",{mode:"staff"})).status,403);
+ const staff=await ok(get("admin",{mode:"staff"}));assert.equal(staff.staff.length,3);assert.equal(staff.staff.find(r=>r.id===users.editor.id).name,"Task QA editor");assert.equal(staff.staff.find(r=>r.id===users.other.id).name,"A".repeat(80));assert(staff.staff.every(r=>Object.keys(r).every(k=>["id","role","name"].includes(k))));
  const fixture=await payload.find({collection:"events",overrideAccess:true,where:{slug:{equals:"task-qa-preexisting"}},limit:1}); assert.equal(fixture.totalDocs,1); const event=fixture.docs[0]; assert.equal(event.price,"300"); assert.equal(event.description,"Synthetic pre-existing migration fixture");
  const manual={action:"create",target:"events",targetId:event.id,taskKind:"update",reason:"Synthetic private task reason",assignedTo:users.editor.id,priority:"high",dueDate:checked};
  assert.equal((await post("developer",manual)).status,403);assert.equal((await post("coordinator",manual)).status,403);assert.equal((await post("anonymous",manual)).status,403);

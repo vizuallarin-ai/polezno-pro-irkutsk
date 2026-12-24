@@ -6,7 +6,7 @@ import {FACT_TARGETS,factField,factStateLabels,type FactTargetType,type FactStat
 import {irkutskDay} from "@/lib/events/calendar";
 import styles from "./fact-evidence.module.css";
 
-type Staff={id:number;role:"admin"|"editor"};
+type Staff={id:number;role:"admin"|"editor";name:string};
 type Item={id:string;target:TaskTarget;targetId:number|null;title:string;nativeHref:string;taskKind:TaskKind;reason:string;assignedTo:number|null;priority:TaskPriority;dueAt:string|null;state:TaskState;revision:number;createdBy:number;updatedBy:number;reviewNativeAt:string|null;reviewVersionId:number|null;reviewVersionHref:string|null;submittedBy:number|null;reviewStale:boolean|null;targetExists:boolean|null;factEvidenceId:string|null;factRevision:number|null;dueFactKey:string|null;factRelation:{state:"pending"|"resolved"|"superseded"|"obsolete";factState:FactState|null;revision:number|null}|null};
 type History={id:string;revision:number;actor_id:number;action:"created"|"generated_fact"|"superseded"|"planned"|"attached"|"transitioned"|"noted";note:string|null;created_at:string;previous_state:TaskState|null;state:TaskState;previous_assignee:string|null;assigned_to:string|null;review_version_id:string|null;review_native_at:string|null};
 type Detail={role:TaskActorRole;task:Item;history:History[]};
@@ -17,7 +17,7 @@ const eventLabels={created:"Создана",generated_fact:"Создана по 
 const nextLabels:Partial<Record<TaskState,string>>={in_progress:"Взять в работу",ready_review:"Отправить на проверку",needs_changes:"Вернуть на доработку",done:"Завершить задачу (не публикует)",cancelled:"Отменить задачу"};
 const factRelationText={pending:"Текущая проверка факта ещё требуется.",resolved:"В журнале есть новое подтверждение факта. Задача завершается только отдельным решением владельца.",superseded:"Доказательство изменилось; эта причина задачи устарела. Нужна повторная проверка текущей версии.",obsolete:"Объект / доказательство недоступны; не считать задачу выполненной."};
 const formatDate=(v:string|null)=>v?new Date(v).toLocaleString("ru-RU",{timeZone:"Asia/Irkutsk",dateStyle:"medium",timeStyle:"short"})+" (Иркутск)":"Без срока";
-const staffLabel=(id:number|null,staff:Staff[])=>id===null?"Не назначен":(staff.find(s=>s.id===id)?.role==="admin"?"Владелец":"Сотрудник")+" #"+id;
+const staffLabel=(id:number|null,staff:Staff[])=>id===null?"Не назначен":(staff.find(s=>s.id===id)?.name||(staff.find(s=>s.id===id)?.role==="admin"?"Владелец":"Сотрудник"))+" #"+id;
 async function api<T>(params:Record<string,string>,body?:unknown,fact=false):Promise<T>{
  const response=await fetch((fact?"/api/admin/fact-evidence":"/api/admin/editor-tasks")+(Object.keys(params).length?"?"+new URLSearchParams(params):""),{credentials:"same-origin",cache:"no-store",...(body===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})});
  const data=await response.json().catch(()=>null);

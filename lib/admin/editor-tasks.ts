@@ -169,7 +169,7 @@ export async function listEditorTaskTargets(c:Client,a:FactActor,target:TaskTarg
 export async function listEditorTaskStaff(c:Client,a:FactActor){
  return withTx(c,a,false,async()=>{
   if(a.role!=="admin")throw new FactRejected(403);
-  const r=await c.query("SELECT id,role::text FROM public.users WHERE role::text IN ('admin','editor') ORDER BY role,id LIMIT 100");
+  const r=await c.query("SELECT id,role::text,left(trim(regexp_replace(coalesce(name,'') ,'[[:cntrl:]]',' ','g')),80) AS name FROM public.users WHERE role::text IN ('admin','editor') ORDER BY role,id LIMIT 100");
   return {staff:r.rows};
  });
 }
