@@ -1,3 +1,4 @@
+import {createHash} from "node:crypto";
 import type { Payload, Where } from "payload";
 import { getAdminPageFields, type RegistryPrincipal } from "./page-field-registry";
 import { numericId } from "./page-records";
@@ -89,10 +90,11 @@ const selectMedia={filename:true,alt:true,sourceReference:true,visibility:true,u
 function evidenceSignature(row:Record<string,unknown>){
   // Compare existing source/author/type/claim. Raw URLs and licenses never
   // appear in the report, and are not dereferenced.
-  return JSON.stringify([
-    row.permissionConfirmed===true,cleanText(row.rightsType,40),cleanText(row.authorName,600),
-    cleanText(row.sourceName,600),cleanText(row.sourceUrl,2048),cleanText(row.licenseText,1000),
-  ]);
+  const exact=(value:unknown)=>typeof value==="string"?value.trim():"";
+  return createHash("sha256").update(JSON.stringify([
+    row.permissionConfirmed===true,exact(row.rightsType),exact(row.authorName),
+    exact(row.sourceName),exact(row.sourceUrl),exact(row.licenseText),
+  ])).digest("hex");
 }
 
 export async function getMediaRightsReport(payload:Payload,user:RegistryPrincipal,query:RightsQuery,now:Date=new Date()):Promise<MediaRightsReport>{

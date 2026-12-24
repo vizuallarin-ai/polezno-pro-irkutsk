@@ -59,7 +59,7 @@ export function extractLexicalMedia(value: unknown): { ids: Array<number | null>
     if (Array.isArray(node.children)) {
       // Bound the walk, including adversarially wide trees.
       if (node.children.length > 10000 || pending.length + node.children.length > 10000) return {ids, partial: true};
-      pending.push(...node.children);
+      pending.push(...node.children.slice().reverse());
     }
   }
   return {ids, partial: pending.length > 0};
