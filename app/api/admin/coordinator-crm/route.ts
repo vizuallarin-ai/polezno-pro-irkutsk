@@ -3,6 +3,7 @@ import pg from "pg";
 import {getPayloadClient} from "@/lib/payload";
 import {roleOf,type UserWithRole} from "@/payload/roles";
 import {confirmCrmActor,parseCrmCommand,runCrmCommand,CrmRejected,type CrmActor} from "@/lib/leads/coordinator";
+import {missingCrmPrecondition} from "@/lib/leads/command-contract";
 import {parseCrmReadQuery} from "@/lib/leads/queue-contract";
 import {readCrmQueue,readCrmDetail} from "@/lib/leads/queue-read";
 export const dynamic="force-dynamic";
@@ -34,8 +35,10 @@ export async function POST(req:NextRequest){
   const expected=new URL(process.env.NEXT_PUBLIC_SERVER_URL||req.nextUrl.origin).origin;
   if(req.headers.get("origin")!==expected||req.headers.get("content-type")?.split(";")[0]!=="application/json")return json({error:"Forbidden"},403);
   const a=await actor(req);if(!a)return json({error:"Forbidden"},403);
-  const cmd=parseCrmCommand(await req.json().catch(()=>null));if(!cmd)return json({error:"Invalid command"},400);
-  c=await connect();await runCrmCommand(c,a,cmd);return json({ok:true});
+  const body:unknown=await req.json().catch(()=>null);
+  if(missingCrmPrecondition(body))return json({error:"Refresh required"},428);
+  const cmd=parseCrmCommand(body);if(!cmd)return json({error:"Invalid command"},400);
+  c=await connect();const result=await runCrmCommand(c,a,cmd);return json({ok:true,...result});
  }catch(e){return json({error:"CRM command failed"},e instanceof CrmRejected?e.status:503);}
  finally{await c?.end().catch(()=>undefined);}
 }

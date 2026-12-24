@@ -232,6 +232,7 @@ test("build snapshot compatibility compares sanitized CMS data and refuses missi
   assert.ok(args.includes("--exclude-table-data=public.owner_push_subscriptions"));
   assert.ok(args.includes("--exclude-table-data=public.owner_push_deliveries"));
   assert.ok(args.includes("--exclude-table-data=public.crm_lead_assignments"));
+  // The same excluded table now holds private typed contact evidence and command receipts.
   assert.ok(args.includes("--exclude-table-data=public.crm_lead_activity"));
   assert.ok(args.includes("--exclude-table-data=public.public_lead_intake"));
   assert.ok(args.includes("--exclude-table-data=public.fact_evidence"));
@@ -381,6 +382,7 @@ test("owner-experience migration gate expects the full registered plan", () => {
   assert.ok(names.includes("20261224_200000_public_lead_idempotency"));
   assert.ok(names.includes("20261224_210000_fact_evidence"));
   assert.ok(names.includes("20261225_000100_editor_tasks"));
+  assert.ok(names.includes("20261225_030000_crm_operator_receipts"));
   assert.equal(new Set(names).size, names.length);
   assert.equal(expected, names.length);
 });

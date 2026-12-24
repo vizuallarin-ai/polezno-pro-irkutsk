@@ -21,3 +21,8 @@
 .signal {font-weight:600;}
 .pager {justify-content:space-between;}
 @media(max-width:480px){.summary button{flex:1 1 125px;}.filters{grid-template-columns:1fr;}.pager button{flex:1;}}
+.consent,.contactEvidence {display:grid;gap:8px;min-width:0;border:1px solid var(--theme-elevation-200);border-radius:8px;padding:12px;margin:12px 0;}
+.consent h4,.consent p,.contactEvidence p {margin:0;}
+.contactEvidence label {display:grid;gap:4px;}
+.contactEvidence .attestation {display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.contactEvidence .attestation input {min-height:20px;width:20px;height:20px;}
