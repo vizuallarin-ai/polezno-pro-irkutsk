@@ -1,4 +1,5 @@
 "use client";
+import { useIdempotentLeadSubmit } from "@/lib/leads/public-intake-client";
 import { CampaignConsent, campaignForLead } from "./campaign-consent";
 
 import { primaryContactLinks } from "@/lib/contact-display";
@@ -105,6 +106,7 @@ export function LeadForm({
   id = "lead-form",
   fallbackContact,
 }: LeadFormProps) {
+  const submitLead = useIdempotentLeadSubmit();
   const needsQualification = showDate || showPeopleCount || showFormat;
   const [campaignChecked, setCampaignChecked] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -201,7 +203,7 @@ export function LeadForm({
     }
 
     try {
-      const res = await fetch("/api/public/leads", {
+      const res = await submitLead({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),

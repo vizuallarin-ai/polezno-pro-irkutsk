@@ -1,4 +1,5 @@
 "use client";
+import { useIdempotentLeadSubmit } from "@/lib/leads/public-intake-client";
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -30,6 +31,7 @@ export function ProductOrderForm({
   sourceBlock = "product-form",
   compact = false,
 }: ProductOrderFormProps) {
+  const submitLead = useIdempotentLeadSubmit();
   const [success, setSuccess] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -80,7 +82,7 @@ export function ProductOrderForm({
           ? values.contact
           : values.email,
       };
-      const res = await fetch("/api/public/leads", {
+      const res = await submitLead({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),

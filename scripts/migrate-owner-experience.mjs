@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import {matchesTriggerMarker} from "../lib/migration-schema-markers.mjs";
+import { up as publicLeadIdempotencyUp } from "../payload/migrations/20261224_200000_public_lead_idempotency.ts";
 import { up as crmCoordinatorUp } from "../payload/migrations/20261224_190000_crm_coordinator.ts";
 import { up as ownerPushUp } from "../payload/migrations/20261224_180000_owner_push.ts";
 import { up as ownerInboxUp } from "../payload/migrations/20261224_170000_owner_inbox.ts";
@@ -161,7 +163,15 @@ const MIGRATIONS = [
     tables: ["crm_lead_assignments","crm_lead_activity"],
     columns: [["crm_lead_assignments","coordinator_id"],["crm_lead_activity","actor_id"],["crm_lead_activity","kind"],["crm_lead_activity","next_contact_at"]],
     enums: [["enum_users_role","coordinator"]],
-    triggers: [["crm_lead_activity","crm_activity_no_update_delete"]],
+    triggers: [["crm_lead_activity","crm_activity_no_update_delete","BEFORE",["UPDATE","DELETE"]]],
+  },
+  {
+    name: "20261224_200000_public_lead_idempotency",
+    up: publicLeadIdempotencyUp,
+    tables: ["public_lead_intake"],
+    columns: [["leads","public_submission_key"],["leads","public_submission_fingerprint"],["public_lead_intake","submission_key"],["public_lead_intake","fingerprint"],["public_lead_intake","lead_id"]],
+    triggers: [["leads","public_lead_intake_on_insert"],["leads","public_lead_intake_immutable_fields","BEFORE",["UPDATE"]]],
+    constraints: [["public_lead_intake","public_lead_intake_pkey","p","PRIMARY KEY (submission_key)"],["leads","leads_public_submission_pair","c"]],
   },
 ];
 
@@ -257,11 +267,18 @@ async function readSchemaMarkers(client, migration) {
   const presentDefaults = new Map(defaults.rows.map((row) => [`${row.table_name}.${row.column_name}`, row.column_default]));
   const triggerMarkers = migration.triggers ?? [];
   const triggers = triggerMarkers.length ? await client.query(
-    "SELECT event_object_table, trigger_name FROM information_schema.triggers WHERE trigger_schema = 'public' AND event_object_schema = 'public' AND event_manipulation = 'INSERT' AND action_timing = 'AFTER'",
+    "SELECT c.relname AS table_name,t.tgname AS trigger_name,t.tgtype,t.tgenabled FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND NOT t.tgisinternal",
   ) : { rows: [] };
-  const presentTriggers = new Set(triggers.rows.map(row => row.event_object_table + "." + row.trigger_name));
+
+  const constraintMarkers=migration.constraints ?? [];
+  const constraints=constraintMarkers.length?await client.query(
+    "SELECT c.relname AS table_name,p.conname,p.contype,pg_get_constraintdef(p.oid) AS definition FROM pg_constraint p JOIN pg_class c ON c.oid=p.conrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND p.convalidated"
+  ):{rows:[]};
   const markers = [
-    ...triggerMarkers.map(([table,name]) => ({ name: table + "." + name, present: presentTriggers.has(table + "." + name) })),
+    ...triggerMarkers.map(marker => ({
+      name: marker[0] + "." + marker[1], present: triggers.rows.some(row=>matchesTriggerMarker(row,marker))
+    })),
+    ...constraintMarkers.map(([table,name,type,definition])=>({name:table+"."+name,present:constraints.rows.some(row=>row.table_name===table&&row.conname===name&&row.contype===type&&(!definition||row.definition===definition))})),
     ...defaultMarkers.map(([table, column, expected]) => ({ name: `${table}.${column} default`, present: presentDefaults.get(`${table}.${column}`) === expected })),
     ...enumMarkers.map(([type, label]) => ({ name: `${type}.${label}`, present: presentEnums.has(`${type}.${label}`) })),
     ...migration.tables.map((table) => ({ name: table, present: presentTables.has(table) })),

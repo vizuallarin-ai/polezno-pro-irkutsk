@@ -126,6 +126,8 @@ export const CLOSED_REASON_VALUES = CLOSED_REASON_OPTIONS.map((o) => o.value);
 
 /** Fields that public form / API must never set. */
 export const CRM_INTERNAL_FIELD_NAMES = [
+  "publicSubmissionKey",
+  "publicSubmissionFingerprint",
   "status",
   "adminComment",
   "nextContactAt",

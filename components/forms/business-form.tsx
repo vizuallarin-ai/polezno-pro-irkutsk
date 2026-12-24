@@ -1,4 +1,5 @@
 "use client";
+import { useIdempotentLeadSubmit } from "@/lib/leads/public-intake-client";
 import { CampaignConsent, campaignForLead } from "./campaign-consent";
 
 import { primaryContactLinks } from "@/lib/contact-display";
@@ -47,6 +48,7 @@ export function BusinessForm({
   id = "business-form",
   fallbackContact,
 }: BusinessFormProps) {
+  const submitLead = useIdempotentLeadSubmit();
   const [campaignChecked, setCampaignChecked] = useState(false);
   const [submitted, setSubmitted] = useState<"business" | "partner" | null>(null);
   const [partnerChoice, setPartnerChoice] = useState("");
@@ -93,7 +95,7 @@ export function BusinessForm({
       requestType: "business_request",
     });
     try {
-      const res = await fetch("/api/public/leads", {
+      const res = await submitLead({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

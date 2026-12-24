@@ -1,4 +1,5 @@
 "use client";
+import { useIdempotentLeadSubmit } from "@/lib/leads/public-intake-client";
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -19,6 +20,7 @@ import {
 } from "@/lib/souvenir-constants";
 
 export function MakerPlacementForm() {
+  const submitLead = useIdempotentLeadSubmit();
   const [success, setSuccess] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -51,7 +53,7 @@ export function MakerPlacementForm() {
     setLoading(true);
     setServerError(null);
     try {
-      const res = await fetch("/api/public/leads", {
+      const res = await submitLead({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...values, sourceTitle: "Размещение мастера", consentAccepted: values.personalDataConsent }),

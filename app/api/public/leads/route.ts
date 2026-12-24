@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { IDEMPOTENCY_HEADER, intakeIdentity, persistIntakeOnce, IntakeError, type IntakeResult } from "@/lib/leads/public-intake-idempotency";
 import { notifySavedLead } from "@/lib/lead-notification";
 import { businessLeadSchema } from "@/lib/leads-business";
 import {
@@ -30,6 +31,7 @@ import {
 import { resolveLeadPriority } from "@/lib/leads-constants";
 import { getSiteSettings } from "@/lib/site-settings";
 import type { Lead } from "@/payload-types";
+import type { RequiredDataFromCollectionSlug } from "payload";
 import {
   hasAllowedLeadInterestCount,
   MAX_PUBLIC_LEAD_BODY_BYTES,
@@ -244,6 +246,13 @@ export async function POST(request: NextRequest) {
     const { getPayloadClient } = await import("@/lib/payload");
     const payload = await getPayloadClient();
     const referer = request.headers.get("referer");
+    const identity = intakeIdentity(request.headers.get(IDEMPOTENCY_HEADER), body, referer);
+    type CreateOptions = {collection:"leads";overrideAccess:true;data:RequiredDataFromCollectionSlug<"leads">};
+    const createLead = (opts:CreateOptions) => persistIntakeOnce(identity, fields => payload.create({...opts, data:{...opts.data,...fields}}));
+    const notifyIntake = async (result:IntakeResult,sourceType?:string) => {
+      if (result.idempotency !== "replayed") await notifyLead(result.lead,sourceType);
+    };
+    const intakeResponse = (result:IntakeResult) => NextResponse.json({ok:true,id:result.lead.id,idempotency:result.idempotency},{headers:{"Cache-Control":"no-store"}});
     const source = normalizeSource(referer, body.source);
 
     if (isBusinessLead(body)) {
@@ -256,7 +265,7 @@ export async function POST(request: NextRequest) {
       }
 
       const data = parsed.data;
-      const lead = await payload.create({
+      const lead = await createLead({
         collection: "leads",
         overrideAccess: true,
         data: withTracking(
@@ -298,9 +307,9 @@ export async function POST(request: NextRequest) {
         ),
       });
 
-      await notifyLead(lead, "business");
+      await notifyIntake(lead, "business");
 
-      return NextResponse.json({ ok: true, id: lead.id });
+      return intakeResponse(lead);
     }
 
     if (isArPostcardLead(body)) {
@@ -318,7 +327,7 @@ export async function POST(request: NextRequest) {
           ? "ar_postcard_question"
           : "ar_postcard_preorder";
 
-      const lead = await payload.create({
+      const lead = await createLead({
         collection: "leads",
         overrideAccess: true,
         data: withTracking(
@@ -347,9 +356,9 @@ export async function POST(request: NextRequest) {
         ),
       });
 
-      await notifyLead(lead, leadSource);
+      await notifyIntake(lead, leadSource);
 
-      return NextResponse.json({ ok: true, id: lead.id });
+      return intakeResponse(lead);
     }
 
     if (isSouvenirLead(body)) {
@@ -362,7 +371,7 @@ export async function POST(request: NextRequest) {
           );
         }
         const data = parsed.data;
-        const lead = await payload.create({
+        const lead = await createLead({
           collection: "leads",
           overrideAccess: true,
           data: withTracking(
@@ -389,9 +398,9 @@ export async function POST(request: NextRequest) {
           ),
         });
 
-        await notifyLead(lead, "maker_placement");
+        await notifyIntake(lead, "maker_placement");
 
-        return NextResponse.json({ ok: true, id: lead.id });
+        return intakeResponse(lead);
       }
 
       const parsed = productOrderLeadSchema.safeParse(body);
@@ -410,7 +419,7 @@ export async function POST(request: NextRequest) {
             ? "souvenir_general"
             : "product_order";
 
-      const lead = await payload.create({
+      const lead = await createLead({
         collection: "leads",
         overrideAccess: true,
         data: withTracking(
@@ -440,9 +449,9 @@ export async function POST(request: NextRequest) {
         ),
       });
 
-      await notifyLead(lead, leadSource);
+      await notifyIntake(lead, leadSource);
 
-      return NextResponse.json({ ok: true, id: lead.id });
+      return intakeResponse(lead);
     }
 
     if (isUnifiedLead(body)) {
@@ -455,18 +464,18 @@ export async function POST(request: NextRequest) {
       }
 
       const leadData = buildUnifiedLeadData(parsed.data, source, referer);
-      const lead = await payload.create({
+      const lead = await createLead({
         collection: "leads",
         overrideAccess: true,
         data: leadData,
       });
 
-      await notifyLead(
+      await notifyIntake(
         lead,
         leadData.sourceType || leadData.requestType || source || undefined
       );
 
-      return NextResponse.json({ ok: true, id: lead.id });
+      return intakeResponse(lead);
     }
 
     const parsed = generalLeadSchema.safeParse(body);
@@ -478,7 +487,7 @@ export async function POST(request: NextRequest) {
     }
 
     const data = parsed.data;
-    const lead = await payload.create({
+    const lead = await createLead({
       collection: "leads",
       overrideAccess: true,
       data: withTracking(
@@ -510,11 +519,16 @@ export async function POST(request: NextRequest) {
       ),
     });
 
-    await notifyLead(lead, source);
+    await notifyIntake(lead, source);
 
-    return NextResponse.json({ ok: true, id: lead.id });
+    return intakeResponse(lead);
   } catch (error) {
-    console.error("Lead creation error:", error);
+    if (error instanceof IntakeError) {
+      const message=error.status===409?"Заявка уже принята с другими данными.":error.status===410?"Заявка удалена.":error.status===400?"Некорректный идентификатор отправки.":"Не удалось сохранить заявку. Повторите отправку.";
+      return NextResponse.json({error:message},{status:error.status,headers:{"Cache-Control":"no-store"}});
+    }
+    // Never log validation bodies, contacts, token hashes or database query parameters.
+    console.error("Lead creation failed");
     return NextResponse.json({ error: "Failed to save lead" }, { status: 500 });
   }
 }
