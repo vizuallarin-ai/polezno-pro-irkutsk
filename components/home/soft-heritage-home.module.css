@@ -3,7 +3,10 @@
 .fullHome{padding-top:5.5rem}
 .hero,.scenarios,.stories,.about,.photos,.places,.souvenirs,.passport,.businessLinks{width:var(--page-width);margin-inline:auto}
 .hero{margin-top:var(--space-6);display:grid;align-content:end;position:relative;isolation:isolate;color:white;border-radius:var(--sh-radius-media);background:#193b3c;min-height:clamp(34rem,45vw,39rem)}
-.hero,.about :global(section.section-pad){box-shadow:var(--elevation-feature,var(--elevation-panel))}
+.hero,.about{box-shadow:var(--elevation-feature,var(--elevation-panel))}
+.about{border-radius:var(--sh-radius-media)}
+/* The home wrapper owns the silhouette; its shared author section remains inset. */
+.about :global(section.section-pad){box-shadow:none}
 .passport{box-shadow:var(--elevation-panel)}
 .story figure>a{box-shadow:var(--elevation-media)}
 /* The link is the raised gallery frame; its inner photo is clipped into it. */
