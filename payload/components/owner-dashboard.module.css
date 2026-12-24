@@ -67,3 +67,9 @@
  .header{align-items:flex-start}.task{align-items:stretch;flex-direction:column}.taskButton{align-self:stretch}.metrics{grid-template-columns:minmax(0,1fr)}.sectionHeader{display:block}.period{margin-bottom:.7rem}.eyebrow{font-size:.7rem}
 }
 @media(max-width:768px){.columns{grid-template-columns:1fr}.today{max-width:100%}}
+
+/* Owner-only install invitation, linked to the scoped personal PWA. */
+.ownerInstall{max-width:1320px;margin:1rem auto;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:1rem 1.2rem;border:1px solid #698c79;border-radius:1rem;background:#193a30;color:#f5fbf7;box-sizing:border-box}
+.ownerInstall h2{color:inherit;margin:0 0 .4rem;font-size:1.15rem;font-weight:650}.ownerInstall p{margin:0;color:#d9ebe1;font-size:.88rem;line-height:1.45}
+.ownerInstallActions{display:flex;flex-wrap:wrap;gap:.5rem}.ownerInstallActions a{box-sizing:border-box;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:.35rem;padding:.65rem .85rem;border-radius:.7rem;border:1px solid #8eac9d;text-decoration:none!important;font-weight:650;color:#fff;text-align:center}.ownerInstallActions a:first-child{background:#e8f4ec;color:#193a30;border-color:#e8f4ec}.ownerInstallActions a:focus-visible{outline:3px solid #d9af72;outline-offset:3px}
+@media(max-width:440px){.ownerInstallActions{width:100%}.ownerInstallActions a{width:100%}}

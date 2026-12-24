@@ -5,6 +5,7 @@ import { Gutter } from "@payloadcms/ui";
 import { redirect } from "next/navigation";
 import { fetchEditorialShortcuts } from "../dashboard/editorial-shortcuts";
 import { EditorialShortcutsPanel } from "./EditorialShortcutsPanel";
+import { CoordinatorWorkspace } from "./CoordinatorWorkspace";
 import { OwnerInbox } from "./OwnerInbox";
 import { OwnerDashboardPanel } from "./OwnerDashboardPanel";
 import { fetchOwnerDashboard } from "../dashboard/fetch-owner-dashboard";
@@ -27,12 +28,14 @@ export default function OwnerDashboardView({initPageResult,searchParams}:AdminVi
   const req=initPageResult.req;
   if(!req.user)redirect("/admin/login");
   if(!roleOf(req.user as UserWithRole))return <Gutter><h1>Доступ ограничен</h1><p>У вашей учётной записи нет доступа к рабочему экрану.</p></Gutter>;
+  if(roleOf(req.user as UserWithRole)==="coordinator")return <Gutter><h1>Сегодня</h1><CoordinatorWorkspace/></Gutter>;
   const period=todayPeriod(searchParams?.period);
   return <Gutter className="dashboard">
     <Link className={styles.button} href="/admin/page-preview">Страница и её поля · Предпросмотр сайта</Link>
-    {roleOf(req.user as UserWithRole) === "admin" && <><p><a href="/owner-control/inbox">Открыть центр управления</a></p><OwnerInbox/></>}
+    {roleOf(req.user as UserWithRole) === "admin" && <section className={styles.ownerInstall} aria-label="Установка личного рабочего приложения" data-owner-install-offer><div><h2>Личный центр управления</h2><p>Заявки и уведомления на телефоне и компьютере. Установите рабочее приложение отдельно от туристического.</p></div><div className={styles.ownerInstallActions}><a href="/owner-control/inbox#install">Установить центр управления</a><a href="/owner-control/inbox">Открыть центр управления</a></div></section>}
     <Suspense fallback={<div className={styles.today} role="status" aria-busy="true"><h1>Сегодня</h1><p>Загружаем рабочие данные. Это может занять несколько секунд.</p></div>}>
       <TodayContent req={req} period={period}/>
     </Suspense>
+    {roleOf(req.user as UserWithRole) === "admin" && <><OwnerInbox/><CoordinatorWorkspace/></>}
   </Gutter>;
 }

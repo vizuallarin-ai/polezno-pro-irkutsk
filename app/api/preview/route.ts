@@ -1,7 +1,7 @@
 import { draftMode } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import { getPayloadClient } from "@/lib/payload";
-import { roleOf, type UserWithRole } from "@/payload/roles";
+import { isEditorialRole, roleOf, type UserWithRole } from "@/payload/roles";
 
 const COLLECTIONS = {
   articles: { slug: "articles", path: (slug: string) => `/explore/${slug}` },
@@ -24,7 +24,7 @@ export async function GET(request: NextRequest) {
   const payload = await getPayloadClient();
   const auth = await payload.auth({ headers: request.headers });
   const user = auth.user as UserWithRole | null;
-  if (!user || !roleOf(user)) {
+  if (!user || !isEditorialRole(roleOf(user))) {
     return NextResponse.json(
       { error: "Войдите в Payload Admin для предпросмотра." },
       { status: 401, headers: PRIVATE_NO_STORE },

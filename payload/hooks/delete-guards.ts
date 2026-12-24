@@ -126,6 +126,7 @@ export const usersBeforeChangeGuard: CollectionBeforeChangeHook = async ({
 
   const nextRole = (data?.role ?? originalDoc?.role) as CmsRole | undefined;
   const targetId = originalDoc?.id;
+  if (!isOwnerRole(actorRole) && (nextRole === "coordinator" || originalDoc?.role === "coordinator")) throw new Error("Только владелец управляет ролью координатора.");
 
   if (isOwnerRole(actorRole) && nextRole === "developer") {
     throw new Error(
@@ -187,6 +188,7 @@ export const usersBeforeDeleteGuard: CollectionBeforeDeleteHook = async ({
   });
 
   const targetRole = roleOf(target as UserWithRole);
+  if (targetRole === "coordinator" && !isOwnerRole(actorRole)) throw new Error("Только владелец управляет ролью координатора.");
 
   if (isOwnerRole(actorRole) && isDeveloperRole(targetRole)) {
     throw new Error("Владелец не может удалить разработчика.");

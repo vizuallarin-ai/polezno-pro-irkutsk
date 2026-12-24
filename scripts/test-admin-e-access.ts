@@ -56,7 +56,7 @@ async function main() {
   await check("role options cover target model", () => {
     assert.deepEqual(
       ROLE_OPTIONS.map((o) => o.value).sort(),
-      ["admin", "developer", "editor"]
+      ["admin", "coordinator", "developer", "editor"]
     );
     assert.equal(roleOf({ role: "admin" }), "admin");
     assert.equal(roleOf({ role: "nope" as never }), null);
@@ -88,9 +88,9 @@ async function main() {
   });
 
   await check("actual auth collection admits staff without granting Users CRUD", async () => {
-    for (const role of ["admin", "editor", "developer", "verifier", "unknown", null]) {
+    for (const role of ["admin", "editor", "developer", "coordinator", "verifier", "unknown", null]) {
       const args = { req: { user: role ? { role } : null } } as never;
-      const staff = role === "admin" || role === "editor" || role === "developer";
+      const staff = role === "admin" || role === "editor" || role === "developer" || role === "coordinator";
       const privileged = role === "admin" || role === "developer";
       assert.equal(await Users.access!.admin!(args), staff, `admin ${role}`);
       for (const action of ["create", "read", "update", "delete"] as const) {
@@ -139,7 +139,7 @@ async function main() {
   await check("actual Places admin/read/create/update/versions agree for staff; developer-only delete", async () => {
     for (const role of ["admin", "editor", "developer", "verifier", null]) {
       const args = { req: { user: role ? { role } : null } } as never;
-      const staff = role === "admin" || role === "editor" || role === "developer";
+      const staff = role === "admin" || role === "editor" || role === "developer" || role === "coordinator";
       assert.equal(staffOnlyRead(args), staff);
       assert.equal(await Places.access!.admin!(args), staff);
       for (const action of ["read", "create", "update", "readVersions"] as const) {

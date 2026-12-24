@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getPayloadClient } from "@/lib/payload";
-import { roleOf, type UserWithRole } from "@/payload/roles";
+import { isEditorialRole, roleOf, type UserWithRole } from "@/payload/roles";
 import { PassportExperience, type PassportData } from "@/components/passport/passport-experience";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +19,7 @@ export default async function PassportPreviewPage({ searchParams }: { searchPara
   const payload = await getPayloadClient();
   const requestHeaders = await headers();
   const { user } = await payload.auth({ headers: requestHeaders });
-  if (!user || !roleOf(user as UserWithRole)) redirect("/admin/login?redirect=%2Fpassport-preview");
+  if (!user || !isEditorialRole(roleOf(user as UserWithRole))) redirect("/admin/login?redirect=%2Fpassport-preview");
   const options = { overrideAccess: false, user, depth: 1, limit: 100, draft: true } as const;
   const [pages, partners, categories, photos] = await Promise.all([
     payload.find({ collection: "passport-pages", ...options }),

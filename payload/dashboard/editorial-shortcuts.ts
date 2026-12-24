@@ -1,6 +1,6 @@
 import type { PayloadRequest } from "payload";
 import { adminCollectionWhereEquals, adminEditPath } from "@/lib/admin/admin-routes";
-import { roleOf, type UserWithRole } from "../roles";
+import { isEditorialRole, roleOf, type UserWithRole } from "../roles";
 
 export type EditorialShortcuts = {
   project: { state: "found" | "missing" | "unavailable"; href: string };
@@ -9,7 +9,7 @@ export type EditorialShortcuts = {
 
 /** Read only the ID and key visible to the current CMS user, never public/CRM data. */
 export async function fetchEditorialShortcuts(req: PayloadRequest): Promise<EditorialShortcuts | null> {
-  if (!req.user || !roleOf(req.user as UserWithRole)) return null;
+  if (!req.user || !isEditorialRole(roleOf(req.user as UserWithRole))) return null;
 
   const fallback = adminCollectionWhereEquals("passport-pages", "key", "project");
   const pendingPhotosHref = adminCollectionWhereEquals("photos", "moderationStatus", "pending");

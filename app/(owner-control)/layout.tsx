@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import styles from "./owner-control/owner-control.module.css";
 export default function ControlLayout({children}: {children: ReactNode}) {
-  return <html lang="ru"><body style={{fontFamily:"system-ui, sans-serif", margin:0, background:"#f4f7f5", color:"#183328"}}>{children}</body></html>;
+  return <html lang="ru"><body className={styles.body}>{children}</body></html>;
 }

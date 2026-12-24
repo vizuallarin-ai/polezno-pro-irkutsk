@@ -7,7 +7,7 @@
  * - `developer` → Developer (технический доступ)
  */
 
-export const CMS_ROLES = ["admin", "editor", "developer"] as const;
+export const CMS_ROLES = ["admin", "editor", "developer", "coordinator"] as const;
 
 export type CmsRole = (typeof CMS_ROLES)[number];
 
@@ -19,9 +19,11 @@ export type UserWithRole = {
 
 export function roleOf(user: UserWithRole | null | undefined): CmsRole | null {
   const role = user?.role;
-  if (role === "admin" || role === "editor" || role === "developer") return role;
+  if (role === "admin" || role === "editor" || role === "developer" || role === "coordinator") return role;
   return null;
 }
+
+export function isEditorialRole(role: CmsRole | null | undefined): boolean { return role === "admin" || role === "editor" || role === "developer"; }
 
 export function isOwnerRole(role: CmsRole | null | undefined): boolean {
   return role === "admin";
@@ -41,6 +43,7 @@ export function isPrivilegedRole(role: CmsRole | null | undefined): boolean {
 }
 
 export const ROLE_OPTIONS: { label: string; value: CmsRole }[] = [
+  { label: "Координатор (только назначенные заявки)", value: "coordinator" },
   {
     label: "Владелец (основной доступ к контенту и заявкам)",
     value: "admin",

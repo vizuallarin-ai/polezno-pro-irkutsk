@@ -1,0 +1,82 @@
+import assert from "node:assert/strict";
+import pg from "pg";
+import {NextRequest} from "next/server";
+import {getPayload} from "payload";
+
+
+
+
+import {parseCrmCommand} from "../lib/leads/coordinator.ts";
+import {canManageContent,canManageLeads,canManageUsers,contentDeleteAccess,staffOnlyRead,adminPanelAccess,staffPanelAdmission} from "../payload/access.ts";
+const dbName="irkportal_phase15_rel20261224193000c10001";
+const url=new URL(process.env.DATABASE_URL);
+assert.equal(url.hostname,"127.0.0.1");assert.equal(url.pathname,"/"+dbName);
+assert.equal(process.env.RESEND_API_KEY,"synthetic-c1-mail-sink");
+assert(!process.env.OWNER_PUSH_DELIVERY_ENABLED&&!process.env.SMTP_HOST);
+const calls=[];
+globalThis.fetch=async (input,opts)=>{
+ const value=new URL(typeof input==="string"?input:input instanceof URL?input.href:input.url);
+ if(value.hostname==="api.resend.com"){calls.push(value.pathname);return new Response(JSON.stringify({id:"synthetic-test"}),{status:200,headers:{"Content-Type":"application/json"}});}
+ throw Error("Unexpected fetch blocked by test sink");
+};
+const {default:config}=await import("../payload.config.ts");
+const {GET,POST}=await import("../app/api/admin/coordinator-crm/route.ts");
+const {POST:submit}=await import("../app/api/public/leads/route.ts");
+const {sendReviewRequest}=await import("../lib/email.ts");
+const db=new pg.Client({connectionString:url.href});await db.connect();
+const p=await getPayload({config}), sessions={}, ids={};
+const origin="http://127.0.0.1:3178";
+const req=(method,token,body,query="",customOrigin=origin)=>new NextRequest(origin+"/api/admin/coordinator-crm"+query,{method,headers:{...(token?{Authorization:"JWT "+token}:{}),...(body?{"Content-Type":"application/json",Origin:customOrigin}:{})},...(body?{body:JSON.stringify(body)}:{})});
+try{
+ assert.equal((await db.query("SELECT count(*)::int n FROM users")).rows[0].n,0);
+ for(const [role,id] of [["admin","owner"],["coordinator","coordinator"],["coordinator","other"],["editor","editor"],["developer","developer"]]){
+  const email=id+"-c1-fixture@example.invalid",password="Synthetic-c1-local-20261224!";
+  const doc=await p.create({collection:"users",data:{email,password,role,name:"Synthetic "+id},overrideAccess:true,context:{bypassDeleteGuards:true}});
+  ids[id]=doc.id;sessions[id]=(await p.login({collection:"users",data:{email,password}})).token;
+ }
+ const args={req:{user:{role:"coordinator"}}};
+ assert.equal(staffPanelAdmission(args),true);
+ for(const gate of [canManageContent,canManageLeads,canManageUsers,contentDeleteAccess,staffOnlyRead,adminPanelAccess])assert.equal(await gate(args),false);
+ assert.equal(parseCrmCommand({kind:"claim",leadId:1,actorId:2}),null);
+ assert.equal(parseCrmCommand({kind:"follow_up",leadId:1,nextContactAt:"bad"}),null);
+ // Positive control, verify fake sink receives actual review mail; reset after.
+ await sendReviewRequest({to:"sink@example.invalid",name:"Synthetic positive control"});
+ assert.equal(calls.length,1);calls.length=0;
+ async function lead(label){
+  const response=await submit(new NextRequest(origin+"/api/public/leads",{method:"POST",headers:{"Content-Type":"application/json","x-forwarded-for":"127.0.0.1"},body:JSON.stringify({name:"Synthetic "+label,contact:label+"@example.invalid",email:label+"@example.invalid",preferredContactMethod:"email",requestType:"event_interest",sourceType:"event",source:"event",message:"Synthetic C1 event discussion",consentAccepted:true})}));
+  assert.equal(response.status,200);const body=await response.json();assert.equal(body.ok,true);assert(Number.isSafeInteger(body.id));return body.id;
+ }
+ const id=await lead("first");
+ assert.equal((await db.query("SELECT count(*)::int n FROM leads")).rows[0].n,1);
+ assert.equal((await db.query("SELECT count(*)::int n FROM owner_lead_inbox WHERE lead_id=$1 AND owner_id=$2",[id,ids.owner])).rows[0].n,1);
+ assert.equal((await db.query("SELECT request_type FROM leads WHERE id=$1",[id])).rows[0].request_type,"event_interest");
+ for(const token of [undefined,sessions.editor,sessions.developer]){assert.equal((await GET(req("GET",token))).status,403);assert.equal((await POST(req("POST",token,{kind:"claim",leadId:id}))).status,403)}
+ const queue=await GET(req("GET",sessions.coordinator));assert.equal(queue.status,200);assert.match(queue.headers.get("cache-control"),/no-store/);const q=await queue.json();assert.equal(q.leads.length,1);assert.equal(q.leads[0].name,null);assert(!JSON.stringify(q).includes("first@example.invalid"));
+ assert.equal((await GET(req("GET",sessions.coordinator,undefined,"?leadId="+id))).status,404);
+ assert.equal((await POST(req("POST",sessions.coordinator,{kind:"claim",leadId:id},"","https://wrong.example.invalid"))).status,403);
+ // Two coordinators race, exactly one wins; winner identity follows result.
+ const race=await Promise.all(["coordinator","other"].map(key=>POST(req("POST",sessions[key],{kind:"claim",leadId:id}))));
+ assert.deepEqual(race.map(r=>r.status).sort(),[200,404]);
+ const winner=race[0].status===200?"coordinator":"other", loser=winner==="coordinator"?"other":"coordinator";
+ const win=sessions[winner];
+ assert.equal((await POST(req("POST",win,{kind:"claim",leadId:id}))).status,200);
+ assert.equal((await GET(req("GET",sessions[loser],undefined,"?leadId="+id))).status,404);
+ assert.equal((await POST(req("POST",win,{kind:"assign",leadId:id,coordinatorId:ids[loser]}))).status,403);
+ const date=new Date(Date.now()+86400000).toISOString();
+ assert.equal((await POST(req("POST",win,{kind:"follow_up",leadId:id,nextContactAt:date}))).status,200);
+ const detail=await (await GET(req("GET",sessions.owner,undefined,"?leadId="+id))).json();
+ assert.equal(detail.lead.coordinator_id,ids[winner]);assert.equal(new Date(detail.lead.next_contact_at).toISOString(),date);assert.deepEqual(detail.history.map(x=>x.kind),["follow_up","claim"]);
+ await assert.rejects(db.query("UPDATE crm_lead_activity SET kind='assign' WHERE lead_id=$1",[id]),/append-only/);
+ await assert.rejects(p.find({collection:"leads",overrideAccess:false,user:{id:ids.editor,role:"editor"}}));
+ assert.equal((await POST(req("POST",win,{kind:"decline",leadId:id}))).status,200);
+ assert.equal((await db.query("SELECT status::text FROM leads WHERE id=$1",[id])).rows[0].status,"declined");
+ const id2=await lead("second");
+ assert.equal((await POST(req("POST",sessions.owner,{kind:"assign",leadId:id2,coordinatorId:ids.coordinator}))).status,200);
+ assert.equal((await POST(req("POST",sessions.coordinator,{kind:"withdraw",leadId:id2}))).status,200);
+ assert.equal((await db.query("SELECT closed_reason::text FROM leads WHERE id=$1",[id2])).rows[0].closed_reason,"plans_changed");
+ assert.equal(calls.length,0,"no review request on refusal/withdrawal");
+ await db.query("UPDATE users SET role='editor' WHERE id=$1",[ids[winner]]);
+ assert.equal((await GET(req("GET",win))).status,403);
+ console.log("CRM_C1_HANDLERS_PASS: public event intake and exactly-one owner notification; role gates; private unclaimed data; atomic concurrent claim; follow-up/owner history, append-only guard; refusal/withdrawal with positive-control mail sink and zero review sends; revoked role denied");
+}finally{await db.end();}
+process.exit();
