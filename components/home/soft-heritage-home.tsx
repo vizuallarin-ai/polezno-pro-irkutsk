@@ -182,7 +182,7 @@ export default async function SoftHeritageHomePage() {
 
         <PlacesPreviewSection className={styles.places} />
 
-        <section className={styles.passport} aria-label="Паспорт путешественника"><p className={styles.eyebrow}>Путешествуйте в своём темпе</p><h2>Паспорт путешественника</h2><ActionLink className={styles.passportAction} href="/passport" label="Открыть паспорт" /></section>
+        <section className={styles.passport} aria-label="Паспорт путешественника"><p className={styles.eyebrow}>{formatRussianText("Путешествуйте в своём темпе")}</p><h2>Паспорт путешественника</h2><ActionLink className={styles.passportAction} href="/passport" label="Открыть паспорт" /></section>
 
         <section className={styles.souvenirs} aria-label="Иркутский мерч и сувениры">
           <SouvenirsPreviewSection copy={settings.homeCopy} />
