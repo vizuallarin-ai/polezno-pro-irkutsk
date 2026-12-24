@@ -40,7 +40,7 @@ export function PhotoCard({ photo, className, priority }: PhotoCardProps) {
             priority={priority}
             rounded
             className="border border-border city-card"
-            imageClassName="transition-transform duration-300 group-hover:scale-[1.02]"
+            imageClassName="motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.02]"
           />
           <div className="absolute top-3 left-3 z-10 flex flex-wrap gap-2">
             <span className="bg-background/90 backdrop-blur px-2 py-1 text-[10px] uppercase tracking-wide">
