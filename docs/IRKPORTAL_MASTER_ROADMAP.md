@@ -680,6 +680,13 @@ PWA отложен до согласования. Дефисы проверен�
 - P1: в synthetic runtime обнаружена выдача private Media marker на главной/Place и raw sourceReference в Passport/anonymous Media API; прямой private Media REST защищён. Независимый публичный GET на production 6680fbc подтвердил metadata exposure: 36 public media records имеют sourceReference, 14 похожи на служебные пути; никаких raw значений в отчёте. Факт реального доступа к закрытым файлам/компрометации не установлен. Приоритетный узкий hotfix с public-only projection/безопасными credit URL, сохранением законных публичных фото/атрибуции и native staff access, отдельной точной сборкой от 6680fbc и проверками. Production не изменён; для публикации отдельный допуск владельца. Зафиксировать устранение по read-back после выпуска, не смешивать с очередью новых функций.
 
 
+### 18.0.6. Локальное завершение редакционного блока A3 (25.12.2026)
+
+- DEV10 runtime 9487e44, итоговый 98b00ab: приватная редакционная очередь с назначением по имени в owner scope, сроками Иркутска, 7 состояниями, удержанием native revision, конфликтами, неизменяемой историей, dueFactKey и дедупом. 17-я additive миграция, nonzero count preservation, повторная apply, negative guard, private snapshots excluded; 8+52 tests, full build/types, actual DB/API and browser 4 viewports/axe PASS. Preview 3201. Нет автоматической публикации, отправки уведомлений или дублирования native статуса.
+- DEV12 runtime cbb6739, итоговый 188124d: derived editorial signals в Today, без хранителя/новой миграции, актуальная задача замещает due факт, терминальное состояние/проверка закрывают сигнал, пересмотр/переназначение меняют scope, точное время Иркутска, ограниченный список + точный total, unavailable не превращается в 0. 11+20 tests, exact 17-stage build/types, DEV10 DB regression, actual API/browser/roles/deep links/axe/4 viewport PASS. Preview 3204; отдельно от lead inbox/badge, никаких реальных Push или таймеров доставки. Улучшение будущего UX: безопасный заголовок записи вместо generic collection #id, не выводить private notes.
+- A3 DEV09, DEV10, DEV11, DEV12 функционально приняты локально; exact 17-stage candidate включает уже принятый календарь и DEV08. Новый большой релиз не опубликован, production 6680fbc. P1 privacy hotfix отдельной веткой от production, priority gate до расширения публичных связей. DEV13 audit принят; DEV14 начинается локальной подготовкой private related view, DEV15 не реализован.
+
+
 ### 18.1. Продуктовая ценность и принципы
 
 - Иркутянин: открыть город заново, найти интересное рядом или на выходные, собрать прогулку, посетить событие, возвращаться за актуальными рекомендациями, сохранять личную историю открытий.
