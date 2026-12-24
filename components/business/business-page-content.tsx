@@ -281,7 +281,7 @@ export function BusinessPageContent({
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
             {BUSINESS_WHY_POINTS.map((point) => (
-              <div key=<ManagedText field={headingByDefault("businesscopy", "heading", point.title)} fallback={point.title} /> className="flex flex-col gap-2">
+              <div key={point.title} className="flex flex-col gap-2">
                 <h3 className="text-lg font-medium"><ManagedText field={headingByDefault("businesscopy", "heading", point.title)} fallback={point.title} /></h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   <ManagedText field={headingByDefault("businesscopy", "subtitle", point.text)} fallback={point.text} />
@@ -304,7 +304,7 @@ export function BusinessPageContent({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             {BUSINESS_FORMATS.map((format) => (
               <div
-                key=<ManagedText field={headingByDefault("businesscopy", "heading", format.title)} fallback={format.title} />
+                key={format.title}
                 className="sh-business-format border border-border bg-background p-6 flex flex-col gap-2"
               >
                 <h3 className="font-medium"><ManagedText field={headingByDefault("businesscopy", "heading", format.title)} fallback={format.title} /></h3>
@@ -410,7 +410,7 @@ export function BusinessPageContent({
           </h2>
           <div className="flex flex-col divide-y divide-border border-y border-border">
             {BUSINESS_FAQ.map((item) => (
-              <details key=<ManagedText field={headingByDefault("businesscopy", "heading", item.question)} fallback={item.question} /> className="group py-5">
+              <details key={item.question} className="group py-5">
                 <summary className="cursor-pointer text-sm font-medium list-none flex items-center justify-between gap-4">
                   <ManagedText field={headingByDefault("businesscopy", "heading", item.question)} fallback={item.question} />
                   <span className="text-muted-foreground group-open:rotate-45 transition-transform text-lg leading-none">

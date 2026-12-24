@@ -3,7 +3,8 @@ import { strict as assert } from "node:assert";
 import React, { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ManagedHeadingsProvider, ManagedText } from "@/components/cms/managed-text";
-import { normalizeHeading, normalizeHeadingOverrides, visibleHeadingText, PUBLIC_HEADINGS, headingByDefault } from "@/lib/public-headings";
+import { normalizeHeading, normalizeHeadingOverrides, visibleHeadingText, PUBLIC_HEADING_DEFAULTS, headingByDefault } from "@/lib/public-headings";
+import { PUBLIC_HEADINGS } from "@/lib/public-headings-registry";
 import { pageTitle } from "@/lib/seo/title";
 import { headingMigrationFields } from "@/payload/migrations/20261224_130000_public_headings";
 
@@ -13,6 +14,7 @@ test("registry has unique short database-safe fields and exactly the frozen sche
   assert.equal(new Set(keys).size,keys.length);
   assert.ok(keys.every(k=>/^[a-z0-9_]+$/.test(k)&&k.length+8<=63));
   assert.deepEqual([...keys].sort(),[...headingMigrationFields].sort());
+  assert.deepEqual(Object.fromEntries(PUBLIC_HEADINGS.map(d=>[d.key,d.default])),PUBLIC_HEADING_DEFAULTS);
   assert.equal(headingByDefault("homeScenario","heading","Пойти на экскурсию"),"home_scenario_01_title");
 });
 test("reviewed defaults unchanged, clear returns default and unknown keys do not leave the server",()=>{

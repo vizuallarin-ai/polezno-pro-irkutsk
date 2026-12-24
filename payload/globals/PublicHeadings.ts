@@ -3,7 +3,8 @@ import { contentCrud } from "../access";
 import { ADMIN_GROUP } from "../admin-groups";
 import { GLOBAL_VERSIONS } from "../versioning";
 import { revalidateGlobalAfterChange } from "../hooks/revalidate";
-import { PUBLIC_HEADINGS, PUBLIC_HEADING_GROUPS, normalizeHeading } from "@/lib/public-headings";
+import { PUBLIC_HEADINGS, PUBLIC_HEADING_GROUPS } from "@/lib/public-headings-registry";
+import { normalizeHeading } from "@/lib/public-headings";
 
 export const PublicHeadings: GlobalConfig = {
   slug:"public-headings",

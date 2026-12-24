@@ -1,5 +1,5 @@
-import { up as publicHeadingsUp, headingMigrationFields } from "../payload/migrations/20261224_130000_public_headings.ts";
 #!/usr/bin/env node
+import { up as publicHeadingsUp, headingMigrationFields } from "../payload/migrations/20261224_130000_public_headings.ts";
 import os from "node:os";
 import { execFileSync } from "node:child_process";
 import pg from "pg";

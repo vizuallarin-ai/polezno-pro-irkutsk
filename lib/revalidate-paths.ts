@@ -86,6 +86,10 @@ export function pathsForRevalidate(input: RevalidateRequest): string[] {
       paths.add("/contact");
       break;
 
+    case "public-headings": // The API also invalidates the root layout.
+      paths.add("/");
+      break;
+
     case "navigation":
       paths.add("/");
       break;

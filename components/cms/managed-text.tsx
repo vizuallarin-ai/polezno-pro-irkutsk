@@ -7,7 +7,7 @@ const PublicHeadingsContext = createContext<PublicHeadingOverrides>({});
 
 /** The public layout supplies only allowed, saved copy. SSR renders the same
  * state as hydration; nothing scans or replaces browser text nodes. */
-export function ManagedHeadingsProvider({ values, children }: { values:PublicHeadingOverrides; children:ReactNode }) {
+export function ManagedHeadingsProvider({ values, children }: { values:PublicHeadingOverrides; children?:ReactNode }) {
   return <PublicHeadingsContext.Provider value={values}>{children}</PublicHeadingsContext.Provider>;
 }
 export function useManagedText(field?:string,fallback?:string):string {
