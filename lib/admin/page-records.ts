@@ -199,7 +199,7 @@ async function verifiedMediaUses(payload:Payload,user:RegistryPrincipal,row:Row)
 export async function getPageRecord(payload:Payload,user:RegistryPrincipal,field:RegistryField,id:number):Promise<RecordDetail|null>{
   const authorized=collectionField(user,field.id);if(!authorized)throw Error("field access denied");field=authorized;
   const collection=collectionFrom(field);
-  const select=collection==="media"?{...listingSelect(collection),url:true,mimeType:true,width:true,height:true,editorialCrop:true}:listingSelect(collection);
+  const select:Record<string,true>=collection==="media"?{...listingSelect(collection),url:true,mimeType:true,width:true,height:true,editorialCrop:true}:listingSelect(collection);
   const result=await payload.find({collection,overrideAccess:false,user,depth:0,draft:false,select,where:listWhere(collection,"",id),limit:1});
   const doc=result.docs[0];if(!doc)return null;
   const row=rowOf(doc);const summary=displayRecord(collection,row);
