@@ -23,14 +23,14 @@ test("route markers and current native geometry/fingerprint distinguish fallback
  assert.equal(normal.storedMetrics,"valid-numbers");assert.equal(normal.reviewDateRecorded,false);
  const broken=routeReadiness({routePoints:[...points,{lat:0,lng:0,published:true}],routeGeometry:{activeSource:"manual",status:"needs_review",pointsFingerprint:"old",manualGeometry:{type:"LineString",coordinates:[[104,52],[999,99]]},distanceMeters:1,durationMinutesMin:9,durationMinutesMax:2}});
  assert.equal(broken.nativeInvalid,1);assert.equal(broken.fingerprint,"changed");
- assert.equal(broken.geometryShape,"invalid");assert.equal(broken.storedMetrics,"invalid");
+ assert.equal(broken.geometryShape,"invalid");assert.equal(broken.geometryShapeBasis,"configured");assert.equal(broken.storedMetrics,"invalid");
  assert.equal(routeReadiness({routePoints:[{lat:1,lng:null}]}).nativeValid,null);
  assert.equal(routeReadiness({routePoints:Array.from({length:251},()=>({lat:1,lng:2}))}).limited,true);
 });
 test("event interval status in Irkutsk and legacy isPast separate, end exact exclusive",()=>{
  const now=new Date("2026-12-24T16:30:00Z");
  const upcoming=calendarReadiness({startDate:"2026-12-25T01:00:00+08:00",isPast:true},now);
- assert.equal(upcoming.startDay,"2026-12-25");assert.equal(upcoming.timeState,"upcoming");assert.equal(upcoming.pastFlag,"stale");
+ assert.equal(upcoming.startDay,"2026-12-25");assert.equal(upcoming.timeState,"upcoming");assert.equal(upcoming.pastFlag,"stale");assert.equal(upcoming.startLocalTime,"01:00");assert.equal(upcoming.storedIsPast,true);assert.equal(upcoming.derivedIsPast,false);
  assert.equal(calendarReadiness({startDate:"2026-12-24T16:00:00Z",endDate:"2026-12-24T17:00:00Z",isPast:false},now).timeState,"ongoing");
  assert.equal(calendarReadiness({startDate:"2026-12-24T16:00:00Z",endDate:"2026-12-24T16:30:00Z",isPast:false},now).timeState,"elapsed");
  assert.equal(calendarReadiness({startDate:"2026-12-24T16:00:00Z",isPast:false},now).timeState,"start-passed-no-end");

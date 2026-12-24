@@ -17,7 +17,7 @@ export function coordinatePairState(lat:unknown,lng:unknown):CoordinateState{
 export type RouteReadiness={
  scanned:number;hidden:number;pointStates:Record<CoordinateState,number>;visiblePointStates:Record<CoordinateState,number>;
  limited:boolean;nativeValid:number|null;nativeInvalid:number|null;configuredSource:string;resolvedSource:string;
- geometryStatus:string;geometryShape:"missing"|"invalid"|"normalized-with-loss"|"valid-shape"|"hidden-line"|"unknown";
+ geometryStatus:string;geometryShapeBasis:"configured"|"resolved"|"not-evaluated";geometryShape:"missing"|"invalid"|"normalized-with-loss"|"valid-shape"|"hidden-line"|"unknown";
  fingerprint:"matches"|"changed"|"missing"|"unknown";storedMetrics:"absent"|"partial"|"valid-numbers"|"invalid";
  reviewDateRecorded:boolean;
 };
@@ -46,6 +46,7 @@ export function routeReadiness(doc:unknown):RouteReadiness{
  const geometryStatus=enumValue(geo.status,statusNames);
  let nativeValid:number|null=null,nativeInvalid:number|null=null,resolvedSource="unknown";
  let geometryShape:RouteReadiness["geometryShape"]="unknown";
+ let geometryShapeBasis:RouteReadiness["geometryShapeBasis"]="not-evaluated";
  let fingerprint:RouteReadiness["fingerprint"]="unknown";
  // Native validator and resolver are called only for bounded, shape-compatible
  // inputs. No guessing missing coordinates or outputting location/fingerprint.
@@ -66,8 +67,8 @@ export function routeReadiness(doc:unknown):RouteReadiness{
     const selectedRaw=configuredSource==="manual"?geo.manualGeometry:configuredSource==="yandex_api"?geo.apiGeometry:configuredSource==="fallback"?geo.fallbackGeometry:null;
     // A configured but invalid line must stay visible as a diagnostic even
     // when the existing renderer falls back to another source.
-    if(!absent(selectedRaw))geometryShape=lineShape(selectedRaw);
-    else if(resolved.geometry)geometryShape=lineShape(resolved.geometry);
+    if(!absent(selectedRaw)){geometryShape=lineShape(selectedRaw);geometryShapeBasis="configured";}
+    else if(resolved.geometry){geometryShape=lineShape(resolved.geometry);geometryShapeBasis="resolved";}
     else geometryShape="missing";
    }
   }
@@ -75,18 +76,21 @@ export function routeReadiness(doc:unknown):RouteReadiness{
  const metrics=[geo.distanceMeters,geo.durationMinutesMin,geo.durationMinutesMax];
  const storedMetrics=metrics.every(absent)?"absent":metrics.some(v=>!absent(v)&&!positive(v))||
    positive(metrics[1])&&positive(metrics[2])&&Number(metrics[1])>Number(metrics[2])?"invalid":metrics.some(absent)?"partial":"valid-numbers";
- return {scanned:points.length,hidden,pointStates:counts,visiblePointStates:visibleCounts,limited,nativeValid,nativeInvalid,configuredSource,resolvedSource,geometryStatus,geometryShape,fingerprint,storedMetrics,reviewDateRecorded:typeof geo.geometryReviewedAt==="string"&&Number.isFinite(Date.parse(geo.geometryReviewedAt))};
+ return {scanned:points.length,hidden,pointStates:counts,visiblePointStates:visibleCounts,limited,nativeValid,nativeInvalid,configuredSource,resolvedSource,geometryStatus,geometryShapeBasis,geometryShape,fingerprint,storedMetrics,reviewDateRecorded:typeof geo.geometryReviewedAt==="string"&&Number.isFinite(Date.parse(geo.geometryReviewedAt))};
 }
 export type CalendarReadiness={
  timezone:typeof EVENT_TIME_ZONE;interval:"valid"|"missing-start"|"invalid-start"|"invalid-end"|"reversed"|"no-end";
  timeState:"upcoming"|"ongoing"|"elapsed"|"start-passed-no-end"|"civil-day-current"|"unknown";
- startDay:string|null;endDay:string|null;pastFlag:"matches-legacy-derived"|"stale"|"unknown";
+ startDay:string|null;endDay:string|null;startLocalTime:string|null;endLocalTime:string|null;storedIsPast:boolean|null;derivedIsPast:boolean|null;pastFlag:"matches-legacy-derived"|"stale"|"unknown";
 };
+const timeFmt=new Intl.DateTimeFormat("ru-RU",{timeZone:EVENT_TIME_ZONE,hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
 export function calendarReadiness(doc:unknown,now:Date):CalendarReadiness{
  const r=asGeoRow(doc),start=parseEventInstant(r.startDate),end=parseEventInstant(r.endDate);
- const base:CalendarReadiness={timezone:EVENT_TIME_ZONE,interval:absent(r.startDate)?"missing-start":"invalid-start",timeState:"unknown",startDay:null,endDay:null,pastFlag:"unknown"};
+ const base:CalendarReadiness={timezone:EVENT_TIME_ZONE,interval:absent(r.startDate)?"missing-start":"invalid-start",timeState:"unknown",startDay:null,endDay:null,startLocalTime:null,endLocalTime:null,storedIsPast:typeof r.isPast==="boolean"?r.isPast:null,derivedIsPast:null,pastFlag:"unknown"};
  if(!start||!Number.isFinite(now.getTime()))return base;
  base.startDay=irkutskDay(start.ms);
+ base.startLocalTime=start.dateOnly?null:timeFmt.format(start.ms);
+ base.endLocalTime=end&&!end.dateOnly?timeFmt.format(end.ms):null;
  if(!end&&!absent(r.endDate)&&r.endDate!=="")return {...base,interval:"invalid-end"};
  if(end&&end.ms<start.ms)return {...base,interval:"reversed",endDay:irkutskDay(end.ms)};
  base.interval=end?"valid":"no-end";
@@ -99,9 +103,10 @@ export function calendarReadiness(doc:unknown,now:Date):CalendarReadiness{
  else base.timeState="start-passed-no-end";
  // Compare only explicit timed instants with the legacy persisted write-time
  // flag. Date-only civil semantics differ and cannot attest staleness.
- if(!start.dateOnly&&(!end||!end.dateOnly)&&typeof r.isPast==="boolean"){
+ if(!start.dateOnly&&(!end||!end.dateOnly)){
   const derived=(end?.ms??start.ms)<now.getTime();
-  base.pastFlag=derived===r.isPast?"matches-legacy-derived":"stale";
+  base.derivedIsPast=derived;
+ if(typeof r.isPast==="boolean")base.pastFlag=derived===r.isPast?"matches-legacy-derived":"stale";
  }
  return base;
 }
