@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import type { PagePreviewModel } from "@/lib/admin/page-preview";
 import styles from "./page-preview.module.css";
 
@@ -56,7 +57,7 @@ export function PagePreviewPanel({model}:{model:PagePreviewModel}){
       }
     }catch{setStatus("Предпросмотр недоступен. Откройте опубликованную страницу отдельно.");}
   },[field,location,pageOption]);
-  useEffect(()=>{if(loaded)highlight();},[highlight,loaded]);
+  useEffect(()=>{if(!loaded)return; const frame=requestAnimationFrame(highlight); return ()=>cancelAnimationFrame(frame);},[highlight,loaded]);
   function lockFrame(){
     try{
       const doc=frameRef.current?.contentDocument;
@@ -71,7 +72,7 @@ export function PagePreviewPanel({model}:{model:PagePreviewModel}){
   const choosePage=(value:string)=>{setLoaded(0);setPage(value);setSelected("");setQuery("");setStatus("Загрузка опубликованной страницы...");};
   const reload=()=>{setLoaded(0);setRevision(n=>n+1);setStatus("Обновление опубликованной страницы...");};
   return <section className={styles.main} data-dev06>
-    <a className={styles.back} href="/admin">← Сегодня</a>
+    <Link className={styles.back} href="/admin">← Сегодня</Link>
     <header className={styles.header}><p className={styles.eyebrow}>Редактор сайта / Предпросмотр</p><h1>Страница и её поля</h1><p>Выберите страницу, найдите текст или изображение, затем откройте исходное поле в CMS. Слева - редактирование в существующей CMS, справа - опубликованная версия без действий и отправки форм.</p></header>
     <div className={styles.layout}>
       <section className={styles.controls} aria-label="Выбор страницы и поля">
