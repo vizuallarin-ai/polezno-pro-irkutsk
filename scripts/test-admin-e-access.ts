@@ -101,6 +101,31 @@ async function main() {
     }
   });
 
+  await check("editor may read only their own trusted auth/me or account identity", async () => {
+    const user = { id: 21, role: "editor", collection: "users" };
+    const read = Users.access!.read!;
+    const self = { id: { equals: 21 } };
+    for (const [pathname, payloadAPI, id, expected] of [
+      ["/api/users/me", "REST", 21, self],
+      ["/api/users/me", "REST", 22, false],
+      ["/api/users/me", "REST", undefined, false],
+      ["/api/users/me", "local", 21, false],
+      ["/admin/account", "local", 21, self],
+      ["/admin/account", "local", undefined, self],
+      ["/admin/account", "local", 22, false],
+      ["/admin/account", "REST", 21, false],
+      ["/api/users", "REST", undefined, false],
+      ["/api/users/21", "REST", 21, false],
+      ["/api/users/22", "REST", 22, false],
+      ["/admin/collections/users", "local", 21, false],
+    ]) {
+      assert.deepEqual(await read({ req: { user, pathname, payloadAPI }, id } as never), expected, String(pathname));
+    }
+    assert.equal(await read({ req: { user: { ...user, collection: "travelers" }, pathname: "/api/users/me", payloadAPI: "REST" }, id: 21 } as never), false);
+    assert.equal(await read({ req: { user: { ...user, role: "verifier" }, pathname: "/api/users/me", payloadAPI: "REST" }, id: 21 } as never), false);
+    assert.equal(await Users.access!.update!({ req: { user, pathname: "/admin/account", payloadAPI: "local" }, id: 21 } as never), false);
+  });
+
   await check("actual Places admin/read/create/update/versions agree for staff; developer-only delete", async () => {
     for (const role of ["admin", "editor", "developer", "verifier", null]) {
       const args = { req: { user: role ? { role } : null } } as never;

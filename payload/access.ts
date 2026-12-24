@@ -160,7 +160,24 @@ export const contentDeleteAccess: Access = ({ req: { user } }) => {
   return true;
 };
 
-export const usersReadAccess: Access = canManageUsers;
+/**
+ * Staff authentication may read its own identity without granting Users management.
+ * Payload's trusted REST /me operation finds the authenticated user's ID and its
+ * server-rendered /admin/account view reads that same document. Both are exactly
+ * scoped and return an ID filter, never a broad collection permission. All raw
+ * Users list/detail/update access remains owner/developer-only.
+ */
+export const usersReadAccess: Access = (args) => {
+  if (canManageUsers(args)) return true;
+  const { req, id } = args;
+  const user = req.user as (UserWithRole & { collection?: unknown }) | null | undefined;
+  if (roleOf(user) !== "editor" || user?.collection !== "users" || user.id == null) return false;
+  if (id != null && String(id) !== String(user.id)) return false;
+  const ownSession = req.payloadAPI === "REST" && req.pathname === "/api/users/me" && id != null;
+  const ownAccount = req.payloadAPI === "local" && req.pathname === "/admin/account";
+  if (!ownSession && !ownAccount) return false;
+  return { id: { equals: user.id } };
+};
 export const usersCreateAccess: Access = canManageUsers;
 export const usersUpdateAccess: Access = canManageUsers;
 export const usersDeleteAccess: Access = canManageUsers;

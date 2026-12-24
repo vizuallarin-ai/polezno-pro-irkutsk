@@ -11,7 +11,7 @@ import {
   usersBeforeChangeGuard,
   usersBeforeDeleteGuard,
 } from "../hooks/delete-guards";
-import { ROLE_OPTIONS } from "../roles";
+import { ROLE_OPTIONS, isPrivilegedRole, roleOf, type UserWithRole } from "../roles";
 import { forgotPassword, guardRecovery, takeRecoveryUpdate } from "../recovery";
 
 export const Users: CollectionConfig = {
@@ -24,6 +24,8 @@ export const Users: CollectionConfig = {
   admin: {
     group: ADMIN_GROUP.SYSTEM,
     useAsTitle: "email",
+    // The own-account view does not grant visibility of the Users management list.
+    hidden: ({ user }) => !isPrivilegedRole(roleOf(user as UserWithRole)),
     description:
       "Роли: Владелец (admin), Контент-редактор (editor), Разработчик (developer). Не удаляйте последнего владельца/разработчика.",
   },
