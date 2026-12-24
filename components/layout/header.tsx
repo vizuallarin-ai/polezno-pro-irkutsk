@@ -143,7 +143,7 @@ function NavigationDropdown({ groupId, label, links }: { groupId: NavigationGrou
         ref={triggerRef}
         type="button"
         onClick={() => setOpen((value) => !value)}
-        className="sh-nav-disclosure inline-flex min-h-12 items-center gap-2 px-3 font-semibold text-foreground/85 transition-colors hover:text-foreground"
+        className={cn("sh-nav-disclosure inline-flex min-h-12 items-center gap-2 px-3 font-semibold text-foreground/85 transition-colors hover:text-foreground", glass.disclosure)}
         aria-expanded={open}
         aria-controls={open ? `site-mega-menu-${groupId}` : undefined}
       >
@@ -314,12 +314,12 @@ export function Header({
             </nav>
 
             <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-              <Link href="/search" prefetch={false} aria-label="Поиск по сайту" title="Поиск по сайту" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-muted focus-visible:outline-offset-2"><Search size={20} aria-hidden="true" /></Link>
-              <Link className="e5-header-contact" href="/contact">Связаться с Алёной</Link>
+              <Link href="/search" prefetch={false} aria-label="Поиск по сайту" title="Поиск по сайту" className={cn("inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-muted focus-visible:outline-offset-2", glass.tool)}><Search size={20} aria-hidden="true" /></Link>
+              <Link className={cn("e5-header-contact", glass.primary)} href="/contact">Связаться с Алёной</Link>
               <button
                 ref={mobileMenuButtonRef}
                 onClick={() => setIsOpen(!isOpen)}
-                className="min-[1366px]:hidden ml-auto flex items-center justify-center w-12 h-12 rounded-[14px_8px_14px_8px] border border-border bg-background text-foreground hover:bg-muted transition-colors"
+                className={cn("min-[1366px]:hidden ml-auto flex items-center justify-center w-12 h-12 rounded-[14px_8px_14px_8px] border border-border bg-background text-foreground hover:bg-muted transition-colors", glass.tool)}
                 aria-label={isOpen ? "Закрыть меню" : "Открыть меню"}
                 aria-expanded={isOpen}
                 aria-controls={isOpen ? "site-mobile-menu" : undefined}
@@ -346,10 +346,10 @@ export function Header({
             exit={reducedMotion ? { opacity: 0, transition: { duration: 0.01 } } : "exit"}
             className="sh-mobile-menu fixed inset-0 z-50 flex flex-col overflow-y-auto px-6 pb-10"
           >
-            <div className="sh-mobile-menu-toolbar sticky top-0 z-20 -mx-6 mb-3 flex shrink-0 justify-end px-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2">
+            <div className={cn("sh-mobile-menu-toolbar sticky top-0 z-20 -mx-6 mb-3 flex shrink-0 justify-end px-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2", glass.mobileToolbar)}>
               <button
                 onClick={() => setIsOpen(false)}
-                className="flex h-12 w-12 items-center justify-center rounded-[14px_8px_14px_8px] border border-border bg-card text-foreground shadow-sm"
+                className={cn("flex h-12 w-12 items-center justify-center rounded-[14px_8px_14px_8px] border border-border bg-card text-foreground shadow-sm", glass.mobileClose)}
                 aria-label="Закрыть меню"
               >
                 <X size={20} />

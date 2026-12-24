@@ -5,7 +5,7 @@
   color: var(--glass-ink);
   background: #f6f7f1;
   border-bottom: 1px solid rgb(29 65 54 / .13);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .65);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .65), var(--elevation-nav, 0 2px 6px -2px rgb(22 51 41 / .15), 0 12px 24px -8px rgb(22 51 41 / .22));
   transform: translateY(0);
   transition: transform 340ms cubic-bezier(.22,.7,.2,1);
 }
@@ -17,10 +17,10 @@
   }
 }
 :global(.sh-public) header.glass:global(.sh-site-header)[data-scrolled="true"] {
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .75), var(--elevation-nav, 0 3px 14px rgb(22 51 41 / .07));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .75), var(--elevation-nav, 0 2px 6px -2px rgb(22 51 41 / .15), 0 12px 24px -8px rgb(22 51 41 / .22));
 }
 :global(.sh-public) header.glass:global(.sh-site-header)[data-hidden="true"]:not(:focus-within) {
-  transform: translateY(calc(-100% - 1rem));
+  transform: translateY(calc(-100% - 2.5rem));
   transition: transform 290ms cubic-bezier(.48,.04,.62,.98);
 }
 :global(.sh-public) header.glass :global(.sh-header-brand) p { color: #3a5146; }
@@ -37,3 +37,56 @@
 
 /* Keep the compact masthead clear of the top and bottom edges. */
 :global(.sh-public) header.glass[data-scrolled="true"] :global(.sh-header-brand) p { display: none; }
+
+/* Only actionable controls are raised. Plain destination links stay typographic. */
+:global(.sh-public) header.glass :global(.sh-header-panel) :is(.tool,.disclosure),
+:global(.sh-public) .mobileClose {
+  border-radius: var(--sh-radius-control);
+  background: rgb(255 254 250 / .92);
+  box-shadow: inset 0 0 0 1px rgb(37 70 53 / .12), var(--elevation-control, 0 2px 4px rgb(23 43 33 / .14), 0 5px 9px -3px rgb(23 43 33 / .2));
+  transition: background-color 180ms ease, box-shadow 180ms ease;
+}
+:global(.sh-public) header.glass :global(.sh-header-panel) .disclosure {
+  border-radius: var(--sh-radius-control);
+  background: rgb(255 254 250 / .64);
+}
+:global(.sh-public) header.glass :global(.sh-header-panel) .primary {
+  box-shadow: var(--elevation-control, 0 2px 4px rgb(23 43 33 / .14), 0 5px 9px -3px rgb(23 43 33 / .2));
+  transition: background-color 180ms ease, box-shadow 180ms ease;
+}
+:global(.sh-public) header.glass :global(.sh-mega-panel) {
+  box-shadow: var(--elevation-popover, 0 4px 12px -4px rgb(23 43 33 / .2), 0 14px 28px -8px rgb(23 43 33 / .25));
+}
+:global(.sh-public) .mobileToolbar {
+  box-shadow: var(--elevation-nav, 0 2px 6px -2px rgb(22 51 41 / .15), 0 12px 24px -8px rgb(22 51 41 / .22));
+}
+@media (hover: hover) and (pointer: fine) {
+  :global(.sh-public) header.glass :global(.sh-header-panel) :is(.tool,.disclosure):hover,
+  :global(.sh-public) .mobileClose:hover {
+    background: #fffefa;
+    box-shadow: inset 0 0 0 1px rgb(37 70 53 / .14), var(--elevation-control-hover, 0 2px 4px rgb(23 43 33 / .16), 0 7px 12px -4px rgb(23 43 33 / .25));
+  }
+  :global(.sh-public) header.glass :global(.sh-header-panel) .primary:hover {
+    box-shadow: var(--elevation-control-hover);
+  }
+}
+:global(.sh-public) header.glass :global(.sh-header-panel) :is(.tool,.disclosure,.primary):active,
+:global(.sh-public) .mobileClose:active {
+  box-shadow: inset 0 1px 4px rgb(23 43 33 / .16);
+}
+:global(.sh-public) header.glass :global(.sh-header-panel) .disclosure[aria-expanded="true"] {
+  background: #e6ede7;
+  box-shadow: inset 0 1px 3px rgb(23 43 33 / .14), inset 0 0 0 1px rgb(37 70 53 / .14);
+}
+@media (prefers-reduced-motion: reduce) {
+  :global(.sh-public) header.glass :global(.sh-header-panel) :is(.tool,.disclosure,.primary),
+  :global(.sh-public) .mobileClose { transition: none; }
+}
+@media print, (forced-colors: active) {
+  :global(.sh-public) header.glass:global(.sh-site-header)[data-scrolled],
+  :global(.sh-public) header.glass :global(.sh-header-panel) :is(.tool,.disclosure,.primary),
+  :global(.sh-public) header.glass :global(.sh-mega-panel),
+  :global(.sh-public) .mobileClose,
+  :global(.sh-public) .mobileToolbar { box-shadow: none; }
+  :global(.sh-public) header.glass :global(.sh-header-panel) :is(.tool,.disclosure) { border: 1px solid CanvasText; }
+}

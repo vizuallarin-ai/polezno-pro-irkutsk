@@ -8,6 +8,7 @@ import { MessageCircle, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { primaryContactLinks } from "@/lib/contact-display";
 import { SocialIconLink } from "./social-icon-link";
+import floatStyles from "@/components/layout/floating-controls.module.css";
 import { socialContactLinks, type SocialContactLink } from "@/lib/social-contact";
 import type { SiteContacts } from "@/lib/site-settings";
 import { leadAnalyticsProps, trackLeadEvent } from "@/lib/analytics-events";
@@ -88,6 +89,7 @@ export function FloatingContact({
       ref={floatingRef}
       inert={!available}
       className={cn(
+        floatStyles.container,
         "fixed z-40 flex flex-col items-end gap-2 transition-all duration-300",
         "bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 md:bottom-8 md:left-8",
         available
@@ -96,7 +98,7 @@ export function FloatingContact({
       )}
     >
       {open && available && (
-        <div className="sh-floating-contact-menu max-h-[70dvh] max-w-[calc(100vw-2rem)] overflow-y-auto flex flex-col gap-1 mb-1 rounded-[var(--sh-radius-panel)] border border-white/70 bg-background/90 p-2 backdrop-blur-xl supports-[backdrop-filter]:bg-background/75">
+        <div className={cn("sh-floating-contact-menu max-h-[70dvh] max-w-[calc(100vw-2rem)] overflow-y-auto flex flex-col gap-1 mb-1 rounded-[var(--sh-radius-panel)] border border-white/70 bg-background/90 p-2 backdrop-blur-xl supports-[backdrop-filter]:bg-background/75", floatStyles.menu)}>
           <div className="flex flex-wrap items-center gap-2">
             {phone && <a href={phone.href} className="inline-flex min-h-12 items-center px-3 text-sm hover:underline"
               {...leadAnalyticsProps("phone_click", { sourceType: "floating_contact", cta: phone.label })}
@@ -137,7 +139,7 @@ export function FloatingContact({
           sourceType: "floating_contact",
           cta: label,
         })}
-        className="sh-floating-contact-button inline-flex h-12 min-w-12 items-center justify-center gap-2 rounded-full border border-white/70 bg-background/80 px-4 text-sm text-foreground backdrop-blur-xl transition-colors hover:bg-background supports-[backdrop-filter]:bg-background/65"
+        className={cn("sh-floating-contact-button inline-flex h-12 min-w-12 items-center justify-center gap-2 rounded-full border border-white/70 bg-background/80 px-4 text-sm text-foreground backdrop-blur-xl transition-colors hover:bg-background supports-[backdrop-filter]:bg-background/65", floatStyles.control)}
       >
         {open ? <X size={16} aria-hidden /> : <MessageCircle size={16} aria-hidden />}
         <span className="hidden sm:inline">{label}</span>
