@@ -2,7 +2,7 @@ import type { GlobalConfig, Field } from "payload";
 import { contentCrud } from "../access";
 import { ADMIN_GROUP } from "../admin-groups";
 import { GLOBAL_VERSIONS } from "../versioning";
-import { revalidateGlobalAfterChange } from "../hooks/revalidate";
+import { lockPublicHeadingsWrite, comparePublicHeadingWrite, headingAfterChange } from "@/lib/admin/heading-edit";
 import { PUBLIC_HEADINGS, PUBLIC_HEADING_GROUPS } from "@/lib/public-headings-registry";
 import { normalizeHeading } from "@/lib/public-headings";
 import { headingAdminLocationHint } from "@/lib/admin/page-field-registry";
@@ -16,7 +16,7 @@ export const PublicHeadings: GlobalConfig = {
   },
   access:{read:()=>true,update:contentCrud,readVersions:contentCrud},
   versions:GLOBAL_VERSIONS,
-  hooks:{afterChange:[revalidateGlobalAfterChange]},
+  hooks:{beforeOperation:[lockPublicHeadingsWrite],beforeChange:[comparePublicHeadingWrite],afterChange:[headingAfterChange]},
   fields:[
     {type:"tabs",tabs:Object.entries(PUBLIC_HEADING_GROUPS).filter(([group])=>PUBLIC_HEADINGS.some(d=>d.group===group)).map(([group,label])=>({
       label,
