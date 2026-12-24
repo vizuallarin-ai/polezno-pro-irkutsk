@@ -48,11 +48,31 @@ try{
    for(const width of [1440,390,320]){
     await page.setViewportSize({width,height:1000});await page.locator("button[data-width='"+width+"']").click();
     const fit=await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2);assert.ok(fit,"overflow "+width);
+    if(width===1440)assert.equal(await page.locator("section[aria-label=\x27Предпросмотр опубликованной страницы\x27]").evaluate(el=>getComputedStyle(el).position),"sticky");
+    if(width<1000){await page.getByRole("button",{name:"Предпросмотр места"}).first().click();await page.waitForFunction(()=>document.querySelector("[data-preview-width]")?.closest("section")?.getBoundingClientRect().top<innerHeight*0.75);await page.getByRole("button",{name:/К списку полей/}).waitFor();}
+    await page.locator("[data-preview-ready=true]").waitFor();
     if(out)await page.screenshot({path:path.join(out,"record-usage-"+width+".png"),fullPage:true});
    }
    await page.close();
   }
   rows.push({role,published:true,draftBlocked:true,privateMediaBlocked:true,privateArticleBlocked:true,uses:media.media.uses.length});
+  await c.close();
+ }
+
+ if(process.env.DEV07_REQUIRE_COORDINATOR==="1"){
+  assert.ok(process.env.DEV07_COORDINATOR_EMAIL&&process.env.DEV07_COORDINATOR_PASSWORD,"coordinator fixture required for integrated gate");
+  const c=await browser.newContext({viewport:{width:1440,height:1000}});
+  const login=await c.request.post(new URL("/api/users/login",base).href,{data:{email:process.env.DEV07_COORDINATOR_EMAIL,password:process.env.DEV07_COORDINATOR_PASSWORD}});
+  assert.equal(login.status(),200);assert.equal((await login.json()).user.role,"coordinator");
+  for(const endpoint of [new URL("/api/admin/page-fields",base).href,api("articles:title",ids.article),api("media:editorialCrop")]){
+   const r=await c.request.get(endpoint);assert.equal(r.status(),403);const body=await r.json();assert.equal(body.fields,undefined);assert.equal(body.records,undefined);assert.equal(body.detail,undefined);assert.match(r.headers()["cache-control"],/private.*no-store/i);
+  }
+  const page=await c.newPage();await page.goto(new URL("/admin/page-preview",base).href);
+  await page.getByRole("heading",{name:"Доступ ограничен"}).waitFor();assert.equal(await page.locator("[data-dev06]").count(),0);
+  await page.goto(new URL("/admin",base).href);await page.getByRole("heading",{name:"Сегодня"}).waitFor();
+  assert.equal(await page.getByRole("link",{name:/Предпросмотр сайта/}).count(),0);
+  assert.equal(await page.locator("[data-owner-install-offer]").count(),0);
+  rows.push({role:"COORDINATOR",registryDenied:true,recordsDenied:true,previewDenied:true,ownerInstallHidden:true});
   await c.close();
  }
 }finally{await browser.close();}

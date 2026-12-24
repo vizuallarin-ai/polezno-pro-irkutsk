@@ -9,3 +9,5 @@ Scope: read-only discovery and readiness of existing records/relationships, nati
 - DEV-08 save/revalidation, versions/conflict gate and any direct mutation remain separate.
 
 Tests: policy tests for IDs, ACL and private media rejection, draft/URL boundaries, actual relationship hydration; synthetic isolated browser/REST harness verifies three roles, positive record and usage, private and draft negatives, actual viewport and native edit targets.
+
+Integration note: the original exact 716ad9ae candidate passed full isolated browser/REST and settled viewport proof on 3173. Combined C1 adds coordinator role; explicit editorial whitelist denies registry/record API (403 for signed-in forbidden role) and renders no preview/owner install controls. Desktop sticky viewport and mobile jump/back controls plus bounded usage list are follow-up UI refinements requiring the final exact combined gate. Run DEV07_REQUIRE_COORDINATOR=1 with disposable coordinator credentials in that gate.

@@ -12,7 +12,8 @@ export async function GET(request:Request){
     const payload=await getPayloadClient();
     const {user}=await payload.auth({headers:request.headers});
     const operator=user as RegistryPrincipal|null;
-    if(!operator||!getAdminPageFields(operator))return json({ok:false,error:"Authentication required"},401);
+    if(!operator)return json({ok:false,error:"Authentication required"},401);
+    if(!getAdminPageFields(operator))return json({ok:false,error:"Access denied"},403);
     const p=new URL(request.url).searchParams;
     const fieldId=p.get("field")||"";
     if(fieldId.length>160)return json({ok:false,error:"Invalid field"},400);

@@ -1,6 +1,5 @@
 import { getPayloadClient } from "@/lib/payload";
 import { getAdminPageFields, getSurfaceTemplate, resolvePageFieldTarget, type RegistryPrincipal } from "@/lib/admin/page-field-registry";
-import type { UserWithRole } from "@/payload/roles";
 
 export const dynamic="force-dynamic";
 export const revalidate=0;
@@ -13,7 +12,7 @@ export async function GET(request:Request){
   const {user}=await payload.auth({headers:request.headers});
   const operator=user as RegistryPrincipal|null;
   const fields=getAdminPageFields(operator);
-  if(!fields)return Response.json({ok:false,error:"Authentication required"},{status:401,headers:privateHeaders});
+  if(!fields)return Response.json({ok:false,error:operator?"Access denied":"Authentication required"},{status:operator?403:401,headers:privateHeaders});
   return Response.json({ok:true,schemaVersion:1,fields:fields.map(field=>({
     ...field,edit:resolvePageFieldTarget(operator,field.id)?.editHref,
     locations:field.locations.map(location=>({...location,routeTemplate:getSurfaceTemplate(location.surface)})),

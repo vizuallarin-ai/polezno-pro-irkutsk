@@ -19,6 +19,7 @@ export function PagePreviewPanel({model}:{model:PagePreviewModel}){
   const [ready,setReady]=useState(false);
   const [status,setStatus]=useState("Загрузка опубликованной страницы...");
   const viewportRef=useRef<HTMLDivElement>(null);
+  const controlsRef=useRef<HTMLElement>(null),previewRef=useRef<HTMLElement>(null);
   const frameRef=useRef<HTMLIFrameElement>(null);
 
   const pageOption=recordPreview||model.pages.find(p=>p.href===page);
@@ -62,16 +63,16 @@ export function PagePreviewPanel({model}:{model:PagePreviewModel}){
     return ()=>window.clearTimeout(timer);
   },[pageOption,ready,revision]);
   const choosePage=(value:string)=>{setRecordPreview(null);setReady(false);setPage(value);setSelected("");setQuery("");setStatus("Загрузка опубликованной страницы...");};
-  const previewRecord=(href:string,label:string)=>{if(!href.startsWith("/")||href.startsWith("//"))return;const target=new URL(href,window.location.origin);if(target.origin!==window.location.origin||target.pathname.startsWith("/admin")||target.pathname.startsWith("/api"))return;setReady(false);setRecordPreview({href:target.pathname+target.search,label});setRevision(n=>n+1);setStatus("Загрузка проверенной опубликованной страницы...");};
+  const previewRecord=(href:string,label:string)=>{if(!href.startsWith("/")||href.startsWith("//"))return;const target=new URL(href,window.location.origin);if(target.origin!==window.location.origin||target.pathname.startsWith("/admin")||target.pathname.startsWith("/api"))return;setReady(false);setRecordPreview({href:target.pathname+target.search,label});setRevision(n=>n+1);setStatus("Загрузка проверенной опубликованной страницы...");if(window.matchMedia("(max-width: 1050px)").matches)requestAnimationFrame(()=>previewRef.current?.scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}));};
   const resetRecord=()=>{if(recordPreview){setRecordPreview(null);setReady(false);setRevision(n=>n+1);setStatus("Загрузка опубликованной страницы...");}};
   const reload=()=>{setReady(false);setRevision(n=>n+1);setStatus("Обновление опубликованной страницы...");};
   return <section className={styles.main} data-dev06>
     <Link className={styles.back} href="/admin">← Сегодня</Link>
     <header className={styles.header}><p className={styles.eyebrow}>Редактор сайта / Предпросмотр</p><h1>Страница и её поля</h1><p>Выберите страницу, найдите текст или изображение, затем откройте исходное поле в CMS. Слева - редактирование в существующей CMS, справа - опубликованная версия без действий и отправки форм.</p></header>
     <div className={styles.layout}>
-      <section className={styles.controls} aria-label="Выбор страницы и поля">
+      <section ref={controlsRef} className={styles.controls} aria-label="Выбор страницы и поля">
         <label htmlFor="preview-page">Страница</label>
-        <select id="preview-page" value={page} onChange={e=>choosePage(e.target.value)}>{model.pages.map(p=><option key={p.href} value={p.href}>{p.label===p.href?p.href:p.label+" · "+p.href}</option>)}<option value={unavailable}>Динамические записи и поля без предпросмотра</option></select>
+        <select id="preview-page" value={page} onChange={e=>choosePage(e.target.value)}>{model.pages.map(p=><option key={p.href} value={p.href}>{p.label===p.href?p.href:p.label+" · "+p.href}</option>)}<option value={unavailable}>Записи и поля без фиксированной страницы</option></select>
         <label htmlFor="preview-search">Найти поле</label>
         <input id="preview-search" type="search" value={query} onChange={e=>{setQuery(e.target.value);setSelected("");resetRecord();}} placeholder="Например, заголовок"/>
         <label htmlFor="preview-field">Поля ({fields.length})</label>
@@ -89,8 +90,8 @@ export function PagePreviewPanel({model}:{model:PagePreviewModel}){
         {!field&&<p role="status">Нет подходящих полей. Измените поиск или выберите другую страницу.</p>}
         <p className={styles.note}>Вкладка CMS откроется отдельно. После сохранения вернитесь сюда и обновите предпросмотр. Эта панель не сохраняет и не публикует данные.</p>
       </section>
-      <section className={styles.preview} aria-label="Предпросмотр опубликованной страницы">
-        <div className={styles.toolbar}><div className={styles.widths} role="group" aria-label="Ширина устройства">{sizes.map(s=><button type="button" key={s} onClick={()=>setWidth(s)} aria-pressed={width===s} disabled={!pageOption} data-width={s}>{s} px</button>)}</div>
+      <section ref={previewRef} className={styles.preview} aria-label="Предпросмотр опубликованной страницы">
+        <div className={styles.toolbar}><button type="button" className={styles.jumpBack} onClick={()=>controlsRef.current?.scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}>К списку полей ↑</button><div className={styles.widths} role="group" aria-label="Ширина устройства">{sizes.map(s=><button type="button" key={s} onClick={()=>setWidth(s)} aria-pressed={width===s} disabled={!pageOption} data-width={s}>{s} px</button>)}</div>
           <button type="button" onClick={reload} disabled={!pageOption}>Обновить</button>
           {pageOption&&<a href={pageOption.href} target="_blank" rel="noopener noreferrer">Открыть страницу ↗</a>}
         </div>

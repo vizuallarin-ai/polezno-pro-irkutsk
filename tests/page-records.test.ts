@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import type {Payload} from "payload";
-import {getPageField} from "@/lib/admin/page-field-registry";
+import {getPageField,getAdminPageFields,resolvePageFieldTarget} from "@/lib/admin/page-field-registry";
+import {buildPagePreviewModel} from "@/lib/admin/page-preview";
 import {collectionField,displayRecord,numericId,photoRightsConfirmed,mediaFileState,publicMediaRefsReady,exactRecordHref,listPageRecords,getPageRecord} from "@/lib/admin/page-records";
 const owner={id:1,collection:"users",role:"admin" as const};
 const editor={id:2,collection:"users",role:"editor" as const};
@@ -81,4 +82,17 @@ test("verification failure keeps ACL-authorized edit link but never fabricates p
  const mediaDb={find:async()=>{if(n++===0)return {docs:[publicImg]};throw Error("unavailable");}} as unknown as Payload;
  const m=await getPageRecord(mediaDb,editor,media,33);
  assert.equal(m?.media?.usageStatus,"unavailable");assert.equal(m?.editHref,"/admin/collections/media/33");assert.deepEqual(m?.media?.uses,[]);
+});
+
+test("coordinator role is explicitly excluded from registry, preview model and record reads",async()=>{
+ const coordinator={id:4,collection:"users",role:"coordinator" as const};
+ assert.equal(getAdminPageFields(coordinator),null);
+ assert.equal(resolvePageFieldTarget(coordinator,article.id),null);
+ assert.equal(buildPagePreviewModel(coordinator),null);
+ assert.equal(collectionField(coordinator,article.id),null);
+ let reads=0;
+ const payload={find:async()=>{reads++;throw Error("must not query");}} as unknown as Payload;
+ await assert.rejects(listPageRecords(payload,coordinator,article,"",1));
+ await assert.rejects(getPageRecord(payload,coordinator,article,5));
+ assert.equal(reads,0);
 });

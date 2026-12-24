@@ -38,7 +38,7 @@ export function PageRecordPicker({fieldId,onPreview,onReset}:{fieldId:string;onP
       <div className={styles.recordPages}><button type="button" disabled={page<=1} onClick={()=>{setPage(n=>n-1);reset();}}>Назад</button><span>Страница {page}</span><button type="button" disabled={!rows.hasNext||page>=50} onClick={()=>{setPage(n=>n+1);reset();}}>Далее</button></div>
     </>}
     {id&&(record===undefined?<p role="status">Проверяем права и публикацию...</p>:record===null?<p role="alert">Запись недоступна или проверка не завершена.</p>:<div className={styles.recordResult} data-record-id={record.id}>
-      <strong>{record.label}</strong><p className={styles.badge}>{readiness[record.readiness]}</p>
+      <strong>{record.label}</strong><p className={styles.badge}>{record.media?record.media.usageStatus==="unavailable"?"Проверка размещения недоступна":record.media.uses.length?"Места использования проверены":"Нет подтверждённых мест":readiness[record.readiness]}</p>
       <a className={styles.primary} href={record.editHref} target="_blank" rel="noopener noreferrer">Открыть запись в CMS ↗</a>
       {record.previewHref&&<button type="button" onClick={()=>onPreview(record.previewHref!,record.label)}>Предпросмотр записи</button>}
       {record.media&&<>
@@ -46,7 +46,7 @@ export function PageRecordPicker({fieldId,onPreview,onReset}:{fieldId:string;onP
         <p><strong>Масштаб/кадрирование:</strong> {({configured:"Настроено",default:"По умолчанию",invalid:"Требует проверки","not-supported":"Не применяется к такому файлу"})[record.media.crop]}</p>
         <h4>Подтверждённые места использования ({record.media.uses.length})</h4>
         {record.media.usageStatus==="unavailable"?<p role="alert">Проверить размещение не удалось. Это не означает, что файл не используется.</p>:!record.media.uses.length&&<p>В проверенных источниках размещение не подтверждено.</p>}
-        <ul className={styles.usageList}>{record.media.uses.map((u,i)=><li key={u.href+":"+u.editHref+":"+i}>
+        <ul className={styles.usageList} tabIndex={0} aria-label="Подтверждённые места использования">{record.media.uses.map((u,i)=><li key={u.href+":"+u.editHref+":"+i}>
           <strong>{u.label}</strong><span>{u.crop==="supported"?"Поддерживает кадрирование":"Оригинальное изображение без кадрирования"}</span><span>{u.rights==="confirmed-photo"?"Права фото подтверждены в CMS":"Права отдельно не подтверждены"}</span>
           <button type="button" onClick={()=>onPreview(u.href,u.label)}>Предпросмотр места</button>
           <a href={u.editHref} target="_blank" rel="noopener noreferrer">Открыть источник ↗</a>

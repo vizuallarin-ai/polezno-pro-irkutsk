@@ -9,6 +9,8 @@ export type PagePreviewModel={pages:PreviewPage[];fields:PreviewField[]};
 
 const labels:Record<string,string>={"/":"Главная","/about":"О проекте","/about/guides":"Гиды","/passport":"Паспорт путешественника","/explore":"Город","/map":"Маршруты","/events":"Мероприятия","/explore/photos":"Фотографии","/souvenirs":"Сувениры","/ar-postcards":"AR-открытки","/business":"Для бизнеса","/contact":"Контакты","/privacy":"Политика данных"};
 
+const recordFieldLabels:Record<string,string>={title:"Заголовок",subtitle:"Подзаголовок",excerpt:"Краткое описание",description:"Описание",coverImage:"Обложка",cover:"Обложка",image:"Изображение",editorialCrop:"Кадрирование изображения",alt:"Альтернативный текст",caption:"Подпись изображения",name:"Имя"};
+
 /** Explicit allowlist from the existing registry; never accept an arbitrary URL or a guessed record slug. */
 export function buildPagePreviewModel(principal:RegistryPrincipal|null|undefined):PagePreviewModel|null{
   const registry=getAdminPageFields(principal);
@@ -29,7 +31,7 @@ export function buildPagePreviewModel(principal:RegistryPrincipal|null|undefined
       pages.set(href,{href,label:labels[href]||href});
       return [{page:href,section:location.section,state:location.state,anchor:location.anchor}];
     }):[];
-    return [{id:field.id,label:field.sectionLabel,fieldPath:field.fieldPath,storage:field.owner.slug,editHref,
+    return [{id:field.id,label:field.owner.kind==="collection"?(recordFieldLabels[field.fieldPath]||field.sectionLabel):field.sectionLabel,fieldPath:field.fieldPath,storage:field.owner.slug,editHref,
       isHeading:field.owner.kind==="global"&&field.owner.slug==="public-headings",
       needsRecord:field.owner.kind==="collection",state:field.state,locations}];
   });

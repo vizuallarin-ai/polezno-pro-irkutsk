@@ -40,3 +40,5 @@
 .usageList li{border:1px solid var(--theme-elevation-150);border-radius:8px;background:var(--theme-elevation-0);padding:8px;display:grid;gap:6px;overflow-wrap:anywhere}
 .usageList li span{font-size:.78rem}
 .usageList a{min-height:44px;display:flex;align-items:center;text-decoration:underline}
+
+.usageList{max-block-size:min(36rem,55vh);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:2px}.usageList:focus-visible{outline:2px solid #c47b0a;outline-offset:3px}.toolbar .jumpBack{display:none}.preview,.controls{scroll-margin-block-start:12px}@media(min-width:1051px) and (min-height:820px){.preview{position:sticky;top:12px;align-self:start}}@media(max-width:1050px){.toolbar .jumpBack{display:inline-flex}}
