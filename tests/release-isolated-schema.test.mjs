@@ -44,3 +44,10 @@ test("isolated build uses read-only guarded migrations rather than development s
   const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
   assert.match(pkg.scripts["db:push"], /push-db-schema/u);
 });
+
+test("external source archive includes and requires canonical schema verifier", () => {
+  const runner = readFileSync(new URL("../scripts/release-external.mjs", import.meta.url), "utf8");
+  const source = runner.slice(runner.indexOf("function prepareBuildSource("), runner.indexOf("function createBuildEnvironment("));
+  assert.match(source, /const buildScripts = \[[\s\S]*?"scripts\/verify-release-schema\.mjs",[\s\S]*?\];/u);
+  assert.match(source, /!sourcePaths\.includes\("scripts\/verify-release-schema\.mjs"\)/u);
+});
