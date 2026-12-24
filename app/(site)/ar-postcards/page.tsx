@@ -1,3 +1,4 @@
+import { formatRussianText } from "@/lib/typography/russian";
 import { sectionMetadata } from "@/lib/seo-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -96,7 +97,7 @@ export default async function ArPostcardsLandingPage() {
             Как это работает
           </h2>
           <p className="text-sm text-muted-foreground mb-8 max-w-xl">
-            Четыре шага от бумажной открытки до прогулки по городу.
+            {formatRussianText("Четыре шага от бумажной открытки до прогулки по городу.")}
           </p>
           <ol className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {STEPS.map((item) => (
@@ -104,9 +105,9 @@ export default async function ArPostcardsLandingPage() {
                 <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-3">
                   {item.step}
                 </p>
-                <p className="font-medium mb-2">{item.title}</p>
+                <p className="font-medium mb-2">{formatRussianText(item.title)}</p>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  {item.text}
+                  {formatRussianText(item.text)}
                 </p>
               </li>
             ))}
@@ -123,7 +124,7 @@ export default async function ArPostcardsLandingPage() {
                 Каталог оживших открыток
               </h2>
               <p className="text-sm text-muted-foreground max-w-xl">
-                Каждая открытка - отдельная страница с эффектом и связями с городом.
+                {formatRussianText("Каждая открытка - отдельная страница с эффектом и связями с городом.")}
               </p>
             </div>
           </div>
@@ -171,7 +172,7 @@ export default async function ArPostcardsLandingPage() {
             >
               <p className="font-medium mb-2">Фотоархив</p>
               <p className="text-sm text-muted-foreground">
-                Увидеть город в архивных и современных кадрах.
+                {formatRussianText("Увидеть город в архивных и современных кадрах.")}
               </p>
             </Link>
           </div>
@@ -182,9 +183,9 @@ export default async function ArPostcardsLandingPage() {
         <div className="mx-auto max-w-7xl px-6 lg:px-8 py-14 lg:py-16">
           <div className="border border-border bg-muted/30 p-8 lg:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
-              <h2 className="text-xl font-medium mb-2">Написать о направлении</h2>
+              <h2 className="text-xl font-medium mb-2">{formatRussianText("Написать о направлении")}</h2>
               <p className="text-sm text-muted-foreground max-w-lg leading-relaxed">
-                Напишите нам, чтобы узнать больше об открытках и историях города.
+                {formatRussianText("Напишите нам, чтобы узнать больше об открытках и историях города.")}
               </p>
             </div>
             <Link
@@ -194,7 +195,7 @@ export default async function ArPostcardsLandingPage() {
               })}
               className="inline-flex h-11 min-h-[44px] items-center justify-center bg-foreground text-primary-foreground px-6 text-sm font-medium hover:bg-foreground/90 shrink-0"
             >
-              {CTA.prelaunchContact.label}
+              {formatRussianText(CTA.prelaunchContact.label)}
             </Link>
           </div>
         </div>
@@ -222,7 +223,7 @@ export default async function ArPostcardsLandingPage() {
             Откройте Иркутск с&nbsp;открытки
           </h2>
           <p className="text-muted-foreground mb-8 max-w-md mx-auto">
-            Выберите сюжет в каталоге или загляните в раздел сувениров.
+            {formatRussianText("Выберите сюжет в каталоге или загляните в раздел сувениров.")}
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <Link

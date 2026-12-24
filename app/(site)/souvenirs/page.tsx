@@ -1,3 +1,4 @@
+import { formatRussianText } from "@/lib/typography/russian";
 import { sectionMetadata } from "@/lib/seo-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -58,7 +59,7 @@ export default async function SouvenirsPage() {
             Память об&nbsp;Иркутске - не&nbsp;из&nbsp;сувенирной лавки
           </h1>
           <p className="text-muted-foreground max-w-2xl leading-relaxed mb-8">
-            Вещи о городе, созданные проектом и иркутскими мастерами. {!products.length && "Товары пока не опубликованы. Можно уточнить наличие или предложить свою работу."}
+            {formatRussianText("Вещи о городе, созданные проектом и иркутскими мастерами.")} {!products.length && formatRussianText("Товары пока не опубликованы. Можно уточнить наличие или предложить свою работу.")}
           </p>
           <div className="flex flex-wrap gap-3">
             <Link
@@ -68,7 +69,7 @@ export default async function SouvenirsPage() {
               })}
               className="inline-flex h-11 min-h-[44px] items-center gap-2 bg-foreground text-primary-foreground px-6 text-sm font-medium hover:bg-foreground/90"
             >
-              {CTA.souvenirPrelaunch.label}
+              {formatRussianText(CTA.souvenirPrelaunch.label)}
               <ArrowRight size={14} />
             </Link>
             <Link
@@ -89,9 +90,7 @@ export default async function SouvenirsPage() {
               <Package size={20} className="text-baikal mb-4" />
               <h3 className="text-lg font-medium mb-3">Мерч и издания «Полезно про Иркутск»</h3>
               <p className="text-sm text-muted-foreground leading-relaxed mb-4">
-                Карты маршрутов, открытки без штампов, постеры деревянного
-                Иркутска и мини-гиды - то, что мы делаем сами, в связке с
-                маршрутами и материалами проекта.
+                {formatRussianText("Карты маршрутов, открытки без штампов, постеры деревянного Иркутска и мини-гиды - то, что мы делаем сами, в связке с маршрутами и материалами проекта.")}
               </p>
               <p className="text-xs text-muted-foreground">
                 {ownMerch.length > 0
@@ -103,8 +102,7 @@ export default async function SouvenirsPage() {
               <Users size={20} className="text-baikal mb-4" />
               <h3 className="text-lg font-medium mb-3">Местные мастера</h3>
               <p className="text-sm text-muted-foreground leading-relaxed mb-4">
-                Керамика, печать, текстиль и другие вещи с иркутским характером -
-                от людей, которые живут здесь и делают руками.
+                {formatRussianText("Керамика, печать, текстиль и другие вещи с иркутским характером - от людей, которые живут здесь и делают руками.")}
               </p>
               <p className="text-xs text-muted-foreground">
                 {makers.length > 0
@@ -122,7 +120,7 @@ export default async function SouvenirsPage() {
             <div>
               <h2 className="text-2xl font-medium mb-2">Каталог</h2>
               <p className="text-sm text-muted-foreground max-w-xl">
-                Открытки, постеры, карты, мини-гиды и товары мастеров.
+                {formatRussianText("Открытки, постеры, карты, мини-гиды и товары мастеров.")}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -191,9 +189,9 @@ export default async function SouvenirsPage() {
                 <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-3">
                   {item.step}
                 </p>
-                <p className="font-medium mb-2">{item.title}</p>
+                <p className="font-medium mb-2">{formatRussianText(item.title)}</p>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  {item.text}
+                  {formatRussianText(item.text)}
                 </p>
               </li>
             ))}
@@ -208,8 +206,7 @@ export default async function SouvenirsPage() {
             <div>
               <h2 className="text-xl font-medium mb-2">Вы мастер из Иркутска?</h2>
               <p className="text-sm text-muted-foreground max-w-lg leading-relaxed">
-                Размещение в каталоге - по заявке и модерации. Без регистрации
-                продавца и комиссии маркетплейса на этом этапе.
+                {formatRussianText("Размещение в каталоге - по заявке и модерации. Без регистрации продавца и комиссии маркетплейса на этом этапе.")}
               </p>
             </div>
             <Link

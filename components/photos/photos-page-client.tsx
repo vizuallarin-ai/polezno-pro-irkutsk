@@ -1,4 +1,6 @@
 "use client";
+import { formatRussianText } from "@/lib/typography/russian";
+
 
 import { Suspense } from "react";
 import Link from "next/link";
@@ -32,8 +34,7 @@ export function PhotosPageClient({
             Фото Иркутска
           </h1>
           <p className="text-muted-foreground max-w-2xl leading-relaxed mb-8">
-            Старые и современные фотографии города: улицы, фасады, дворы, детали
-            и места, по которым можно увидеть, как менялся Иркутск.
+            {formatRussianText("Старые и современные фотографии города: улицы, фасады, дворы, детали и места, по которым можно увидеть, как менялся Иркутск.")}
           </p>
           {!catalogEmpty && (
             <div className="flex flex-col sm:flex-row gap-3">
@@ -48,7 +49,7 @@ export function PhotosPageClient({
                 href="/explore"
                 className="inline-flex h-11 min-h-[44px] items-center justify-center rounded-[var(--sh-radius-control)] border border-border px-6 text-sm font-medium hover:bg-muted transition-colors"
               >
-                {CTA.mapExplore.label}
+                {formatRussianText(CTA.mapExplore.label)}
               </Link>
             </div>
           )}
@@ -87,13 +88,13 @@ export function PhotosPageClient({
               href="/explore"
               className="inline-flex h-11 min-h-[44px] items-center justify-center bg-foreground text-primary-foreground px-6 text-sm font-medium hover:bg-foreground/90 transition-colors"
             >
-              {CTA.mapExplore.label}
+              {formatRussianText(CTA.mapExplore.label)}
             </Link>
             <Link
               href={CTA.b2cPrimary.href}
               className="inline-flex h-11 min-h-[44px] items-center justify-center rounded-[var(--sh-radius-control)] border border-border px-6 text-sm font-medium hover:bg-muted transition-colors"
             >
-              {CTA.b2cPrimary.label}
+              {formatRussianText(CTA.b2cPrimary.label)}
             </Link>
           </div>
         </div>

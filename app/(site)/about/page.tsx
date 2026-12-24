@@ -1,3 +1,4 @@
+import { formatRussianText } from "@/lib/typography/russian";
 import { sectionMetadata } from "@/lib/seo-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -88,19 +89,13 @@ export default async function AboutPage() {
                 ) : (
                   <div className="prose-editorial text-foreground/80">
                     <p>
-                      Меня зовут Алёна Ямщикова. Я создаю авторские экскурсии по
-                      Иркутску и программы для бизнеса, чтобы знакомить гостей
-                      не только с главными ориентирами, но и с историей города.
+                      {formatRussianText("Меня зовут Алёна Ямщикова. Я создаю авторские экскурсии по Иркутску и программы для бизнеса, чтобы знакомить гостей не только с главными ориентирами, но и с историей города.")}
                     </p>
                     <p>
-                      «Полезно про Иркутск» - мой авторский навигатор: маршруты,
-                      экскурсионные предложения и материалы о городе. В центре
-                      каждой прогулки - сам Иркутск, его архитектура и контекст.
+                      {formatRussianText("«Полезно про Иркутск» - мой авторский навигатор: маршруты, экскурсионные предложения и материалы о городе. В центре каждой прогулки - сам Иркутск, его архитектура и контекст.")}
                     </p>
                     <p>
-                      Для меня знакомство с городом - это встреча с местом, его
-                      историей и людьми. Поэтому программы и экскурсии я
-                      подбираю под формат и задачу гостей.
+                      {formatRussianText("Для меня знакомство с городом - это встреча с местом, его историей и людьми. Поэтому программы и экскурсии я подбираю под формат и задачу гостей.")}
                     </p>
                     {(settings.authorShortText || BRAND.authorShortText) && (
                       <p className="text-foreground">
@@ -123,10 +118,10 @@ export default async function AboutPage() {
                       </span>
                       <div>
                         <p className="type-ui-label text-foreground mb-2">
-                          {value.title}
+                          {formatRussianText(value.title)}
                         </p>
                         <p className="type-body-sm text-muted-foreground">
-                          {value.text}
+                          {formatRussianText(value.text)}
                         </p>
                       </div>
                     </div>
@@ -156,13 +151,13 @@ export default async function AboutPage() {
                   href={CTA.mapExplore.href}
                   className="inline-flex h-12 items-center justify-center gap-2 border border-border px-8 text-sm font-medium hover:bg-muted transition-colors duration-200"
                 >
-                  {CTA.mapExplore.label}
+                  {formatRussianText(CTA.mapExplore.label)}
                 </Link>
                 <Link
                   href={assistWalkHref("about")}
                   className="inline-flex h-12 items-center justify-center gap-2 bg-foreground text-primary-foreground px-8 type-button hover:bg-foreground/90 transition-colors duration-200 group"
                 >
-                  {CTA.assist.label}
+                  {formatRussianText(CTA.assist.label)}
                   <ArrowRight
                     size={14}
                     className="transition-transform duration-200 group-hover:translate-x-1"
@@ -172,7 +167,7 @@ export default async function AboutPage() {
                   href={CTA.b2bNav.href}
                   className="inline-flex h-12 items-center justify-center px-8 text-sm font-medium border border-border hover:bg-muted transition-colors duration-200"
                 >
-                  {CTA.b2bNav.label}
+                  {formatRussianText(CTA.b2bNav.label)}
                 </Link>
               </div>
             </div>
