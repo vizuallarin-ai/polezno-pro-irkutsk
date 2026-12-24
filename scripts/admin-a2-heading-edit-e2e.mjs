@@ -65,7 +65,9 @@ const browserRows=[];
   await page.getByRole("status").filter({hasText:"Сохранённый текст подтверждён на опубликованной странице."}).waitFor({timeout:30000});
   const frame=page.frames().find(f=>f.parentFrame()&&new URL(f.url()).pathname==="/");assert.ok(frame);
   await frame.waitForFunction(w=>window.innerWidth===w,size);
-  assert.equal(await frame.locator('[data-content-key="home_hero_title"]').first().textContent(),text);
+  const heading=frame.locator('[data-content-key="home_hero_title"]').first();
+  assert.equal(await heading.textContent(),text);assert.ok(await heading.isVisible());
+  if(size<=390)await page.waitForFunction(()=>{const box=document.querySelector("[data-preview-width]")?.getBoundingClientRect();return !!box&&box.top<window.innerHeight&&box.bottom>0;});
   assert.ok(await frame.evaluate(()=>{try{void parent.document.title;return false;}catch{return true;}}));
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2),"Outer viewport has horizontal overflow "+size);
   // A separate public navigation without admin session proves visible cache invalidation.
