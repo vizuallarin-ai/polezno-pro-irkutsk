@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { DEFAULT_SITE_URL, getSiteUrl } from "@/lib/site-url";
-import { classifyMediaPath, classifyOptimizerSource, trustedMediaProbeUrl, trustedOptimizerRedirectUrl } from "@/lib/media-file-barrier";
+import { classifyMediaPath, isAmbiguousOptimizerPath, classifyOptimizerSource, trustedMediaProbeUrl, trustedOptimizerRedirectUrl } from "@/lib/media-file-barrier";
 
 const CANONICAL_HOST = new URL(DEFAULT_SITE_URL).host;
 const deny = (status = 404) => new NextResponse("Not Found", { status, headers: { "Cache-Control": "private, no-store, max-age=0" } });
@@ -17,12 +17,14 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url, 308);
   }
 
-  if (pathname.startsWith("/media/")) {
-    const target = classifyMediaPath(pathname);
-    if (target.kind !== "managed" || target.filename.startsWith("pending-")) return deny();
+  // Match before Next static routing can decode an encoded media prefix or separator.
+  const media = classifyMediaPath(pathname);
+  if (media.kind === "invalid" || isAmbiguousOptimizerPath(pathname)) return deny();
+  if (media.kind === "managed" && pathname.startsWith("/media/")) {
+    if (media.filename.startsWith("pending-")) return deny();
     // Never serve upload storage via Next static routing. Payload owns access and byte streaming.
     const url = request.nextUrl.clone();
-    url.pathname = target.nativePath;
+    url.pathname = media.nativePath;
     return NextResponse.rewrite(url);
   }
 
@@ -68,9 +70,7 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    "/media/:path*",
-    "/_next/image",
-    "/((?!_next/static|_next/image|favicon.ico|.*\\..*).*)",
-  ],
+  // Skip only unambiguous immutable Next chunk paths. Encoded, dotted directory or
+  // otherwise unusual paths still pass through the guard before static routing.
+  matcher: ["/((?!_next/static/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+$).*)"],
 };

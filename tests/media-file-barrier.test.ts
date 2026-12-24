@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { classifyMediaPath, classifyOptimizerSource, trustedMediaProbeUrl, trustedOptimizerRedirectUrl } from "../lib/media-file-barrier";
+import { classifyMediaPath, classifyOptimizerSource, trustedMediaProbeUrl, trustedOptimizerRedirectUrl, isAmbiguousOptimizerPath } from "../lib/media-file-barrier";
 import { DEFAULT_SITE_HOST } from "../lib/site-url";
 
 test("managed originals and derivatives normalize to one native ACL route", () => {
@@ -44,4 +44,13 @@ test("optimizer redirect only targets configured canonical or exact loopback ori
   for (const origin of ["http://127.0.0.1:3000", "https://evil.example", `https://${DEFAULT_SITE_HOST}:3001`, `https://x@${DEFAULT_SITE_HOST}`, `https://${DEFAULT_SITE_HOST}/other`, `https://${DEFAULT_SITE_HOST}/?x=y`]) {
     assert.equal(trustedOptimizerRedirectUrl(params, origin, "3206"), null, origin);
   }
+});
+test("route detection rejects encoded letters, separators, dot traversal, mixed case and double aliases", () => {
+  for (const path of ["/%6dedia/private.png", "/media%2Fprivate.png", "/%256dedia/private.png", "/m%65dia/private.png", "/media%5cprivate.png", "/foo%2F..%2Fmedia%2Fprivate.png", "/foo/../media/private.png", "/MEDIA/private.png", "/media//private.png", "/media/./private.png", "/%2Fmedia/private.png", "/api%2Fmedia%2Ffile/private.png", "/API/media/file/private.png"]) {
+    assert.equal(classifyMediaPath(path).kind, "invalid", path);
+  }
+  for (const path of ["/%5fnext/image", "/_next%2Fimage", "/_next/image/extra", "/_NEXT/IMAGE", "/%255fnext/image", "/foo%2F..%2F_next%2Fimage"]) assert.equal(isAmbiguousOptimizerPath(path), true, path);
+  assert.equal(isAmbiguousOptimizerPath("/_next/image"), false);
+  assert.equal(isAmbiguousOptimizerPath("/_next/static/chunks/a.js"), false);
+  for (const path of ["/manifest.webmanifest", "/sw.js", "/favicon.ico", "/_next/static/chunks/a.js", "/api/health", "/%D0%B8%D1%80%D0%BA%D1%83%D1%82%D1%81%D0%BA"]) assert.equal(classifyMediaPath(path).kind,"unmanaged",path);
 });

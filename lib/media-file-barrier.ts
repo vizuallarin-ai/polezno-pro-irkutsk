@@ -6,18 +6,44 @@ const LOCAL_HOSTS = new Set([DEFAULT_SITE_HOST, `www.${DEFAULT_SITE_HOST}`, "loc
 
 export type MediaTarget = { kind: "unmanaged" } | { kind: "invalid" } | { kind: "managed"; filename: string; nativePath: string };
 
+/** Detect route aliases even when Next normalizes encoded letters/separators after middleware. */
+function normalizedRoutePath(pathname: string): string | null {
+  let value = pathname;
+  try {
+    // Extra encoding layers are considered for detection only, never accepted as filenames.
+    for (let pass = 0; pass < 4; pass++) {
+      const decoded = decodeURIComponent(value);
+      if (decoded === value) break;
+      value = decoded;
+    }
+  } catch { return null; }
+  if (value.includes("%")) return null;
+  const segments: string[] = [];
+  for (const segment of value.replace(/\\/g, "/").split("/")) {
+    if (!segment || segment === ".") continue;
+    if (segment === "..") segments.pop(); else segments.push(segment);
+  }
+  return "/" + segments.join("/");
+}
+
 export function classifyMediaPath(pathname: string): MediaTarget {
-  let decoded: string;
-  try { decoded = decodeURIComponent(pathname); } catch { return { kind: "invalid" }; }
-  const prefix = decoded.startsWith(ALIAS) ? ALIAS : decoded.startsWith(NATIVE) ? NATIVE : null;
+  const normalized = normalizedRoutePath(pathname);
+  if (normalized === null) return { kind: "invalid" };
+  const decoded = decodeURIComponent(pathname);
+  const candidates = [pathname, decoded, normalized].map(value => value.toLowerCase());
+  const prefix = candidates.some(value => value === "/media" || value.startsWith(ALIAS)) ? ALIAS : candidates.some(value => value === "/api/media/file" || value.startsWith(NATIVE)) ? NATIVE : null;
   if (!prefix) return { kind: "unmanaged" };
-  // Refuse ambiguous path encoding, nested paths, traversal, and double escapes.
-  if (!pathname.startsWith(prefix)) return { kind: "invalid" };
+  // Refuse ambiguous prefix encoding, traversal, nested path and mixed-case route variants.
+  if (!pathname.startsWith(prefix) || decoded !== normalized) return { kind: "invalid" };
   const filename = decoded.slice(prefix.length);
   if (!filename || filename === "." || filename === ".." || /[/\\%\u0000-\u001f\u007f]/u.test(filename)) return { kind: "invalid" };
   return { kind: "managed", filename, nativePath: NATIVE + encodeURIComponent(filename) };
 }
 
+export function isAmbiguousOptimizerPath(pathname: string): boolean {
+  const normalized = normalizedRoutePath(pathname);
+  return pathname !== "/_next/image" && !!normalized && normalized.toLowerCase().startsWith("/_next/image");
+}
 export function classifyOptimizerSource(source: string): MediaTarget {
   try {
     const parsed = new URL(source, `https://${DEFAULT_SITE_HOST}`);
