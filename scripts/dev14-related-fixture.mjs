@@ -22,7 +22,7 @@ try{
  for(const role of ["admin","editor","developer","coordinator"])users[role]={...(await create("users",{email:"dev14-"+role+"@example.invalid",password:"Synthetic-dev14-local-only-20261225!",role})),collection:"users"};
  const place=await create("places",{title:"DEV14 Selected place",slug:"dev14-selected-place",coordinates:{lat:52.28,lng:104.28},address:"Synthetic test address",description:"Synthetic test place"});
  const edition=await create("places",{title:"DEV14 Edition place",slug:"dev14-edition-place",coordinates:{lat:52.29,lng:104.29},description:"Synthetic edition place"});
- const route=await create("routes",{title:"DEV14 Route",slug:"dev14-route",status:"draft",description:"Synthetic route"});
+ const route=await create("routes",{title:"DEV14 Route",slug:"dev14-route",category:"history",status:"draft",description:"Synthetic route"});
  assert.equal(place.id,route.id,"typed numeric collision fixture");
  const live=await create("articles",{title:"DEV14 Live article",subtitle:"Synthetic",excerpt:"Synthetic",category:"history",slug:"dev14-live-article",status:"published",relatedPlaces:[place.id],relatedRoute:route.id});
  await p.update({collection:"articles",id:live.id,draft:true,data:{status:"draft",relatedPlaces:[edition.id]},overrideAccess:true,depth:0});
