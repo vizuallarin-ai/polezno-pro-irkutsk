@@ -45,6 +45,8 @@ try{
   for(const secret of ["DEV11-PRIVATE-SOURCE-PATH","DEV11-PRIVATE-SOURCE-URL","DEV11-PRIVATE-FILENAME","DEV11-PRIVATE-SUBMITTER"])assert(!serialized.includes(secret));
   for(const bad of ["page=0","status=private"])assert.equal((await c.request.get(base.origin+"/api/admin/media-rights?"+bad)).status(),400);
   const page=await c.newPage();await page.goto(base.origin+"/admin");
+  const editorial=page.locator("details").filter({has:page.locator('a[href="/admin/media-rights"]')});
+  if(await editorial.count())await editorial.locator("summary").click();
   await page.getByRole("link",{name:"Права на медиа · отчёт"}).click();
   await page.locator('[data-dev11-report="complete"]').waitFor();assert.equal(await page.getByRole("heading",{name:"Права на медиа",exact:true}).count(),1);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),true);
@@ -55,7 +57,7 @@ try{
   const details=card.locator("details").last();await details.locator("summary").focus();await page.keyboard.press("Enter");assert.equal(await details.getAttribute("open"),"");
   assert.match(await details.innerText(),/повторов: 2/);
   assert(!(await page.content()).includes("DEV11-PRIVATE-SUBMITTER"));
-  if(process.env.DEV11_SCREENSHOTS){await mkdir(process.env.DEV11_SCREENSHOTS,{recursive:true});await page.screenshot({path:path.join(process.env.DEV11_SCREENSHOTS,"rights-"+width+".png"),fullPage:true});}
+  if(process.env.DEV11_SCREENSHOTS){await mkdir(process.env.DEV11_SCREENSHOTS,{recursive:true});await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:path.join(process.env.DEV11_SCREENSHOTS,"rights-"+width+".png")});await card.screenshot({path:path.join(process.env.DEV11_SCREENSHOTS,"rights-cross-"+width+".png")});}
   await page.getByRole("navigation",{name:"Статус проверки"}).getByRole("link",{name:"Нужно проверить",exact:true}).click();
   await page.waitForURL(/status=review/);await page.locator('[data-dev11-report="complete"]').waitFor();
   assert((await page.locator("[data-rights-row]").count())>=2);
