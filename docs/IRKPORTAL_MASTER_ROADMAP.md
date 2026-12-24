@@ -674,6 +674,12 @@ PWA отложен до согласования. Дефисы проверен�
 - В одной версии 8a0a14308a4710490cf79cf180bcdb8143e8b999: точная 16-stage readonly ledger/85 tables/2097 columns, полный TS/lint/build, 39+52 целевых теста, реальные API/браузерные сценарии фактологии и медиа, права, редакционные ссылки Today, базовый DEV08 heading write/public render и календарь, partial-read, подтверждённое исключение частных fact_evidence/audit из synthetic pg_dump. Preview 3195; proof Artifacts/admin-evolution/A3/FACT_MEDIA_COMBINED_8a0a143; независимая visual review. Production прежний 6680fbc, выкладка нового блока не выполнялась. DEV10 в работе; DEV12 после него по решению о каналах/дедупе.
 
 
+### 18.0.5. DEV-13 audit и найденный P1 (25.12.2026)
+
+- DEV-13: ce405f8, 18 источников и 89 native paths (52 relation/37 upload), 7/7 diagnostic tests, exact synthetic baseline privacy/link parity. Существующий typed search graph переиспользуется, новые Places/граф/модели не создавались. См. product-evolution/ADMIN_B1_DEV13_ASSOCIATION_AUDIT.md. DEV14–15 не реализованы этой задачей. Отдельно проверять stand-alone Place eligibility и намеренно опубликованные edition cards паспорта без ссылки; не менять правильный контракт.
+- P1: в synthetic runtime обнаружена выдача private Media marker на главной/Place и raw sourceReference в Passport/anonymous Media API; прямой private Media REST защищён. Независимый публичный GET на production 6680fbc подтвердил metadata exposure: 36 public media records имеют sourceReference, 14 похожи на служебные пути; никаких raw значений в отчёте. Факт реального доступа к закрытым файлам/компрометации не установлен. Приоритетный узкий hotfix с public-only projection/безопасными credit URL, сохранением законных публичных фото/атрибуции и native staff access, отдельной точной сборкой от 6680fbc и проверками. Production не изменён; для публикации отдельный допуск владельца. Зафиксировать устранение по read-back после выпуска, не смешивать с очередью новых функций.
+
+
 ### 18.1. Продуктовая ценность и принципы
 
 - Иркутянин: открыть город заново, найти интересное рядом или на выходные, собрать прогулку, посетить событие, возвращаться за актуальными рекомендациями, сохранять личную историю открытий.

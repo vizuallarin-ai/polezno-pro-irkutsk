@@ -37,6 +37,10 @@ Exact isolated baseline build + official 16-stage readonly schema verification p
 
 Edition-only standalone request produced Next streaming 200 with NEXT_HTTP_ERROR_FALLBACK;404 and noindex, no detail title. This is a soft-404 HTTP status nuance separate from canonical eligibility; do not remove the intentionally published edition card. Guest catalogue contained selected Place only. Scripts require exact disposable DB identity and expected commit; `DEV13_ASSERT_SAFE=1` enables strict regression mode.
 
+## Independent production verification (25.12.2026)
+
+Root performed one read-only public Media API query scoped to public records and counted classifications, without outputting values: 36/36 public media documents exposed sourceReference; 14 path-like values, 14 HTTPS-like, 8 other. No evidence of private media file access, credentials, or exploitation. This confirms service metadata exposure in existing production 6680fbc, not a claim that the synthetic private-photo case is present in production. Prepare an isolated minimal hotfix against exact production SHA, preserve legitimate public media/credits and staff access, and request approval before publishing.
+
 ## Next implementation slices (not delivered by DEV13)
 
 G1 «Город сегодня»: use existing authoritative calendar interval + Irkutsk day, real published data, explicit Event→Route/Excursion refs with canonical public target readiness, no inferred booking availability, prices or events; visibly distinguish limited/unavailable. No accounts/push or new graph needed. G2: one actual editor-verified Route and native embedded points with stable persisted stop IDs; explicit duration/time/distance/geometry provenance, no default 90 or inferred Place relation. DEV14: typed direct links plus optional separately labelled suggestions, existing public search closure and destination authorization. DEV15: reuse native curated selectors; do not invent collections. Fix P1 projection parity before broader public graph exposure.
