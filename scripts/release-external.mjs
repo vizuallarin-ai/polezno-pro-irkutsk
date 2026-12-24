@@ -1592,7 +1592,7 @@ function runOwnerExperienceMigration(databaseUrl, buildRoot, { apply = false } =
   return parseOwnerMigrationReport(output.stdout);
 }
 
-const OWNER_MIGRATION_COUNT = 16;
+const OWNER_MIGRATION_COUNT = 17;
 
 function rehearseOwnerExperienceMigration(databaseUrl, buildRoot) {
   const before = runOwnerExperienceMigration(databaseUrl, buildRoot);

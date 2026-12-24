@@ -14,7 +14,7 @@ const good = () => ({
 test("release migration exact list matches official runner", () => {
   const runner = readFileSync(new URL("../scripts/migrate-owner-experience.mjs", import.meta.url), "utf8");
   assert.deepEqual([...runner.matchAll(/name: "(\d{8}_\d{6}_[a-z_]+)",/gu)].map(m => m[1]), EXPECTED_RELEASE_MIGRATIONS);
-  assert.equal(EXPECTED_RELEASE_MIGRATIONS.length, 16);
+  assert.equal(EXPECTED_RELEASE_MIGRATIONS.length, 17);
   assert.equal(releaseDatabaseName(url), database);
   assert.doesNotThrow(() => assertMigratedReleaseReport(good(), database));
 });
@@ -26,7 +26,7 @@ test("release denies wrong DB, incomplete markers or ledger, and connection over
   assert.throws(() => assertMigratedReleaseReport(marker, database), /markers/);
   const ledger = good(); ledger.appliedLedgerEntries.pop();
   assert.throws(() => assertMigratedReleaseReport(ledger, database), /ledger/);
-  const duplicates = good(); duplicates.appliedLedgerEntries[15] = duplicates.appliedLedgerEntries[14];
+  const duplicates = good(); duplicates.appliedLedgerEntries[16] = duplicates.appliedLedgerEntries[15];
   assert.throws(() => assertMigratedReleaseReport(duplicates, database), /ledger/);
 });
 test("canonical app columns mandatory, additional private or historical columns preserved", () => {
