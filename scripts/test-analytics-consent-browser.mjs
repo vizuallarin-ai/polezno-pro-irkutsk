@@ -130,4 +130,3 @@ try {
   await writeFile(path.join(evidence,"result.json"),JSON.stringify(report,null,2));
   await browser.close();
 }
-
