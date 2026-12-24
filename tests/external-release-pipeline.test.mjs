@@ -49,6 +49,14 @@ test("owner photo acceptance reads visible bylines across React text separators"
   assert.equal(hasReviewedOwnerPhotoCredits('<p>Автор: Илья Киселёв</p>', sources), false);
 });
 
+test("owner photo acceptance accepts the actual compact visible photo badge, not a closed dialog", () => {
+  const sources = { owner: { photographer: "Илья Киселёв" } };
+  const badge = '<span class="photo-credit-badge ">Фото: Илья Киселёв</span>';
+  assert.ok(hasReviewedOwnerPhotoCredits(badge, sources));
+  assert.equal(hasReviewedOwnerPhotoCredits('<dialog>' + badge + '</dialog>', sources), false);
+  assert.equal(hasReviewedOwnerPhotoCredits('<span>Фото: Илья Киселёв</span>', sources), false);
+});
+
 test("owner photo detail attribution resolves from reviewed source metadata", () => {
   assert.equal(
     resolveOwnerPhotoPhotographer({ id: "photo-1", source: "alena" }, {
