@@ -38,7 +38,12 @@
 /* Keep the compact masthead clear of the top and bottom edges. */
 :global(.sh-public) header.glass[data-scrolled="true"] :global(.sh-header-brand) p { display: none; }
 
-/* Only actionable controls are raised. Plain destination links stay typographic. */
+/* Only actionable controls are raised. Plain destination links stay typographic.
+   Air between raised edges keeps their penumbra from merging. */
+:global(.sh-public) header.glass :global(.sh-header-panel) > div:last-child { gap: .5rem; }
+@media (min-width: 1366px) {
+  :global(.sh-public) header.glass :global(.sh-header-panel) nav[aria-label] { gap: .4rem; }
+}
 :global(.sh-public) header.glass :global(.sh-header-panel) :is(.tool,.disclosure),
 :global(.sh-public) .mobileClose {
   border-radius: var(--sh-radius-control);
@@ -48,7 +53,7 @@
 }
 :global(.sh-public) header.glass :global(.sh-header-panel) .disclosure {
   border-radius: var(--sh-radius-control);
-  background: rgb(255 254 250 / .64);
+  background: rgb(255 254 250 / .58);
 }
 :global(.sh-public) header.glass :global(.sh-header-panel) .primary {
   box-shadow: var(--elevation-control, 0 2px 4px rgb(23 43 33 / .14), 0 5px 9px -3px rgb(23 43 33 / .2));
