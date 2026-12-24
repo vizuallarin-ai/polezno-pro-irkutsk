@@ -27,9 +27,12 @@ try{
  async function save(c,field,expected,value,origin=base.origin){return c.request.patch(endpoint,{headers:{origin,"content-type":"application/json"},data:{field,expected,value}});}
  const owner=await login("OWNER"),editor=await login("EDITOR"),developer=await login("DEVELOPER"),coordinator=await login("COORDINATOR");
  const anon=await browser.newContext();contexts.push(anon);assert.equal((await anon.request.get(getURL(title))).status(),401);
+ if(process.env.DEV08_SCREENSHOTS)await mkdir(process.env.DEV08_SCREENSHOTS,{recursive:true});
  const original=await snap(owner,title),originalSubtitle=await snap(editor,subtitle);
  assert.equal((await save(anon,title,original.version,"blocked")).status(),401);
  assert.equal((await coordinator.request.get(getURL(title))).status(),403);
+ assert.ok([401,403].includes((await coordinator.request.post(native,{headers:{origin:base.origin,"content-type":"application/json"},data:{[title]:"blocked native"}})).status()));
+ assert.ok([401,403].includes((await coordinator.request.get(native+"/versions?limit=1")).status()));
  assert.equal((await save(coordinator,title,original.version,"blocked")).status(),403);
  assert.equal((await save(owner,title,original.version,"blocked","https://example.invalid")).status(),403);
  assert.equal((await owner.request.get(getURL("articles:title"))).status(),404);
@@ -56,19 +59,60 @@ try{
  const afterNoOp=(await (await owner.request.get(native+"/versions?limit=25")).json()).docs.map(v=>v.id);assert.deepEqual(afterNoOp,beforeNoOp);
  const nativeUpdate=await editor.request.post(native,{headers:{origin:base.origin,"content-type":"application/json"},data:{[subtitle]:"DEV08 native partial"}});
  assert.equal(nativeUpdate.status(),200);assert.equal((await snap(owner,title)).value,previous.value);assert.equal((await snap(owner,subtitle)).value,"DEV08 native partial");
- const page=await owner.newPage();await page.goto(new URL("/admin/page-preview",base).href);await page.locator("[data-dev06]").waitFor();
- await page.locator("#preview-field").selectOption(title);
- await page.locator("[data-heading-editor="+title+"]").waitFor();
- const text="DEV08 Visible line one\nDEV08 Visible line two";
- await page.locator("#heading-value").fill(text);
- await page.getByRole("button",{name:"Сохранить опубликованный текст"}).click();
- await page.getByRole("status").filter({hasText:"Сохранённый текст подтверждён"}).waitFor({timeout:30000});
- const frame=page.frames().find(f=>f.parentFrame()&&new URL(f.url()).pathname==="/");assert.ok(frame);
- assert.equal(await frame.locator('[data-content-key="home_hero_title"]').first().textContent(),text);
- if(process.env.DEV08_SCREENSHOTS){await mkdir(process.env.DEV08_SCREENSHOTS,{recursive:true});await page.screenshot({path:path.join(process.env.DEV08_SCREENSHOTS,"heading-saved.png"),fullPage:true});}
- await page.close();
+
+const browserRows=[];
+ async function verifyVisible(page,size,text){
+  await page.getByRole("status").filter({hasText:"Сохранённый текст подтверждён на опубликованной странице."}).waitFor({timeout:30000});
+  const frame=page.frames().find(f=>f.parentFrame()&&new URL(f.url()).pathname==="/");assert.ok(frame);
+  await frame.waitForFunction(w=>window.innerWidth===w,size);
+  assert.equal(await frame.locator('[data-content-key="home_hero_title"]').first().textContent(),text);
+  assert.ok(await frame.evaluate(()=>{try{void parent.document.title;return false;}catch{return true;}}));
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2),"Outer viewport has horizontal overflow "+size);
+  // A separate public navigation without admin session proves visible cache invalidation.
+  const publicPage=await anon.newPage();await publicPage.goto(new URL("/",base).href);
+  assert.equal(await publicPage.locator('[data-content-key="home_hero_title"]').first().textContent(),text);
+  await publicPage.close();
+ }
+ for(const [role,c,size] of [["owner",owner,1440],["editor",editor,390],["developer",developer,320]]){
+  const page=await c.newPage();await page.setViewportSize({width:size,height:1000});
+  await page.goto(new URL("/admin/page-preview",base).href);await page.locator("[data-dev06]").waitFor();
+  await page.locator("button[data-width='"+size+"']").click();
+  await page.locator("#preview-field").selectOption(title);
+  const section=page.locator("[data-heading-editor="+title+"]");await section.waitFor();
+  const textarea=section.locator("#heading-value");await textarea.waitFor();
+  const initial=await snap(c,title);assert.equal(await textarea.inputValue(),initial.value);
+  const submit=section.getByRole("button",{name:"Сохранить опубликованный текст"});
+  const text="DEV08 "+role+" "+size+" first line\nDEV08 "+role+" second line";
+  await textarea.fill(text);
+  // One stale UI transaction must preserve the draft and require an explicit rebase.
+  if(role==="owner"){
+   const remote=await save(developer,title,initial.version,"DEV08 External writer");
+   assert.equal(remote.status(),200);
+   await submit.click();
+   const conflict=section.locator("pre");
+   await conflict.waitFor();assert.equal(await conflict.textContent(),"DEV08 External writer");
+   assert.equal(await textarea.inputValue(),text);assert.equal(await submit.isDisabled(),true);
+   if(process.env.DEV08_SCREENSHOTS)await page.screenshot({path:path.join(process.env.DEV08_SCREENSHOTS,"heading-conflict-1440.png"),fullPage:true});
+   await section.getByRole("button",{name:"Оставить мой вариант после сравнения"}).click();
+   assert.equal(await textarea.inputValue(),text);
+  }
+  await submit.click();await verifyVisible(page,size,text);
+  const saved=await snap(c,title);assert.equal(saved.value,text);
+  if(process.env.DEV08_SCREENSHOTS)await page.screenshot({path:path.join(process.env.DEV08_SCREENSHOTS,"heading-saved-"+size+".png"),fullPage:true});
+  browserRows.push({role,width:size,visibleHash:true,publicRender:true,horizontalFit:true});await page.close();
+ }
  // Existing native whole-global restoration path; only on this disposable fixture.
  const restored=await owner.request.post(native+"/versions/"+encodeURIComponent(String(restore.id)),{headers:{origin:base.origin}});
  assert.equal(restored.status(),200);assert.equal((await snap(owner,title)).value,one);assert.equal((await snap(owner,subtitle)).value,two);
- console.log(JSON.stringify({sha,anonymousDenied:true,coordinatorDenied:true,crossOriginDenied:true,lf:true,independentFields:true,staleConflict:true,noOp:true,nativePartial:true,nativeVersionRestore:true,visibleHash:true}));
+ // Retention: append 26 distinct, valid versions and verify the configured 25-version cap.
+ for(let i=0;i<26;i++){
+  const current=await snap(developer,subtitle);
+  const result=await save(developer,subtitle,current.version,"DEV08 retention "+i);assert.equal(result.status(),200);
+ }
+ const finalVersions=await owner.request.get(native+"/versions?limit=100");assert.equal(finalVersions.status(),200);
+ const retained=await finalVersions.json();assert.equal(retained.totalDocs,25);assert.equal(retained.docs.length,25);
+ assert.equal((await snap(owner,title)).value,one);assert.equal((await snap(owner,subtitle)).value,"DEV08 retention 25");
+ const current=await snap(developer,subtitle);const reset=await save(developer,subtitle,current.version," \r\n ");assert.equal(reset.status(),200);
+ assert.equal((await snap(owner,subtitle)).value,originalSubtitle.defaultValue);
+ console.log(JSON.stringify({sha,anonymousDenied:true,coordinatorDenied:true,crossOriginDenied:true,lf:true,independentFields:true,staleConflict:true,noOp:true,nativePartial:true,nativeVersionRestore:true,retention25:true,visibleHash:true,browserRows}));
 }finally{for(const c of contexts)await c.close();await browser.close();}
