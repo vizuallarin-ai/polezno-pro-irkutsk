@@ -5,6 +5,7 @@ import { GLOBAL_VERSIONS } from "../versioning";
 import { revalidateGlobalAfterChange } from "../hooks/revalidate";
 import { PUBLIC_HEADINGS, PUBLIC_HEADING_GROUPS } from "@/lib/public-headings-registry";
 import { normalizeHeading } from "@/lib/public-headings";
+import { headingAdminLocationHint } from "@/lib/admin/page-field-registry";
 
 export const PublicHeadings: GlobalConfig = {
   slug:"public-headings",
@@ -22,7 +23,7 @@ export const PublicHeadings: GlobalConfig = {
       fields:PUBLIC_HEADINGS.filter(d=>d.group===group).map(d=>({
         name:d.key, type:"textarea", label:d.label, maxLength:600, defaultValue:d.default,
         admin:{placeholder:d.default, rows:d.role==="heading"?3:4,
-          description:"Введите текст. Enter задаёт перенос строки. По умолчанию: "+d.default.replace(/\n/g," / ")},
+          description:"Введите текст. Enter задаёт перенос строки. По умолчанию: "+d.default.replace(/\n/g," / ")+" "+headingAdminLocationHint(d.key)},
         hooks:{beforeValidate:[({value,previousValue})=>value === undefined ? previousValue ?? d.default : normalizeHeading(value) || d.default]},
         validate:(value)=> typeof value!=="string" || (!/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/u.test(value)&&value.length<=600&&value.split("\n").length<=12) || "Допустим обычный текст до 600 символов, не больше 12 строк.",
       } as Field)),
