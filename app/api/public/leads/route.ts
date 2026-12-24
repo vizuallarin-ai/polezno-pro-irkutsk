@@ -31,6 +31,7 @@ import {
 import { resolveLeadPriority } from "@/lib/leads-constants";
 import { getSiteSettings } from "@/lib/site-settings";
 import type { Lead } from "@/payload-types";
+import type { RequiredDataFromCollectionSlug } from "payload";
 import {
   hasAllowedLeadInterestCount,
   MAX_PUBLIC_LEAD_BODY_BYTES,
@@ -246,7 +247,7 @@ export async function POST(request: NextRequest) {
     const payload = await getPayloadClient();
     const referer = request.headers.get("referer");
     const identity = intakeIdentity(request.headers.get(IDEMPOTENCY_HEADER), body, referer);
-    type CreateOptions = Parameters<typeof payload.create<"leads">>[0];
+    type CreateOptions = {collection:"leads";overrideAccess:true;data:RequiredDataFromCollectionSlug<"leads">};
     const createLead = (opts:CreateOptions) => persistIntakeOnce(identity, fields => payload.create({...opts, data:{...opts.data,...fields}}));
     const notifyIntake = async (result:IntakeResult,sourceType?:string) => {
       if (result.idempotency !== "replayed") await notifyLead(result.lead,sourceType);
