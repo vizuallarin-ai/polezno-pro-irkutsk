@@ -12,7 +12,11 @@ Object.assign(globalThis, { React });
 function card(title: string, subtitle?: string) {
   const material = { id: "test", slug: "old-public-slug", category: "history", title, subtitle,
     excerpt: "Самостоятельное описание материала.", coverUrl: "/images/test.webp", source: "cms" } as ExploreMaterialView;
-  return renderToStaticMarkup(createElement(MaterialVisualCard, { material }));
+  const link = MaterialVisualCard({ material });
+  // Next's Link and Image require its bundler. Use the actual card's href and
+  // its text children, skipping only the framework-owned image/link wrappers.
+  const text = React.Children.toArray(link.props.children).slice(1);
+  return renderToStaticMarkup(createElement("a", { href: link.props.href }, ...text));
 }
 test("a card renders three distinct text roles and keeps its permalink", () => {
   const html = card("Мавританский замок", "Здание музея с именами исследователей на фасаде");
