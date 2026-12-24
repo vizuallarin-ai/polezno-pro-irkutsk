@@ -43,7 +43,7 @@ export function PhotoCard({ photo, className, priority }: PhotoCardProps) {
             imageClassName="motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.02]"
           />
           <div className="absolute top-3 left-3 z-10 flex flex-wrap gap-2">
-            <span className="bg-background/90 backdrop-blur px-2 py-1 text-[10px] uppercase tracking-wide">
+            <span className="sh-archive-photo-tag bg-background/90 backdrop-blur px-2 py-1 text-[10px] uppercase tracking-wide">
               {PHOTO_TYPE_BADGE[photo.photoType] ?? "Фото"}
             </span>
           </div>
