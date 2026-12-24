@@ -70,7 +70,7 @@ export function Footer({ settings, contact: contactProp, primaryLinks, moreLinks
             <Link href={settings?.leadSettings.privacyPolicyUrl || "/privacy"}>Политика данных</Link>
             <a href={YANDEX_MAPS_TERMS_URL} target="_blank" rel="noopener noreferrer">Яндекс Карты API</a>
             <a href={YANDEX_WEBMASTER_INFO_URL} target="_blank" rel="noopener noreferrer"
-              aria-label="Индекс качества сайта (ИКС) в Яндекс Вебмастере">
+              aria-label="ИКС Яндекса: индекс качества сайта в Яндекс Вебмастере">
               <span className={styles.counter} aria-hidden="true">
                 ИКС Яндекса
                 <span className={styles.counterImage} style={{ backgroundImage: `url("${YANDEX_IKS_COUNTER_URL}")` }} />
