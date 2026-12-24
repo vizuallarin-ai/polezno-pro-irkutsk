@@ -3,17 +3,32 @@
   --glass-ink: #172a25;
   padding: env(safe-area-inset-top, 0px) 0 0;
   color: var(--glass-ink);
-  background: #f6f7f1;
+  background: transparent;
   border-bottom: 1px solid rgb(29 65 54 / .13);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .65), var(--elevation-nav, 0 2px 6px -2px rgb(22 51 41 / .15), 0 12px 24px -8px rgb(22 51 41 / .22));
   transform: translateY(0);
   transition: transform 340ms cubic-bezier(.22,.7,.2,1);
 }
+/* The glass is a sibling layer to the menu, not a backdrop root wrapping it.
+   This lets the dropdown sample the actual page beneath its full height. */
+:global(.sh-public) header.glass:global(.sh-site-header)[data-scrolled]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: #f6f7f1;
+}
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :global(.sh-public) header.glass:global(.sh-site-header)[data-scrolled] {
+  :global(.sh-public) header.glass:global(.sh-site-header)[data-scrolled]::before {
     background: linear-gradient(110deg, rgb(252 251 245 / .85), rgb(247 249 243 / .75) 58%, rgb(251 251 245 / .8));
     -webkit-backdrop-filter: saturate(145%) blur(19px);
     backdrop-filter: saturate(145%) blur(19px);
+  }
+  :global(.sh-public) header.glass :global(.sh-mega-panel) {
+    background: rgb(250 251 246 / .76);
+    -webkit-backdrop-filter: saturate(135%) blur(16px);
+    backdrop-filter: saturate(135%) blur(16px);
   }
 }
 :global(.sh-public) header.glass:global(.sh-site-header)[data-scrolled="true"] {
@@ -30,7 +45,8 @@
   :global(.sh-public) header.glass:global(.sh-site-header) :global(.sh-header-panel) { transition: none; }
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
-  :global(.sh-public) header.glass:global(.sh-site-header)[data-scrolled] {
+  :global(.sh-public) header.glass:global(.sh-site-header)[data-scrolled]::before,
+  :global(.sh-public) header.glass :global(.sh-mega-panel) {
     background: var(--sh-paper); backdrop-filter: none; -webkit-backdrop-filter: none;
   }
 }

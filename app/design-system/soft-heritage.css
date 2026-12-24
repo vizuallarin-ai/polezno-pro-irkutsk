@@ -224,7 +224,17 @@
 .sh-public .passport-atlas .passport-hero-image { min-height: 22rem; border: 1px solid rgb(255 255 255 / .76); border-radius: var(--sh-radius-card-a); }
 .sh-public .passport-atlas .passport-hero-image > span:last-of-type { border: 1px solid color-mix(in srgb, var(--sh-ink) 12%, transparent); border-radius: var(--sh-radius-control-a); }
 .sh-public .passport-atlas .passport-hero-image > div { left: 1rem; bottom: 1rem; max-width: min(34rem, calc(100% - 2rem)); padding: .5rem .7rem; border: 1px solid rgb(255 255 255 / .72); border-radius: var(--sh-radius-control-a); background: rgb(255 254 252 / .88); box-shadow: var(--sh-shadow-control); line-height: 1.45; }
-.sh-public .passport-atlas .passport-section-nav { position: sticky; top: 4.75rem; z-index: 20; background: color-mix(in srgb, var(--sh-paper) 90%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.sh-public .passport-atlas .passport-section-nav { position: sticky; top: 4.75rem; z-index: 20; background: var(--sh-paper); }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .sh-public .passport-atlas .passport-section-nav {
+    background: color-mix(in srgb, var(--sh-paper) 74%, transparent);
+    -webkit-backdrop-filter: saturate(130%) blur(14px);
+    backdrop-filter: saturate(130%) blur(14px);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  .sh-public .passport-atlas .passport-section-nav { background: var(--sh-paper); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
 .sh-public .passport-atlas .passport-section-nav nav { scrollbar-width: thin; }
 .sh-public .passport-atlas .passport-section-nav a { min-height: 2.75rem; display: inline-flex; align-items: center; }
 .sh-public .passport-atlas .passport-about,
