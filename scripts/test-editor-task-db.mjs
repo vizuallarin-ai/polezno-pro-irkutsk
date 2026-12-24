@@ -32,7 +32,7 @@ async function reviewFact(d,checkedDate){return ok(factApi.POST(req("POST","edit
 },undefined,"fact-evidence")));}
 try{
  assert.equal((await db.query("SELECT current_database() name")).rows[0].name,dbName);
- assert.deepEqual((await db.query("SELECT (SELECT count(*)::int FROM users) u,(SELECT count(*)::int FROM editor_tasks) t,(SELECT count(*)::int FROM articles) a,(SELECT count(*)::int FROM events) e")).rows[0],{u:0,t:0,a:0,e:0});
+ assert.deepEqual((await db.query("SELECT (SELECT count(*)::int FROM users) u,(SELECT count(*)::int FROM editor_tasks) t,(SELECT count(*)::int FROM articles) a,(SELECT count(*)::int FROM events) e")).rows[0],{u:0,t:0,a:0,e:1});
  await db.query("BEGIN");try{await down({db:drizzle(db)});assert.equal((await db.query("SELECT to_regclass('public.editor_tasks') name")).rows[0].name,null);}finally{await db.query("ROLLBACK");}
  for(const [key,role] of [["admin","admin"],["editor","editor"],["other","editor"],["developer","developer"],["coordinator","coordinator"]]){
   const email="task-"+key+"@example.invalid";const doc=await payload.create({collection:"users",overrideAccess:true,context:{bypassDeleteGuards:true},data:{email,password:PASSWORD,role,name:"Task QA "+key}});
@@ -43,7 +43,7 @@ try{
  assert.equal((await get("coordinator",{mode:"list"})).status,403);
  assert.equal((await get("editor",{mode:"staff"})).status,403);
  const staff=await ok(get("admin",{mode:"staff"}));assert.equal(staff.staff.length,3);assert(staff.staff.every(r=>Object.keys(r).every(k=>["id","role"].includes(k))));
- const event=await payload.create({collection:"events",overrideAccess:true,data:{title:"Task QA event",slug:"task-qa-event",status:"published",category:"culture",venue:"Synthetic venue",startDate:"2027-02-01T04:00:00Z",price:"300",description:"Synthetic task fixture"}});
+ const fixture=await payload.find({collection:"events",overrideAccess:true,where:{slug:{equals:"task-qa-preexisting"}},limit:1}); assert.equal(fixture.totalDocs,1); const event=fixture.docs[0]; assert.equal(event.price,"300"); assert.equal(event.description,"Synthetic pre-existing migration fixture");
  const manual={action:"create",target:"events",targetId:event.id,taskKind:"update",reason:"Synthetic private task reason",assignedTo:users.editor.id,priority:"high",dueDate:checked};
  assert.equal((await post("developer",manual)).status,403);assert.equal((await post("coordinator",manual)).status,403);assert.equal((await post("anonymous",manual)).status,403);
  assert.equal((await post("admin",manual,"https://example.invalid")).status,403);
