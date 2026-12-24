@@ -94,7 +94,7 @@ export function calendarMonthWhere(month:string):Where{
  {or:[{startDate:{greater_than_equal:start}},{endDate:{greater_than:start}}]}]};
 }
 type Instant={ms:number;dateOnly:boolean};
-function parseEventInstant(value:unknown):Instant|null{
+export function parseEventInstant(value:unknown):Instant|null{
  if(validCalendarDay(value))return {ms:Date.parse(irkutskMidnight(value)),dateOnly:true};
  if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:\d{2})$/i.test(value)||!validCalendarDay(value.slice(0,10)))return null;
  const ms=Date.parse(value);return Number.isFinite(ms)?{ms,dateOnly:false}:null;
