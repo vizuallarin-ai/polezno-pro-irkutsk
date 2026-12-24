@@ -1,0 +1,49 @@
+/* Identical layout roles for both audience pages. Typography, surfaces and shadows
+   inherit the public design system instead of introducing a second palette. */
+.tourSection{padding-block:var(--space-9,3rem);border-block:1px solid var(--border)}
+.sectionHeading{display:flex;align-items:end;justify-content:space-between;gap:var(--space-4,1rem);margin-bottom:var(--space-6,1.5rem)}
+.sectionHeading a{flex-shrink:0;min-height:44px}
+.tourGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-6,1.5rem);list-style:none;padding:0;margin:0}
+.tourItem{display:flex;min-width:0}
+.tourCard{width:100%;display:flex;flex-direction:column;min-width:0;background:var(--card);border:1px solid var(--border);border-radius:var(--sh-radius-card-a);box-shadow:var(--elevation-card,var(--sh-shadow-card));overflow:hidden}
+.tourPhoto{margin:0;min-width:0}
+.tourImage{position:relative;overflow:hidden;aspect-ratio:16/9;background:var(--muted)}
+.tourImage img{object-fit:cover}
+.photoCredit{padding:.4rem 1rem 0;font-size:.6875rem;line-height:1.55;color:var(--muted-foreground);overflow-wrap:anywhere}
+.photoCredit a{text-decoration:underline;text-underline-offset:.14em}
+.tourBody{display:flex;flex:1;flex-direction:column;gap:var(--space-4,1rem);padding:clamp(1rem,1.8vw,1.5rem);min-width:0}
+.kicker{font:650 .7rem/1.35 var(--sh-font-interface);letter-spacing:.08em;text-transform:uppercase;color:var(--sh-brick);margin-bottom:.5rem}
+.tourHeading h3{font:600 clamp(1.15rem,1.55vw,1.4rem)/1.24 var(--sh-font-interface);color:var(--sh-ink);letter-spacing:-.02em;overflow-wrap:anywhere;text-wrap:pretty}
+.durationList{display:grid;background:var(--sh-paper);border:1px solid var(--border);border-radius:var(--sh-radius-control);padding:.65rem .82rem;gap:.45rem;margin:0}
+.durationRow{display:flex;align-items:baseline;justify-content:space-between;gap:.4rem .8rem;flex-wrap:wrap;font-size:.82rem;line-height:1.42;min-width:0}
+.durationRow dt{color:var(--muted-foreground)}
+.durationRow dd{color:var(--sh-ink);font-weight:650;margin:0;max-width:100%;overflow-wrap:break-word}
+.tourDescription{font:400 .93rem/1.58 var(--sh-font-interface);color:var(--muted-foreground)}
+.tourAction{width:100%;margin-top:auto;min-height:44px;text-align:center;justify-content:center}
+.ideasSection{display:grid;gap:var(--space-6,1.5rem);padding-block:var(--space-7,2rem)}
+.ideaGrid{display:flex;flex-wrap:wrap;gap:var(--space-3, .75rem);list-style:none;padding:0;margin:0}
+.ideaItem{flex:1 1 270px;min-width:0;display:flex}
+.ideaLink{display:flex;align-items:start;gap:var(--space-3,.75rem);width:100%;min-height:88px;padding:var(--space-4,1rem);border:1px solid var(--border);border-radius:var(--sh-radius-panel);background:var(--card);box-shadow:var(--elevation-card,var(--sh-shadow-card));color:var(--sh-ink);transition:background .2s ease,box-shadow .2s ease,border-color .2s ease}
+.ideaIcon{flex:none;display:grid;place-items:center;width:42px;height:42px;background:var(--sh-stone);color:var(--sh-wave);border-radius:var(--sh-radius-control)}
+.ideaCopy{display:grid;gap:.3rem;min-width:0}
+.ideaTitle{font:650 1rem/1.36 var(--sh-font-interface);overflow-wrap:break-word}
+.ideaDescription{color:var(--muted-foreground);font:.82rem/1.4 var(--sh-font-interface)}
+.newTab{font:.72rem/1.35 var(--sh-font-interface);color:var(--muted-foreground)}
+.ideaLink:hover{background:#e8ede4;border-color:var(--sh-wave);box-shadow:var(--elevation-control-hover,var(--sh-shadow-card))}
+.ideaLink:hover .ideaTitle{text-decoration:underline;text-underline-offset:.2em}
+.ideaLink:focus-visible,.sectionHeading a:focus-visible,.tourAction:focus-visible{outline:3px solid var(--sh-wave);outline-offset:3px}
+@media(min-width:600px) and (max-width:1023px){
+  .tourGrid{grid-template-columns:1fr;gap:var(--space-4,1rem)}
+  .tourCard:has(.tourPhoto){display:grid;grid-template-columns:minmax(0,.64fr) minmax(0,1fr);align-content:start}
+  .tourPhoto{padding:1rem 0 1rem 1rem}
+  .tourImage{border-radius:var(--sh-radius-control);aspect-ratio:4/3}
+  .photoCredit{padding:.45rem .1rem}
+}
+@media(max-width:599px){
+  .sectionHeading{align-items:flex-start;flex-direction:column}
+  .tourGrid{grid-template-columns:1fr;gap:var(--space-4,1rem)}
+  .tourSection{padding-block:var(--space-6,1.5rem)}
+  .tourBody{padding:1rem}
+  .ideaItem{flex-basis:100%}
+}
+@media(prefers-reduced-motion:reduce){.ideaLink{transition:none}}

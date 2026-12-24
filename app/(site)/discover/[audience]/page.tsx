@@ -9,6 +9,8 @@ import { getNavigation } from "@/lib/navigation";
 import { getSiteSettings } from "@/lib/site-settings";
 import { formatRussianText as ru } from "@/lib/typography/russian";
 
+import { DiscoverTourSection, DiscoverIdeasSection, type DiscoverIdea } from "@/components/sections/discover-sections";
+
 type Props = { params: Promise<{ audience: string }> };
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: Props) {
@@ -43,16 +45,19 @@ export default async function DiscoverPage({ params }: Props) {
     ? /скетч|подворот|неиркутск|мастер-класс/i.test(e.title + " " + e.description)
     : /историческое ядро|обзорная|основани[яе]/i.test(e.description));
   const club = nav.allLinks.find(item => item.id === "club");
-  const ideas = [
-    { href: "/events", label: "Афиша и предложения событий" },
-    { href: "/passport?version=child#versions", label: "С детьми · детский паспорт" },
-    { href: "/passport#route", label: "Паспорт путешественника" },
-    ...(local ? [{ href: "/explore/photos", label: "Город в фотографиях" }] : [
-      { href: "/souvenirs", label: "Сувениры из Иркутска" },
-      ...(settings.homeTopics.baikal.visible ? [{ href: "/#baikal", label: "Байкал из Иркутска" }] : []),
-      { href: "/contact?intent=walk&sourceBlock=guest-program#lead-form", label: "Составить индивидуальную программу" },
-    ]),
+  const ideas: DiscoverIdea[] = [
+    { href: "/events", label: "Афиша и предложения событий", kind: "events" },
+    { href: "/passport?version=child#versions", label: "С детьми · детский паспорт", kind: "children" },
+    { href: "/passport#route", label: "Паспорт путешественника", kind: "passport" },
   ];
+  if (local) {
+    ideas.push({ href: "/explore/photos", label: "Город в фотографиях", kind: "photos" });
+    if (club) ideas.push({ href: club.href, label: club.label, kind: "club", external: true });
+  } else {
+    ideas.push({ href: "/souvenirs", label: "Сувениры из Иркутска", kind: "souvenirs" });
+    if (settings.homeTopics.baikal.visible) ideas.push({ href: "/#baikal", label: "Байкал из Иркутска", kind: "baikal" });
+    ideas.push({ href: "/contact?intent=walk&sourceBlock=guest-program#lead-form", label: "Составить индивидуальную программу", kind: "custom" });
+  }
   return (
     <article data-sh-template="discover" className="mx-auto max-w-7xl px-6 pb-20 pt-32 lg:px-8">
       <header className="grid gap-8 pb-12 lg:grid-cols-2 lg:items-end">
@@ -79,16 +84,10 @@ export default async function DiscoverPage({ params }: Props) {
           </Link>
         ))}
       </section>}
-      {selected.length === 0 && !!tours.length && <section className="border-y border-border py-9">
-        <h2 className="type-section-title mb-5">{local && choices.length ? "Необычные прогулки" : "С Алёной по городу"}</h2>
-        {(choices.length ? choices : tours).slice(0, 3).map(e => (
-          <Link className="grid items-center gap-3 border-t border-border py-5 hover:text-baikal md:grid-cols-[2fr_1fr]" key={e.href} href={e.href}>
-            <span className="type-editorial">{ru(e.title)} →</span>
-            <span className="text-sm text-muted-foreground">{e.durationLabel || (e.duration ? e.duration + " мин" : "")}</span>
-          </Link>
-        ))}
-        <Link className="inline-flex min-h-11 items-center underline underline-offset-4" href="/map?filter=guided">Все экскурсии с Алёной</Link>
-      </section>}
+      {selected.length === 0 && !!tours.length && <DiscoverTourSection
+        title={local && choices.length ? "Необычные прогулки" : "С Алёной по городу"}
+        tours={(choices.length ? choices : tours).slice(0, 3)}
+      />}
       {places.length > 0 && <section id="places" className="scroll-mt-28 py-12">
         <h2 className="type-section-title mb-8">{local ? "Истории знакомых улиц" : "Достопримечательности"}</h2>
         <div className="grid gap-6 md:grid-cols-3">
@@ -105,11 +104,7 @@ export default async function DiscoverPage({ params }: Props) {
         </div>
         {!places.length && <Link href="/explore">Открыть городские истории →</Link>}
       </section>}
-      <section data-contact-options className="rounded-[var(--sh-radius-panel)] bg-card p-6 shadow-[var(--sh-shadow-card)] md:p-10">
-        <h2 className="type-section-title mb-6">{local ? "Ещё идеи для выходных" : "Что ещё успеть"}</h2>
-        {ideas.map(item => <Link className="block border-t border-border py-4 hover:underline" key={item.href} href={item.href}>{ru(item.label)} →</Link>)}
-        {local && club && <a className="block border-t border-border py-4 hover:underline" href={club.href} target="_blank" rel="noopener noreferrer">{club.label} ↗</a>}
-      </section>
+      <DiscoverIdeasSection title={local ? "Ещё идеи для выходных" : "Что ещё успеть"} ideas={ideas} />
     </article>
   );
 }
