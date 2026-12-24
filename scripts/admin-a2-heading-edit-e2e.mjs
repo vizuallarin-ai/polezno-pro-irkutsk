@@ -26,7 +26,7 @@ try{
  async function snap(c,field){const r=await c.request.get(getURL(field));assert.equal(r.status(),200);assert.match(r.headers()["cache-control"],/private.*no-store/i);return (await r.json()).snapshot;}
  async function save(c,field,expected,value,origin=base.origin){return c.request.patch(endpoint,{headers:{origin,"content-type":"application/json"},data:{field,expected,value}});}
  const owner=await login("OWNER"),editor=await login("EDITOR"),developer=await login("DEVELOPER"),coordinator=await login("COORDINATOR");
- const anon=await browser.newContext();contexts.push(anon);assert.equal((await anon.request.get(getURL(title))).status(),401);
+ const anon=await browser.newContext();contexts.push(anon);await anon.route("**/*",route=>new URL(route.request().url()).origin===base.origin?route.continue():route.abort());assert.equal((await anon.request.get(getURL(title))).status(),401);
  if(process.env.DEV08_SCREENSHOTS)await mkdir(process.env.DEV08_SCREENSHOTS,{recursive:true});
  const original=await snap(owner,title),originalSubtitle=await snap(editor,subtitle);
  assert.equal((await save(anon,title,original.version,"blocked")).status(),401);
