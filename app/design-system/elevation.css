@@ -119,11 +119,13 @@
 .sh-public .sh-form-disclosure,
 .sh-public .passport-atlas .passport-version-tabs { box-shadow: var(--elevation-card); }
 .sh-public .sh-form-disclosure > button:focus-visible { outline: var(--sh-ring); outline-offset: -3px; }
+.sh-public main .sh-filter-stack { display: grid; min-width: 0; gap: .625rem; }
 .sh-public main .sh-filter-strip {
+  min-width: 0;
   /* Horizontal scroll establishes vertical clipping too. Leave actual room
      for the chips' penumbra while keeping the first label on the same axis. */
   padding: .45rem .65rem .85rem;
-  margin: -.45rem -.65rem -.85rem;
+  margin: -.45rem -.65rem 0;
   scroll-padding-inline: .65rem;
 }
 
@@ -152,7 +154,8 @@
   border-radius: var(--sh-radius-control);
   box-shadow: var(--elevation-media);
 }
-.sh-public main :is(.sh-business-chip, .sh-archive-photo-tag) { box-shadow: var(--elevation-control); }
+.sh-public main .sh-guide-portrait { box-shadow: var(--elevation-media); }
+.sh-public main :is(.sh-status-tile, .sh-status-chip, .sh-business-chip, .sh-archive-photo-tag) { box-shadow: var(--elevation-control); }
 @media (hover:hover) and (pointer:fine) {
   .sh-public main :is(a, button).inline-flex:where(.border, .bg-foreground, .bg-primary, .bg-baikal):hover:not(:disabled),
   .sh-public main :is(.e5-filter-panel button, .sh-disclosure-button, .sh-filter-chip):hover:not(:disabled) {

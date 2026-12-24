@@ -21,7 +21,7 @@ export function PhotoFiltersBar() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="sh-filter-stack">
       <div
         className="sh-filter-strip flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-none snap-x snap-mandatory"
         role="tablist"

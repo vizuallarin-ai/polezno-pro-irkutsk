@@ -181,7 +181,7 @@ export function PrelaunchState({
           {copy.formats.map((item) => (
             <li
               key={item}
-              className="type-meta rounded-[var(--sh-radius-control)] border border-border bg-background px-3 py-1.5 text-muted-foreground"
+              className="sh-status-chip type-meta rounded-[var(--sh-radius-control)] border border-border bg-background px-3 py-1.5 text-muted-foreground"
             >
               {item}
             </li>
