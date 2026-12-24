@@ -21,7 +21,7 @@ let step="setup";
  }
  step="desktop grid publication and timezone";
  assert.equal((await nav("2027-01","2027-01-01")).status(),200);await scope.waitFor();await p.getByRole("button",{name:"Без аналитики",exact:true}).click().catch(()=>{});assert.equal(await scope.getAttribute("data-calendar-state"),"ready");await monthLabel(/Январь 2027/);
- assert.equal(await scope.getByRole("columnheader").count(),7);assert.equal(await scope.locator('[data-date="2027-01-01"]').getAttribute("data-count"),"3");
+ assert.equal(await scope.getByRole("columnheader").count(),7);assert.equal(await scope.locator('[data-date="2027-01-01"]').getAttribute("data-count"),"3"); assert.equal(await scope.getByRole("link",{name:/^1 января 2027 г\. Событий: 3$/u}).count(),1); assert.equal(await scope.getByRole("link",{name:/^3 января 2027 г\. События не опубликованы$/u}).count(),1);
  await selectedLabel(/1 января 2027/);
  const text=await detail.innerText();for(const v of ["Calendar QA First night","Calendar QA Crossing","Calendar QA Night program","00:30","350"])assert(text.includes(v),v);
  for(const v of ["Calendar QA Draft","Calendar QA Hidden","Calendar QA Demo","Calendar QA February"])assert(!(await scope.innerText()).includes(v),v);

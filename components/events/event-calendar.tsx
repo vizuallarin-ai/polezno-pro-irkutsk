@@ -100,10 +100,9 @@ export function EventCalendar({selection,data}:{selection:CalendarSelection;data
        <Link href={calendarHref(month,date,view)} prefetch={false} scroll={false}
         ref={node=>{if(node)days.current.set(date,node);else days.current.delete(date);}}
         tabIndex={date===tabDay?0:-1} onFocus={()=>setFocused(date)} onKeyDown={e=>handleKeys(e,date)}
-        aria-label={count ? Number(date.slice(-2))+" "+count+". "+calendarDateLabel(date)+" Событий: "+count : calendarDateLabel(date)+" События не опубликованы"}
         aria-current={date===today?"date":undefined} data-date={date} data-count={count} data-selected={isSelected} data-today={date===today}>
-        <span className={styles.dayNumber}>{Number(date.slice(-2))}</span>
-        {count>0&&<span className={styles.dayCount}><span aria-hidden="true" className={styles.dot}/>{count}</span>}
+        <span className={styles.dayNumber}>{Number(date.slice(-2))}<span className="sr-only">{" "+calendarDateLabel(date).replace(/^\d+\s*/u,"")+(count===0?" События не опубликованы":"")}</span></span>
+        {count>0&&<span className={styles.dayCount}><span className="sr-only"> Событий: </span><span aria-hidden="true" className={styles.dot}/>{count}</span>}
        </Link>
       </div>;
      })}</div>)}
