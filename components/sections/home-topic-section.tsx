@@ -97,18 +97,6 @@ export function HomeTopicSection({
             />
             {(photo.credit || photo.licenseText || photo.creditHref) && <PhotoCredit className="photo-credit-overlay" author={photo.credit} sourceUrl={photo.creditHref} license={photo.licenseText} licenseUrl={photo.licenseHref} modification={photo.licenseText ? "Изображение кадрировано для отображения на сайте." : undefined} />}
           </div>
-              {photo.credit && photo.licenseText ? " · " : null}
-              {photo.licenseText ? (
-                photo.licenseHref ? (
-                  <a href={photo.licenseHref} target="_blank" rel="license noreferrer">
-                    {photo.licenseText}
-                  </a>
-                ) : (
-                  photo.licenseText
-                )
-              ) : null}
-            </figcaption>
-          ) : null}
         </figure>
       ) : null}
     </section>
