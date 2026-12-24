@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { up as editorTasksUp } from "../payload/migrations/20261225_000100_editor_tasks.ts";
 import { up as factEvidenceUp } from "../payload/migrations/20261224_210000_fact_evidence.ts";
 import {matchesTriggerMarker} from "../lib/migration-schema-markers.mjs";
 import { up as publicLeadIdempotencyUp } from "../payload/migrations/20261224_200000_public_lead_idempotency.ts";
@@ -193,6 +194,27 @@ const MIGRATIONS = [
       ["fact_evidence_audit","fact_evidence_audit_revision","u","UNIQUE (evidence_id, revision)"],
       ["fact_evidence_audit","fact_evidence_audit_actor","c"],
       ["fact_evidence_audit","fact_evidence_audit_evidence_id_fkey","f"],
+    ],
+  },
+  {
+    name: "20261225_000100_editor_tasks",
+    up: editorTasksUp,
+    tables: ["editor_tasks","editor_task_audit"],
+    columns: [
+      ...["id","city_id","target_type","target_id","task_kind","reason","reason_key","fact_evidence_id","fact_revision","dedup_key","assigned_to","priority","due_at","state","review_native_token","review_native_at","review_version_id","submitted_by","revision","created_by","updated_by","created_at","updated_at","active_key"].map(c=>["editor_tasks",c]),
+      ...["id","task_id","revision","actor_id","action","note","previous_value","current_value","created_at"].map(c=>["editor_task_audit",c]),
+    ],
+    triggers: [["editor_task_audit","editor_task_audit_no_update_delete","BEFORE",["UPDATE","DELETE"]]],
+    functions: ["public.editor_task_audit_immutable()"],
+    constraints: [
+      ["editor_tasks","editor_tasks_active_unique","u","UNIQUE (city_id, active_key)"],
+      ["editor_tasks","editor_tasks_dedup","u","UNIQUE (city_id, dedup_key)"],
+      ...["editor_tasks_city","editor_tasks_target","editor_tasks_kind","editor_tasks_state","editor_tasks_priority","editor_tasks_reason","editor_tasks_fact","editor_tasks_saved_review","editor_tasks_review_state"].map(c=>["editor_tasks",c,"c"]),
+      ["editor_tasks","editor_tasks_fact_evidence_id_fkey","f"],
+      ["editor_task_audit","editor_task_audit_revision","u","UNIQUE (task_id, revision)"],
+      ["editor_task_audit","editor_task_audit_action","c"],
+      ["editor_task_audit","editor_task_audit_note","c"],
+      ["editor_task_audit","editor_task_audit_task_id_fkey","f"],
     ],
   },
 ];

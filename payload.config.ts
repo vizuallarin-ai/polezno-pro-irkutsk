@@ -46,6 +46,7 @@ export default buildConfig({
     dateFormat: "dd.MM.yyyy",
     components: {
       views: {
+        editorTasks: { Component: "./payload/components/EditorTaskView#default", path: "/editor-tasks", exact: true, meta: { title: "Редакционная очередь" } },
         factEvidence: { Component: "./payload/components/FactEvidenceView#default", path: "/fact-evidence", exact: true, meta: { title: "Проверка фактов" } },
         pagePreview: { Component: "./payload/components/PagePreviewView#default", path: "/page-preview", exact: true, meta: { title: "Предпросмотр сайта" } },
         dashboard: {
