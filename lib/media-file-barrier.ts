@@ -37,3 +37,17 @@ export function trustedMediaProbeUrl(nativePath: string, portValue: string | und
   const target = classifyMediaPath(nativePath);
   return target.kind === "managed" && target.nativePath === nativePath ? `http://127.0.0.1:${port}${nativePath}` : null;
 }
+
+/** Redirect destination comes only from validated deployment configuration, never request Host. */
+export function trustedOptimizerRedirectUrl(params: URLSearchParams, configuredOrigin: string, portValue: string | undefined): URL | null {
+  try {
+    const origin = new URL(configuredOrigin);
+    if (origin.username || origin.password || origin.search || origin.hash || origin.pathname !== "/") return null;
+    const canonical = origin.protocol === "https:" && origin.hostname === DEFAULT_SITE_HOST && !origin.port;
+    const local = origin.protocol === "http:" && (origin.hostname === "127.0.0.1" || origin.hostname === "localhost") && !!portValue && origin.port === portValue && !!trustedMediaProbeUrl("/api/media/file/check.png", portValue);
+    if (!canonical && !local) return null;
+    const url = new URL("/_next/image", origin.origin);
+    url.search = params.toString();
+    return url;
+  } catch { return null; }
+}

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { DEFAULT_SITE_URL } from "@/lib/site-url";
-import { classifyMediaPath, classifyOptimizerSource, trustedMediaProbeUrl } from "@/lib/media-file-barrier";
+import { DEFAULT_SITE_URL, getSiteUrl } from "@/lib/site-url";
+import { classifyMediaPath, classifyOptimizerSource, trustedMediaProbeUrl, trustedOptimizerRedirectUrl } from "@/lib/media-file-barrier";
 
 const CANONICAL_HOST = new URL(DEFAULT_SITE_URL).host;
 const deny = (status = 404) => new NextResponse("Not Found", { status, headers: { "Cache-Control": "private, no-store, max-age=0" } });
@@ -52,8 +52,10 @@ export async function middleware(request: NextRequest) {
       if (sources[0] !== target.nativePath) {
         const params = new URLSearchParams(request.nextUrl.searchParams);
         params.set("url", target.nativePath);
-        return new NextResponse(null, { status: 307, headers: {
-          Location: `/_next/image?${params}`, "Cache-Control": "private, no-store, max-age=0",
+        const redirect = trustedOptimizerRedirectUrl(params, getSiteUrl(), process.env.PORT);
+        if (!redirect) return deny(503);
+        return NextResponse.redirect(redirect, { status: 307, headers: {
+          "Cache-Control": "private, no-store, max-age=0",
         } });
       }
       const headers = new Headers(request.headers);
