@@ -141,8 +141,9 @@ export const leadsDeleteAccess: Access = canHardDelete;
 /** Create only via trusted Local API (`overrideAccess`) after spam checks. */
 export const leadsCreateAccess: Access = canManageLeads;
 
-export const mediaReadAccess: Access = ({ req: { user } }) => {
-  if (isStaff({ req: { user } } as Args)) return true;
+export const mediaReadAccess: Access = ({ req: { user }, isReadingStaticFile }) => {
+  // Native file reads must match a registered original or derivative even for staff.
+  if (isStaff({ req: { user } } as Args)) return isReadingStaticFile ? { id: { exists: true } } : true;
   return { visibility: { equals: "public" } };
 };
 export const mediaWriteAccess: Access = canManageContent;

@@ -93,6 +93,8 @@ const nextConfig: NextConfig = {
     ...(process.env.PHASE15_DB_POOL_MAX ? { cpus: 1 } : {}),
   },
   images: {
+    // Mutable native media must revalidate; upstream immutable assets retain their own TTL.
+    minimumCacheTTL: 0,
     remotePatterns: [
       { protocol: "https", hostname: DEFAULT_SITE_HOST },
       { protocol: "https", hostname: `www.${DEFAULT_SITE_HOST}` },

@@ -1,0 +1,35 @@
+import { strict as assert } from "node:assert";
+import { test } from "node:test";
+import { classifyMediaPath, classifyOptimizerSource, trustedMediaProbeUrl } from "../lib/media-file-barrier";
+import { DEFAULT_SITE_HOST } from "../lib/site-url";
+
+test("managed originals and derivatives normalize to one native ACL route", () => {
+  for (const prefix of ["/media/", "/api/media/file/"]) {
+    for (const name of ["photo.png", "photo-400x300.png", "photo%20name.webp", "%D1%84%D0%BE%D1%82%D0%BE.jpg"]) {
+      const target = classifyMediaPath(prefix + name);
+      assert.deepEqual(target, { kind: "managed", filename: decodeURIComponent(name), nativePath: "/api/media/file/" + name });
+    }
+  }
+});
+test("ambiguous filenames never become accessible paths", () => {
+  for (const suffix of ["", ".", "..", "%2e%2e", "dir/file.png", "dir%2Ffile.png", "..%5cfile.png", "%00a.png", "%252f.png", "%bad"]) {
+    assert.equal(classifyMediaPath("/media/" + suffix).kind, "invalid", suffix);
+  }
+  assert.equal(classifyMediaPath("/%6dedia/photo.png").kind, "invalid");
+  assert.equal(classifyMediaPath("/assets/photo.png").kind, "unmanaged");
+});
+test("optimizer source cannot use managed path to make outbound request or bypass native ACL", () => {
+  for (const origin of ["", `https://${DEFAULT_SITE_HOST}`, `https://www.${DEFAULT_SITE_HOST}`, "http://127.0.0.1:3203", "http://localhost:3001"]) {
+    assert.deepEqual(classifyOptimizerSource(origin + "/media/photo.png"), { kind: "managed", filename: "photo.png", nativePath: "/api/media/file/photo.png" });
+  }
+  for (const source of ["/media/photo.png?token=secret", "/media/photo.png#hash", "/media/dir%2Fphoto.png", `/foo/../media/photo.png`, `https://u:p@${DEFAULT_SITE_HOST}/media/photo.png`]) {
+    assert.equal(classifyOptimizerSource(source).kind, "invalid", source);
+  }
+  assert.equal(classifyOptimizerSource("https://api.qrserver.com/v1/create-qr-code/?size=100x100").kind, "unmanaged");
+  assert.equal(classifyOptimizerSource("/assets/static.png").kind, "unmanaged");
+});
+test("loopback probe origin is derived solely from validated runtime port", () => {
+  assert.equal(trustedMediaProbeUrl("/api/media/file/photo.png", "3001"), "http://127.0.0.1:3001/api/media/file/photo.png");
+  for (const port of [undefined, "", "0", "65536", "3001/evil", "https://example.com", "1e3"]) assert.equal(trustedMediaProbeUrl("/api/media/file/photo.png", port), null);
+  for (const path of ["https://example.com/media/photo.png", "/media/photo.png", "/api/media/file/../a", "/api/media/file/a%2Fb"]) assert.equal(trustedMediaProbeUrl(path, "3001"), null);
+});

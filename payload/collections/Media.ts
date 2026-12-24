@@ -18,6 +18,10 @@ export const Media: CollectionConfig = {
     plural: "Медиатека",
   },
   upload: {
+    modifyResponseHeaders: ({ headers }) => {
+      headers.set("Cache-Control", "private, no-store, max-age=0");
+      return headers;
+    },
     staticDir: path.resolve(
       process.env.PAYLOAD_ROOT?.trim() || process.cwd(),
       "public/media",
