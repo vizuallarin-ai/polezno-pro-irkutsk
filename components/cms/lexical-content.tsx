@@ -6,6 +6,7 @@ import {
 } from "@payloadcms/richtext-lexical/html";
 import type { SerializedEditorState } from "@payloadcms/richtext-lexical/lexical";
 import { cn } from "@/lib/utils";
+import { normalizePublicHttpsUrl } from "@/lib/contact-display";
 import { formatLexicalTypography } from "@/lib/typography/russian";
 
 type UploadNode = {
@@ -34,17 +35,6 @@ function escapeHTML(value: string): string {
     };
     return entities[character] ?? character;
   });
-}
-
-function safeSourceUrl(value: unknown): string | null {
-  const source = textValue(value);
-  if (!source) return null;
-  try {
-    const url = new URL(source);
-    return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
-  } catch {
-    return null;
-  }
 }
 
 type LexicalContentProps = {
@@ -94,7 +84,7 @@ export function LexicalContent({ data, className, articleLayout, placeLinks }: L
 
         const caption = textValue(node.fields?.caption) || textValue(media.caption);
         const credit = textValue(node.fields?.credit);
-        const sourceUrl = safeSourceUrl(media.sourceReference);
+        const sourceUrl = normalizePublicHttpsUrl(media.sourceReference);
         const captionHTML = caption
           ? `<span class="editorial-inline-photo__caption">${escapeHTML(caption)}</span>`
           : "";

@@ -3,6 +3,7 @@ import { ADMIN_GROUP } from "../admin-groups";
 import path from "path";
 import {
   adminPanelAccess,
+  isStaff,
   mediaDeleteAccess,
   mediaReadAccess,
   mediaWriteAccess,
@@ -74,6 +75,9 @@ export const Media: CollectionConfig = {
     {
       name: "sourceReference",
       type: "text",
+      // Raw upstream provenance is staff-only, including populated REST/GraphQL media.
+      // Trusted server projections may expose a separately validated HTTPS credit.
+      access: { read: ({ req }) => isStaff({ req }) },
       label: "Источник файла",
       admin: { position: "sidebar" },
     },

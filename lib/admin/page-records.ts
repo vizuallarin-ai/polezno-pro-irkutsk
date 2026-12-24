@@ -110,7 +110,12 @@ async function verifyPublicRecord(payload:Payload,user:RegistryPrincipal,collect
     case "products": return sameId(await (await import("@/lib/souvenirs")).getProductBySlug(slug),id);
     case "makers": return sameId(await (await import("@/lib/souvenirs")).getMakerBySlug(slug),id);
     case "ar-postcards": return sameId(await (await import("@/lib/ar-postcards")).getArPostcardBySlug(slug),id);
-    case "places": return (await (await import("@/lib/discovery")).publicPlaces()).some(p=>sameId(p,id)&&p.slug===slug&&relationValues(p,"photos[].image").every(ref=>ref==null||(typeof ref==="object"&&rowOf(ref).visibility==="public")));
+    case "places": {
+      // Public Place projection omits inaccessible media. Keep the existing stricter editor preview gate by comparing native staff refs.
+      const [places, staff] = await Promise.all([(await import("@/lib/discovery")).publicPlaces(),payload.find({collection:"places",overrideAccess:false,user,depth:0,limit:1,where:{id:{equals:id}},select:{photos:true}})]);
+      const expected=relationValues(staff.docs[0],"photos[].image").map(refId);
+      return sameId(staff.docs[0],id)&&places.some(p=>sameId(p,id)&&p.slug===slug&&expected.length===p.photos.length&&expected.every((ref,i)=>ref!==null&&ref===p.photos[i]?.image.id));
+    }
     case "events":{
       // Exact same published/readiness predicate as the current detail page; additionally anonymous ACL.
       const res=await payload.find({collection:"events",overrideAccess:false,depth:1,draft:false,limit:1,
