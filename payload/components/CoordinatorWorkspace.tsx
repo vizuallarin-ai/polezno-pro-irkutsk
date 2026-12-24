@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
+import styles from "./coordinator-workspace.module.css";
 type Lead={id:number;name:string|null;status:string;request_type:string|null;next_contact_at:string|null;created_at:string;coordinator_id:number|null;contact?:string;email?:string;phone?:string;message?:string};
 type Entry={id:string;kind:string;actor_id:number;coordinator_id:number|null;next_contact_at:string|null;created_at:string};
 type Data={role:"admin"|"coordinator";actorId:number;leads:Lead[];coordinators:{id:number;name:string|null}[]};
@@ -17,16 +18,16 @@ export function CoordinatorWorkspace(){
   await refresh();await open(id);
  }catch{setError("Действие не выполнено. Обновите список.");}finally{setBusy(false);}}
  const action=(kind:string,extra:Record<string,unknown>={})=>detail&&command({kind,leadId:detail.lead.id,...extra},detail.lead.id);
- return <section aria-labelledby="crm-coordinator-heading" style={{display:"grid",gap:12,maxWidth:950,padding:"16px 0"}}>
+ return <section aria-labelledby="crm-coordinator-heading" className={styles.workspace} data-crm-workspace>
  <h2 id="crm-coordinator-heading">Заявки и координатор</h2><p>Иркутск · рабочая очередь. Не является системой бронирования или оплаты.</p>
  <button type="button" onClick={()=>refresh().catch(()=>setError("Не удалось загрузить CRM"))}>Обновить очередь</button>
  {error&&<p role="alert">{error}</p>}
  {!data&&!error&&<p role="status">Загрузка CRM…</p>}
- {data&&<ul style={{listStyle:"none",padding:0,display:"grid",gap:8}}>{data.leads.map(l=><li key={l.id} style={{border:"1px solid var(--theme-elevation-200)",padding:12,borderRadius:8,display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}>
+ {data&&<ul className={styles.queue}>{data.leads.map(l=><li key={l.id} >
  <strong>{l.name||"Новая заявка"} №{l.id}</strong><span>{labels[l.status]||l.status} · {l.request_type||"Обращение"} · {date(l.created_at)}</span>
  {data.role==="coordinator"&&l.coordinator_id===null?<button disabled={busy} onClick={()=>command({leadId:l.id,kind:"claim"},l.id)}>Взять в работу</button>:<button onClick={()=>open(l.id)}>Карточка</button>}
  </li>)}</ul>}
- {detail&&<article style={{padding:16,border:"1px solid var(--theme-elevation-200)",borderRadius:8}}><h3>{detail.lead.name} · №{detail.lead.id}</h3>
+ {detail&&<article className={styles.detail}><h3>{detail.lead.name} · №{detail.lead.id}</h3>
  <p>{labels[detail.lead.status]||detail.lead.status} · {detail.lead.request_type}</p><p>{detail.lead.contact} {detail.lead.email} {detail.lead.phone}</p><p>{detail.lead.message}</p><p>Следующий контакт: {date(detail.lead.next_contact_at)}</p>
  {data?.role==="admin"&&<><label>Координатор <select value={assign} onChange={e=>setAssign(e.target.value)}><option value="">Выбрать</option>{data.coordinators.map(c=><option key={c.id} value={c.id}>{c.name||"Координатор №"+c.id}</option>)}</select></label> <button disabled={busy||!assign} onClick={()=>action("assign",{coordinatorId:Number(assign)})}>Назначить</button></>}
  {!["closed","declined","spam"].includes(detail.lead.status)&&<><p><label>Следующий контакт (ваше локальное время) <input type="datetime-local" value={when} onChange={e=>setWhen(e.target.value)}/></label> <button disabled={busy||!when} onClick={()=>action("follow_up",{nextContactAt:new Date(when).toISOString()})}>Сохранить</button></p>

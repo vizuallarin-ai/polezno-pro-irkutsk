@@ -1,0 +1,16 @@
+.workspace {
+ display:grid;gap:12px;max-width:950px;padding:16px 0;min-width:0;overflow-wrap:anywhere;
+}
+.workspace button,.workspace input,.workspace select {
+ min-height:44px;max-width:100%;padding:8px 12px;border:1px solid var(--theme-elevation-300);border-radius:6px;
+ background:var(--theme-elevation-50);color:var(--theme-text);font:inherit;
+}
+.workspace button { cursor:pointer; }
+.workspace button:disabled {cursor:not-allowed;opacity:.6;}
+.workspace button:focus-visible,.workspace input:focus-visible,.workspace select:focus-visible {outline:2px solid var(--theme-elevation-800);outline-offset:2px;}
+.queue {display:grid;gap:8px;list-style:none;padding:0;margin:0;min-width:0;}
+.queue li {border:1px solid var(--theme-elevation-200);padding:12px;border-radius:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;min-width:0;}
+.detail {padding:16px;border:1px solid var(--theme-elevation-200);border-radius:8px;min-width:0;}
+.detail label {display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:100%;}
+@media(max-width:480px){.queue li{align-items:flex-start;flex-direction:column;}.detail label{display:flex;align-items:flex-start;flex-direction:column;}.detail button{margin:4px 2px;}}
+
