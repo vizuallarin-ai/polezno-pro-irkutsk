@@ -15,8 +15,8 @@ const coord:Record<string,string>={"valid-range":"Обе координаты в
 const editions:Record<string,string>={both:"Обе версии",adult:"Взрослая версия",child:"Детская версия",none:"Версии не выбраны"};
 const category:Record<string,string>={published:"Категория опубликована в CMS","not-published":"Категория не опубликована",missing:"Категория не выбрана",unresolved:"Категория не найдена или недоступна",unknown:"Категорию не удалось проверить"};
 const media:Record<string,string>={missing:"Файл не выбран",unresolved:"Файл не найден или недоступен",private:"Закрытый файл","public-reference":"Публичная ссылка на файл присутствует","public-no-url":"Публичный файл без ссылки",unknown:"Файл не удалось проверить"};
-const linkFmt:Record<string,string>={missing:"Ссылка не указана",https:"HTTPS-формат",relative:"Относительная ссылка",http:"HTTP-формат, требует проверки",other:"Иной/некорректный формат"};
-const facts:Record<string,string>={"not-recorded":"Проверка факта не записана",unverified:"Не подтверждено",verified:"Подтверждён текущий факт в DEV09",outdated:"Требуется повторная проверка",disputed:"Оспаривается",unavailable:"Проверку не удалось прочитать"};
+const linkFmt:Record<string,string>={missing:"не указана",https:"HTTPS-формат",relative:"Относительная ссылка",http:"HTTP-формат, требует проверки",other:"Иной/некорректный формат"};
+const facts:Record<string,string>={"not-recorded":"Проверка факта не записана",unverified:"Не подтверждено",verified:"Подтверждён текущий факт",outdated:"Требуется повторная проверка",disputed:"Оспаривается",unavailable:"Проверку не удалось прочитать"};
 const states:Record<string,string>={complete:"Прочитано",limited:"Прочитано частично",unavailable:"Недоступно"};
 const dateFmt=new Intl.DateTimeFormat("ru-RU",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Irkutsk"});
 const href=(query:PassportQuery,page:number)=>"/admin/passport-readiness?"+new URLSearchParams({page:String(page),...(query.id?{id:String(query.id)}:{})});
@@ -53,8 +53,9 @@ export default async function PassportReadinessPage({searchParams}:{searchParams
  {report.points.map(p=><article className={styles.card} key={p.id} data-stamp-point={p.id} style={{marginBottom:12}}><h3>{p.label}</h3><p>#{p.id} · {nativeStatus[p.status]||"Статус не определён"}</p>
  <p>{editions[p.selection.edition]}; {category[p.category]}; {coord[p.selection.coordinates]}.</p>
  <p>Фото печати: {media[p.stampMedia]}. Права не оцениваются здесь; <Link href="/admin/media-rights" prefetch={false}>проверить права на фото</Link>.</p>
- <p>Контакт: {linkFmt[p.selection.linkFormat]} (без проверки перехода).</p>
- <details className={styles.details} open={p.facts.some(f=>f.key==="stampConditions"&&f.state!=="verified")}><summary>Поля и отдельные факты</summary>
+ <p>Ссылка для контакта: {linkFmt[p.selection.linkFormat]} (без проверки перехода).</p>
+ <p className={layout.muted}>Отдельные факты: {Object.entries({verified:"подтверждено",outdated:"на повторную проверку",unverified:"не подтверждено",disputed:"оспаривается","not-recorded":"без записи",unavailable:"недоступно"}).flatMap(([state,label])=>{const n=p.facts.filter(f=>f.state===state).length;return n?[label+": "+n]:[];}).join(" · ")}</p>
+ <details className={styles.details}><summary>Поля и отдельные факты ({p.facts.length})</summary>
  <ul className={styles.list}>{p.facts.map(f=><li className={styles.use} key={f.key}><div><strong>{f.label}</strong><p>{f.recorded?"Значение записано":"Значение не записано"} · {facts[f.state]}</p>{f.claimCurrent===false&&<p>Текущая версия не совпадает с проверенной.</p>}<p>Дата проверки: {f.state==="unavailable"?"не проверена":f.checkedDate||"не записана"}; следующая: {f.state==="unavailable"?"не проверена":f.nextReviewDate||"не записана"}.</p></div><Link className={styles.action} href={f.href} prefetch={false}>Открыть факт</Link></li>)}</ul>
  </details>
  {p.editHref&&<Link className={styles.action} href={p.editHref} prefetch={false}>Открыть исходную точку</Link>}
