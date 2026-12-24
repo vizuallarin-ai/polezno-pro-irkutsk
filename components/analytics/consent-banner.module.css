@@ -76,14 +76,6 @@
   outline: 2px solid #1e6555;
   outline-offset: 3px;
 }
-:global(html[data-analytics-dock]) { scroll-padding-bottom: var(--analytics-dock-space, 0px); }
-:global(html[data-analytics-dock] .sh-public) { padding-bottom: var(--analytics-dock-space, 0px); }
-@media (max-width: 1320px) {
-  :global(html[data-analytics-dock] [data-floating-contact-root]),
-  :global(html[data-analytics-dock] .sh-scroll-to-top) {
-    bottom: calc(var(--analytics-dock-space, 0px) + 10px) !important;
-  }
-}
 @media (max-width: 700px) {
   .dock { grid-template-columns: minmax(0,1fr); gap: 12px; padding: 15px 16px; }
   .choice { min-width: 0; }
@@ -99,4 +91,4 @@
   .choice { border: 1px solid ButtonText; background: ButtonFace; color: ButtonText; box-shadow: none; }
   .privacy { color: LinkText; }
 }
-@media print { .dock { display: none; } :global(html[data-analytics-dock] .sh-public) { padding-bottom: 0; } }
+@media print { .dock { display: none; } }

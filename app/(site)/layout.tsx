@@ -18,6 +18,7 @@ import {
 } from "@/lib/jsonld";
 import { BOOSTY_URL, TELEGRAM_URL } from "@/lib/site-links";
 import "../globals.css";
+import "@/components/analytics/consent-dock.css";
 
 const siteUrl = getSiteUrl();
 

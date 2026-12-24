@@ -1,0 +1,10 @@
+html[data-analytics-dock] { scroll-padding-bottom: var(--analytics-dock-space, 0px); }
+html[data-analytics-dock] .sh-public { padding-bottom: var(--analytics-dock-space, 0px); }
+@media (max-width: 1320px) {
+  html[data-analytics-dock] [data-floating-contact-root],
+  html[data-analytics-dock] .sh-scroll-to-top {
+    bottom: calc(var(--analytics-dock-space, 0px) + 10px) !important;
+  }
+}
+
+@media print { html[data-analytics-dock] .sh-public { padding-bottom: 0; } }
