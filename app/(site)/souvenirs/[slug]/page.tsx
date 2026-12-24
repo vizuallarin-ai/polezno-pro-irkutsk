@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
+import { RelatedMaterialLink, RelatedMaterialLinks } from "@/components/design-system/related-material-links";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { LexicalContent } from "@/components/cms/lexical-content";
@@ -234,26 +235,24 @@ export default async function SouvenirProductPage({ params }: PageProps) {
             <p className="text-xs uppercase tracking-widest text-muted-foreground mb-4">
               Связанные материалы
             </p>
-            <div className="flex flex-wrap gap-3">
+            <RelatedMaterialLinks>
               {product.relatedArticles.map((a) => (
-                <Link
+                <RelatedMaterialLink
                   key={a.slug}
                   href={`/explore/${a.slug}`}
-                  className="text-sm border border-border px-3 py-2 hover:bg-muted"
                 >
                   {a.title}
-                </Link>
+                </RelatedMaterialLink>
               ))}
               {product.relatedPhotos.map((p) => (
-                <Link
+                <RelatedMaterialLink
                   key={p.slug}
                   href={`/explore/photos/${p.slug}`}
-                  className="text-sm border border-border px-3 py-2 hover:bg-muted"
                 >
                   {p.title}
-                </Link>
+                </RelatedMaterialLink>
               ))}
-            </div>
+            </RelatedMaterialLinks>
           </div>
         )}
       </div>

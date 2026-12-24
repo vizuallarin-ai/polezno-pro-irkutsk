@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { RelatedMaterialLink, RelatedMaterialLinks } from "@/components/design-system/related-material-links";
 import { ArrowRight } from "lucide-react";
 import {
   formatPhotoPlaceLabel,
@@ -154,18 +155,11 @@ export function PhotoDetailClient({ photo, similar, arPostcard, artifactAttribut
         <section className="border-b border-border">
           <div className="mx-auto max-w-7xl px-6 lg:px-8 py-10">
             <h2 className="text-lg font-medium mb-4">Связанные материалы</h2>
-            <ul className="space-y-2">
+            <RelatedMaterialLinks>
               {photo.relatedArticles.map((item) => (
-                <li key={item.slug}>
-                  <Link
-                    href={`/explore/${item.slug}`}
-                    className="text-sm text-muted-foreground hover:text-foreground"
-                  >
-                    {item.title}
-                  </Link>
-                </li>
+                <RelatedMaterialLink key={item.slug} href={`/explore/${item.slug}`}>{item.title}</RelatedMaterialLink>
               ))}
-            </ul>
+            </RelatedMaterialLinks>
           </div>
         </section>
       ) : null}

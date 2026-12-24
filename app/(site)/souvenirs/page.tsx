@@ -1,6 +1,7 @@
 import { sectionMetadata } from "@/lib/seo-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { RelatedMaterialLink, RelatedMaterialLinks } from "@/components/design-system/related-material-links";
 import { PrelaunchState } from "@/components/prelaunch/prelaunch-state";
 import { ArrowRight, MapPin, Package, Users } from "lucide-react";
 import { ProductCard } from "@/components/souvenirs/product-card";
@@ -227,26 +228,24 @@ export default async function SouvenirsPage() {
             <MapPin size={18} className="text-baikal" />
             Связанные материалы
           </h2>
-          <div className="flex flex-wrap gap-4">
-            <Link href="/map" className="text-sm border border-border px-4 py-2 hover:bg-muted">
+          <RelatedMaterialLinks>
+            <RelatedMaterialLink href="/map">
               Маршруты по Иркутску
-            </Link>
-            <Link href="/explore" className="text-sm border border-border px-4 py-2 hover:bg-muted">
+            </RelatedMaterialLink>
+            <RelatedMaterialLink href="/explore">
               Материалы «Исследовать»
-            </Link>
-            <Link
+            </RelatedMaterialLink>
+            <RelatedMaterialLink
               href="/explore/photos"
-              className="text-sm border border-border px-4 py-2 hover:bg-muted"
             >
               Фотоархив
-            </Link>
-            <Link
+            </RelatedMaterialLink>
+            <RelatedMaterialLink
               href="/ar-postcards"
-              className="text-sm border border-border px-4 py-2 hover:bg-muted"
             >
               AR-открытки
-            </Link>
-          </div>
+            </RelatedMaterialLink>
+          </RelatedMaterialLinks>
         </div>
       </section>
 

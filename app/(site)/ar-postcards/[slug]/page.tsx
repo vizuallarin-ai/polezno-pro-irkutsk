@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
+import { RelatedMaterialLink, RelatedMaterialLinks } from "@/components/design-system/related-material-links";
 import { ArrowLeft, MapPin } from "lucide-react";
 import { LexicalContent } from "@/components/cms/lexical-content";
 import { RelatedRouteBlock } from "@/components/cms/related-blocks";
@@ -167,40 +168,36 @@ export default async function ArPostcardDetailPage({ params }: PageProps) {
             <p className="text-xs uppercase tracking-widest text-muted-foreground mb-4">
               Связанные материалы
             </p>
-            <div className="flex flex-wrap gap-3">
+            <RelatedMaterialLinks>
               {postcard.relatedProduct && (
-                <Link
+                <RelatedMaterialLink
                   href={`/souvenirs/${postcard.relatedProduct.slug}`}
-                  className="text-sm border border-border px-3 py-2 hover:bg-muted"
                 >
                   Сувенир: {postcard.relatedProduct.title}
-                </Link>
+                </RelatedMaterialLink>
               )}
               {postcard.relatedPhoto && (
-                <Link
+                <RelatedMaterialLink
                   href={`/explore/photos/${postcard.relatedPhoto.slug}`}
-                  className="text-sm border border-border px-3 py-2 hover:bg-muted"
                 >
                   Фото: {postcard.relatedPhoto.title}
-                </Link>
+                </RelatedMaterialLink>
               )}
               {postcard.relatedMaterial && (
-                <Link
+                <RelatedMaterialLink
                   href={`/explore/${postcard.relatedMaterial.slug}`}
-                  className="text-sm border border-border px-3 py-2 hover:bg-muted"
                 >
                   Материал: {postcard.relatedMaterial.title}
-                </Link>
+                </RelatedMaterialLink>
               )}
               {postcard.relatedRoute && (
-                <Link
+                <RelatedMaterialLink
                   href={`/map/${postcard.relatedRoute.slug}`}
-                  className="text-sm border border-border px-3 py-2 hover:bg-muted"
                 >
                   Маршрут: {postcard.relatedRoute.title}
-                </Link>
+                </RelatedMaterialLink>
               )}
-            </div>
+            </RelatedMaterialLinks>
           </div>
         )}
 
