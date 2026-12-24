@@ -1,3 +1,5 @@
+import * as ownerPush from "./20261224_180000_owner_push";
+import * as ownerInbox from './20261224_170000_owner_inbox';
 import * as usersLeastPrivilege from "./20261224_160000_users_least_privilege";
 import * as publicHeadings from "./20261224_130000_public_headings";
 import * as mediaCrop from "./20261224_020000_media_editorial_crop";
@@ -73,4 +75,6 @@ export const migrations = [
   { name: "20261224_100000_article_subtitle", up: articleSubtitle.up, down: articleSubtitle.down },
   { name: "20261224_130000_public_headings", up: publicHeadings.up, down: publicHeadings.down },
   { name: "20261224_160000_users_least_privilege", up: usersLeastPrivilege.up, down: usersLeastPrivilege.down },
+  { name: "20261224_170000_owner_inbox", up: ownerInbox.up, down: ownerInbox.down },
+  { name: "20261224_180000_owner_push", up: ownerPush.up, down: ownerPush.down },
 ];

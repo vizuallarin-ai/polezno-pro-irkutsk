@@ -202,7 +202,7 @@ test("production process preflight accepts Linux-truncated Next process names on
 
 test("sanitized rehearsal excludes private and Payload relation data with their parent tables", () => {
   for (const tableName of [
-    "users", "users_rels", "users_sessions", "users_sessions_rels", "leads", "leads_rels",
+    "users", "users_rels", "users_sessions", "users_sessions_rels", "leads", "leads_rels", "owner_lead_inbox", "owner_push_subscriptions", "owner_push_deliveries",
     "payload_preferences", "payload_preferences_rels",
     "payload_locked_documents", "payload_locked_documents_rels",
     "payload_jobs", "payload_jobs_rels", "payload_jobs_log", "payload_jobs_log_rels",
@@ -228,6 +228,9 @@ test("build snapshot compatibility compares sanitized CMS data and refuses missi
   assert.ok(args.includes("--restrict-key=IrkportalFingerprintV1"));
   assert.ok(args.includes("--exclude-table-data=public.users"));
   assert.ok(args.includes("--exclude-table-data=public.leads"));
+  assert.ok(args.includes("--exclude-table-data=public.owner_lead_inbox"));
+  assert.ok(args.includes("--exclude-table-data=public.owner_push_subscriptions"));
+  assert.ok(args.includes("--exclude-table-data=public.owner_push_deliveries"));
   assert.ok(args.includes("--dbname"));
   assert.ok(args.includes("polezno_production"));
   assert.equal(args.includes("--table-data=public.articles"), false);
@@ -365,6 +368,8 @@ test("owner-experience migration gate expects the full registered plan", () => {
   assert.ok(names.includes("20261224_100000_article_subtitle"));
   assert.ok(names.includes("20261224_130000_public_headings"));
   assert.ok(names.includes("20261224_160000_users_least_privilege"));
+  assert.ok(names.includes("20261224_170000_owner_inbox"));
+  assert.ok(names.includes("20261224_180000_owner_push"));
   assert.equal(new Set(names).size, names.length);
   assert.equal(expected, names.length);
 });
