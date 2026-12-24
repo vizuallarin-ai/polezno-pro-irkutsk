@@ -56,7 +56,7 @@ export default async function PassportPage({ searchParams }: { searchParams: Pro
           </p>
           <p className="mt-8 inline-flex min-h-10 items-center border-y border-border py-2 type-ui-label text-foreground">Готовится к запуску</p>
           <div className="mt-10">
-            <Link href="/explore" className="group inline-flex min-h-12 items-center gap-3 border-b border-foreground pb-2 type-button text-foreground transition-colors hover:text-baikal">
+            <Link href="/explore" className="sh-button sh-button--secondary">
               Пока - читать истории Иркутска
               <ArrowUpRight size={16} aria-hidden="true" className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </Link>

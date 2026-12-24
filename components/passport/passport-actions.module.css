@@ -1,0 +1,56 @@
+/* The same controls as the home page. Keep rules here limited to how actions
+   are arranged on a passport page; colors, focus and elevation are shared. */
+.actions,
+.guideActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--space-3, .75rem);
+  margin-block-start: var(--space-6, 1.5rem);
+}
+.atlas :global(.sh-button) {
+  max-width: 100%;
+  min-width: 0;
+  text-align: center;
+  overflow-wrap: break-word;
+}
+.atlas :global(.passport-edition-details) { container-type: inline-size; }
+.guideActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.guideActions > :first-child { grid-column: 1 / -1; }
+@container (max-width: 27rem) {
+  .guideActions { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  .actions { display: grid; grid-template-columns: minmax(0, 1fr); }
+}
+/* The image and content share the card height. A 100%-height copy block
+   below a photograph pushed the reading action outside the clipped card. */
+:global(.sh-public) .atlas :is(:global(.passport-story-card), :global(.passport-place-card)) {
+  display: flex;
+  flex-direction: column;
+}
+:global(.sh-public) .atlas :is(:global(.passport-story-copy), :global(.passport-place-copy)) {
+  flex: 1;
+  min-height: 0;
+}
+:global(.sh-public) .atlas :global(.passport-story-copy) > :global(.sh-button) {
+  margin-top: var(--space-4, 1rem);
+  padding-top: .75rem;
+}
+/* On larger screens the index keeps its original sticky behavior, moving
+   flush to the top when the main navigation is out of the way. */
+@media (min-width: 768px) {
+  :global(.sh-public) .atlas .sectionNav {
+    top: calc(4.5rem + env(safe-area-inset-top, 0px));
+    transition: top .28s cubic-bezier(.22,.68,.2,1);
+  }
+  :global(body:has(.sh-site-header[data-hidden="true"]:not(:focus-within))) .atlas .sectionNav {
+    top: env(safe-area-inset-top, 0px);
+  }
+}
+@media (min-width: 768px) and (max-width: 820px) {
+  :global(.sh-public) .atlas .sectionNav { top: calc(4.2rem + env(safe-area-inset-top, 0px)); }
+}
