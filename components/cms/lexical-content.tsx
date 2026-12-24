@@ -6,7 +6,7 @@ import {
 } from "@payloadcms/richtext-lexical/html";
 import type { SerializedEditorState } from "@payloadcms/richtext-lexical/lexical";
 import { cn } from "@/lib/utils";
-import { normalizePublicHttpsUrl } from "@/lib/contact-display";
+import { publicMediaCreditUrl } from "@/lib/public-media-credit";
 import { formatLexicalTypography } from "@/lib/typography/russian";
 
 type UploadNode = {
@@ -84,7 +84,7 @@ export function LexicalContent({ data, className, articleLayout, placeLinks }: L
 
         const caption = textValue(node.fields?.caption) || textValue(media.caption);
         const credit = textValue(node.fields?.credit);
-        const sourceUrl = normalizePublicHttpsUrl(media.sourceReference);
+        const sourceUrl = publicMediaCreditUrl(media.sourceReference);
         const captionHTML = caption
           ? `<span class="editorial-inline-photo__caption">${escapeHTML(caption)}</span>`
           : "";

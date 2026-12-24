@@ -3,7 +3,7 @@ import test from "node:test";
 import { publicPlaceImage, publicPlacePhotos } from "@/lib/public-place-media";
 import { selectHomePlaces } from "@/lib/home-places";
 import { Media } from "@/payload/collections/Media";
-import { normalizePublicHttpsUrl } from "@/lib/contact-display";
+import { publicMediaCreditUrl } from "@/lib/public-media-credit";
 import type { Place } from "@/payload-types";
 import type { PayloadRequest } from "payload";
 
@@ -35,9 +35,10 @@ test("native sourceReference read is staff only, not public/coordinator", async 
   }
 });
 
-test("public source credit allows HTTPS only, strips local paths and embedded credentials", () => {
-  assert.equal(normalizePublicHttpsUrl("https://example.invalid/credit"), "https://example.invalid/credit");
-  for (const source of ["C:\\private\\source", "/home/private/file", "private note", "file:///private", "https://user:pass@example.invalid/credit", "http://example.invalid/credit"]) {
-    assert.equal(normalizePublicHttpsUrl(source), undefined);
+test("public attribution accepts a narrow HTTPS URL, not raw paths, credentials, query tokens or private hosts", () => {
+  assert.equal(publicMediaCreditUrl("https://example.com/credit"), "https://example.com/credit");
+  assert.equal(publicMediaCreditUrl("https://commons.wikimedia.org/wiki/File:Example.jpg"), "https://commons.wikimedia.org/wiki/File:Example.jpg");
+  for (const source of ["C:\\private\\source", "/home/private/file", "private note", "file:///private", "https://user:pass@example.com/credit", "http://example.com/credit", "https://example.com/credit?token=secret", "https://example.com/credit#private", "https://example.com/credit?", "https://example.com/credit#", "https://localhost/credit", "https://host.local/credit", "https://media.internal/credit", "https://storage/credit", "https://127.0.0.1/credit", "https://127.1/credit", "https://[::1]/credit", "https://172.16.0.1/credit", "https://example.com:8443/credit", "https:\\example.com\\credit", "https://example.com/path%0aevil", "https://example.invalid/credit"]) {
+    assert.equal(publicMediaCreditUrl(source), undefined, source);
   }
 });
