@@ -51,7 +51,7 @@ import { ContactCtaSection } from "@/components/contact/contact-cta-section";
 import { BRAND } from "@/lib/brand-constants";
 import { draftMode, headers } from "next/headers";
 import { getPayloadClient } from "@/lib/payload";
-import { roleOf, type UserWithRole } from "@/payload/roles";
+import { isEditorialRole, roleOf, type UserWithRole } from "@/payload/roles";
 import { getExploreMaterialForStaffPreview } from "@/lib/explore";
 
 interface PageProps {
@@ -68,7 +68,7 @@ async function getPageMaterial(slug: string) {
   const payload = await getPayloadClient();
   const auth = await payload.auth({ headers: await headers() });
   const user = auth.user as UserWithRole | null;
-  if (!user || !roleOf(user)) return null;
+  if (!user || !isEditorialRole(roleOf(user))) return null;
   return getExploreMaterialForStaffPreview(slug, user);
 }
 

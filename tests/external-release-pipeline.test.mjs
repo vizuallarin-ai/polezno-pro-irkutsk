@@ -370,6 +370,7 @@ test("owner-experience migration gate expects the full registered plan", () => {
   assert.ok(names.includes("20261224_160000_users_least_privilege"));
   assert.ok(names.includes("20261224_170000_owner_inbox"));
   assert.ok(names.includes("20261224_180000_owner_push"));
+  assert.ok(names.includes("20261224_190000_crm_coordinator"));
   assert.equal(new Set(names).size, names.length);
   assert.equal(expected, names.length);
 });

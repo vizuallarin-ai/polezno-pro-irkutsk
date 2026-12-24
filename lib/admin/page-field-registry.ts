@@ -4,7 +4,7 @@
 import { PUBLIC_HEADINGS } from "@/lib/public-headings-registry";
 import { EXPLORE_CATEGORIES } from "@/lib/explore-constants";
 import { isValidSlug } from "@/lib/slug";
-import { roleOf, type UserWithRole } from "@/payload/roles";
+import { isEditorialRole, roleOf, type UserWithRole } from "@/payload/roles";
 import { ADMIN_BASE } from "./admin-routes";
 import { PAGE_SURFACES, headingLocations, loc, type SurfaceId } from "./page-field-locations";
 import { ENTITY_FIELDS, MEDIA_FIELDS, STAFF, type RegistryField, type CollectionSlug } from "./page-entity-fields";
@@ -13,7 +13,7 @@ export type { PageLocation, SurfaceId } from "./page-field-locations";
 export { EDITORIAL_CROP_USAGE, LEGACY_FIELD_ALIASES } from "./page-entity-fields";
 export type HeadingSlotId=(typeof PUBLIC_HEADINGS)[number]["key"];
 export type RegistryPrincipal=UserWithRole&{collection?:unknown};
-function registryRole(user:RegistryPrincipal|null|undefined){return user?.collection==="users"&&validId(user.id)?roleOf(user):null;}
+function registryRole(user:RegistryPrincipal|null|undefined){return user?.collection==="users"&&validId(user.id)&&isEditorialRole(roleOf(user))?roleOf(user):null;}
 
 const headingFields:RegistryField[]=PUBLIC_HEADINGS.map(d=>{
   const locations=headingLocations(d);

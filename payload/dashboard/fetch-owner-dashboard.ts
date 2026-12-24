@@ -66,7 +66,7 @@ function reviewReady(rows: Row[]): number { return rows.filter(r => !isDemoPubli
 
 export async function fetchOwnerDashboard(req: PayloadRequest, options?: { period?: TodayPeriod; now?: Date }): Promise<OwnerDashboardModel> {
   const role = roleOf(req.user as UserWithRole | null);
-  if (!req.user || !role) throw new Error("Dashboard requires authenticated staff");
+  if (!req.user || !role || role === "coordinator") throw new Error("Dashboard requires authenticated staff");
   const payload = req.payload;
   const includeLeads = role === "admin" || role === "developer";
   const period = todayPeriod(options?.period);
