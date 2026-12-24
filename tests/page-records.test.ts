@@ -71,3 +71,14 @@ test("draft exact record has native edit only; private file and unauthorized sel
  const bad={find:async()=>({docs:[{id:5,visibility:"private",filename:"secret"}]})} as unknown as Payload;
  assert.equal(await getPageRecord(bad,editor,media,5),null);
 });
+
+test("verification failure keeps ACL-authorized edit link but never fabricates preview/zero uses",async()=>{
+ let call=0;
+ const articleDb={find:async()=>{if(call++===0)return {docs:[{id:5,title:"Published",slug:"valid-story",status:"published",_status:"published"}]};throw Error("unavailable");}} as unknown as Payload;
+ const a=await getPageRecord(articleDb,editor,article,5);
+ assert.equal(a?.readiness,"not-verified");assert.equal(a?.editHref,"/admin/collections/articles/5");assert.equal(a?.previewHref,undefined);
+ let n=0;
+ const mediaDb={find:async()=>{if(n++===0)return {docs:[publicImg]};throw Error("unavailable");}} as unknown as Payload;
+ const m=await getPageRecord(mediaDb,editor,media,33);
+ assert.equal(m?.media?.usageStatus,"unavailable");assert.equal(m?.editHref,"/admin/collections/media/33");assert.deepEqual(m?.media?.uses,[]);
+});

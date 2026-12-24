@@ -45,7 +45,7 @@ export function PageRecordPicker({fieldId,onPreview,onReset}:{fieldId:string;onP
         <p><strong>Файл:</strong> {record.media.file==="public-ready"?"Публичный файл; метаданные подтверждены":"Публичность или метаданные не подтверждены"}</p>
         <p><strong>Масштаб/кадрирование:</strong> {({configured:"Настроено",default:"По умолчанию",invalid:"Требует проверки","not-supported":"Не применяется к такому файлу"})[record.media.crop]}</p>
         <h4>Подтверждённые места использования ({record.media.uses.length})</h4>
-        {!record.media.uses.length&&<p>В проверенных источниках размещение не подтверждено.</p>}
+        {record.media.usageStatus==="unavailable"?<p role="alert">Проверить размещение не удалось. Это не означает, что файл не используется.</p>:!record.media.uses.length&&<p>В проверенных источниках размещение не подтверждено.</p>}
         <ul className={styles.usageList}>{record.media.uses.map((u,i)=><li key={u.href+":"+u.editHref+":"+i}>
           <strong>{u.label}</strong><span>{u.crop==="supported"?"Поддерживает кадрирование":"Оригинальное изображение без кадрирования"}</span><span>{u.rights==="confirmed-photo"?"Права фото подтверждены в CMS":"Права отдельно не подтверждены"}</span>
           <button type="button" onClick={()=>onPreview(u.href,u.label)}>Предпросмотр места</button>

@@ -27,14 +27,14 @@ try{
   const draft=(await get("articles:title",ids.draft)).detail;assert.equal(draft.previewHref,undefined);assert.equal(draft.editHref,"/admin/collections/articles/"+ids.draft);
   if(ids.privateArticle){const blocked=(await get("articles:title",ids.privateArticle)).detail;assert.equal(blocked.previewHref,undefined);}
   const photo=(await get("photos:image",ids.photo)).detail;assert.equal(photo.previewHref,"/explore/photos/dev07-river-photo");
-  const media=(await get("media:editorialCrop",ids.media)).detail;assert.equal(media.media.crop,"configured");assert.equal(media.media.file,"public-ready");assert.equal(media.editHref,"/admin/collections/media/"+ids.media);
+  const media=(await get("media:editorialCrop",ids.media)).detail;assert.equal(media.media.usageStatus,"checked");assert.equal(media.media.crop,"configured");assert.equal(media.media.file,"public-ready");assert.equal(media.editHref,"/admin/collections/media/"+ids.media);
   assert.ok(media.media.uses.some(u=>u.href==="/explore/dev07-river-story"&&u.crop==="supported"));
   assert.ok(media.media.uses.some(u=>u.href==="/explore/photos/dev07-river-photo"&&u.crop==="original"&&u.rights==="confirmed-photo"));
   assert.ok(media.media.uses.some(u=>u.href==="/explore/photos"&&u.crop==="supported"));
   assert.ok(media.media.uses.some(u=>u.href==="/"&&u.rights==="confirmed-photo"));
   assert.equal(media.media.uses.some(u=>u.editHref==="/admin/globals/site-settings"),role!=="EDITOR");
   assert.doesNotMatch(JSON.stringify(media),/ownerMediaId|sourceReference|private-picture|submittedBy|leadNotificationEmail|"url":/i);
-  const unused=(await get("media:editorialCrop",ids.unusedMedia)).detail;assert.equal(unused.media.uses.length,0);assert.equal(unused.media.partial,true);
+  const unused=(await get("media:editorialCrop",ids.unusedMedia)).detail;assert.equal(unused.media.usageStatus,"checked");assert.equal(unused.media.uses.length,0);assert.equal(unused.media.partial,true);
   if(role==="OWNER"){
    const page=await c.newPage();await page.goto(new URL("/admin/page-preview",base).href);
    await page.locator("[data-dev06]").waitFor();await page.locator("#preview-page").selectOption("unavailable");await page.locator("#preview-search").fill("articles:title");await page.locator("#preview-field").selectOption("articles:title");

@@ -209,11 +209,13 @@ export async function getPageRecord(payload:Payload,user:RegistryPrincipal,field
   if(!editHref)return null;
   if(collection==="media"){
     const state=mediaFileState(row);
-    return {id:summary.id,label:summary.label,editHref,readiness:"native-only",media:{...state,uses:await verifiedMediaUses(payload,user,row),partial:true}};
+    let uses:Usage[]=[];let usageStatus:MediaReadiness["usageStatus"]="checked";
+    try{uses=await verifiedMediaUses(payload,user,row);}catch{usageStatus="unavailable";}
+    return {id:summary.id,label:summary.label,editHref,readiness:"native-only",media:{...state,uses,usageStatus,partial:true}};
   }
   if(nativeOnly.has(collection))return {id:summary.id,label:summary.label,editHref,readiness:"native-only"};
   if(summary.status==="not-published")return {id:summary.id,label:summary.label,editHref,readiness:"not-published"};
-  const verified=await verifyPublicRecord(payload,user,collection,row,id);
+  const verified=await verifyPublicRecord(payload,user,collection,row,id).catch(()=>false);
   const previewHref=verified?exactRecordHref(user,field,{...selection,publicReady:true}):undefined;
   return {id:summary.id,label:summary.label,editHref,readiness:previewHref?"verified-public":"not-verified",...(previewHref?{previewHref}:{})};
 }
