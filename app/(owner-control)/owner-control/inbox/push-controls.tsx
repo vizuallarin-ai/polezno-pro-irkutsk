@@ -1,6 +1,7 @@
 "use client";
 import { useEffect,useState } from "react";
 import styles from "../owner-control.module.css";
+import {clearOwnerBadgeSession,ownerBadgeStandalone,setOwnerBadgeDeviceDisabled} from "@/lib/owner-inbox-badge";
 type Config={enabled:boolean;publicKey?:string};
 function base64UrlBytes(key:string) {
  const base64=key.replace(/-/g,"+").replace(/_/g,"/");return Uint8Array.from(atob(base64+"=".repeat((4-base64.length%4)%4)),c=>c.charCodeAt(0));
@@ -29,12 +30,12 @@ export function OwnerPushControls(){
  },[]);
  const subscribe=async()=>{
   // Permission prompt requires deliberate device-owner click, no automatic or background opt-in.
-  if(!cfg?.enabled||!cfg.publicKey||!window.matchMedia("(display-mode: standalone)").matches){setStatus("Для push откройте установленное приложение.");return;}
+  if(!cfg?.enabled||!cfg.publicKey||!ownerBadgeStandalone()){setStatus("Для push откройте установленное приложение.");return;}
   if(!("Notification" in window)){setStatus("Устройство не поддерживает push.");return;}
   setBusy(true);
   try{
    const permission=await Notification.requestPermission();
-   if(permission!=="granted"){setStatus("Разрешение не выдано. Заявки остаются в центре.");return;}
+   if(permission!=="granted"){if(permission==="denied")setOwnerBadgeDeviceDisabled(true);setStatus("Разрешение не выдано. Заявки остаются в центре.");return;}
    const reg=await registration();if(!reg)throw Error();
    const existing=await reg.pushManager.getSubscription();
    const sub=existing||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:base64UrlBytes(cfg.publicKey)});
@@ -42,10 +43,10 @@ export function OwnerPushControls(){
     const response=await fetch("/api/admin/owner-push",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(sub.toJSON())});
     if(!response.ok)throw Error();
    }catch(e){if(!existing)await sub.unsubscribe();throw e;}
-   setActive(true);setStatus("Устройство подписано. Доставка зависит от конфигурации сервера.");
+   setOwnerBadgeDeviceDisabled(false);setActive(true);setStatus("Устройство подписано. Доставка зависит от конфигурации сервера.");
   }catch{setStatus("Не удалось подключить устройство. Заявки остаются в центре.");}finally{setBusy(false);}
  };
- const revoke=async()=>{setBusy(true);try{await revokeDevice();setActive(false);setStatus("Push на этом устройстве отключён.");}catch{setActive(false);setStatus("Подписка устройства отключена или недоступна; проверьте настройки браузера.");}finally{setBusy(false);}};
+ const revoke=async()=>{setOwnerBadgeDeviceDisabled(true);setBusy(true);try{await revokeDevice();setActive(false);setStatus("Push на этом устройстве отключён.");}catch{setActive(false);setStatus("Подписка устройства отключена или недоступна; проверьте настройки браузера.");}finally{setBusy(false);}};
  const badgeLabel=cfg===null?"Проверяем":active?"Подписано":cfg.enabled?"Не подключено":"Недоступны";
  return <>
   <section className={styles.card} aria-label="Push уведомления">
@@ -55,6 +56,6 @@ export function OwnerPushControls(){
    {active&&<button className={styles.button} type="button" disabled={busy} onClick={()=>void revoke()}>Отключить на устройстве</button>}
    {status&&<p className={styles.status} role="status">{status}</p>}
   </section>
-  <section className={styles.card} aria-label="Сеанс"><h3>Безопасность</h3><p>При выходе подписка этого устройства будет отключена.</p><button className={styles.logout} type="button" disabled={busy} onClick={async()=>{setBusy(true);try{await revokeDevice();}catch{};try{await navigator.clearAppBadge?.();}catch{};location.assign("/admin/logout");}}>Выйти из аккаунта</button></section>
+  <section className={styles.card} aria-label="Сеанс"><h3>Безопасность</h3><p>При выходе подписка этого устройства будет отключена.</p><button className={styles.logout} type="button" disabled={busy} onClick={async()=>{setBusy(true);await clearOwnerBadgeSession();try{await revokeDevice();}catch{};await clearOwnerBadgeSession();location.assign("/admin/logout");}}>Выйти из аккаунта</button></section>
  </>;
 }

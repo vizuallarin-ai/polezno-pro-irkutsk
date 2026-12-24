@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 const code=readFileSync(new URL("../public/owner-control/sw.js",import.meta.url),"utf8");
-function worker({ok=true,unread=3}={}){
+function worker({ok=true,unread=3,subscribed=true}={}){
  const listeners=new Map(),notices=[],badges=[],urls=[],requests=[];
  const self={location:{origin:"https://site.example.invalid"},addEventListener:(name,fn)=>listeners.set(name,fn),
- registration:{showNotification:async(...a)=>notices.push(a)},clients:{matchAll:async()=>[],openWindow:async url=>urls.push(url),claim:async()=>{}},skipWaiting(){}};
+ registration:{showNotification:async(...a)=>notices.push(a),pushManager:{getSubscription:async()=>subscribed?{}:null}},clients:{matchAll:async()=>[],openWindow:async url=>urls.push(url),claim:async()=>{}},skipWaiting(){}};
  const context={self,URL,fetch:async(url,options)=>{requests.push([url,options]);return {ok,json:async()=>({unread})};},
  navigator:{setAppBadge:async n=>badges.push(n),clearAppBadge:async()=>badges.push("clear")}};
  vm.runInNewContext(code,context);
@@ -27,4 +27,16 @@ test("unauthorized or zero count clears badge; click ignores arbitrary target",a
  await w.dispatch("notificationclick",{notification:{data:{path:"https://evil.example.invalid"},close(){}}});
  assert.deepEqual(w.urls,["https://site.example.invalid/owner-control/inbox"]);
  const zero=worker({unread:0});await zero.dispatch("push");assert.deepEqual(zero.badges,["clear"]);
+});
+test("private admin reconciliation rechecks current authenticated session; clear ignores client-supplied count",async()=>{
+ const client={url:"https://site.example.invalid/admin"};
+ const w=worker();await w.dispatch("message",{source:client,data:{kind:"owner-badge-reconcile",count:99}});assert.deepEqual(w.badges,[3]);
+ await w.dispatch("message",{source:client,data:{kind:"owner-badge-clear"}});assert.deepEqual(w.badges,[3,"clear"]);
+ const denied=worker({ok:false});await denied.dispatch("message",{source:{url:"https://site.example.invalid/admin/login"},data:{kind:"owner-badge-reconcile"}});assert.deepEqual(denied.badges,["clear"]);
+ const different=worker({unread:7});await different.dispatch("message",{source:client,data:{kind:"owner-badge-reconcile"}});assert.deepEqual(different.badges,[7]);
+ const publicPage=worker();await publicPage.dispatch("message",{source:{url:"https://site.example.invalid/explore"},data:{kind:"owner-badge-clear"}});assert.deepEqual(publicPage.badges,[]);
+ const other=worker();await other.dispatch("message",{source:{url:"https://evil.example.invalid/admin"},data:{kind:"owner-badge-reconcile"}});assert.deepEqual(other.requests,[]);
+});
+test("in-flight generic push after local subscription revoke cannot restore badge",async()=>{
+ const w=worker({subscribed:false});await w.dispatch("push");assert.equal(w.notices.length,1);assert.deepEqual(w.badges,["clear"]);assert.deepEqual(w.requests,[]);
 });
