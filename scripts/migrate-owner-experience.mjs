@@ -10,6 +10,7 @@ import { up as homePlacesUp } from "../payload/migrations/20261216_120000_home_p
 
 import { up as premiumNavigationUp } from "../payload/migrations/20261217_090000_premium_navigation.ts";
 import { up as passportStampDetailsUp } from "../payload/migrations/20261219_200000_passport_stamp_details.ts";
+import { up as mediaCropUp } from "../payload/migrations/20261224_020000_media_editorial_crop.ts";
 import { up as passportMediaUp } from "../payload/migrations/20261222_120000_passport_media.ts";
 
 import { up as photoCaptionCorrectionUp } from "../payload/migrations/20261224_090000_photo_caption_correction.ts";
@@ -102,6 +103,12 @@ const MIGRATIONS = [
       ...["enum_passport_pages_media_coverage_status","enum__passport_pages_v_version_media_coverage_status"]
         .flatMap((type) => ["draft","published"].map((label) => [type,label])),
     ],
+  },
+  {
+    name: "20261224_020000_media_editorial_crop",
+    up: mediaCropUp,
+    tables: [],
+    columns: [["media", "editorial_crop"]],
   },
   {
     name: "20261224_090000_photo_caption_correction",

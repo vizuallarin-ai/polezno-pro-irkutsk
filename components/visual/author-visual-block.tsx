@@ -1,3 +1,4 @@
+import type { EditorialCrop } from "@/lib/editorial-crop";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { CityImage } from "./city-image";
@@ -11,6 +12,7 @@ export type AuthorVisualBlockProps = {
   shortText?: string;
   photoUrl?: string;
   photoCredit?: string;
+  editorialCrop?: EditorialCrop;
 };
 
 export function AuthorVisualBlock({
@@ -19,6 +21,7 @@ export function AuthorVisualBlock({
   shortText = BRAND.authorShortText,
   photoUrl,
   photoCredit,
+  editorialCrop,
 }: AuthorVisualBlockProps) {
   const visual = resolveVisualImage({
     coverUrl: photoUrl,
@@ -36,6 +39,7 @@ export function AuthorVisualBlock({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 lg:gap-20 items-center">
           <CityImage
             src={visual.src}
+            editorialCrop={editorialCrop}
             alt={visual.alt}
             aspectRatio="3/4"
             sizes="(max-width: 1024px) 100vw, 50vw"

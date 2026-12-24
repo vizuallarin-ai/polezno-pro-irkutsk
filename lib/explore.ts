@@ -1,3 +1,4 @@
+import { mediaEditorialCrop, type EditorialCrop } from "./editorial-crop";
 import { cache } from "react";
 import { ARTICLE_PUBLISHED_WHERE } from "@/lib/cms-filters";
 import { formatPublicTextFields } from "@/lib/typography/russian";
@@ -19,6 +20,7 @@ import type { UserWithRole } from "@/payload/roles";
 
 export type ExploreMaterialView = ExploreMaterial & {
   source: "cms" | "demo";
+  editorialCrop?: EditorialCrop;
   coverMediaId?: string | null;
   updatedAt?: string;
   relatedRoute?: {
@@ -119,6 +121,7 @@ function mapCmsDoc(doc: CmsArticleDoc, allowDraft = false): ExploreMaterialView 
     category: String(doc.category),
     content: (doc.content || null) as ExploreMaterial["content"],
     coverUrl: coverFromDoc(doc),
+    editorialCrop: mediaEditorialCrop(doc.coverImage),
     coverMediaId: doc.coverImage?.id != null ? String(doc.coverImage.id) : null,
     readTime: doc.readTime != null ? Number(doc.readTime) : undefined,
     isFeatured: Boolean(doc.isFeatured),

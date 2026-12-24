@@ -1,3 +1,4 @@
+import { mediaEditorialCrop, type EditorialCrop } from "./editorial-crop";
 import { cache } from "react";
 import { getPayloadClient } from "@/lib/payload";
 import { BRAND, DEFAULT_SOCIAL_DISCLAIMER } from "@/lib/brand-constants";
@@ -69,6 +70,7 @@ export type SiteSettingsData = {
   authorRole: string;
   authorShortText: string;
   authorPhotoUrl?: string;
+  authorEditorialCrop?: EditorialCrop;
   authorPhotoCredit?: string;
   mainCta: { label: string; href: string; description?: string };
   secondaryCta?: { label: string; href: string };
@@ -281,6 +283,7 @@ export const getSiteSettings = cache(async (): Promise<SiteSettingsData> => {
       authorShortText: String(raw.authorShortText || DEFAULTS.authorShortText),
       authorPhotoUrl:
         mediaUrl(raw.authorPhoto) || mediaUrl(raw.founderPhoto),
+      authorEditorialCrop: mediaEditorialCrop(mediaUrl(raw.authorPhoto) ? raw.authorPhoto : raw.founderPhoto),
       authorPhotoCredit,
       mainCta: resolvePublicMainCta({
         label: mainCtaRaw.label || DEFAULTS.mainCta.label,

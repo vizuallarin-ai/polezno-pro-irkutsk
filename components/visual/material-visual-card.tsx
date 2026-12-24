@@ -24,6 +24,7 @@ export function MaterialVisualCard({
       <div className="relative mb-4">
         <CityImage
           src={visual.src}
+          editorialCrop={material.editorialCrop}
           alt={visual.alt}
           aspectRatio="4/3"
           sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"

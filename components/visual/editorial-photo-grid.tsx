@@ -35,7 +35,8 @@ export function EditorialPhotoGrid({
   const renderPhoto = (photo: PublicPhoto, index: number) => {
     const media = (
       <CityImage
-        src={homeComposition && index === 0 ? photo.imageUrl : photo.thumbnailUrl}
+        src={photo.editorialCrop && photo.originalImageUrl ? photo.originalImageUrl : homeComposition && index === 0 ? photo.imageUrl : photo.thumbnailUrl}
+        editorialCrop={photo.editorialCrop}
         alt={photo.imageAlt}
         aspectRatio="4/3"
         sizes={

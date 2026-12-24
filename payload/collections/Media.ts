@@ -7,6 +7,7 @@ import {
   mediaReadAccess,
   mediaWriteAccess,
 } from "../access";
+import { validateEditorialCrop } from "../../lib/editorial-crop";
 import { mediaBeforeDeleteGuard } from "../hooks/delete-guards";
 
 export const Media: CollectionConfig = {
@@ -55,6 +56,11 @@ export const Media: CollectionConfig = {
     beforeDelete: [mediaBeforeDeleteGuard],
   },
   fields: [
+    {
+      name: "editorialCrop", type: "json", label: "Кадрирование для сайта",
+      validate: validateEditorialCrop,
+      admin: { components: { Field: "./payload/components/EditorialCropField#default" } },
+    },
     {
       name: "ownerMediaId",
       type: "text",

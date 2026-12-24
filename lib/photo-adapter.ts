@@ -1,3 +1,4 @@
+import { mediaEditorialCrop } from "./editorial-crop";
 import { isCmsDocPublicReady } from "@/lib/content-readiness";
 import type {
   PhotoCategory,
@@ -133,6 +134,7 @@ export function photoDocToPublicPhoto(doc: PhotoDoc): PublicPhoto {
     originalImageUrl: media.originalUrl,
     imageUrl: media.url ?? "/images/map-preview.svg",
     thumbnailUrl: media.thumbnailUrl ?? media.url ?? "/images/map-preview.svg",
+    editorialCrop: mediaEditorialCrop(doc.image),
     imageWidth: media.width,
     imageHeight: media.height,
     imageAlt: buildAlt(doc),

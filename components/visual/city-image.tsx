@@ -1,3 +1,4 @@
+import { editorialCropProps, type EditorialCrop } from "@/lib/editorial-crop";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { imagePositionStyle, type ResponsiveImagePosition } from "@/lib/image-art-direction";
@@ -47,6 +48,7 @@ export type CityImageProps = {
   width?: number;
   height?: number;
   objectPosition?: ResponsiveImagePosition;
+  editorialCrop?: EditorialCrop;
 };
 
 function formatMetaLine(
@@ -84,6 +86,7 @@ export function CityImage({
   width,
   height,
   objectPosition,
+  editorialCrop,
 }: CityImageProps) {
   const hasImage = Boolean(src);
   const metaLine = formatMetaLine(year, place);
@@ -113,6 +116,7 @@ export function CityImage({
             imageClassName
           )}
           style={imagePositionStyle(objectPosition)}
+          {...editorialCropProps(editorialCrop)}
         />
       ) : showPlaceholder ? (
         <CityImagePlaceholder place={place} />

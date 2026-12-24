@@ -264,6 +264,7 @@ export default async function ExploreSlugPage({ params }: PageProps) {
         {article.coverUrl && (
           <CityImage
             src={article.coverUrl}
+            editorialCrop={article.editorialCrop}
             alt={coverPhoto?.imageAlt || String(article.title)}
             aspectRatio="video"
             sizes="(max-width: 1390px) 100vw, 1260px"

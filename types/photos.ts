@@ -1,3 +1,4 @@
+import type { EditorialCrop } from "@/lib/editorial-crop";
 export type PhotoCategory =
   | "old-irkutsk"
   | "modern-irkutsk"
@@ -54,6 +55,7 @@ export interface PublicPhoto {
   imageUrl: string;
   originalImageUrl?: string;
   thumbnailUrl: string;
+  editorialCrop?: EditorialCrop;
   imageWidth?: number;
   imageHeight?: number;
   imageAlt: string;

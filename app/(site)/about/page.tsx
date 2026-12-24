@@ -50,6 +50,7 @@ export default async function AboutPage() {
             <div className="lg:sticky lg:top-32">
               <CityImage
                 src={portrait.src}
+                editorialCrop={settings.authorEditorialCrop}
                 alt={portrait.alt}
                 aspectRatio="3/4"
                 sizes="(max-width: 1024px) 100vw, 50vw"

@@ -1,3 +1,4 @@
+import { editorialCropProps } from "@/lib/editorial-crop";
 import Image from "next/image";
 import Link from "next/link";
 import styles from "./soft-heritage-home.module.css";
@@ -55,7 +56,8 @@ export default async function SoftHeritageHomePage() {
   const heroCtas = getHomeCtas("home-hero", settings.homeCtas);
   const primaryHref = heroCtas.find((cta) => cta.label === "Выбрать экскурсию")?.href ?? "/map?filter=guided";
   const hero = photo?.imageUrl && !photo.imageUrl.includes("map-preview.svg") ? photo : verifiedHeroPhoto;
-  const image = hero.imageUrl;
+  const heroCrop = hero === photo ? photo?.editorialCrop : undefined;
+  const image = heroCrop && photo?.originalImageUrl ? photo.originalImageUrl : hero.imageUrl;
   const heroAssetUrls = new Set([hero.imageUrl, photo?.thumbnailUrl].filter(Boolean));
   const previewPhotos = cmsPhotos.filter((item) =>
     item.imageUrl &&
@@ -88,7 +90,7 @@ export default async function SoftHeritageHomePage() {
     <article className={lead ? `${styles.story} ${styles.leadStory}` : styles.story} key={material.slug}>
       {material.coverUrl && <figure>
         <Link href={`/explore/${material.slug}`} aria-label={material.title} tabIndex={-1}>
-          <Image src={material.coverUrl} alt={credit?.imageAlt || material.title} fill sizes="(max-width: 700px) 100vw, 50vw" />
+          <Image src={material.coverUrl} {...editorialCropProps(material.editorialCrop)} alt={credit?.imageAlt || material.title} fill sizes="(max-width: 700px) 100vw, 50vw" />
         </Link>
         {credit && <figcaption>
           {credit.authorName && <>Фото: {credit.authorName} </>}
@@ -118,7 +120,7 @@ export default async function SoftHeritageHomePage() {
             </div>
           </div>
           <figure className={styles.heroPhoto}>
-            <Image src={image} alt={hero.imageAlt} fill priority sizes="(max-width: 600px) 58rem, (max-width: 820px) 54rem, (max-width: 1390px) 100vw, 1278px" className="image-art-crop" style={imagePositionStyle(getPhotoArtPosition(hero.slug))} />
+            <Image src={image} alt={hero.imageAlt} fill priority sizes="(max-width: 600px) 58rem, (max-width: 820px) 54rem, (max-width: 1390px) 100vw, 1278px" className="image-art-crop" style={imagePositionStyle(getPhotoArtPosition(hero.slug))} {...editorialCropProps(heroCrop)} />
             <figcaption>
               <span>{formatRussianText(hero.title)}</span>
               {hero.authorName ? <span>Фото: {formatRussianText(hero.authorName)}{photo?.sourceUrl && hero === photo ? <> · <a href={photo.sourceUrl} target="_blank" rel="noreferrer">источник</a></> : null}</span> : null}
@@ -163,6 +165,7 @@ export default async function SoftHeritageHomePage() {
             role={settings.authorRole}
             shortText={settings.authorShortText}
             photoUrl={authorPhoto}
+            editorialCrop={settings.authorEditorialCrop}
             photoCredit={authorPhotoCredit}
           />
         </section>

@@ -3,6 +3,10 @@
 @import "./design-system/soft-heritage.css";
 @import "./design-system/elevation.css";
 
+/* Explicit editorial overrides supersede legacy per-section crops, never their captions. */
+img[data-editorial-crop="true"] { object-fit: cover; object-position: var(--crop-pos-m) !important; transform-origin: var(--crop-pos-m); transform: scale(var(--crop-zoom-m)) !important; }
+@media (min-width: 768px) { img[data-editorial-crop="true"] { object-position: var(--crop-pos-d) !important; transform-origin: var(--crop-pos-d); transform: scale(var(--crop-zoom-d)) !important; } }
+
 @layer utilities {
   .image-art-crop {
     object-position: var(--image-position-mobile, 50% 50%);
