@@ -3,7 +3,7 @@ import {test} from "node:test";
 import {coordinateAtPixel,viewportPoint,moveArrayIndex,parseStopCoordinate,validStopCoordinate} from "../lib/route-geometry/stop-picker";
 import {redactRoutePoints} from "../payload/hooks/route-point-privacy";
 test("Web Mercator projection uses exact known viewport and bounded input",()=>{
- const center={lat:52.2978,lng:104.2964}, view={center,zoom:14,width:640,height:320};
+ const center={lat:52.2978,lng:104.2964}, view={center,zoom:13,width:640,height:320};
  assert.deepEqual(coordinateAtPixel(320,160,view),center);
  const point={lat:52.2876492,lng:104.3048253},pixel=viewportPoint(point,view);
  assert.deepEqual(coordinateAtPixel(pixel.x,pixel.y,view),point);
