@@ -2,6 +2,8 @@ import { ManagedText } from "@/components/cms/managed-text";
 import { discovery, sameVenue } from "@/lib/discovery";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { eventEditorialTitle } from "@/lib/events/editorial";
+import styles from "../events.module.css";
 import { EventPoster } from "@/components/events/event-poster";
 import { readPublicEvent } from "@/lib/events/registration-server";
 import { canRegisterForEvent, eventDateTimeLabel, eventIsUpcoming, eventRegistrationHref, publicEventPoster } from "@/lib/events/registration";
@@ -87,6 +89,7 @@ export default async function EventPage({ params }: PageProps) {
 
   const calendar = projectCalendarEvent(event);
   if (!calendar) notFound();
+  const editorial=eventEditorialTitle(calendar.title);
   const upcoming = eventIsUpcoming(event);
   const registration = canRegisterForEvent(event);
   const ticketUrl = normalizePublicHttpsUrl(event.ticketUrl);
@@ -147,17 +150,18 @@ export default async function EventPage({ params }: PageProps) {
           </Badge>
         </div>
 
-        <h1 className="text-3xl lg:text-4xl font-medium text-foreground mb-4">
-          {String(event.title)}
+        {editorial.series && <p className={styles.series}>{editorial.series}</p>}
+        <h1 className="type-page-title text-foreground mb-5 break-words">
+          {editorial.theme}
         </h1>
 
-        <div className="flex flex-wrap gap-4 text-sm text-muted-foreground mb-8">
+        <div className={styles.detailFacts}>
           <span className="inline-flex items-center gap-1.5">
-            <Calendar size={14} />
-            {start}{end && end !== start ? ` – ${end}` : ""}
+            <Calendar size={18} aria-hidden="true" />
+            {eventDateTimeLabel(calendar)}
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <MapPin size={14} />
+            <MapPin size={18} aria-hidden="true" />
             {String(event.venue)}
             {event.address ? `, ${String(event.address)}` : ""}
           </span>
@@ -165,13 +169,9 @@ export default async function EventPage({ params }: PageProps) {
 
         <EventPoster media={event.coverImage} title={calendar.title} detail />
 
-        {event.description && (
-          <p className="text-muted-foreground leading-relaxed mb-8 whitespace-pre-line">
-            {String(event.description)}
-          </p>
-        )}
+        {event.description && <section className={styles.program}><h2 className="type-section-title mb-5">Программа встречи</h2>{String(event.description).split(/\n\s*\n/u).map((paragraph,index)=><p key={index} className="type-body whitespace-pre-line text-muted-foreground leading-relaxed">{paragraph}</p>)}</section>}
 
-        {event.price ? <p className="text-lg font-semibold text-foreground mb-6">{event.price}</p> : registration ? <p className="text-sm text-muted-foreground mb-6">Стоимость уточняется</p> : null}
+        {event.price ? <p className={styles.detailPrice}><span>Стоимость участия</span><strong>{event.price}</strong></p> : registration ? <p className="text-sm text-muted-foreground mb-6">Стоимость уточняется</p> : null}
         {registration && <div className="mb-8">
           <Link href={eventRegistrationHref(event.slug, "event-register-detail")} className="sh-button sh-button--primary" aria-label={`Записаться: ${event.title}`}>Записаться</Link>
           <p className="text-sm text-muted-foreground mt-3">Отправьте заявку. Алёна подтвердит возможность участия.</p>

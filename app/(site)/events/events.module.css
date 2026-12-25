@@ -1,7 +1,17 @@
-.cards { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.5rem); align-items: stretch; }
+.cards { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.5rem); align-items: start; }
 .card { display: flex; flex-direction: column; overflow: hidden; min-width: 0; padding: clamp(.8rem, 1.5vw, 1.25rem); border: 1px solid var(--border); background: var(--card); box-shadow: var(--elevation-card); }
-.content { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: .75rem; padding-block: .85rem .15rem; }
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin-top: auto; }
+.content { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: .75rem; padding-block: 1.15rem .2rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin-top: .25rem; }
 .actions > a { min-height: 44px; max-width: 100%; }
 @media (min-width: 640px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1024px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+.date { font-size: 1rem; font-weight: 650; color: var(--baikal); }
+.series { color: var(--baikal); font-size: .9rem; font-weight: 600; letter-spacing: .025em; text-transform: none; }
+.price, .detailPrice { display: grid; gap: .2rem; border-top: 1px solid var(--border); padding-top: .8rem; }
+.price span, .detailPrice span { color: var(--muted-foreground); font-size: .82rem; }
+.price strong { color: var(--foreground); font-size: 1.15rem; font-weight: 650; }
+.detailPrice { margin: 1.7rem 0 1.25rem; }.detailPrice strong { color: var(--foreground); font-size: 1.55rem; }
+.detailFacts { display: grid; grid-template-columns: 1fr; gap: .8rem; margin-bottom: 2rem; color: var(--foreground); font-size: 1rem; }
+.detailFacts span { align-items: flex-start; }.detailFacts svg { flex-shrink: 0; margin-top: .15rem; color: var(--baikal); }
+.program { display: grid; gap: 1rem; margin: 2rem 0; }

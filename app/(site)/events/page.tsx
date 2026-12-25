@@ -10,6 +10,7 @@ import { getSiteSettings } from "@/lib/site-settings";
 import { contactsForDisplay } from "@/lib/contact-display";
 import { buildContactHref } from "@/lib/cta-constants";
 import type { Event } from "@/payload-types";
+import { eventEditorialTitle,eventListSummary } from "@/lib/events/editorial";
 import { EventPoster } from "@/components/events/event-poster";
 import { canRegisterForEvent, eventDateTimeLabel, eventRegistrationHref } from "@/lib/events/registration";
 import styles from "./events.module.css";
@@ -76,19 +77,21 @@ function EventRow({ event, upcoming }: { event: Event; upcoming: boolean }) {
   if (!calendar) return null;
   const href = `/events/${encodeURIComponent(calendar.slug)}`;
   const registration = upcoming && canRegisterForEvent(event);
+  const editorial=eventEditorialTitle(calendar.title); const summary=eventListSummary(event.description);
   return (
     <article className={styles.card}>
       <EventPoster media={event.coverImage} title={calendar.title} />
       <div className={styles.content}>
-        <p className="text-sm font-medium text-foreground">{eventDateTimeLabel(calendar)}</p>
+        <p className={styles.date}>{eventDateTimeLabel(calendar)}</p>
         <div className="flex items-center gap-2 flex-wrap">
           {calendar.category && <Badge variant="outline" className="text-xs">
             {EVENT_CATEGORY_LABELS[calendar.category] || calendar.category}
           </Badge>}
           {event.isFeatured && <Badge variant="baikal" className="text-xs">Рекомендуем</Badge>}
         </div>
+        {editorial.series && <p className={styles.series}>{editorial.series}</p>}
         <h3 className="sh-card-title type-editorial leading-snug text-foreground break-words">
-          <Link href={href} className="hover:text-baikal">{calendar.title}</Link>
+          <Link href={href} className="hover:text-baikal">{editorial.theme}</Link>
         </h3>
         {(calendar.venue || calendar.address) && (
           <p className="text-sm text-muted-foreground flex items-start gap-1.5">
@@ -96,8 +99,8 @@ function EventRow({ event, upcoming }: { event: Event; upcoming: boolean }) {
             {[calendar.venue, calendar.address].filter(Boolean).join(" · ")}
           </p>
         )}
-        {event.description && <p className="text-sm text-muted-foreground whitespace-pre-line leading-relaxed break-words">{event.description}</p>}
-        {calendar.price ? <p className="font-semibold text-foreground">{calendar.price}</p> : registration ? <p className="text-sm text-muted-foreground">Стоимость уточняется</p> : null}
+        {summary && <p className="type-body text-muted-foreground leading-relaxed break-words">{summary}</p>}
+        {calendar.price ? <p className={styles.price}><span>Стоимость</span><strong>{calendar.price}</strong></p> : registration ? <p className="text-sm text-muted-foreground">Стоимость уточняется</p> : null}
         {!upcoming && <p className="text-sm text-muted-foreground">Мероприятие завершилось</p>}
         <div className={styles.actions}>
           {registration && <Link href={eventRegistrationHref(calendar.slug, "event-register-list")} className="sh-button sh-button--primary" aria-label={`Записаться: ${calendar.title}`}>Записаться</Link>}
