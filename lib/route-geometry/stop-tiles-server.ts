@@ -12,7 +12,7 @@ export function parseTileXYZ(query:URLSearchParams):TileXYZ|null{
   return z>=10&&z<=18&&x>=0&&y>=0&&x<2**z&&y<2**z?{x,y,z}:null;
 }
 export type TileConfig={key:string;referer:string};
-export function readTileConfig(env:NodeJS.ProcessEnv,logoReady:boolean):TileConfig|null {
+export function readTileConfig(env:Readonly<Record<string,string|undefined>>,logoReady:boolean):TileConfig|null {
   if(env.YANDEX_TILES_ENABLED!=="true"||env.YANDEX_TILES_PROXY_APPROVED!=="true"||env.YANDEX_TILES_SINGLE_PROCESS!=="true"||!logoReady)return null;
   const key=env.YANDEX_TILES_API_KEY?.trim(),referer=env.YANDEX_TILES_REFERER;
   if(!key||!/^([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/i.test(key))return null;
