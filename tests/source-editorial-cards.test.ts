@@ -33,3 +33,23 @@ test("self-guided route without guide omits booking action and source placeholde
 test("invalid external cover cannot carry credit into a type placeholder",()=>{
  const el=ExperienceCard({experience:{...base,cover:"https://evil.example/private.jpg"}});assert.equal(el.props.media,undefined);assert.equal(el.props.credit,undefined);
 });
+
+test("native public portrait metadata survives both actual catalog adapters and shared renderer",async()=>{
+ const {payloadRouteToRoute,payloadRouteToRouteDocument}=await import("../lib/payload-route-adapter");
+ const {mapExcursionDoc}=await import("../lib/excursions");
+ const {routeToExperience,excursionToExperience}=await import("../lib/experiences");
+ const cover={id:7,url:"/media/portrait.webp",filename:"portrait.webp",visibility:"public",mimeType:"image/webp",width:720,height:1080,alt:"Public alt",caption:"Public caption",privateField:"secret"};
+ const raw={id:1,slug:"actual",title:"Actual",description:"Description",shortDescription:"Description",status:"published",cover};
+ const expected={id:7,url:"/api/media/file/portrait.webp",width:720,height:1080,alt:"Public alt",caption:"Public caption"};
+ const route=routeToExperience(payloadRouteToRoute(payloadRouteToRouteDocument(raw)));
+ const excursion=excursionToExperience(mapExcursionDoc(raw));
+ for(const experience of [route,excursion]){
+  assert.deepEqual(experience.coverMedia,expected);
+  assert.deepEqual(ExperienceCard({experience}).props.media,expected);
+  const different=ExperienceCard({experience:{...experience,cover:"/images/map-other.webp"}}).props.media;
+  assert.equal(different?.width,undefined);assert.equal(different?.caption,undefined);
+ }
+ const restricted={...raw,cover:{...cover,visibility:"private"}};
+ assert.equal(payloadRouteToRoute(payloadRouteToRouteDocument(restricted)).coverMedia,undefined);
+ assert.equal(mapExcursionDoc(restricted).coverMedia,undefined);
+});

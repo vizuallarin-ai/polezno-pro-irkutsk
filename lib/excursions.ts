@@ -1,3 +1,5 @@
+import { catalogPublicMedia } from "@/lib/catalog-card-media";
+import type { EditorialCardMedia } from "@/components/visual/editorial-card";
 import { PUBLISHED_STATUS_WHERE } from "@/lib/cms-filters";
 import {
   commercialInputFromDoc,
@@ -38,6 +40,7 @@ export type ExcursionDoc = {
   transport?: string | null;
   coverUrl?: string | null;
   cover?: { url?: string; alt?: string } | null;
+  coverMedia?: EditorialCardMedia;
   includes?: Array<{ item: string }> | null;
   excludes?: Array<{ item: string }> | null;
   relatedRoutes?: Array<{
@@ -136,7 +139,7 @@ export async function getPublishedExcursionSlugs(): Promise<string[]> {
   return list.map((e) => e.slug);
 }
 
-function mapExcursionDoc(input: object): ExcursionDoc {
+export function mapExcursionDoc(input: object): ExcursionDoc {
   const doc = toUnknownRecord(input);
   const relatedRoutes = Array.isArray(doc.relatedRoutes)
     ? doc.relatedRoutes
@@ -174,6 +177,7 @@ function mapExcursionDoc(input: object): ExcursionDoc {
     transport: doc.transport ? String(doc.transport).replace(/ по PDF\./gi, ".") : null,
     coverUrl: doc.coverUrl ? String(doc.coverUrl) : null,
     cover: doc.cover as ExcursionDoc["cover"],
+    coverMedia: catalogPublicMedia(doc.cover),
     includes: doc.includes as ExcursionDoc["includes"],
     excludes: doc.excludes as ExcursionDoc["excludes"],
     relatedRoutes,
