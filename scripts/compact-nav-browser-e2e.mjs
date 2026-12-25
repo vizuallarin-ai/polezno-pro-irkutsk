@@ -28,7 +28,7 @@ async function firstClick(page,desktop,label,href,inside=false){
   else await main.locator("summary").filter({hasText:"Иркутск"}).click();
  }
  await main.getByRole("link",{name:label,exact:true}).click();
- await page.waitForURL(url=>url.pathname+url.search===new URL(href,base).pathname+new URL(href,base).search,{timeout:30000});
+ await page.waitForURL(url=>url.pathname+url.search+url.hash===new URL(href,base).pathname+new URL(href,base).search+new URL(href,base).hash,{timeout:30000});
 }
 try{
  for(const width of [1440,1300,768,390,320]){
@@ -36,7 +36,7 @@ try{
   const context=await browser.newContext({viewport:{width,height:900},hasTouch:!desktop,isMobile:!desktop});
   await context.route("**/*",r=>new URL(r.request().url()).origin===base.origin?r.continue():r.abort());
   const page=await context.newPage();await page.goto(base.href);
-  const header=page.locator("header.sh-site-header");await header.waitFor();
+  const header=page.locator("header.sh-site-header");await header.waitFor();assert.equal(await page.locator("#home-places").count(),1);
   const my=header.getByRole("link",{name:"Мой Иркутск",exact:true});assert(await my.isVisible());await expectHref(my,"/my");
   const search=header.getByRole("link",{name:"Поиск по сайту"});assert(await search.isVisible());await expectHref(search,"/search");
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),"header overflow "+width);
@@ -55,6 +55,8 @@ try{
    const keepsakes=page.locator("#site-mega-menu-keepsakes");await expectHref(keepsakes.getByRole("link",{name:"Иркутский мерч и сувениры"}),"/souvenirs");await expectHref(keepsakes.getByRole("link",{name:"AR-открытки"}),"/ar-postcards");
    await page.keyboard.press("Escape");
   }else{
+   await page.evaluate(()=>window.scrollTo(0,600));await page.waitForTimeout(420);await page.evaluate(()=>window.scrollTo(0,240));await page.waitForTimeout(420);
+   await page.locator('header[data-hidden="false"]').waitFor();const scrollBefore=await page.evaluate(()=>window.scrollY);
    const opener=header.getByRole("button",{name:"Открыть меню"});await opener.click();
    const dialog=page.getByRole("dialog",{name:"Навигация по сайту"});await dialog.waitFor();
    const main=dialog.getByRole("navigation",{name:"Основная навигация"});
@@ -64,7 +66,7 @@ try{
    await main.locator("summary").filter({hasText:"Иркутск"}).click();await verifyMenu(main);
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
    if(screenshotDir)await page.screenshot({path:screenshotDir+"/nav-irkutsk-"+width+".png"});
-   await page.keyboard.press("Escape");await dialog.waitFor({state:"hidden"});assert(await opener.evaluate(el=>document.activeElement===el));
+   await page.keyboard.press("Escape");await dialog.waitFor({state:"hidden"});assert(await opener.evaluate(el=>document.activeElement===el));assert(Math.abs(await page.evaluate(()=>window.scrollY)-scrollBefore)<=2,"drawer changed page scroll "+width);
   }
   if(width===1440||width===390){
    for(const [label,href,inside] of [["Паспорт","/passport",false],["Экскурсии","/map?filter=guided",true],["События","/events",true],["Маршруты","/map?filter=self-guided",true],["Байкал","/contact?intent=baikal&sourceBlock=baikal#lead-form",false]])await firstClick(page,desktop,label,href,inside);

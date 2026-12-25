@@ -111,6 +111,7 @@ export function isCompactNavLinkActive(link: NavItem, pathname: string, filter: 
   if (url.pathname === "/map") return pathname === "/map" && (filter || "all") === (url.searchParams.get("filter") || "all");
   if (url.pathname === "/contact") return pathname === "/contact" && (link.id === "baikal" ? intent === "baikal" : intent !== "baikal");
   if (url.hash) return false;
+  if (url.pathname === "/explore" && (pathname === "/explore/photos" || pathname.startsWith("/explore/photos/"))) return false;
   return url.pathname !== "/" && (pathname === url.pathname || pathname.startsWith(url.pathname+"/"));
 }
 /**

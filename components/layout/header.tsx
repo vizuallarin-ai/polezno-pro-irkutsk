@@ -71,8 +71,7 @@ function ResolvedNavLink({ link, className, onClick, contactIntent, filter }: Na
 
   if (link.href === "/my") {
     // Switching document roots keeps public-page analytics out of the private, device-only list.
-    // eslint-disable-next-line @next/next/no-html-link-for-pages
-    return <a href="/my" className={resolvedClassName} onClick={onClick}>{label}</a>;
+    return <a href="/my" className={resolvedClassName} onClick={onClick} aria-current={active ? "page" : undefined}>{label}</a>;
   }
   if (isExternalHref(link.href)) {
     return (
@@ -214,13 +213,17 @@ export function Header({
     };
   }, [isOpen, pathname]);
   useEffect(() => {
-    setIsOpen(false);
+    // Navigation changes close the drawer on the next browser frame; cancel stale callbacks.
+    const frame = requestAnimationFrame(() => setIsOpen(false));
+    return () => cancelAnimationFrame(frame);
   }, [pathname]);
 
   useEffect(() => {
     if (!isOpen) return;
     const panel = mobileMenuRef.current;
     if (!panel) return;
+    const opener = mobileMenuButtonRef.current;
+    const restoreSearch = headerRef.current?.querySelector<HTMLElement>('a[href="/search"]');
     // Keep the native page scrollbar and its layout gutter during drawer use.
 
     const focusable = () => [...panel.querySelectorAll<HTMLElement>(
@@ -266,9 +269,8 @@ export function Header({
       document.removeEventListener("keydown", handleKeys);
       document.removeEventListener("focusin", containFocus);
       desktop.removeEventListener("change", closeOnDesktop);
-      const opener = mobileMenuButtonRef.current;
       if (opener?.getClientRects().length) opener.focus({ preventScroll: true });
-      else headerRef.current?.querySelector<HTMLElement>('a[href="/search"]')?.focus({ preventScroll: true });
+      else restoreSearch?.focus({ preventScroll: true });
     };
   }, [isOpen]);
   const navLinkClass = cn("relative font-semibold text-foreground/85", glass.category);
@@ -303,7 +305,6 @@ export function Header({
 
             <div className={cn("flex items-center gap-1 sm:gap-2 shrink-0", glass.utilities)}>
               {/* Native document navigation preserves the isolated private /my root. */}
-              {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
               <a href="/my" aria-label="Мой Иркутск" title="Мой Иркутск" data-header-action="my" className={cn(glass.tool,glass.myTool)}><Bookmark size={19} aria-hidden="true" /><span className={glass.myLabel}>Мой Иркутск</span></a>
               <Link href="/search" prefetch={false} aria-label="Поиск по сайту" title="Поиск по сайту" className={cn("inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-muted focus-visible:outline-offset-2", glass.tool)}><Search size={20} aria-hidden="true" /></Link>
               <Link className={cn("e5-header-contact", glass.primary, glass.contact)} href="/contact">Связаться с Алёной</Link>

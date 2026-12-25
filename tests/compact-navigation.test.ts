@@ -2,7 +2,6 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {buildTopNavigationEntries, isCompactNavLinkActive, MY_IRKUTSK_LINK, uniqueNavigationLinks} from "../lib/navigation-presentation";
 import {resolveNavigationItems} from "../lib/navigation";
-import type {NavItem} from "../types/navigation";
 
 const liveClub="https://boosty.to/polezno_irkutsk"; // owner/root read-only live CMS club row, 59fc source.
 const all=()=>resolveNavigationItems([{itemId:"club",visible:true,placement:"opportunities",externalUrl:liveClub,label:""}]);
@@ -38,5 +37,7 @@ test("map filters and contact intents never all claim current page; anchor is no
  assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/contact",null,"baikal")).map(x=>x.id),["baikal"]);
  assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/contact",null,null)),[]);
  assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/discover/guest",null,null)).map(x=>x.id),["guest"]);
+ assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/explore/photos/street",null,null)).map(x=>x.id),["photos"]);
+ assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/explore/story",null,null)).map(x=>x.id),["articles"]);
  assert.equal(isCompactNavLinkActive({id:"club",href:liveClub,label:"Club",external:true},"/my",null,null),false);
 });
