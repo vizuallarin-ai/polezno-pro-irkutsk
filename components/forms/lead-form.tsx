@@ -249,8 +249,8 @@ export function LeadForm({
         role="status"
         aria-live="polite"
       >
-        <div className="w-14 h-14 rounded-full bg-baikal/10 flex items-center justify-center">
-          <Check size={22} className="text-baikal" />
+        <div className="w-14 h-14 rounded-full bg-success-soft flex items-center justify-center">
+          <Check size={22} className="text-success-accent" />
         </div>
         <div>
           <h3 className="text-lg font-medium mb-2">Заявка отправлена</h3>

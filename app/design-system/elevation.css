@@ -2,19 +2,19 @@
    The short layer anchors the edge; longer layers have negative spread to keep
    a little ink near the surface without tracing a grey halo around every card. */
 :root {
-  --elevation-control: 0 2px 3px -1px rgb(22 43 34 / .24), 0 5px 10px -2px rgb(43 53 36 / .20);
-  --elevation-control-hover: 0 2px 4px -1px rgb(22 43 34 / .24), 0 8px 15px -3px rgb(35 48 32 / .23);
-  --elevation-control-dark: 0 2px 4px rgb(5 20 16 / .35), 0 7px 14px -3px rgb(4 17 14 / .40);
-  --elevation-field: inset 0 1px 3px rgb(22 43 34 / .10), 0 1px 2px rgb(22 43 34 / .13), 0 4px 8px -2px rgb(43 53 36 / .15);
-  --elevation-media: 0 2px 4px -1px rgb(22 43 34 / .21), 0 8px 16px -4px rgb(35 48 32 / .21), 0 16px 30px -13px rgb(46 44 31 / .20);
-  --elevation-media-dark: 0 2px 5px rgb(5 18 15 / .38), 0 10px 24px -5px rgb(4 17 14 / .43);
-  --elevation-card: 0 2px 4px -1px rgb(22 43 34 / .15), 0 7px 16px -4px rgb(35 48 32 / .17), 0 15px 32px -12px rgb(46 44 31 / .17);
-  --elevation-card-hover: 0 2px 5px -1px rgb(22 43 34 / .19), 0 10px 21px -4px rgb(35 48 32 / .20), 0 22px 40px -13px rgb(46 44 31 / .19);
-  --elevation-panel: 0 2px 5px -1px rgb(22 43 34 / .18), 0 9px 20px -4px rgb(35 48 32 / .21), 0 21px 38px -13px rgb(46 44 31 / .20);
-  --elevation-feature: 0 2px 6px rgb(15 31 25 / .18), 0 12px 24px -8px rgb(19 34 28 / .26), 0 26px 56px -23px rgb(25 37 25 / .29);
-  --elevation-nav: 0 2px 6px -2px rgb(22 51 41 / .18), 0 12px 24px -8px rgb(22 51 41 / .24);
-  --elevation-popover: 0 2px 5px -1px rgb(22 43 34 / .18), 0 11px 26px -7px rgb(27 49 37 / .25), 0 26px 52px -16px rgb(31 48 35 / .26);
-  --elevation-dialog: 0 3px 8px -1px rgb(20 37 29 / .22), 0 17px 38px -8px rgb(23 43 32 / .29), 0 37px 70px -18px rgb(21 38 29 / .28);
+  --elevation-control: 0 2px 3px -1px rgb(var(--brand-shadow-rgb) / .24), 0 5px 10px -2px rgb(var(--brand-shadow-rgb) / .20);
+  --elevation-control-hover: 0 2px 4px -1px rgb(var(--brand-shadow-rgb) / .24), 0 8px 15px -3px rgb(var(--brand-shadow-rgb) / .23);
+  --elevation-control-dark: 0 2px 4px rgb(var(--brand-shadow-rgb) / .35), 0 7px 14px -3px rgb(var(--brand-shadow-rgb) / .40);
+  --elevation-field: inset 0 1px 3px rgb(var(--brand-shadow-rgb) / .10), 0 1px 2px rgb(var(--brand-shadow-rgb) / .13), 0 4px 8px -2px rgb(var(--brand-shadow-rgb) / .15);
+  --elevation-media: 0 2px 4px -1px rgb(var(--brand-shadow-rgb) / .21), 0 8px 16px -4px rgb(var(--brand-shadow-rgb) / .21), 0 16px 30px -13px rgb(46 44 31 / .20);
+  --elevation-media-dark: 0 2px 5px rgb(var(--brand-shadow-rgb) / .38), 0 10px 24px -5px rgb(var(--brand-shadow-rgb) / .43);
+  --elevation-card: 0 2px 4px -1px rgb(var(--brand-shadow-rgb) / .15), 0 7px 16px -4px rgb(var(--brand-shadow-rgb) / .17), 0 15px 32px -12px rgb(46 44 31 / .17);
+  --elevation-card-hover: 0 2px 5px -1px rgb(var(--brand-shadow-rgb) / .19), 0 10px 21px -4px rgb(var(--brand-shadow-rgb) / .20), 0 22px 40px -13px rgb(46 44 31 / .19);
+  --elevation-panel: 0 2px 5px -1px rgb(var(--brand-shadow-rgb) / .18), 0 9px 20px -4px rgb(var(--brand-shadow-rgb) / .21), 0 21px 38px -13px rgb(46 44 31 / .20);
+  --elevation-feature: 0 2px 6px rgb(var(--brand-shadow-rgb) / .18), 0 12px 24px -8px rgb(var(--brand-shadow-rgb) / .26), 0 26px 56px -23px rgb(var(--brand-shadow-rgb) / .29);
+  --elevation-nav: 0 2px 6px -2px rgb(var(--brand-shadow-rgb) / .18), 0 12px 24px -8px rgb(var(--brand-shadow-rgb) / .24);
+  --elevation-popover: 0 2px 5px -1px rgb(var(--brand-shadow-rgb) / .18), 0 11px 26px -7px rgb(var(--brand-shadow-rgb) / .25), 0 26px 52px -16px rgb(var(--brand-shadow-rgb) / .26);
+  --elevation-dialog: 0 3px 8px -1px rgb(var(--brand-shadow-rgb) / .22), 0 17px 38px -8px rgb(var(--brand-shadow-rgb) / .29), 0 37px 70px -18px rgb(var(--brand-shadow-rgb) / .28);
 }
 
 /* Surface families that predate the shared city-card and sh-card components.

@@ -10,7 +10,7 @@
   position: relative; display: grid; place-items: center;
   width: 36px; height: 36px; max-width: 36px; flex: 0 0 36px;
   border-radius: 10px;
-  box-shadow: 0 1px 2px rgb(23 43 33 / .20), 0 3px 6px -2px rgb(23 43 33 / .24);
+  box-shadow: 0 1px 2px rgb(var(--brand-shadow-rgb) / .20), 0 3px 6px -2px rgb(var(--brand-shadow-rgb) / .24);
   transition: box-shadow 180ms ease, filter 180ms ease, transform 180ms ease;
 }
 .link[data-social-brand="telegram"] .tile { background: linear-gradient(155deg, #1a95cb, #0879b7); }
@@ -23,23 +23,23 @@
 .link[data-social-brand="telegram"] .tile img { width: 24px; height: 24px; }
 .link[data-social-brand="max"] .tile img { width: 24px; height: 24px; }
 .link[data-tone="dark"] .tile {
-  box-shadow: 0 1px 3px rgb(4 17 14 / .35), 0 5px 9px -2px rgb(4 17 14 / .45);
+  box-shadow: 0 1px 3px rgb(var(--brand-shadow-rgb) / .35), 0 5px 9px -2px rgb(var(--brand-shadow-rgb) / .45);
 }
 .link[data-social-brand]:hover { background: transparent; box-shadow: none; text-decoration: none; }
 @media (hover: hover) and (pointer: fine) {
   .link[data-social-brand]:hover .tile {
     filter: brightness(1.05); transform: translateY(-1px);
-    box-shadow: 0 2px 3px rgb(23 43 33 / .22), 0 5px 10px -2px rgb(23 43 33 / .25);
+    box-shadow: 0 2px 3px rgb(var(--brand-shadow-rgb) / .22), 0 5px 10px -2px rgb(var(--brand-shadow-rgb) / .25);
   }
   .link[data-tone="dark"]:hover .tile {
-    box-shadow: 0 2px 4px rgb(4 17 14 / .38), 0 6px 12px -2px rgb(4 17 14 / .48);
+    box-shadow: 0 2px 4px rgb(var(--brand-shadow-rgb) / .38), 0 6px 12px -2px rgb(var(--brand-shadow-rgb) / .48);
   }
 }
 .link[data-social-brand]:active .tile { transform: scale(.96); }
 .link[data-social-brand]:focus-visible { outline: 3px solid #995038; outline-offset: 2px; border-radius: 12px; }
-.link[data-tone="dark"]:focus-visible { outline-color: #e8edb9; }
+.link[data-tone="dark"]:focus-visible { outline-color: var(--brand-on-dark); }
 .asterisk { position: absolute; top: 0; right: 0; color: #714a37; font-size: .68rem; line-height: 1; }
-.link[data-tone="dark"] .asterisk { color: #f7faf4; }
+.link[data-tone="dark"] .asterisk { color: var(--brand-soft); }
 @media (prefers-reduced-motion: reduce) {
   .link[data-social-brand] .tile { transition: none; }
   .link[data-social-brand]:is(:hover,:active) .tile { transform: none; }

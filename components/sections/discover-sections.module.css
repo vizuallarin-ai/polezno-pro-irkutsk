@@ -30,7 +30,7 @@
 .ideaTitle{font:650 1rem/1.36 var(--sh-font-interface);overflow-wrap:break-word}
 .ideaDescription{color:var(--muted-foreground);font:.82rem/1.4 var(--sh-font-interface)}
 .newTab{font:.72rem/1.35 var(--sh-font-interface);color:var(--muted-foreground)}
-.ideaLink:hover{background:#e8ede4;border-color:var(--sh-wave);box-shadow:var(--elevation-control-hover,var(--sh-shadow-card))}
+.ideaLink:hover{background:var(--brand-tint);border-color:var(--sh-wave);box-shadow:var(--elevation-control-hover,var(--sh-shadow-card))}
 .ideaLink:hover .ideaTitle{text-decoration:underline;text-underline-offset:.2em}
 .ideaLink:focus-visible,.sectionHeading a:focus-visible,.tourAction:focus-visible{outline:3px solid var(--sh-wave);outline-offset:3px}
 @media(min-width:600px) and (max-width:1023px){

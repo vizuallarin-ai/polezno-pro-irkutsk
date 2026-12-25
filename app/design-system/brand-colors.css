@@ -1,0 +1,22 @@
+/* Product brand palette. Semantic status, geography, partner identity and warm editorial accents are independent. */
+:root {
+  --brand-primary: #1c7299;
+  --brand-hover: #155674;
+  --brand-deep: #124962;
+  --brand-dark: #0e3548;
+  --brand-ink: #192a32;
+  --brand-muted: #526570;
+  --brand-muted-strong: #405763;
+  --brand-line: #c7d9e3;
+  --brand-line-strong: #648a9c;
+  --brand-tint: #e7f0f4;
+  --brand-soft: #f1f7fa;
+  --brand-ice: #e1eff5;
+  --brand-on-dark: #e4f0f5;
+  --brand-on-dark-muted: #d0e4ef;
+  --brand-primary-rgb: 28 114 153;
+  --brand-shadow-rgb: 16 40 53;
+  --brand-tint-rgb: 231 240 244;
+  --brand-soft-rgb: 241 247 250;
+  --brand-ice-rgb: 225 239 245;
+}

@@ -1,6 +1,6 @@
 /* Detached controls have the same raised surface as the header controls. */
 :global(.sh-public) .control:is(:global(.sh-floating-contact-button), :global(.sh-scroll-to-top)) {
-  box-shadow: var(--elevation-control, 0 2px 3px -1px rgb(23 43 33 / .24), 0 5px 10px -2px rgb(23 43 33 / .20));
+  box-shadow: var(--elevation-control, 0 2px 3px -1px rgb(var(--brand-shadow-rgb) / .24), 0 5px 10px -2px rgb(var(--brand-shadow-rgb) / .20));
 }
 :global(.sh-public) .menu:global(.sh-floating-contact-menu) {
   box-shadow: var(--elevation-popover);
@@ -11,7 +11,7 @@
   }
 }
 :global(.sh-public) .control:is(:global(.sh-floating-contact-button), :global(.sh-scroll-to-top)):active {
-  box-shadow: inset 0 1px 3px rgb(23 43 33 / .16);
+  box-shadow: inset 0 1px 3px rgb(var(--brand-shadow-rgb) / .16);
 }
 @media (prefers-reduced-motion: reduce) {
   :global(.sh-public) .control, :global(.sh-public) .container { transition: none; }

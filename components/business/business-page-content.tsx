@@ -484,7 +484,7 @@ export function BusinessPageContent({
       )}
 
       {/* Final CTA */}
-      <section className="py-20 lg:py-28 bg-baikal text-white">
+      <section className="py-20 lg:py-28 bg-brand-deep text-white">
         <div className="mx-auto max-w-7xl px-6 lg:px-8 text-center">
           <h2 className="type-section-title mb-6 text-white">
             <ManagedText field="business_businesspageco_14" />

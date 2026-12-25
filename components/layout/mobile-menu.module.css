@@ -2,7 +2,7 @@
    actual page beneath it rather than an opaque fullscreen backdrop. */
 :global(.sh-public) .scrim {
   position: fixed; inset: 0; z-index: 50;
-  background: rgb(23 39 34 / .12);
+  background: rgb(var(--brand-shadow-rgb) / .12);
   touch-action: none;
 }
 :global(.sh-public) .drawer:global(.sh-mobile-menu) {
@@ -18,12 +18,12 @@
   overscroll-behavior: contain; touch-action: pan-y;
   scrollbar-width: thin;
   border: 1px solid rgb(255 254 252 / .88); border-radius: var(--sh-radius-panel);
-  background: #f7f9f3; color: var(--sh-ink);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .75), var(--elevation-dialog, 0 8px 24px -8px rgb(22 43 34 / .28), 0 20px 42px -14px rgb(22 43 34 / .32));
+  background: var(--brand-soft); color: var(--sh-ink);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .75), var(--elevation-dialog, 0 8px 24px -8px rgb(var(--brand-shadow-rgb) / .28), 0 20px 42px -14px rgb(var(--brand-shadow-rgb) / .32));
 }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :global(.sh-public) .drawer:global(.sh-mobile-menu) {
-    background: linear-gradient(145deg, rgb(252 251 245 / .86), rgb(246 249 243 / .75));
+    background: linear-gradient(145deg, rgb(252 251 245 / .86), rgb(var(--brand-soft-rgb) / .75));
     -webkit-backdrop-filter: saturate(140%) blur(20px);
     backdrop-filter: saturate(140%) blur(20px);
   }
@@ -32,15 +32,15 @@
   position: sticky; top: 0; z-index: 2; flex-shrink: 0;
   display: flex; justify-content: space-between; align-items: center;
   padding: .65rem .8rem;
-  background: rgb(249 250 245 / .88);
-  border-bottom: 1px solid rgb(29 65 54 / .11);
+  background: rgb(var(--brand-soft-rgb) / .88);
+  border-bottom: 1px solid rgb(var(--brand-shadow-rgb) / .11);
 }
 :global(.sh-public) .drawer .title { margin: 0; font-size: 1rem; font-weight: 600; color: var(--sh-ink); }
 :global(.sh-public) .drawer .close { width: 44px; height: 44px; min-width: 44px; flex: 0 0 44px; }
 :global(.sh-public) .drawer .navigation:global(.sh-mobile-navigation) {
   display: flex; flex-direction: column; gap: .15rem; padding: .35rem .65rem .75rem;
 }
-:global(.sh-public) .drawer .entry + .entry { border-top: 1px solid rgb(29 65 54 / .09); }
+:global(.sh-public) .drawer .entry + .entry { border-top: 1px solid rgb(var(--brand-shadow-rgb) / .09); }
 :global(.sh-public) .drawer .group:global(.sh-mobile-group) { border: 0; }
 :global(.sh-public) .drawer .row,
 :global(.sh-public) .drawer .group > summary {
@@ -53,7 +53,7 @@
   cursor: pointer; transition: background-color 160ms ease, color 160ms ease;
 }
 :global(.sh-public) .drawer .row[aria-current="page"],
-:global(.sh-public) .drawer .group[open] > summary { color: var(--sh-wave); background: rgb(224 233 225 / .56); }
+:global(.sh-public) .drawer .group[open] > summary { color: var(--sh-wave); background: rgb(var(--brand-tint-rgb) / .56); }
 :global(.sh-public) .drawer .group > summary::-webkit-details-marker { display: none; }
 :global(.sh-public) .drawer .group > summary { list-style: none; }
 :global(.sh-public) .drawer .group > summary .chevron {
@@ -69,7 +69,7 @@
 }
 @media (hover: hover) and (pointer: fine) {
   :global(.sh-public) .drawer :is(.row,.child):hover,
-  :global(.sh-public) .drawer .group > summary:hover { background: rgb(224 233 225 / .65); color: var(--sh-wave); }
+  :global(.sh-public) .drawer .group > summary:hover { background: rgb(var(--brand-tint-rgb) / .65); color: var(--sh-wave); }
 }
 :global(.sh-public) .drawer :is(.row,.child,.close):focus-visible,
 :global(.sh-public) .drawer .group > summary:focus-visible {

@@ -2,7 +2,7 @@ import { getPublicHeadings } from "@/lib/public-headings-data";
 import { ManagedHeadingsProvider } from "@/components/cms/managed-text";
 import { AdminPreviewBridge } from "@/components/cms/admin-preview-bridge";
 import { publicShareImage } from "@/lib/seo-metadata";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { ScrollToTop } from "@/components/layout/scroll-to-top";
@@ -22,6 +22,7 @@ import "../globals.css";
 import "@/components/analytics/consent-dock.css";
 
 const siteUrl = getSiteUrl();
+export const viewport: Viewport = { themeColor: "#1c7299" };
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();

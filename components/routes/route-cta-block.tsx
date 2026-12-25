@@ -106,7 +106,7 @@ export function RouteSalesBlock({ route }: { route: Route }) {
 
 export function RouteIndexCtaBlock() {
   return (
-    <section className="border-t border-border bg-baikal text-white py-16 lg:py-20">
+    <section className="border-t border-border bg-brand-deep text-white py-16 lg:py-20">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <div className="max-w-2xl">
           <h2 className="type-h2 text-white mb-4 max-w-none">

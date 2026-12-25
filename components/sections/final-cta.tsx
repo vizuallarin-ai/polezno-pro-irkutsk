@@ -50,7 +50,7 @@ export function FinalCta({
   return (
     <section
       ref={sectionRef}
-      className="relative py-32 lg:py-48 bg-baikal overflow-hidden"
+      className="relative py-32 lg:py-48 bg-brand-deep overflow-hidden"
       aria-labelledby="cta-heading"
     >
       <div className="absolute inset-0 opacity-5">
@@ -76,14 +76,14 @@ export function FinalCta({
 
       <div className="relative z-10 mx-auto max-w-7xl px-6 lg:px-8">
         <div className="cta-content max-w-3xl">
-          <p className="type-eyebrow text-white/45 mb-6">{eyebrow}</p>
+          <p className="type-eyebrow text-white/85 mb-6">{eyebrow}</p>
           <h2
             id="cta-heading"
             className="type-display-l text-white mb-8 max-w-[14ch]"
           >
             {title}
           </h2>
-          <p className="type-lead text-white/60 mb-12 max-w-md">{supportText}</p>
+          <p className="type-lead text-white/85 mb-12 max-w-md">{supportText}</p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {getHomeCtas("home-final", ctaOverrides).map((cta, index) => (
