@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
 import { passportGallery } from "../lib/passport-gallery";
 import { passportPress, latestPress, publishedPassportMedia, pressPublicationDate, type PassportMedia } from "../lib/passport-media";
 const image={url:"/api/media/file/synthetic.png",alt:"Synthetic fixture",mimeType:"image/png",visibility:"public",filename:"secret",sourceReference:"private source"};
@@ -21,3 +22,13 @@ test("press projection denies draft/private, topics separate, home newest and le
 });
 
 test("local publication day stays correct for native dayOnly timezone storage",()=>{assert.match(pressPublicationDate("2026-12-20T16:00:00Z")!,/^21/);assert.match(pressPublicationDate("2026-12-23T16:00:00Z")!,/^24/);assert.equal(pressPublicationDate("bad"),null)});
+test("owner press attachments are attributed only to the verified Agency MAX source",()=>{
+ const data=JSON.parse(readFileSync(new URL("../docs/owner-content/passport-story-press-input.json",import.meta.url),"utf8"));
+ const yandex=data.press.find((x:{url:string})=>x.url.includes("travel.yandex.ru"));
+ const agency=data.press.find((x:{url:string})=>x.url==="https://max.ru/id3808212643_gos/AaKm9QjtMdk");
+ assert.equal(yandex.photoLibraryFileId,undefined);assert.equal(yandex.sourceMarkLibraryFileId,undefined);
+ assert.equal(agency.photoLibraryFileId,"libfile_87d1ff3c288881918e3aa2b30cac1938");
+ assert.equal(agency.secondaryPhotoLibraryFileId,"libfile_028bea5ce68081918457769461a8f479");
+ assert.equal(agency.sourceMarkLibraryFileId,"libfile_1a91c4eadd18819185446db520af1f31");
+ assert.match(agency.secondaryPhotoPlacement,/retained privately/);
+});

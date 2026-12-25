@@ -22,7 +22,7 @@ try{
  const list=await p.find({collection:"media",where:{ownerMediaId:{like:"passport-user-20261225-"}},limit:20,depth:0,overrideAccess:true});
  assert.equal(list.docs.length,0,"Owner assets already imported, no retry");
  const uploads=[];
- for(let i=0;i<bytes.length;i++)uploads.push(await p.create({collection:"media",data:{alt:alt[i],visibility:"public",ownerMediaId:"passport-user-20261225-"+(i+1),caption:"Материал предоставлен владельцем проекта"},depth:0,overrideAccess:true,file:{data:bytes[i],name:"passport-user-20261225-"+(i+1)+".png",size:bytes[i].length,mimetype:"image/png"}}));
+ for(let i=0;i<bytes.length;i++)uploads.push(await p.create({collection:"media",data:{alt:alt[i],visibility:i===4?"private":"public",ownerMediaId:"passport-user-20261225-"+(i+1),caption:i>=3?"Материал публикации Агентства по туризму Иркутской области, предоставлен владельцем проекта":"Материал предоставлен владельцем проекта",...(i>=3?{sourceReference:"https://max.ru/id3808212643_gos/AaKm9QjtMdk"}:{})},depth:0,overrideAccess:true,file:{data:bytes[i],name:"passport-user-20261225-"+(i+1)+".png",size:bytes[i].length,mimetype:"image/png"}}));
  const pages={};
  for(const key of ["project","adult","child"]){const result=await p.find({collection:"passport-pages",where:{key:{equals:key}},limit:2,depth:0,overrideAccess:true,draft:false});assert.equal(result.docs.length,1);pages[key]=result.docs[0]}
  const gallery=input.gallery.map((row,i)=>({image:uploads[i].id,caption:row.caption,fit:"contain",x:50,y:50,zoom:1}));
@@ -31,7 +31,7 @@ try{
  for(let i=0;i<input.press.length;i++){
   const item=input.press[i],existing=rows.findIndex(row=>row.url===item.url);
   if(i===0){if(existing>=0)rows[existing]={...rows[existing],topic:"passport"};else rows.push({outlet:"ИрСити",title:"В Иркутске разработали паспорт путешественника",description:"О новом способе знакомства с городом и коллекционировании дизайнерских печатей.",publishedAt:"2026-12-21",type:"article",status:"published",topic:"passport",url:item.url});continue;}
-  const record={outlet:item.outlet,title:item.title,description:item.description,publishedAt:item.publishedAt,type:"article",status:"published",topic:"passport",url:item.url,image:uploads[i===1?4:3].id,...(i===2?{sourceMark:uploads[5].id}:{})};
+  const record={outlet:item.outlet,title:item.title,description:item.description,publishedAt:item.publishedAt,type:"article",status:"published",topic:"passport",url:item.url,image:i===2?uploads[3].id:null,sourceMark:i===2?uploads[5].id:null};
   if(existing>=0)rows[existing]={...rows[existing],...record};else rows.push(record);
  }
  await p.update({collection:"passport-pages",id:pages.project.id,data:{status:"published",mediaCoverageEnabled:true,mediaCoverage:rows},depth:0,draft:false,overrideAccess:true});
