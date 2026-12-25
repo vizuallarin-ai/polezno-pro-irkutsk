@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { up as crmOperatorReceiptsUp } from "../payload/migrations/20261225_030000_crm_operator_receipts.ts";
 import { up as editorTasksUp } from "../payload/migrations/20261225_000100_editor_tasks.ts";
 import { up as factEvidenceUp } from "../payload/migrations/20261224_210000_fact_evidence.ts";
 import {matchesTriggerMarker} from "../lib/migration-schema-markers.mjs";
@@ -215,6 +216,20 @@ const MIGRATIONS = [
       ["editor_task_audit","editor_task_audit_action","c"],
       ["editor_task_audit","editor_task_audit_note","c"],
       ["editor_task_audit","editor_task_audit_task_id_fkey","f"],
+    ],
+  },
+  {
+    name: "20261225_030000_crm_operator_receipts",
+    up: crmOperatorReceiptsUp,
+    tables: [],
+    // Existing table and immutable trigger are verified by the original C1 marker.
+    // Only new markers participate here, so an unmigrated legacy ledger stays eligible.
+    columns: ["command_key_hash","command_fingerprint","effect","previous_status","current_status","previous_coordinator_id","previous_next_contact_at","previous_last_contact_at","current_last_contact_at","occurred_at","contact_channel","contact_outcome"].map(c=>["crm_lead_activity",c]),
+    constraints: [
+      ["crm_lead_activity","crm_lead_activity_command_unique","u","UNIQUE (actor_id, command_key_hash)"],
+      ["crm_lead_activity","crm_lead_activity_command_protocol","c"],
+      ["crm_lead_activity","crm_lead_activity_contact_evidence","c"],
+      ["crm_lead_activity","crm_lead_activity_noop_consistency","c"],
     ],
   },
 ];
