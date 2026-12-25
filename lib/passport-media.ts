@@ -23,6 +23,6 @@ export function publishedPassportMedia(enabled: boolean, items: PassportMedia[])
       image: safeImage(item.image), sourceMark: safeImage(item.sourceMark),
     }));
 }
-export const passportPress = (items: PassportMedia[]) => items.filter(item => item.topic === "passport");
-export const latestPress = (items: PassportMedia[], limit = 3) => [...items].sort((a,b) =>
+export const passportPress = <T extends PassportMedia>(items: T[]) => items.filter(item => item.topic === "passport");
+export const latestPress = <T extends PassportMedia>(items: T[], limit = 3) => [...items].sort((a,b) =>
   (Date.parse(b.publishedAt || "") || 0) - (Date.parse(a.publishedAt || "") || 0)).slice(0,limit);
