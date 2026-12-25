@@ -141,7 +141,7 @@
 }
 :global(.sh-public) header.glass .disclosure[aria-expanded="true"] .dropdownChevron { transform: rotate(180deg); }
 :global(.sh-public) header.glass .compactPanel {
-  width: min(40rem,calc(100vw - 2rem)); padding: .75rem;
+  width: min(46rem,calc(100vw - 2rem)); padding: .75rem;
   max-height: calc(100dvh - 8rem); overflow: auto; overscroll-behavior: contain;
 }
 :global(.sh-public) header.glass .compactGrid {
