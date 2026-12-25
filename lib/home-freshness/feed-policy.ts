@@ -88,10 +88,15 @@ function safeMedia(value:FreshMedia|undefined):FreshMedia|undefined {
 }
 /** Defense in depth: never spread caller objects into a public archive result. */
 function safeCard(card:CardBase):CardBase {
- const text=optionalText(card.summary),summary=text&&Array.from(text).length>260?Array.from(text).slice(0,260).join("").trimEnd()+"…":text;
+ // Keep the already-projected native event/press text across home and archive.
+ // A native preview may end with one additional ellipsis after its content cap.
+ const limit=card.kind==="event"?320:card.kind==="press"?360:260;
+ const text=optionalText(card.summary),chars=Array.from(text??"");
+ const nativeEllipsis=(card.kind==="event"||card.kind==="press")&&chars.length===limit+1&&chars.at(-1)==="…";
+ const summary=text&&chars.length>limit&&!nativeEllipsis?chars.slice(0,limit).join("").trimEnd()+"…":text;
  const mark=card.kind==="press"?safeMedia(card.sourceMark):undefined,markId=mark?sourceMarkId(card.sourceMark?.id):undefined;
  return {key:card.key,kind:card.kind,scope:"irkutsk-baikal",title:card.title.trim(),subtitle:card.kind==="event"?optionalText(card.subtitle):undefined,summary,canonicalHref:card.canonicalHref,
-  venue:card.kind==="event"?optionalText(card.venue):undefined,price:card.kind==="event"?optionalText(card.price):undefined,
+  venue:card.kind==="event"?optionalText(card.venue):undefined,address:card.kind==="event"?optionalText(card.address):undefined,price:card.kind==="event"?optionalText(card.price):undefined,
   sourceName:card.kind==="press"?optionalText(card.sourceName):undefined,originalHref:card.kind==="press"?publicMediaCreditUrl(card.originalHref):undefined,
   media:safeMedia(card.media),sourceMark:mark?{...mark,id:markId}:undefined,sourceMarkFrame:mark&&markId?readSourceMarkFrame(card.sourceMarkFrame,markId):undefined};
 }

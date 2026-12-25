@@ -94,7 +94,7 @@ export default async function SoftHeritageHomePage() {
           <div className={styles.sectionHeading}>
             <h2 id="scenario-title"><ManagedText field="home_scenario_heading" /></h2>
             <div className="flex flex-wrap gap-3">
-              <Link className="sh-button sh-button--secondary" href="/discover/guest">Для гостей города</Link>
+              <Link id="home-places" className="sh-button sh-button--secondary" href="/discover/guest">Для гостей города</Link>
               <Link className="sh-button sh-button--secondary" href="/discover/local">Для иркутян</Link>
             </div>
           </div>
@@ -104,12 +104,6 @@ export default async function SoftHeritageHomePage() {
               <span className={styles.scenarioText}><strong><ManagedText field={headingByDefault("homeScenario", "heading", scenario.title)} fallback={scenario.title} /></strong><small><ManagedText field={headingByDefault("homeScenario", "subtitle", scenario.description)} fallback={scenario.description} /></small></span>
             </Link>})}
           </div>
-          <nav className={styles.scenarioLinks} aria-label="Другие разделы портала">
-            <Link href="/discover/guest#places">Достопримечательности</Link>
-            <Link href="/explore/photos">Фотоархив</Link>
-            <Link href="/souvenirs">{settings.homeCopy.souvenirsCtaLabel||"Сувениры и подарки"}</Link>
-            <Link href="/press">СМИ о нас</Link>
-          </nav>
         </section>
 
         {freshness&&<HomeFreshness cards={freshness.cards}/>}

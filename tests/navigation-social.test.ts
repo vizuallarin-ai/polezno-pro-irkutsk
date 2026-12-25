@@ -13,8 +13,8 @@ test("guest route appears once and placement overrides do not reinsert new navig
     { id: "unclassified", href: "/unique", label: "Ещё", placement: "more" },
   ];
   const entries = buildTopNavigationEntries(links);
-  const items = entries.flatMap((entry) => entry.kind === "group" ? entry.group.items : [entry.link]);
-  assert.deepEqual(items.map(i => i.href).sort(), ["/info", "/my", "/unique"]);
+  const items = entries.flatMap((entry) => entry.kind === "group" ? entry.group.sections.flatMap(section=>section.items) : [entry.link]);
+  assert.deepEqual(items.map(i => i.href), ["/updates"]); // Only code-owned compact destinations; My is a separate utility.
   assert.equal(groupMoreNavigationItems(links).groups.find(g => g.id === "opportunities")?.items.filter(i => i.href === "/my").length, 1);
 });
 test("navigation dedup preserves different query/anchor destinations and intentional label reuse", () => {

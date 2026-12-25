@@ -1,0 +1,43 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {buildTopNavigationEntries, isCompactNavLinkActive, MY_IRKUTSK_LINK, uniqueNavigationLinks} from "../lib/navigation-presentation";
+import {resolveNavigationItems} from "../lib/navigation";
+
+const liveClub="https://boosty.to/polezno_irkutsk"; // owner/root read-only live CMS club row, 59fc source.
+const all=()=>resolveNavigationItems([{itemId:"club",visible:true,placement:"opportunities",externalUrl:liveClub,label:""}]);
+const flattened=(entries:ReturnType<typeof buildTopNavigationEntries>)=>entries.flatMap(e=>e.kind==="link"?[e.link]:e.group.sections.flatMap(section=>section.items));
+test("approved five top entries and three Irkutsk sections retain real distinct destinations",()=>{
+ const entries=buildTopNavigationEntries(all());
+ assert.deepEqual(entries.map(e=>e.kind==="link"?e.link.label:e.group.label),["Паспорт","Иркутск","Байкал","На память","Актуальное"]);
+ const irkutsk=entries[1];assert(irkutsk.kind==="group");
+ assert.deepEqual(irkutsk.group.sections.map(s=>s.label),["Куда пойти","Открывать самостоятельно","Для вас"]);
+ assert.deepEqual(irkutsk.group.sections[0].items.map(x=>[x.label,x.href]),[["Экскурсии","/map?filter=guided"],["Все прогулки и маршруты","/map?filter=all"],["События","/events"]]);
+ assert.deepEqual(irkutsk.group.sections[1].items.map(x=>[x.label,x.href]),[["Маршруты","/map?filter=self-guided"],["Достопримечательности","/discover/guest#places"],["Истории города","/explore"],["Фотоархив","/explore/photos"]]);
+ const club=irkutsk.group.sections[2].items.find(x=>x.id==="club");assert.equal(club?.href,liveClub);assert.equal(club?.external,true);
+ assert.deepEqual(irkutsk.group.sections[2].items.map(x=>x.label),["Для иркутян","Для гостей города","Клуб отчаянных краеведов"]);
+ const entriesFlat=flattened(entries);
+ assert.equal(entriesFlat.find(x=>x.id==="baikal")?.href,"/contact?intent=baikal&sourceBlock=baikal#lead-form");
+ assert.equal(entriesFlat.find(x=>x.id==="updates")?.href,"/updates");
+ assert.equal(uniqueNavigationLinks(entriesFlat).length,entriesFlat.length);
+ assert.equal(entriesFlat.some(x=>x.href==="/my"),false);assert.equal(MY_IRKUTSK_LINK.href,"/my");
+});
+test("CMS optional visibility, actual club override and legacy rows stay independent of compact placement",()=>{
+ const custom="https://boosty.to/polezno_irkutsk/posts/approved";
+ const source=resolveNavigationItems([{itemId:"club",visible:true,placement:"keepsakes",externalUrl:custom,label:"Редакционная подпись"},{itemId:"photos",visible:false},{itemId:"business",visible:true}]);
+ const flat=flattened(buildTopNavigationEntries(source));
+ assert.equal(flat.find(x=>x.id==="club")?.href,custom);assert.equal(flat.find(x=>x.id==="club")?.label,"Клуб отчаянных краеведов");
+ assert.equal(source.find(x=>x.id==="club")?.label,"Редакционная подпись");
+ assert(!flat.some(x=>x.id==="photos"));assert(!flattened(buildTopNavigationEntries(resolveNavigationItems([{itemId:"club",visible:false}]))).some(x=>x.id==="club"));
+ for(const id of ["about","guides","press","business","contact"]) assert(source.some(x=>x.id===id)); // kept in footer/context read model.
+});
+test("map filters and contact intents never all claim current page; anchor is not duplicate active state",()=>{
+ const flat=flattened(buildTopNavigationEntries(all()));
+ for(const filter of ["all","guided","self-guided"]) assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/map",filter,null)).map(x=>x.href),["/map?filter="+filter]);
+ assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/map/route",null,null)),[]);
+ assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/contact",null,"baikal")).map(x=>x.id),["baikal"]);
+ assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/contact",null,null)),[]);
+ assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/discover/guest",null,null)).map(x=>x.id),["guest"]);
+ assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/explore/photos/street",null,null)).map(x=>x.id),["photos"]);
+ assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/explore/story",null,null)).map(x=>x.id),["articles"]);
+ assert.equal(isCompactNavLinkActive({id:"club",href:liveClub,label:"Club",external:true},"/my",null,null),false);
+});

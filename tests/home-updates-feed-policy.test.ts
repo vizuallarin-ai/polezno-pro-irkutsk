@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {parseUpdatesFilter,updatesHref,updateTopics,projectUpdate,pageMergedUpdates,decodeUpdatesCursor,type UpdateCandidate} from "@/lib/home-freshness/feed-policy";
+import {freshEvent,freshPress} from "@/lib/home-freshness/policy";
 import {pressArchiveAnchor} from "@/lib/press-archive-anchor";
 const now=new Date("2026-12-25T04:00:00Z");
 const pub=(value:string,precision:"instant"|"civil"="instant")=>({value,precision});
@@ -123,4 +124,23 @@ test("integrated archive keeps only validated public circle frame associated wit
  Object.assign(source.card,{sourceMark:{id:5,url:"https://private.example.com/logo.png",alt:"Logo"},sourceMarkFrame:frame});
  const denied=pageMergedUpdates([source],all,now).items[0];
  assert.equal(denied.sourceMark,undefined);assert.equal(denied.sourceMarkFrame,undefined);
+});
+
+test("archive preserves verified native event/press summary and public location without internal data",()=>{
+ const description="Содержательное описание настоящего городского материала, дата и место подтверждены редакцией. ".repeat(12);
+ const nativeEvent=freshEvent({id:82,slug:"actual-meet",title:"Встреча",subtitle:"Цикл",status:"published",startDate:"2027-01-04T02:00:00Z",description:"Введение.\n\nЧто делаем: "+description,venue:"Музей",address:"Улица 5",price:"750 ₽"},now,undefined,true);
+ assert(nativeEvent);assert((nativeEvent.summary?.length??0)>260);
+ const eventCandidate={card:{...nativeEvent,privateAddress:"SECRET-INTERNAL",privateAudit:"SECRET-AUDIT",sourceReference:"SECRET-MARKER"},publicReady:true,schedule:{start:nativeEvent.date}};
+ const eventArchive=projectUpdate(eventCandidate,parseUpdatesFilter({type:"events"}),now)?.item;
+ assert(eventArchive);assert.equal(eventArchive.summary,nativeEvent.summary);assert.equal(eventArchive.venue,nativeEvent.venue);assert.equal(eventArchive.address,nativeEvent.address);assert.equal(eventArchive.price,nativeEvent.price);
+ assert(!JSON.stringify(eventArchive).includes("SECRET-"));
+ const nativePress=freshPress({outlet:"Редакция",title:"Публикация",description,publishedAt:"2026-12-24",url:pressUrl,type:"article",status:"published",topic:"passport"} as Parameters<typeof freshPress>[0],now,undefined,true);
+ assert(nativePress);assert((nativePress.summary?.length??0)>260);
+ const pressCandidateCard={...nativePress,address:"SECRET-OTHER-KIND",venue:"SECRET-OTHER-VENUE",privateAudit:"SECRET-AUDIT"};
+ const pressArchive=projectUpdate({card:pressCandidateCard,publicReady:true,publication:pub("2026-12-24","civil")},all,now)?.item;
+ assert(pressArchive);assert.equal(pressArchive.summary,nativePress.summary);assert.equal(pressArchive.address,undefined);assert.equal(pressArchive.venue,undefined);assert(!JSON.stringify(pressArchive).includes("SECRET-"));
+ const long="A".repeat(500);
+ for(const [candidate,filter,limit] of [[event(1,undefined,{card:{...eventCandidate.card,summary:long}}),parseUpdatesFilter({type:"events"}),320],[press({card:{...nativePress,summary:long}}),all,360],[article(1,undefined,{card:{...article(1).card,summary:long,address:"SECRET"}}),all,260],[route(2,{card:{...route(2).card,summary:long},publication:pub("2026-12-24T00:00:00Z")}),all,260]] as const){
+  const item=projectUpdate(candidate,filter,now)?.item;assert(item);assert.equal(item.summary,"A".repeat(limit)+"…");
+ }
 });

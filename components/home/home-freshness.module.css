@@ -1,20 +1,71 @@
-.section{width:var(--page-width);margin-inline:auto;min-width:0;max-width:100%;padding-block:var(--space-6)}
-.heading{display:flex;gap:var(--space-3);justify-content:space-between;align-items:baseline;flex-wrap:wrap;margin-bottom:var(--space-4)}
-.heading h2{font-family:var(--sh-font-editorial);font-size:clamp(1.5rem,3.2vw,2.5rem);line-height:1.2;color:var(--foreground);overflow-wrap:anywhere}
-.archiveLinks{display:flex;gap:1rem;flex-wrap:wrap}.archiveLinks a{color:var(--brand-primary);min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
+.section{--shadow-room:12px;width:var(--page-width);margin-inline:auto;min-width:0;max-width:100%;padding-block:var(--space-6)}
+.heading{display:flex;gap:var(--space-3);align-items:center;flex-wrap:wrap;margin-bottom:var(--space-3)}
+.heading h2{margin-inline-end:auto;font-family:var(--sh-font-editorial);font-size:clamp(1.5rem,3.2vw,2.5rem);line-height:1.2;color:var(--foreground);overflow-wrap:anywhere}
+.archiveLinks{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
 .track,.staticList{list-style:none;margin:0;padding:0;min-width:0;display:grid;align-items:stretch;gap:var(--space-3)}
-.track{grid-auto-flow:column;grid-auto-columns:calc((100% - 2 * var(--space-3))/3);overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-inline:contain;padding:4px 0 .6rem;scrollbar-width:none}
+/* A scrollport has to clip overflow. Reserve real bleed INSIDE it for card
+   elevation, while negative inline margins preserve the master content grid.
+   On mobile the 12px bleed stays inside the existing 16px page gutter. */
+.track{
+ grid-auto-flow:column;grid-auto-columns:calc((100% - 2 * var(--space-3))/3);
+ overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-inline:contain;
+ margin-inline:calc(-1 * var(--shadow-room));
+ padding:var(--shadow-room) var(--shadow-room) 24px;
+ scroll-padding-inline:var(--shadow-room);scrollbar-width:none;
+}
 .staticList{grid-template-columns:repeat(2,minmax(0,1fr))}
 .item{min-width:0;scroll-snap-align:start;display:flex}
-.controls{display:flex;justify-content:flex-end;gap:.45rem;margin:0;flex-shrink:0}.controls button{min-height:44px;min-width:44px;border:1px solid var(--border);border-radius:var(--sh-radius-control);background:var(--card);color:var(--foreground);font-size:1.25rem}.controls button:disabled{opacity:.45;cursor:default}
+.trackShell{position:relative;min-width:0;--peek:clamp(26px,2.6vw,38px)}
+.controls{position:absolute;inset:0;z-index:3;pointer-events:none}
+.controls button{position:absolute;top:50%;transform:translateY(-50%);display:grid;place-items:center;height:44px;width:44px;min-height:44px;min-width:44px;border:1px solid var(--border);border-radius:50%;background:var(--card);color:var(--brand-primary);box-shadow:var(--elevation-control);pointer-events:auto;cursor:pointer}
+.previous{inset-inline-start:calc(-1 * min(var(--page-gutter),32px))}
+.next{inset-inline-end:calc(-1 * min(var(--page-gutter),32px))}
+.controls button:disabled{opacity:.45;cursor:default;pointer-events:none}
 .archiveLinks a:focus-visible,.controls button:focus-visible{outline:2px solid var(--brand-primary);outline-offset:3px}
 @media(max-width:1000px){.track{grid-auto-columns:calc((100% - var(--space-3))/2)}}
-@media(max-width:600px){.track{grid-auto-columns:90%}.staticList{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.track{grid-auto-columns:92%}.staticList{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.track{scroll-behavior:auto}}
 .track::-webkit-scrollbar{display:none}
 .track:focus-visible{outline:2px solid var(--brand-primary);outline-offset:3px;border-radius:var(--sh-radius-control)}
-@media(max-width:600px){.section{width:calc(100% - 2rem)}.track{grid-auto-columns:92%}}
+@media(max-width:600px){
+ .section{width:calc(100% - 2rem)}
+ .heading{gap:.5rem}
+ .heading h2{flex-basis:100%}
 
-.previewFacts{display:flex;align-items:baseline;flex-wrap:wrap;gap:.25rem .65rem;font-size:.8rem;line-height:1.3}
+}
+.previewFacts{display:flex;align-items:baseline;flex-wrap:wrap;gap:.3rem .65rem;font-size:.9rem;line-height:1.42}
 .previewFacts span{color:var(--muted-foreground)}
-@media(max-width:600px){.heading{gap:.5rem}.archiveLinks{gap:.35rem .7rem}.archiveLinks a{font-size:.85rem;min-height:36px}.controls{margin-left:auto}}
+
+/* Three complete desktop cards plus real adjacent slivers. Interior snap
+   reserves both peeks; at actual scroll edges the browser clamps to true start/end. */
+@media(min-width:1001px){
+ .track[data-peek="true"]{grid-auto-columns:calc((100% - 2 * var(--space-3) - 2 * var(--peek))/3);scroll-padding-inline:calc(var(--shadow-room) + var(--peek))}
+}
+/* Control rails at smaller widths keep circular controls out of text/actions.
+   Section/master gutter and independent shadow bleed remain unchanged. */
+@media(max-width:1000px){
+ .track{padding-inline:calc(var(--shadow-room) + 12px);scroll-padding-inline:calc(var(--shadow-room) + 12px)}
+}
+@media(max-width:600px){
+ .track{padding-inline:calc(var(--shadow-room) + 20px);scroll-padding-inline:calc(var(--shadow-room) + 20px)}
+}
+@media(pointer:fine){
+ .trackShell[data-overflow="true"] .track{cursor:grab}
+ .track[data-dragging="true"],.track[data-dragging="true"] *{cursor:grabbing!important;user-select:none}
+}
+.track[data-dragging="true"]{scroll-snap-type:none;scroll-behavior:auto}
+.edgeLeft,.edgeRight{
+ position:absolute;z-index:2;top:var(--shadow-room);bottom:24px;pointer-events:none;
+ width:var(--partial-left,0px);inset-inline-start:calc(-1 * var(--shadow-room));
+ background:linear-gradient(to right,color-mix(in srgb,var(--background) 70%,transparent),transparent);
+ backdrop-filter:blur(1.6px);-webkit-backdrop-filter:blur(1.6px);
+ mask-image:linear-gradient(to right,#000 12%,transparent 100%);
+}
+.edgeRight{
+ width:var(--partial-right,0px);inset-inline-start:auto;inset-inline-end:calc(-1 * var(--shadow-room));
+ background:linear-gradient(to left,color-mix(in srgb,var(--background) 70%,transparent),transparent);
+ mask-image:linear-gradient(to left,#000 12%,transparent 100%);
+}
+@media(prefers-reduced-transparency:reduce),(forced-colors:active){
+ .edgeLeft,.edgeRight{backdrop-filter:none;-webkit-backdrop-filter:none}
+}

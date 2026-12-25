@@ -54,7 +54,7 @@
 /* Navigation categories form a single typographic row; only utility controls
    and the contact CTA are physically raised. */
 :global(.sh-public) header.glass :global(.sh-header-panel) > div:last-child { gap: .5rem; }
-@media (min-width: 1366px) {
+@media (min-width: 1280px) {
   :global(.sh-public) header.glass :global(.sh-header-panel) nav[aria-label] { gap: .4rem; }
 }
 :global(.sh-public) header.glass :global(.sh-header-panel) .tool,
@@ -133,4 +133,44 @@
   :global(.sh-public) .mobileClose,
   :global(.sh-public) .mobileToolbar { box-shadow: none; }
   :global(.sh-public) header.glass :global(.sh-header-panel) .tool { border: 1px solid CanvasText; }
+}
+/* Compact navigation §33.6: scope layout to this header only. */
+:global(.sh-public) header.glass .compactNavigation { flex: 0 0 auto; }
+:global(.sh-public) header.glass .dropdownChevron {
+  margin-inline-start: .25rem; flex-shrink: 0;
+}
+:global(.sh-public) header.glass .disclosure[aria-expanded="true"] .dropdownChevron { transform: rotate(180deg); }
+:global(.sh-public) header.glass .compactPanel {
+  width: min(40rem,calc(100vw - 2rem)); padding: .75rem;
+  max-height: calc(100dvh - 8rem); overflow: auto; overscroll-behavior: contain;
+}
+:global(.sh-public) header.glass .compactGrid {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr));
+  align-items: start; gap: .5rem; margin: 0; white-space: normal;
+}
+:global(.sh-public) header.glass .compactSection { min-width:0; padding: .55rem; }
+:global(.sh-public) header.glass .compactSection :global(.sh-mega-link) {
+  min-height: 44px; padding: .45rem .55rem; line-height:1.3;
+  white-space: normal; overflow-wrap: anywhere;
+}
+:global(.sh-public) header.glass .myTool {
+  display:inline-flex; align-items:center; justify-content:center; gap:.4rem;
+  min-height:44px; min-width:44px; padding-inline:.7rem; font-size:.85rem;
+  font-weight:600; white-space:nowrap;
+}
+:global(.sh-public) header.glass .myTool svg { flex-shrink:0; }
+@media (min-width:1280px) {
+  :global(.sh-public) header.glass :global(.sh-header-panel) { gap: 1.25rem; }
+  :global(.sh-public) header.glass .contact {
+    display:inline-flex; align-items:center; justify-content:center;
+    min-height:44px; padding:.65rem .8rem; border-radius:var(--sh-radius-control);
+    color:white; background:var(--sh-wave); font-weight:600; font-size:.85rem;
+    white-space:nowrap;
+  }
+}
+@media(max-width:700px) {
+  :global(.sh-public) header.glass :global(.sh-header-panel) { gap:.5rem; padding-inline:.75rem; }
+  :global(.sh-public) header.glass :global(.sh-header-panel) .utilities { gap:.25rem; }
+  :global(.sh-public) header.glass .myTool { width:44px; padding:0; }
+  :global(.sh-public) header.glass .myLabel { display:none; }
 }
