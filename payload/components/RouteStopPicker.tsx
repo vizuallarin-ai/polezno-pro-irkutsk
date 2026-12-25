@@ -129,6 +129,7 @@ export function RouteStopPicker({ readOnly }: UIFieldClientProps) {
         return <button key={row.id} type="button" aria-label={row.title||"Остановка"} aria-pressed={selected===row.id} onClick={event=>{event.stopPropagation();setSelected(row.id);if(row.coordinate)setCenter(row.coordinate);setPending(null);}} style={{position:"absolute",left:`${p.x/viewport.width*100}%`,top:`${p.y/viewport.height*100}%`,transform:"translate(-50%,-50%)",minWidth:44,minHeight:44,borderRadius:24,background:selected===row.id?"#1c7299":"var(--theme-elevation-200)",color:selected===row.id?"white":"var(--theme-text)"}}>{row.order||row.index+1}</button>;
       })}
     </div>
+    {tiles.ready&&<div style={controls}><a href="https://yandex.ru/maps/" target="_blank" rel="noopener noreferrer">Открыть в Картах</a><a href="https://yandex.ru/legal/maps_termsofuse" target="_blank" rel="noopener noreferrer">Условия использования Яндекс Карт</a></div>}
     {tiles.error&&<p role="status">Подложка недоступна. Координаты и обычные поля сохранены.</p>}
     {tiles.enabled&&!tiles.ready&&!tiles.error&&<p role="status">Загрузка подложки…</p>}
     {pending&&<div style={{display:"grid",gap:8}}>
