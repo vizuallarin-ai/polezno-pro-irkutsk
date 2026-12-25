@@ -2,7 +2,7 @@ import { ManagedText } from "@/components/cms/managed-text";
 import { discovery, sameVenue } from "@/lib/discovery";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { eventEditorialTitle } from "@/lib/events/editorial";
+import { eventEditorialTitle,eventListSummary,formatEventPrice } from "@/lib/events/editorial";
 import styles from "../events.module.css";
 import { EventPoster } from "@/components/events/event-poster";
 import { readPublicEvent } from "@/lib/events/registration-server";
@@ -134,85 +134,36 @@ export default async function EventPage({ params }: PageProps) {
   return (
     <PublicPageFrame kind="event-detail"><article className="pt-24">
       <JsonLd data={[eventJsonLd, breadcrumbEvent]} />
-      <div className="mx-auto max-w-3xl px-6 lg:px-8 py-12">
-        <Link
-          href="/events"
-          className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors duration-200 mb-10"
-        >
-          <ArrowLeft size={12} />
-          Все события
+      <div className="mx-auto max-w-6xl px-6 lg:px-8 py-10 lg:py-14">
+        <Link href="/events" className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground mb-8">
+          <ArrowLeft size={12} aria-hidden="true" /> Все события
         </Link>
-
-        <div className="flex flex-wrap gap-2 mb-4">
-          <Badge variant="outline">
-            {EVENT_CATEGORY_LABELS[String(event.category)] ||
-              String(event.category)}
-          </Badge>
-        </div>
-
-        {editorial.series && <p className={styles.series}>{editorial.series}</p>}
-        <h1 className="type-page-title text-foreground mb-5 break-words">
-          {editorial.theme}
-        </h1>
-
-        <div className={styles.detailFacts}>
-          <span className="inline-flex items-center gap-1.5">
-            <Calendar size={18} aria-hidden="true" />
-            {eventDateTimeLabel(calendar)}
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <MapPin size={18} aria-hidden="true" />
-            {String(event.venue)}
-            {event.address ? `, ${String(event.address)}` : ""}
-          </span>
-        </div>
-
-        <EventPoster media={event.coverImage} title={calendar.title} detail />
-
-        {fullProgram && <section className={styles.program}><h2 className="type-section-title mb-5">Программа встречи</h2>{String(fullProgram).split(/\n\s*\n/u).map((paragraph,index)=><p key={index} className="type-body whitespace-pre-line text-muted-foreground leading-relaxed">{paragraph}</p>)}</section>}
-
-        {event.price ? <p className={styles.detailPrice}><span>Стоимость участия</span><strong>{event.price}</strong></p> : registration ? <p className="text-sm text-muted-foreground mb-6">Стоимость уточняется</p> : null}
-        {registration && <div className="mb-8">
-          <Link href={eventRegistrationHref(event.slug, "event-register-detail")} className="sh-button sh-button--primary" aria-label={`Записаться: ${event.title}`}>Записаться</Link>
-          <p className="text-sm text-muted-foreground mt-3">Отправьте заявку. Алёна подтвердит возможность участия.</p>
-        </div>}
-        {upcoming && !registration && (
-          <div className="mb-6">
-            <Link
-              className="cta-label cta-primary type-button"
-              href={`/contact?${new URLSearchParams({
-                intent: "event",
-                slug: event.slug,
-                sourceTitle: event.title,
-                sourceBlock: "event-detail",
-              })}#lead-form`}
-            >
-              Спросить о мероприятии
-            </Link>
+        <section className={`${styles.detailHero} ${coverEvent ? styles.hasPoster : ""}`} aria-label="О мероприятии">
+          <div className={styles.heroInfo}>
+            <div className="flex flex-wrap gap-2 mb-4"><Badge variant="outline">{EVENT_CATEGORY_LABELS[String(event.category)] || String(event.category)}</Badge></div>
+            {editorial.series && <p className={styles.series}>{editorial.series}</p>}
+            <h1 className="type-page-title text-foreground mt-3 mb-5 break-words">{editorial.theme}</h1>
+            <div className={styles.detailFacts}>
+              <span className="inline-flex gap-2"><Calendar size={18} aria-hidden="true" />{eventDateTimeLabel(calendar)} · {calendar.firstDay.slice(0,4)}</span>
+              <span className="inline-flex gap-2"><MapPin size={18} aria-hidden="true" />{String(event.venue)}{event.address ? `, ${String(event.address)}` : ""}</span>
+            </div>
+            {event.description && <p className={styles.heroTeaser}>{eventListSummary(event.description,260)}</p>}
+            {event.price ? <p className={styles.detailPrice}><span>Стоимость участия</span><strong>{formatEventPrice(event.price)}</strong></p> : registration ? <p className="text-sm text-muted-foreground mt-4">Стоимость уточняется</p> : null}
+            {registration && <div className={styles.detailAction}>
+              <Link href={eventRegistrationHref(event.slug, "event-register-detail")} className="sh-button sh-button--primary" aria-label={`Записаться: ${event.title}`}>Записаться</Link>
+              <p className="text-sm text-muted-foreground mt-3">Отправьте заявку. Алёна подтвердит возможность участия.</p>
+            </div>}
+            {upcoming && !registration && <div className={styles.detailAction}><Link className="sh-button sh-button--secondary" href={`/contact?${new URLSearchParams({intent:"event",slug:event.slug,sourceTitle:event.title,sourceBlock:"event-detail"})}#lead-form`}>Спросить о мероприятии</Link></div>}
+            {!upcoming && <p className="text-sm text-muted-foreground mt-4">Мероприятие завершилось.</p>}
+            {ticketUrl && <a href={ticketUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-foreground underline underline-offset-4">Билеты / регистрация <ExternalLink size={14} aria-hidden="true"/></a>}
           </div>
-        )}
-        {!upcoming && <p className="text-sm text-muted-foreground mb-6">Мероприятие завершилось.</p>}
-        {links.length > 0 && (
-          <section className="my-8">
-            <h2 className="type-editorial"><ManagedText field="events_slug_01" /></h2>
-            {links.map(([title, href]) => (
-              <Link key={href} href={href} className="flex min-h-11 items-center underline underline-offset-4">{title}</Link>
-            ))}
-          </section>
-        )}
-
-        {ticketUrl && (
-          <a
-            href={ticketUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 text-sm font-medium text-foreground underline-offset-4 hover:underline"
-          >
-            Билеты / регистрация
-            <ExternalLink size={14} />
-          </a>
-        )}
+          {coverEvent && <div className={styles.heroPoster}><EventPoster media={event.coverImage} title={calendar.title} detail /></div>}
+        </section>
+        {fullProgram && (event.showFullDescription || fullProgram.trim()!==eventListSummary(event.description,260)) && <section className={styles.program}><h2 className="type-section-title mb-2">Программа встречи</h2>{String(fullProgram).split(/\n\s*\n/u).map((paragraph,index)=><p key={index} className="type-body whitespace-pre-line text-muted-foreground leading-relaxed">{paragraph}</p>)}
+        {registration && <div className={styles.detailAction}><Link href={eventRegistrationHref(event.slug,"event-register-detail")} className="sh-button sh-button--primary" aria-label={`Записаться после программы: ${event.title}`}>Записаться</Link></div>}</section>}
+        {links.length > 0 && <section className="mx-auto my-8 max-w-3xl"><h2 className="type-editorial"><ManagedText field="events_slug_01" /></h2>{links.map(([title,href])=><Link key={href} href={href} className="flex min-h-11 items-center underline underline-offset-4">{title}</Link>)}</section>}
       </div>
+
     </article></PublicPageFrame>
   );
 }

@@ -1,3 +1,4 @@
+import { formatEventPrice } from "@/lib/events/editorial";
 import { headingByDefault } from "@/lib/public-headings";
 import { ManagedText } from "@/components/cms/managed-text";
 import { sectionMetadata } from "@/lib/seo-metadata";
@@ -329,7 +330,7 @@ export default async function ContactPage({
               {eventRegistration && <div className="mb-6 border-t border-border pt-4 text-sm leading-relaxed">
                 <p>{eventRegistration.dateLabel}</p>
                 {(eventRegistration.venue || eventRegistration.address) && <p>{[eventRegistration.venue, eventRegistration.address].filter(Boolean).join(" · ")}</p>}
-                <p className="font-medium mt-2">{eventRegistration.price || "Стоимость уточняется"}</p>
+                <p className="font-medium mt-2">{formatEventPrice(eventRegistration.price) || "Стоимость уточняется"}</p>
                 <p className="text-muted-foreground mt-2">Заявка не является подтверждением брони или оплатой.</p>
               </div>}
               <p className="type-body-sm text-muted-foreground mb-8 max-w-sm text-pretty">

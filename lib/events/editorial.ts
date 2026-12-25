@@ -12,3 +12,11 @@ export function eventListSummary(description:unknown,limit=215) {
  const clipped=readable.slice(0,limit),last=clipped.lastIndexOf(" ");
  return (last>limit*.65?clipped.slice(0,last):clipped).replace(/[.,;:\-]+$/u,"")+"…";
 }
+/** Format only an explicit numeric per-person RUB amount; preserve complex/free text. */
+export function formatEventPrice(value?:string|null): string {
+ const raw=value?.trim()||"";
+ const m=/^([0-9]+(?:[\u00a0\u202f ]+[0-9]{3})*)\s*(?:руб\.?|рублей|рубля|₽)\s*\/\s*(?:чел\.?|человек(?:а)?)$/iu.exec(raw);
+ if(!m)return raw;
+ const n=Number(m[1].replace(/\s/gu,""));
+ return Number.isSafeInteger(n)&&n>=0?`${new Intl.NumberFormat("ru-RU").format(n)} ₽ / чел.`:raw;
+}

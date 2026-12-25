@@ -10,7 +10,7 @@ import { getSiteSettings } from "@/lib/site-settings";
 import { contactsForDisplay } from "@/lib/contact-display";
 import { buildContactHref } from "@/lib/cta-constants";
 import type { Event } from "@/payload-types";
-import { eventEditorialTitle,eventListSummary } from "@/lib/events/editorial";
+import { eventEditorialTitle,eventListSummary,formatEventPrice } from "@/lib/events/editorial";
 import { EventPoster } from "@/components/events/event-poster";
 import { canRegisterForEvent, eventDateTimeLabel, eventRegistrationHref } from "@/lib/events/registration";
 import styles from "./events.module.css";
@@ -100,7 +100,7 @@ function EventRow({ event, upcoming }: { event: Event; upcoming: boolean }) {
           </p>
         )}
         {summary && <p className="type-body text-muted-foreground leading-relaxed break-words">{summary}</p>}
-        {calendar.price ? <p className={styles.price}><span>Стоимость</span><strong>{calendar.price}</strong></p> : registration ? <p className="text-sm text-muted-foreground">Стоимость уточняется</p> : null}
+        {calendar.price ? <p className={styles.price}><span>Стоимость</span><strong>{formatEventPrice(calendar.price)}</strong></p> : registration ? <p className="text-sm text-muted-foreground">Стоимость уточняется</p> : null}
         {!upcoming && <p className="text-sm text-muted-foreground">Мероприятие завершилось</p>}
         <div className={styles.actions}>
           {registration && <Link href={eventRegistrationHref(calendar.slug, "event-register-list")} className="sh-button sh-button--primary" aria-label={`Записаться: ${calendar.title}`}>Записаться</Link>}

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { eventEditorialTitle,eventListSummary } from "../lib/events/editorial";
+import { eventEditorialTitle,eventListSummary,formatEventPrice } from "../lib/events/editorial";
 import { eventDateTimeLabel } from "../lib/events/registration";
 import { Events } from "../payload/collections/Events";
 import { projectCalendarEvent } from "../lib/events/calendar";
@@ -33,4 +33,9 @@ test("native optional subtitle and explicit full-program visibility with no old 
  assert.equal(can(null,"published",false),false);assert.equal(can(null,"published",undefined),false);assert.equal(can(null,"published",true),true);
  assert.equal(can(null,"draft",true),false);assert.equal(can("coordinator","published",false),false);
  assert.equal(can("admin","draft",false),true);assert.equal(can("editor","published",false),true);assert.equal(can("developer","draft",undefined),true);
+});
+test("format only confirmed simple per-person ruble price, preserve other conditions",()=>{
+ assert.equal(formatEventPrice("2500 руб/чел").replace(/\s+/gu," "),"2 500 ₽ / чел.");
+ assert.equal(formatEventPrice("1200 руб/чел").replace(/\s+/gu," "),"1 200 ₽ / чел.");
+ assert.equal(formatEventPrice("Бесплатно"),"Бесплатно");assert.equal(formatEventPrice("от 1200 руб/чел"),"от 1200 руб/чел");assert.equal(formatEventPrice("2500"),"2500");assert.equal(formatEventPrice(null),"");
 });

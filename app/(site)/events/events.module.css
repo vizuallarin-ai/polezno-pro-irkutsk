@@ -15,3 +15,19 @@
 .detailFacts { display: grid; grid-template-columns: 1fr; gap: .8rem; margin-bottom: 2rem; color: var(--foreground); font-size: 1rem; }
 .detailFacts span { align-items: flex-start; }.detailFacts svg { flex-shrink: 0; margin-top: .15rem; color: var(--baikal); }
 .program { display: grid; gap: 1rem; margin: 2rem 0; }
+.detailHero { display:grid; gap:1.5rem; align-items:start; }
+.heroInfo { min-width:0; max-width:46rem; margin-inline:auto; width:100%; }
+.heroPoster { min-width:0; width:100%; order:2; }
+.heroTeaser { font-size:clamp(1rem, 1.4vw, 1.18rem); line-height:1.65; color:var(--muted-foreground); }
+.detailAction { margin-top:.9rem; }
+.detailAction > a { min-height:44px; max-width:100%; scroll-margin-block:7rem; }
+.program { max-width:48rem; margin:3rem auto 1rem; }
+@media (min-width: 900px) {
+ .detailHero.hasPoster { grid-template-columns:minmax(0, 0.74fr) minmax(0, 1.26fr); gap:clamp(2rem,6vw,5rem); align-items:start; }
+ .detailHero.hasPoster .heroInfo { order:2; margin:0; }
+ .detailHero.hasPoster .heroPoster { order:1; }
+}
+@media (max-width: 639px) {
+ .detailAction > a { width:100%; }
+ .detailFacts { margin-bottom:1.25rem; }
+}
