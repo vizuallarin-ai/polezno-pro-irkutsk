@@ -72,7 +72,8 @@ export function PassportExperience({ data, initialVersion, telegram, preview = t
     }
   };
   const choosePartners = () => { setCatalogVersion(version); setCategory("all"); setQuery(""); };
-  const hero = formattedData.project.hero || formattedData.hero;
+  const productHero = formattedData.adult.gallery?.[0];
+  const hero = productHero?.url || formattedData.project.hero || formattedData.hero;
   const contact = `/contact?intent=passport&passport=${version}&sourceBlock=${preview ? "passport-preview" : "passport"}#lead-form`;
   const isCanonicalTitle = !formattedData.project.title.includes("\n") && formattedData.project.title.trim().replace(/\s+/g, " ") === "Паспорт путешественника";
   return (
@@ -86,12 +87,12 @@ export function PassportExperience({ data, initialVersion, telegram, preview = t
           <p className="type-lead mt-7 max-w-xl text-muted-foreground">{containsEditorialProcessCopy(formattedData.project.summary) ? "Физический паспорт дополняет прогулки по Иркутску. На сайте собраны городские места и истории для самостоятельного знакомства." : formattedData.project.summary || "Физический паспорт и городской путеводитель для тех, кто хочет открыть Иркутск внимательнее."}</p>
           <div className="passport-hero-actions mt-9 flex flex-wrap gap-x-4 gap-y-4"><a href="#versions" className="sh-button sh-button--primary">Выбрать паспорт</a><a href="#partners" className="sh-button sh-button--secondary">Где поставить печать</a></div>
         </div>
-        <div className="passport-hero-image relative aspect-[4/3] overflow-hidden bg-muted sm:aspect-[5/4] lg:aspect-[5/4]">
-          {hero ? <Image src={hero} alt={formattedData.project.hero ? formattedData.project.heroAlt || "Городская фотография Иркутска" : formattedData.heroAlt || "Городская фотография Иркутска"} fill priority sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" /> : null}
-          {hero && <PhotoCredit className="photo-credit-overlay" author={formattedData.project.hero ? formattedData.project.heroAuthor : formattedData.heroAuthor}
+        <div className={`passport-hero-image relative overflow-hidden bg-muted ${productHero ? "aspect-video" : "aspect-[4/3] sm:aspect-[5/4] lg:aspect-[5/4]"}`}>
+          {hero ? <Image src={hero} alt={productHero?.alt || (formattedData.project.hero ? formattedData.project.heroAlt || "Городская фотография Иркутска" : formattedData.heroAlt || "Городская фотография Иркутска")} fill priority sizes="(max-width: 1024px) 100vw, 50vw" className={productHero ? "object-contain" : "object-cover"} /> : null}
+          {hero && !productHero && <PhotoCredit className="photo-credit-overlay" author={formattedData.project.hero ? formattedData.project.heroAuthor : formattedData.heroAuthor}
             sourceUrl={formattedData.project.hero ? formattedData.project.heroSourceUrl : formattedData.heroSourceUrl} license={formattedData.project.hero ? formattedData.project.heroLicenseText : formattedData.heroLicenseText}
             modification={(formattedData.project.hero ? formattedData.project.heroLicenseText : formattedData.heroLicenseText) ? "Изображение кадрировано для отображения на сайте." : undefined} />}
-          <span className="absolute left-3 top-3 bg-background/90 px-3 py-2 text-xs">Иркутск · авторский взгляд</span>
+          {!productHero && <span className="absolute left-3 top-3 bg-background/90 px-3 py-2 text-xs">Иркутск · авторский взгляд</span>}
         </div>
       </section>
       <div className={`passport-section-nav border-y border-border ${styles.sectionNav}`}><nav aria-label="Разделы паспорта" className="mx-auto flex max-w-7xl gap-5 overflow-x-auto px-6 py-1 text-sm lg:px-8"><a className="whitespace-nowrap" href="#about">О проекте</a><a className="whitespace-nowrap" href="#inside">Что внутри</a><a className="whitespace-nowrap" href="#versions">Выбрать паспорт</a><a className="whitespace-nowrap" href="#partners">Печати</a><a className="whitespace-nowrap" href="#route">Маршрут</a><a className="whitespace-nowrap" href="#how">Как это работает</a><a className="whitespace-nowrap" href="#buy">Где купить</a></nav></div>
