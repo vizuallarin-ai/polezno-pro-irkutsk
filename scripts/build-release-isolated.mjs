@@ -94,6 +94,8 @@ const buildEnv = {
   ALLOW_DEMO_FALLBACK: "false",
   PHASE15_DB_POOL_MAX: "4",
   NEXT_PRIVATE_BUILD_WORKER_COUNT: "1",
+  // Fixed child-only ceiling; do not inherit arbitrary NODE_OPTIONS from the caller.
+  NODE_OPTIONS: "--max-old-space-size=4096",
 };
 
 delete buildEnv.PHASE15_DISPOSABLE_DATABASE_URL;

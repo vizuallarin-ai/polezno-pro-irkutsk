@@ -43,6 +43,8 @@ test("isolated build uses read-only guarded migrations rather than development s
   assert.match(build, /PGOPTIONS: RELEASE_READ_ONLY_PGOPTIONS/u);
   assert.equal(RELEASE_READ_ONLY_PGOPTIONS, "-c default_transaction_read_only=on");
   assert.match(build, /--rehearsal/u);
+  assert.match(build, /NODE_OPTIONS: "--max-old-space-size=4096"/u);
+  assert.doesNotMatch(build.slice(build.indexOf("const allowedBuildEnvironment"), build.indexOf("const sanitizedBuildEnvironment")), /"NODE_OPTIONS"/u);
   assert.match(build, /verify-release-schema\.mjs/u);
   const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
   assert.match(pkg.scripts["db:push"], /push-db-schema/u);
