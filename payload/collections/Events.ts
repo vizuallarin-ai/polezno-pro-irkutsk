@@ -130,7 +130,8 @@ export const Events: CollectionConfig = {
       name: "coverImage",
       type: "upload",
       relationTo: "media",
-      label: "Обложка",
+      label: "Афиша / обложка",
+      admin: { description: "Загрузите афишу целиком. На сайте она показывается без обрезки." },
     },
     {
       name: "description",
@@ -154,11 +155,10 @@ export const Events: CollectionConfig = {
     {
       name: "hasApplicationForm",
       type: "checkbox",
-      label: "Форма заявки на сайте (legacy)",
+      label: "Принимать заявки через сайт",
       defaultValue: false,
       admin: {
-        hidden: true,
-        description: "Не подключено к публичному UI.",
+        description: "Показывать кнопку «Записаться» для опубликованного предстоящего мероприятия. Это заявка на участие, а не подтвержденная бронь.",
       },
     },
     {

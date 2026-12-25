@@ -7,6 +7,8 @@ import { getSiteSettings } from "@/lib/site-settings";
 import { ContactForm } from "@/components/forms/contact-form";
 import { MessengerLinks } from "@/components/contact/messenger-links";
 import { CTA } from "@/lib/cta-constants";
+import { isEventRegistrationSource } from "@/lib/events/registration";
+import { readEventRegistration } from "@/lib/events/registration-server";
 import type { RequestType } from "@/lib/leads-constants";
 import { draftMode } from "next/headers";
 import { getExcursionBySlug } from "@/lib/excursions";
@@ -43,6 +45,19 @@ function resolveContactChrome(input: {
   showFormat: boolean;
 } {
   const { intent, productType, articleSlug, passportVersion, sourceBlock } = input;
+
+  if (intent === "event" && isEventRegistrationSource(sourceBlock)) {
+    return {
+      eyebrow: "Запись на мероприятие",
+      title: "Записаться",
+      description: "Оставьте контакт и количество участников. Алёна подтвердит возможность участия.",
+      requestType: "event_interest",
+      submitLabel: "Отправить заявку на запись",
+      showDate: false,
+      showPeople: true,
+      showFormat: false,
+    };
+  }
 
   if (intent === "event") {
     return {
@@ -224,6 +239,30 @@ export default async function ContactPage({
   const articleSlug = first(sp.article);
   const passportVersion = first(sp.passport);
   const sourceBlock = intent === "baikal" ? "baikal" : first(sp.sourceBlock) ?? "contact-page";
+  const registrationRequested = intent === "event" && isEventRegistrationSource(sourceBlock);
+  let eventRegistration: Awaited<ReturnType<typeof readEventRegistration>> = null;
+  let registrationUnavailable = false;
+  if (registrationRequested) {
+    try {
+      if (!process.env.DATABASE_URL) registrationUnavailable = true;
+      else {
+        const { getPayloadClient } = await import("@/lib/payload");
+        eventRegistration = await readEventRegistration(await getPayloadClient(), slug);
+      }
+    } catch { registrationUnavailable = true; }
+    if (!eventRegistration) return (
+      <div className="pt-24 min-h-screen sh-template" data-sh-template="contact">
+        <section className="mx-auto max-w-3xl px-6 py-16">
+          <h1 className="type-page-title">{registrationUnavailable ? "Не удалось проверить запись" : "Запись на мероприятие недоступна"}</h1>
+          <p className="type-body text-muted-foreground mt-4">{registrationUnavailable ? "Попробуйте открыть мероприятие позже." : "Мероприятие завершилось, не опубликовано или запись на него закрыта."}</p>
+          <div className="flex flex-wrap gap-3 mt-6">
+            <Link href="/events" className="sh-button sh-button--primary">К мероприятиям</Link>
+            <Link href="/contact" className="sh-button sh-button--secondary">Связаться с Алёной</Link>
+          </div>
+        </section>
+      </div>
+    );
+  }
   const { isEnabled } = await draftMode();
   const isExcursionRequest = productType === "excursion" || intent === "excursion";
   const excursionContext = isExcursionRequest && slug
@@ -254,7 +293,7 @@ export default async function ContactPage({
         ? { slug, title: slug.replace(/-/g, " ") }
         : undefined;
 
-  const sourceTitle = intent === "event" && slug ? first(sp.sourceTitle) || slug
+  const sourceTitle = eventRegistration ? eventRegistration.title : intent === "event" && slug ? first(sp.sourceTitle) || slug
     : intent === "baikal" ? "Байкал из Иркутска"
     : intent === "souvenir" && !slug ? "Сувениры"
     : intent === "ar" && !slug ? "AR-открытки"
@@ -287,6 +326,12 @@ export default async function ContactPage({
               <p className="type-lead text-muted-foreground mb-4 max-w-sm text-pretty">
                 <ManagedText field={headingByDefault("chrome", "subtitle", chrome.description)} fallback={chrome.description} />
               </p>
+              {eventRegistration && <div className="mb-6 border-t border-border pt-4 text-sm leading-relaxed">
+                <p>{eventRegistration.dateLabel}</p>
+                {(eventRegistration.venue || eventRegistration.address) && <p>{[eventRegistration.venue, eventRegistration.address].filter(Boolean).join(" · ")}</p>}
+                <p className="font-medium mt-2">{eventRegistration.price || "Стоимость уточняется"}</p>
+                <p className="text-muted-foreground mt-2">Заявка не является подтверждением брони или оплатой.</p>
+              </div>}
               <p className="type-body-sm text-muted-foreground mb-8 max-w-sm text-pretty">
                 Для программ компаний и делегаций - раздел{" "}
                 <Link
@@ -339,8 +384,8 @@ export default async function ContactPage({
               consentVersion={settings.leadSettings.consentVersion}
               privacyPolicyUrl={settings.leadSettings.privacyPolicyUrl}
               serviceType={isExcursionRequest ? "excursion" : intent === "walk" || intent === "baikal" ? "individual_tour" : "general"}
-              eventSlug={intent === "event" ? slug : undefined}
-              sourceSlug={slug}
+              eventSlug={eventRegistration?.slug ?? (intent === "event" ? slug : undefined)}
+              sourceSlug={eventRegistration?.slug ?? slug}
               sourceTitle={sourceTitle}
               excursionSlug={isExcursionRequest ? slug : undefined}
               excursionTitle={excursionContext?.title}

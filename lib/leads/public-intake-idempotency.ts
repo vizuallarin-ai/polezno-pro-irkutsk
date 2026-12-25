@@ -27,8 +27,8 @@ export function intakeIdentity(token:string|null,body:Record<string,unknown>,ref
  };
 }
 function equivalent(a:string,b:string){return a.length===64&&b.length===64&&timingSafeEqual(Buffer.from(a,"hex"),Buffer.from(b,"hex"));}
-export async function persistIntakeOnce(identity:IntakeIdentity|null,create:(fields:{publicSubmissionKey?:string;publicSubmissionFingerprint?:string})=>Promise<SavedLead>):Promise<IntakeResult>{
- if(!identity)return {lead:await create({}),idempotency:"legacy"};
+export async function persistIntakeOnce(identity:IntakeIdentity|null,create:(fields:{publicSubmissionKey?:string;publicSubmissionFingerprint?:string})=>Promise<SavedLead>,beforeCreate?:()=>Promise<void>):Promise<IntakeResult>{
+ if(!identity){await beforeCreate?.();return {lead:await create({}),idempotency:"legacy"};}
  let client:pg.Client|undefined;
  try{
   client=new pg.Client({connectionString:process.env.DATABASE_URL,connectionTimeoutMillis:2500,statement_timeout:8000});
@@ -51,6 +51,8 @@ export async function persistIntakeOnce(identity:IntakeIdentity|null,create:(fie
   if(trigger.rowCount!==1)throw new IntakeError(503);
   const uniqueness=await client.query("SELECT 1 FROM pg_constraint WHERE conrelid='public.public_lead_intake'::regclass AND contype='p' AND convalidated AND pg_get_constraintdef(oid)='PRIMARY KEY (submission_key)'");
   if(uniqueness.rowCount!==1)throw new IntakeError(503);
+  // New-write validation runs after existing receipt lookup; exact replays never revalidate a closed event.
+  await beforeCreate?.();
   let lead:SavedLead;
   try{lead=await create({publicSubmissionKey:identity.key,publicSubmissionFingerprint:identity.fingerprint});}
   catch{

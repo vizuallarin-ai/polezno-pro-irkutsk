@@ -2,7 +2,11 @@ import { ManagedText } from "@/components/cms/managed-text";
 import { discovery, sameVenue } from "@/lib/discovery";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Image from "next/image";
+import { EventPoster } from "@/components/events/event-poster";
+import { readPublicEvent } from "@/lib/events/registration-server";
+import { canRegisterForEvent, eventDateTimeLabel, eventIsUpcoming, eventRegistrationHref, publicEventPoster } from "@/lib/events/registration";
+import { projectCalendarEvent } from "@/lib/events/calendar";
+import { normalizePublicHttpsUrl } from "@/lib/contact-display";
 import Link from "next/link";
 import { ArrowLeft, MapPin, Calendar, ExternalLink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -16,7 +20,6 @@ import {
 } from "@/lib/content-readiness";
 import { buildPageMetadata } from "@/lib/seo-metadata";
 import { getSiteSettings } from "@/lib/site-settings";
-import { formatPublicTextFields } from "@/lib/typography/russian";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -24,35 +27,15 @@ interface PageProps {
 
 // The URL set at build time is empty; retain the published/readiness query as the runtime gate.
 export const dynamicParams = true;
+export const dynamic = "force-dynamic";
 
 async function getEvent(slug: string) {
   try {
     if (!process.env.DATABASE_URL) return null;
     const { getPayloadClient } = await import("@/lib/payload");
-    const { PUBLISHED_STATUS_WHERE } = await import("@/lib/cms-filters");
-    const payload = await getPayloadClient();
-    const result = await payload.find({
-      collection: "events",
-      where: {
-        and: [{ slug: { equals: slug } }, PUBLISHED_STATUS_WHERE],
-      },
-      limit: 1,
-    });
-    const doc = result.docs[0];
-    if (!doc) return null;
-    if (
-      !isPublicPublishedReady(
-        commercialInputFromDoc("event", doc)
-      )
-    ) {
-      return null;
-    }
-    return formatPublicTextFields(doc);
-  } catch {
-    return null;
-  }
+    return await readPublicEvent(await getPayloadClient(), slug);
+  } catch { return null; }
 }
-
 export async function generateStaticParams() {
   try {
     if (!process.env.DATABASE_URL) return [];
@@ -88,21 +71,12 @@ export async function generateMetadata({
     {
       title: String(event.title),
       description: String(event.description || ""),
-      coverImage: event.coverImage as { url?: string } | undefined,
+      coverImage: publicEventPoster(event.coverImage, event.title) ?? undefined,
     },
     String(event.title),
     site,
     { path: `/events/${event.slug}` }
   );
-}
-
-function formatDate(dateStr: string) {
-  return new Date(dateStr).toLocaleDateString("ru-RU", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Asia/Irkutsk",
-  });
 }
 
 export default async function EventPage({ params }: PageProps) {
@@ -111,13 +85,15 @@ export default async function EventPage({ params }: PageProps) {
 
   if (!event) notFound();
 
-  const start = formatDate(event.startDate);
-  const end = event.endDate ? formatDate(event.endDate) : null;
-  const cover = event.coverImage as { url?: string; alt?: string } | undefined;
+  const calendar = projectCalendarEvent(event);
+  if (!calendar) notFound();
+  const upcoming = eventIsUpcoming(event);
+  const registration = canRegisterForEvent(event);
+  const ticketUrl = normalizePublicHttpsUrl(event.ticketUrl);
 
   const { getSiteUrl } = await import("@/lib/site-url");
   const BASE_URL = getSiteUrl();
-  const coverEvent = event.coverImage as { url?: string } | undefined;
+  const coverEvent = publicEventPoster(event.coverImage, event.title);
   const numericPrice =
     event.price != null && /^\d+([.,]\d+)?$/.test(String(event.price).trim())
       ? String(event.price).trim()
@@ -142,8 +118,8 @@ export default async function EventPage({ params }: PageProps) {
     location: `${String(event.venue)}${event.address ? `, ${event.address}` : ""}`,
     imageUrl: coverEvent?.url,
     offers:
-      event.ticketUrl && numericPrice
-        ? { price: numericPrice, url: String(event.ticketUrl) }
+      ticketUrl && numericPrice
+        ? { price: numericPrice, url: ticketUrl }
         : undefined,
   });
   const breadcrumbEvent = breadcrumbSchema([
@@ -187,18 +163,7 @@ export default async function EventPage({ params }: PageProps) {
           </span>
         </div>
 
-        {cover?.url && (
-          <div className="relative aspect-[16/10] overflow-hidden rounded-[var(--sh-radius-media)] bg-muted mb-8 border border-border">
-            <Image
-              src={cover.url}
-              alt={cover.alt || String(event.title)}
-              fill
-              className="object-cover"
-              sizes="(max-width: 768px) 100vw, 768px"
-              priority
-            />
-          </div>
-        )}
+        <EventPoster media={event.coverImage} title={calendar.title} detail />
 
         {event.description && (
           <p className="text-muted-foreground leading-relaxed mb-8 whitespace-pre-line">
@@ -206,15 +171,12 @@ export default async function EventPage({ params }: PageProps) {
           </p>
         )}
 
-        {links.length > 0 && (
-          <section className="my-8">
-            <h2 className="type-editorial"><ManagedText field="events_slug_01" /></h2>
-            {links.map(([title, href]) => (
-              <Link key={href} href={href} className="flex min-h-11 items-center underline underline-offset-4">{title}</Link>
-            ))}
-          </section>
-        )}
-        {!event.isPast && (
+        {event.price ? <p className="text-lg font-semibold text-foreground mb-6">{event.price}</p> : registration ? <p className="text-sm text-muted-foreground mb-6">Стоимость уточняется</p> : null}
+        {registration && <div className="mb-8">
+          <Link href={eventRegistrationHref(event.slug, "event-register-detail")} className="sh-button sh-button--primary" aria-label={`Записаться: ${event.title}`}>Записаться</Link>
+          <p className="text-sm text-muted-foreground mt-3">Отправьте заявку. Алёна подтвердит возможность участия.</p>
+        </div>}
+        {upcoming && !registration && (
           <div className="mb-6">
             <Link
               className="cta-label cta-primary type-button"
@@ -229,9 +191,19 @@ export default async function EventPage({ params }: PageProps) {
             </Link>
           </div>
         )}
-        {event.ticketUrl && (
+        {!upcoming && <p className="text-sm text-muted-foreground mb-6">Мероприятие завершилось.</p>}
+        {links.length > 0 && (
+          <section className="my-8">
+            <h2 className="type-editorial"><ManagedText field="events_slug_01" /></h2>
+            {links.map(([title, href]) => (
+              <Link key={href} href={href} className="flex min-h-11 items-center underline underline-offset-4">{title}</Link>
+            ))}
+          </section>
+        )}
+
+        {ticketUrl && (
           <a
-            href={String(event.ticketUrl)}
+            href={ticketUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 text-sm font-medium text-foreground underline-offset-4 hover:underline"
