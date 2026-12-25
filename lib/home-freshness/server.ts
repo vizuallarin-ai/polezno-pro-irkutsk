@@ -36,6 +36,12 @@ export function freshnessArticleWhere(now: Date): Where {
 }
 const deferredRoute: FreshSource = { kind: "route", state: "deferred", cards: [] };
 const unavailable = (kind: FreshKind): FreshSource => ({ kind, state: "unavailable", cards: [] });
+/** Source failures are independent; never claim all sources ready when one rejects. */
+export async function resolveFreshnessSources(loaders: Record<"event" | "article" | "press", () => Promise<FreshSource>>): Promise<FreshnessResult> {
+  const kinds = ["event", "article", "press"] as const;
+  const each = await Promise.allSettled(kinds.map(kind => Promise.resolve().then(loaders[kind])));
+  return selectFreshness([...each.map((result, i) => result.status === "fulfilled" && result.value.kind === kinds[i] ? result.value : unavailable(kinds[i])), deferredRoute]);
+}
 /** Server only. Not wired into Home until NF1-3 are reviewed. No cache/demo/real write.
  * Anonymous source queries explicitly disable override; press is the existing narrowly
  * privileged published-project projection, never a general raw PassportPages query.
@@ -71,7 +77,5 @@ export async function getHomeFreshness(now: Date = new Date()): Promise<Freshnes
     const cards = data.items.slice(0, limit).flatMap(row => { const card = freshPress(row, now); return card ? [card] : []; });
     return { kind: "press", state: data.items.length > limit ? "limited" : "ready", cards };
   };
-  const each = await Promise.allSettled([events(), articles(), press()]);
-  const kinds = ["event", "article", "press"] as const;
-  return selectFreshness([...each.map((result, i) => result.status === "fulfilled" ? result.value : unavailable(kinds[i])), deferredRoute]);
+  return resolveFreshnessSources({ event: events, article: articles, press });
 }

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { freshArticle, freshEvent, freshPress, freshRoute, selectFreshness, eventWindow, type FreshCard, type FreshSource } from "@/lib/home-freshness/policy";
-import { collectFreshSource, freshnessArticleWhere, freshnessEventWhere } from "@/lib/home-freshness/server";
+import { collectFreshSource, freshnessArticleWhere, freshnessEventWhere, getHomeFreshness, resolveFreshnessSources } from "@/lib/home-freshness/server";
 import type { PassportMedia } from "@/lib/passport-media";
 const now = new Date("2026-12-25T04:00:00.000Z"); // 12:00 Irkutsk
 const pub = "2026-12-23T04:00:00.000Z";
@@ -104,4 +104,15 @@ test("server where gates status and schedule/publication, no stale isPast or upd
  const e=JSON.stringify(freshnessEventWhere(now)),a=JSON.stringify(freshnessArticleWhere(now));
  assert(e.includes("published")&&e.includes("startDate")&&e.includes("endDate"));assert(!e.includes("isPast"));
  assert(a.includes("publishedAt")&&a.includes("_status")&&!a.includes("updatedAt"));
+});
+test("actual source orchestration preserves verified peers when one source rejects, and reports no database unavailable",async()=>{
+ const r=await resolveFreshnessSources({event:async()=>{throw Error("event source unavailable");},
+   article:async()=>source("article",[freshArticle(art(),now)!]),
+   press:async()=>source("press",[freshPress(press(),now)!])});
+ assert.equal(r.state,"partial");assert.deepEqual(r.sources,{event:"unavailable",article:"ready",press:"ready",route:"deferred"});
+ assert.deepEqual(r.cards.map(c=>c.kind).sort(),["article","press"]);
+ const wrong=await resolveFreshnessSources({event:async()=>source("article",[freshArticle(art(),now)!]),article:async()=>source("article",[]),press:async()=>source("press",[])});
+ assert.equal(wrong.sources.event,"unavailable");assert.deepEqual(wrong.cards,[]);
+ // Invalid clock must never attempt I/O, even when another environment is configured.
+ const noDb=await getHomeFreshness(new Date(NaN));assert.equal(noDb.state,"unavailable");assert.deepEqual(noDb.cards,[]);
 });
