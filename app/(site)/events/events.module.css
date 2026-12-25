@@ -1,7 +1,7 @@
-.cards { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.5rem); align-items: start; }
+.cards { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.5rem); align-items: stretch; }
 .card { display: flex; flex-direction: column; overflow: hidden; min-width: 0; padding: clamp(.8rem, 1.5vw, 1.25rem); border: 1px solid var(--border); background: var(--card); box-shadow: var(--elevation-card); }
 .content { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: .75rem; padding-block: 1.15rem .2rem; }
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin-top: .25rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin-top: auto; padding-top: .25rem; }
 .actions > a { min-height: 44px; max-width: 100%; }
 @media (min-width: 640px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1024px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -31,3 +31,7 @@
  .detailAction > a { width:100%; }
  .detailFacts { margin-bottom:1.25rem; }
 }
+
+.pageHeading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem 1.75rem; }
+.pageHeading > h1 { min-width:0; overflow-wrap:anywhere; }
+.pageHeading > a { min-height:44px; flex-shrink:0; max-width:100%; }

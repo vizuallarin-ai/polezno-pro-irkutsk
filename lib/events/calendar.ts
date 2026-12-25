@@ -63,6 +63,20 @@ export function calendarSelection(query:{month?:unknown;day?:unknown;view?:unkno
  const day=explicitDay?.startsWith(month+"-")?explicitDay:today.startsWith(month+"-")?today:month+"-01";
  return {month,day,today,view:query.view==="calendar"||query.view==="list"?query.view:"auto"};
 }
+/** Plain /events is the agenda. Existing valid calendar links remain addressable. */
+export function isCalendarRequested(query:{month?:unknown;day?:unknown;view?:unknown}):boolean{
+ return query.view==="calendar"||query.view==="list"||validCalendarMonth(query.month)||
+  (validCalendarDay(query.day)&&validCalendarMonth(query.day.slice(0,7)));
+}
+/** Open at the nearest known upcoming civil date, not at an empty month.
+ * Ongoing events start at today for this purpose. Explicit month navigation
+ * is still handled solely by calendarSelection and never overwritten. */
+export function agendaCalendarHref(events:readonly Pick<CalendarEvent,"firstDay"|"lastDay">[],today:string){
+ const candidates=events.filter(e=>e.lastDay>=today&&validCalendarMonth(e.firstDay.slice(0,7)))
+  .map(e=>e.firstDay<today?today:e.firstDay).filter(validCalendarDay).sort();
+ const day=candidates[0]??today;
+ return calendarHref(day.slice(0,7),day,"calendar").replace(/#event-calendar$/u,"");
+}
 export function calendarHref(month:string,day:string,view:CalendarView="auto"){
  const q=new URLSearchParams({month,day});if(view!=="auto")q.set("view",view);
  return "/events?"+q.toString()+"#event-calendar";
