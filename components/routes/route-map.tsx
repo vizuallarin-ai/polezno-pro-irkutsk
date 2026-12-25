@@ -335,7 +335,7 @@ export function RouteMap(props: RouteMapProps) {
   }, [mapReady, mode, routes, activeRouteId, activePointId, detailRoute]);
 
   if (mode === "detail" && detailRoute && (!getYandexMapsApiKey() || mapError)) {
-    return <LandmarkScheme points={detailRoute.points} />;
+    return <LandmarkScheme points={detailRoute.points} osmCoordinates={detailRoute.slug === "sekrety-karla-marksa-chast-1"} />;
   }
   if (mapError || !getYandexMapsApiKey()) {
     return (

@@ -1,7 +1,7 @@
 import type { RoutePoint } from "@/lib/data/routes";
 import { LANDMARK_VIEW, layoutLandmarks } from "@/lib/route-geometry/landmark-scheme";
 
-export function LandmarkScheme({points}:{points:RoutePoint[]}) {
+export function LandmarkScheme({points,osmCoordinates=false}:{points:RoutePoint[];osmCoordinates?:boolean}) {
   const landmarks=layoutLandmarks(points);
   if (!landmarks.length) return <p className="border border-border bg-muted/20 p-5 text-sm text-muted-foreground">Координаты ориентиров уточняются. Воспользуйтесь описанием остановок ниже.</p>;
   return (
@@ -20,6 +20,7 @@ export function LandmarkScheme({points}:{points:RoutePoint[]}) {
         </ol>
       </div>
       <p className="mt-3 text-xs leading-relaxed text-muted-foreground">Точки могут находиться совсем рядом. Номера вынесены для читаемости; тонкие указатели не обозначают путь. Точное местоположение можно открыть в карте у каждой остановки.</p>
+      {osmCoordinates && <p className="mt-2 text-xs text-muted-foreground">Координаты: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">© OpenStreetMap contributors</a>.</p>}
     </section>
   );
 }
