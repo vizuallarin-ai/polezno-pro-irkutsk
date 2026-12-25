@@ -37,7 +37,7 @@ function checkCard(m){
  assert.equal(await root.getByRole("link",{name:"Смотреть всё"}).count(),1);assert.equal(await root.getByRole("link",{name:"Смотреть всё"}).getAttribute("href"),"/updates");
  assert.equal(await p.locator("#scenarios").locator('[class*="scenarioLinks"]').count(),0);
  const actual=await root.locator(cards).evaluateAll(els=>els.map(el=>({kind:el.dataset.cardKind,key:el.dataset.freshKey,href:el.querySelector("[data-card-action]")?.getAttribute("href"),important:el.textContent.includes("Важно"),times:[...el.querySelectorAll("time")].map(t=>({date:t.dateTime,text:t.textContent})),layout:el.dataset.cardLayout})));
- assert(actual.some(c=>c.kind==="event")&&actual.some(c=>c.kind==="press"));assert(actual.length<=8);
+ assert(actual.some(c=>c.kind==="event")&&actual.some(c=>c.kind==="press"));assert(actual.length<=8);assert(actual.length>=4,"peek/drag acceptance requires at least four native cards");
  assert(actual.filter(c=>c.important).length<=2);
  if(process.env.HOME_RHYTHM_EXPECT_PIN==="1")assert(actual[0].important,"Existing current pin retained");
  let last=Infinity,undated=false;for(const c of actual.filter(x=>!x.important)){
@@ -59,10 +59,12 @@ function checkCard(m){
   assert(bounds.doc<=width+2&&bounds.scrollbar==="none",JSON.stringify(bounds));
   const metrics=[];for(const c of await root.locator(cards).all()){const m=await visibleMetric(c);checkCard(m);metrics.push(m)}
   assert(metrics.length>=3,"shadow/arrow fixture expects at least three native cards");assert(Math.max(...metrics.map(m=>m.height))-Math.min(...metrics.map(m=>m.height))<2);
-  const first=metrics[0];assert(Math.abs(first.left-bounds.section.left)<=1,"master-grid first card");
+  const first=metrics[0];const rail=width<=600?20:width<=1000?12:0;assert(Math.abs(first.left-bounds.section.left-rail)<=1,"master-grid first card with explicit mobile control rail");
   assert(first.left-bounds.track.left>=11&&bounds.track.bottom-first.bottom>=23&&first.top-bounds.track.top>=11,JSON.stringify({first,bounds}));
   const full=metrics.filter(m=>m.left>=bounds.track.left+bounds.padLeft-1&&m.right<=bounds.track.right-bounds.padRight+1);
-  if(width>=1300)assert.equal(full.length,3);
+  if(width>=1300){assert.equal(full.length,3);const partial=metrics.filter(m=>m.left<bounds.track.right-2&&m.right>bounds.track.right+2);assert(partial.length>=1,"desktop next real partial card");}
+  const edges=await root.evaluate(el=>{const shell=el.querySelector("[data-overflow]"),t=el.querySelector("#home-freshness-track"),r=t.getBoundingClientRect();const controls=[...shell.querySelectorAll("button[aria-controls=home-freshness-track]")].map(b=>({disabled:b.disabled,box:b.getBoundingClientRect().toJSON()}));return {prev:shell.dataset.prev,next:shell.dataset.next,left:shell.querySelector("[data-edge=left]")?.getBoundingClientRect().width,right:shell.querySelector("[data-edge=right]")?.getBoundingClientRect().width,controls,mid:(r.top+r.bottom)/2}});assert.equal(edges.prev,"false");assert.equal(edges.left,0);assert(edges.controls[0].disabled&&!edges.controls[1].disabled);if(width>=1300)assert(edges.right>0);assert(edges.controls.every(c=>c.box.width>=44&&c.box.height>=44&&Math.abs(c.box.y+c.box.height/2-edges.mid)<=2));
+  const overlays=await root.evaluate(el=>[...el.querySelectorAll("[data-edge]")].map(n=>n.getBoundingClientRect().toJSON()).filter(b=>b.width>0));assert(overlays.every(o=>full.every(m=>o.right<=m.left+1||o.left>=m.right-1)),"edge blur overlaps a full card");
   assert(Math.max(...metrics.map(m=>m.action.bottom))-Math.min(...metrics.map(m=>m.action.bottom))<2,"bottom action baseline");
   geometry.push({author:ag,bounds,metrics});
   await root.screenshot({path:path.join(out,"home-feed-"+width+".png")});
@@ -70,6 +72,7 @@ function checkCard(m){
   await list.evaluate(el=>{el.scrollLeft=el.scrollWidth});await p.waitForTimeout(200);
   const end=await root.evaluate(el=>{const t=el.querySelector("#home-freshness-track"),r=t.getBoundingClientRect(),last=el.querySelectorAll("[data-editorial-card]"),b=last[last.length-1].getBoundingClientRect();return {right:r.right-b.right,bottom:r.bottom-b.bottom,scrollLeft:t.scrollLeft,max:t.scrollWidth-t.clientWidth}});
   assert(end.right>=10&&end.bottom>=23&&Math.abs(end.max-end.scrollLeft)<3,JSON.stringify(end));
+  const lastEdges=await root.evaluate(el=>{const shell=el.querySelector("[data-overflow]");return {left:shell.querySelector("[data-edge=left]")?.getBoundingClientRect().width,right:shell.querySelector("[data-edge=right]")?.getBoundingClientRect().width,next:shell.dataset.next,prev:shell.dataset.prev}});assert(lastEdges.right===0&&lastEdges.next==="false"&&lastEdges.prev==="true");if(width>=1300)assert(lastEdges.left>0);
   await root.screenshot({path:path.join(out,"home-feed-last-"+width+".png")});
  }
  await p.setViewportSize({width:1300,height:1000});const t=root.locator(track);await t.evaluate(el=>{el.scrollLeft=0});
@@ -78,6 +81,28 @@ function checkCard(m){
  const moved=await t.evaluate(el=>el.scrollLeft);await p.waitForTimeout(300);assert.equal(await t.evaluate(el=>el.scrollLeft),moved);
  await root.getByRole("button",{name:"Предыдущий материал"}).click();await p.waitForFunction(()=>document.querySelector("#home-freshness-track").scrollLeft<3);
  await t.focus();await p.keyboard.press("ArrowRight");await p.waitForFunction(()=>document.querySelector("#home-freshness-track").scrollLeft>10);
+ // Actual desktop mouse drag beginning on a real CTA must not navigate;
+ // reverse drag snaps back, and an ordinary subsequent click still navigates.
+ await t.evaluate(el=>{el.scrollLeft=0});await root.scrollIntoViewIfNeeded();await p.waitForTimeout(200);
+ const cta=root.locator(cards).nth(1).locator("[data-card-action]");const cb=await cta.boundingBox();assert(cb);
+ const originalURL=p.url();await p.mouse.move(cb.x+cb.width/2,cb.y+cb.height/2);await p.mouse.down();
+ await p.mouse.move(cb.x+cb.width/2-260,cb.y+cb.height/2,{steps:15});await p.mouse.up();
+ await p.waitForFunction(()=>document.querySelector("#home-freshness-track").scrollLeft>10);
+ assert.equal(p.url(),originalURL,"dragging CTA navigated accidentally");
+ const tb=await t.boundingBox();assert(tb);await p.mouse.move(tb.x+tb.width*.45,tb.y+tb.height/2);await p.mouse.down();await p.mouse.move(tb.x+tb.width*.45+300,tb.y+tb.height/2,{steps:15});await p.mouse.up();
+ await p.waitForFunction(()=>document.querySelector("#home-freshness-track").scrollLeft<3);
+ const firstAction=root.locator(cards).first().locator("[data-card-action]"),firstHref=await firstAction.getAttribute("href");assert(firstHref);
+ await firstAction.click();await p.waitForURL(u=>u.pathname+u.search+u.hash===new URL(firstHref,base).pathname+new URL(firstHref,base).search+new URL(firstHref,base).hash);
+ await go("/");await root.waitFor();
+ // Actual Chromium touch simulation must retain native horizontal swipe.
+ const touchContext=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:"reduce"});
+ const touchPage=await touchContext.newPage();await touchPage.route("**/*",route=>new URL(route.request().url()).origin===origin&&["GET","HEAD"].includes(route.request().method())?route.continue():route.abort());
+ await touchPage.goto(url("/"));const touchTrack=touchPage.locator(track);await touchTrack.scrollIntoViewIfNeeded();const touchBox=await touchTrack.boundingBox();assert(touchBox);
+ const touchCDP=await touchContext.newCDPSession(touchPage),sx=touchBox.x+touchBox.width*.72,sy=Math.max(50,Math.min(790,touchBox.y+Math.min(150,touchBox.height/2)));
+ await touchCDP.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:sx,y:sy}]});
+ for(let n=1;n<=10;n++){await touchCDP.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:sx-180*n/10,y:sy}]});await touchPage.waitForTimeout(30);}
+ await touchCDP.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await touchPage.waitForFunction(()=>document.querySelector("#home-freshness-track").scrollLeft>10);
+ assert.equal(new URL(touchPage.url()).pathname,"/");await touchContext.close();
  await p.addScriptTag({path:axePath});const axes=await root.evaluate(async el=>(await axe.run(el,{runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21a","wcag21aa"]}})).violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.html)})));
  assert(!axes.some(x=>["critical","serious"].includes(x.impact)),JSON.stringify(axes));
  const source=[];
