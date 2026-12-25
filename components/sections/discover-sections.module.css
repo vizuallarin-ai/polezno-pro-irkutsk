@@ -12,12 +12,12 @@
 .photoCredit{padding:.4rem .1rem 0;font-size:.6875rem;line-height:1.55;color:var(--muted-foreground);overflow-wrap:anywhere}
 .photoCredit a{text-decoration:underline;text-underline-offset:.14em}
 .tourBody{display:flex;flex:1;flex-direction:column;gap:var(--space-4,1rem);padding:clamp(1rem,1.8vw,1.5rem);min-width:0}
-.kicker{font:650 .7rem/1.35 var(--sh-font-interface);letter-spacing:.08em;text-transform:uppercase;color:var(--sh-brick);margin-bottom:.5rem}
+.kicker{font:600 .7rem/1.35 var(--sh-font-interface);letter-spacing:.08em;text-transform:uppercase;color:var(--sh-brick);margin-bottom:.5rem}
 .tourHeading h3{font:600 clamp(1.15rem,1.55vw,1.4rem)/1.24 var(--sh-font-interface);color:var(--sh-ink);letter-spacing:-.02em;overflow-wrap:anywhere;text-wrap:pretty}
 .durationList{box-shadow:var(--elevation-field);display:grid;background:var(--sh-paper);border:1px solid var(--border);border-radius:var(--sh-radius-control);padding:.65rem .82rem;gap:.45rem;margin:0}
 .durationRow{display:flex;align-items:baseline;justify-content:space-between;gap:.4rem .8rem;flex-wrap:wrap;font-size:.82rem;line-height:1.42;min-width:0}
 .durationRow dt{color:var(--muted-foreground)}
-.durationRow dd{color:var(--sh-ink);font-weight:650;margin:0;max-width:100%;overflow-wrap:break-word}
+.durationRow dd{color:var(--sh-ink);font-weight:600;margin:0;max-width:100%;overflow-wrap:break-word}
 .tourDescription{font:400 .93rem/1.58 var(--sh-font-interface);color:var(--muted-foreground)}
 .tourAction{width:100%;margin-top:auto;min-height:44px;text-align:center;justify-content:center}
 .ideasSection{display:grid;gap:var(--space-6,1.5rem);padding-block:var(--space-7,2rem)}
@@ -27,7 +27,7 @@
 .ideaLink{display:flex;align-items:start;gap:var(--space-3,.75rem);width:100%;min-height:88px;padding:var(--space-4,1rem);border:1px solid var(--border);border-radius:var(--sh-radius-panel);background:var(--card);box-shadow:var(--elevation-card,var(--sh-shadow-card));color:var(--sh-ink);transition:background .2s ease,box-shadow .2s ease,border-color .2s ease}
 .ideaIcon{box-shadow:var(--elevation-control);flex:none;display:grid;place-items:center;width:42px;height:42px;background:var(--sh-stone);color:var(--sh-wave);border-radius:var(--sh-radius-control)}
 .ideaCopy{display:grid;gap:.3rem;min-width:0}
-.ideaTitle{font:650 1rem/1.36 var(--sh-font-interface);overflow-wrap:break-word}
+.ideaTitle{font:600 1rem/1.36 var(--sh-font-interface);overflow-wrap:break-word}
 .ideaDescription{color:var(--muted-foreground);font:.82rem/1.4 var(--sh-font-interface)}
 .newTab{font:.72rem/1.35 var(--sh-font-interface);color:var(--muted-foreground)}
 .ideaLink:hover{background:var(--brand-tint);border-color:var(--sh-wave);box-shadow:var(--elevation-control-hover,var(--sh-shadow-card))}

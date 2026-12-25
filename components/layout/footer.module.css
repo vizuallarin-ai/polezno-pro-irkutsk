@@ -2,7 +2,7 @@
 .inner { width: var(--page-width); margin-inline: auto; padding-block: clamp(2.2rem,4vw,3.8rem) 2rem; }
 .main { display: grid; align-items: start; grid-template-columns: minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr); gap: clamp(1.75rem,4vw,4.5rem); }
 .footer h2 { margin: 0 0 .45rem; color: var(--brand-soft); font: 600 1rem/1.45 var(--sh-font-interface); letter-spacing: 0; }
-.footer .name { display: inline-flex; align-items: center; min-height: 44px; margin: -.55rem 0 0; font: 500 clamp(1.4rem,2.1vw,1.85rem)/1.18 var(--sh-font-editorial); letter-spacing: -.025em; color: #fffefa; }
+.footer .name { display: inline-flex; align-items: center; min-height: 44px; margin: -.55rem 0 0; font: 400 clamp(1.4rem,2.1vw,1.85rem)/1.18 var(--sh-font-editorial); letter-spacing: -.025em; color: #fffefa; }
 .tagline,.intro,.disclaimer,.legal p { margin: 0; color: var(--brand-on-dark-muted); }
 .tagline,.intro { max-width: 39ch; font-size: .875rem; line-height: 1.5; }
 .intro { margin-top: .35rem; }

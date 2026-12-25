@@ -25,8 +25,8 @@
   justify-content: space-between;
 }
 .brand {
-  font-family: Literata, Georgia, serif;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-weight: 400;
   letter-spacing: -0.045em;
   font-size: clamp(18px, 2.1vw, 27px);
   text-decoration: none;
@@ -52,17 +52,17 @@
   text-transform: uppercase;
   letter-spacing: 0.11em;
   font-size: 11px;
-  font-weight: 650;
+  font-weight: 600;
 }
 .title,
 .collection h2,
 .aside h2,
 .empty h3,
 .error h3 {
-  font-family: Literata, Georgia, serif;
+  font-family: var(--font-display);
   letter-spacing: -0.045em;
   line-height: 1.13;
-  font-weight: 500;
+  font-weight: 400;
 }
 .title {
   font-size: clamp(40px, 6vw, 78px);
@@ -235,9 +235,7 @@
 }
 .itemTitle {
   font:
-    500 clamp(20px, 2.2vw, 27px)/1.25 Literata,
-    Georgia,
-    serif;
+    400 clamp(20px, 2.2vw, 27px)/1.25 var(--font-display);
   letter-spacing: -0.03em;
   overflow-wrap: anywhere;
 }

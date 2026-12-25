@@ -94,9 +94,8 @@ img[data-editorial-crop="true"] { object-fit: cover; object-position: var(--crop
     transparent 100%
   );
 
-  /* Typography — UX.D.2: Literata (display) + Golos Text (body/UI) */
-  --font-literata: "Literata", Georgia;
-  --font-prata: var(--font-literata); /* Compatibility for existing templates. */
+  /* Approved editorial pair: Prata Regular + Golos Text (body/UI). */
+  --font-prata: "Prata", "Prata Fallback";
   --font-golos: "Golos Text", "Golos Text Fallback";
   --font-display: var(--font-prata), "Iowan Old Style", "Times New Roman", serif;
   --font-body: var(--font-golos), "Helvetica Neue", Arial, sans-serif;

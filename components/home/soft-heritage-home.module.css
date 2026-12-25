@@ -19,9 +19,9 @@
 .heroPhoto figcaption{position:absolute;z-index:1;right:var(--space-6);bottom:var(--space-4);display:grid;justify-items:end;max-width:70%;gap:2px;font-size:.72rem;line-height:1.35;color:white}
 .heroPhoto figcaption a,.story figcaption a{text-decoration:underline}
 .heroCopy{max-width:49rem;padding:clamp(2rem,4vw,3.5rem)}
-.eyebrow,.heroKicker{font:650 .75rem/1.35 var(--sh-font-interface);letter-spacing:.11em;text-transform:uppercase;color:var(--sh-brick);margin-bottom:var(--space-3)}
+.eyebrow,.heroKicker{font:600 .75rem/1.35 var(--sh-font-interface);letter-spacing:.11em;text-transform:uppercase;color:var(--sh-brick);margin-bottom:var(--space-3)}
 .heroKicker{color:var(--brand-soft);margin-bottom:var(--space-4)}
-.hero h1,.sectionHeading h2,.passport h2,.finalCta h2,.places h2{font:500 clamp(2.15rem,4.1vw,3.5rem)/1.1 var(--sh-font-editorial);letter-spacing:-.043em;overflow-wrap:break-word}
+.hero h1,.sectionHeading h2,.passport h2,.finalCta h2,.places h2{font:400 clamp(2.15rem,4.1vw,3.5rem)/1.1 var(--sh-font-editorial);letter-spacing:-.043em;overflow-wrap:break-word}
 .hero h1{max-width:13ch;font-size:clamp(3.2rem,6.35vw,5.75rem);letter-spacing:-.053em;line-height:1.04;text-wrap:balance;color:white}
 .heroLead{font-size:clamp(1rem,1.42vw,1.25rem);max-width:34rem;line-height:1.55;margin-top:var(--space-6);color:var(--brand-soft)}
 .heroActions,.finalCta>div{display:flex;flex-wrap:wrap;gap:var(--space-3);margin-top:var(--space-6)}
@@ -43,7 +43,7 @@
 .sectionHeading h2{max-width:22ch}
 .sectionHeading>a,.galleryLink{display:inline-flex;min-height:44px;align-items:center;color:var(--sh-wave);font-weight:600;text-decoration:underline;text-underline-offset:.24em}
 .scenarios .sectionHeading{align-items:center;margin-bottom:var(--space-3)}
-.scenarios .sectionHeading h2{font:650 1.075rem/1.4 var(--sh-font-interface);letter-spacing:-.025em}
+.scenarios .sectionHeading h2{font:600 1.075rem/1.4 var(--sh-font-interface);letter-spacing:-.025em}
 .scenarios .sectionHeading a{font-size:.875rem;min-height:44px;padding:.5rem .85rem}
 .scenarioGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3) var(--space-4)}
 .scenarioGrid .scenarioCard{display:flex;align-items:center;gap:var(--space-3);min-width:0;padding:var(--space-3);border:1px solid var(--border);background:var(--card);box-shadow:var(--elevation-card);border-radius:var(--sh-radius-control)}
@@ -63,11 +63,11 @@
 .story figure img{object-fit:cover}
 .story figcaption{margin:0;text-align:right}
 .storyCopy .eyebrow{margin-bottom:var(--space-2);font-size:.7rem}
-.storyCopy h3{font:500 clamp(1.26rem,1.65vw,1.55rem)/1.2 var(--sh-font-editorial);letter-spacing:-.026em}
+.storyCopy h3{font:400 clamp(1.26rem,1.65vw,1.55rem)/1.2 var(--sh-font-editorial);letter-spacing:-.026em}
 .sideStories .storyCopy :global(.e5-story-deck){font-size:clamp(1.03rem,1.12vw,1.12rem);line-height:1.32}
 .storyCopy>p:last-child:not(.eyebrow){color:var(--muted-foreground);font-size:.94rem;line-height:1.55;margin-top:.6rem}
 .leadStory .storyCopy{padding-top:var(--space-4)}
-.leadStory h3{font:500 clamp(1.55rem,2.4vw,2.2rem)/1.16 var(--sh-font-editorial);letter-spacing:-.033em}
+.leadStory h3{font:400 clamp(1.55rem,2.4vw,2.2rem)/1.16 var(--sh-font-editorial);letter-spacing:-.033em}
 .story a:hover{color:var(--sh-wave);text-decoration:underline;text-underline-offset:.18em}
 .about :global(section.section-pad){padding:var(--space-6);background:var(--brand-deep);border-radius:var(--sh-radius-media);color:white}
 .about :global(section.section-pad>div){width:100%;margin:0;max-width:none;padding:0}
@@ -112,7 +112,7 @@
 .baikal :global(.home-topic-action:hover){background:var(--brand-tint);color:var(--sh-wave)}
 .baikal :global(a:focus-visible){outline:3px solid #fff;outline-offset:4px}
 .businessLinks{display:flex;align-items:center;justify-content:space-between;gap:var(--space-6)}
-.businessLinks>p{font:500 1.6rem/1.2 var(--sh-font-editorial);flex:none}
+.businessLinks>p{font:400 1.6rem/1.2 var(--sh-font-editorial);flex:none}
 .businessLinks>div{display:flex;gap:.45rem 1rem;justify-content:flex-end;flex-wrap:wrap}
 .businessLinks a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:4px}
 .finalCta{background:var(--brand-deep);padding:var(--section-gap) var(--page-gutter);color:white;text-align:center}
