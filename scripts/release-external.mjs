@@ -56,6 +56,7 @@ import {
   assertHotfixOptions, assertHotfixSource, assertHotfixArtifactPolicy, parseHotfixRemoteRef,
   assertHotfixBaseline, assertHotfixAfterPush, assertHotfixPushReport, assertHotfixHealthIdentity,
 } from "../lib/hotfix-release-policy.mjs";
+import { EXPECTED_RELEASE_MIGRATIONS } from "../lib/release-isolated-schema.mjs";
 import { assertPm2PortOwnership, assertPm2Process, normalizePm2Process } from "../lib/pm2-runtime-contract.mjs";
 import { containsVisibleText, hasImageWithAlt, hasReviewedOwnerPhotoCredits, resolveOwnerPhotoPhotographer } from "../lib/owner-photo-acceptance.mjs";
 
@@ -1644,22 +1645,22 @@ function runOwnerExperienceMigration(databaseUrl, buildRoot, { apply = false } =
   return parseOwnerMigrationReport(output.stdout);
 }
 
-const OWNER_MIGRATION_COUNT = 22;
+const OWNER_MIGRATION_COUNT = EXPECTED_RELEASE_MIGRATIONS.length;
 
 function rehearseOwnerExperienceMigration(databaseUrl, buildRoot) {
   const before = runOwnerExperienceMigration(databaseUrl, buildRoot);
-  if (!hasMigrationActions(before, { status: "CMS_OWNER_MIGRATION_DRY_RUN_PASS", actions: ["apply", "already-applied"], expectedCount: OWNER_MIGRATION_COUNT })) {
+  if (!hasMigrationActions(before, { status: "CMS_OWNER_MIGRATION_DRY_RUN_PASS", actions: ["apply", "already-applied"], expectedCount: OWNER_MIGRATION_COUNT, expectedNames: EXPECTED_RELEASE_MIGRATIONS })) {
     throw new Error("Owner-experience migration rehearsal found an inconsistent schema state.");
   }
   if (!migrationNeedsApply(before)) {
     return { before, applied: { migrations: [] }, after: before, status: "already-applied" };
   }
   const applied = runOwnerExperienceMigration(databaseUrl, buildRoot, { apply: true });
-  if (!hasMigrationActions(applied, { status: "CMS_OWNER_MIGRATION_APPLY_PASS", actions: ["applied", "already-applied"], expectedCount: OWNER_MIGRATION_COUNT })) {
+  if (!hasMigrationActions(applied, { status: "CMS_OWNER_MIGRATION_APPLY_PASS", actions: ["applied", "already-applied"], expectedCount: OWNER_MIGRATION_COUNT, expectedNames: EXPECTED_RELEASE_MIGRATIONS })) {
     throw new Error("Owner-experience migration rehearsal did not apply or verify every migration.");
   }
   const after = runOwnerExperienceMigration(databaseUrl, buildRoot);
-  if (!hasMigrationActions(after, { status: "CMS_OWNER_MIGRATION_DRY_RUN_PASS", actions: ["already-applied"], expectedCount: OWNER_MIGRATION_COUNT })) {
+  if (!hasMigrationActions(after, { status: "CMS_OWNER_MIGRATION_DRY_RUN_PASS", actions: ["already-applied"], expectedCount: OWNER_MIGRATION_COUNT, expectedNames: EXPECTED_RELEASE_MIGRATIONS })) {
     throw new Error("Owner-experience migration rehearsal did not pass its idempotent second dry-run.");
   }
   return { before, applied, after };
@@ -1675,7 +1676,7 @@ function runProductionOwnerExperienceMigration(expectedSha, backupId) {
   const firstOutput = remoteScript(command).stdout;
   const firstReportLine = firstOutput.split(/\r?\n/u).find((line) => line.startsWith("{\"status\":\"CMS_OWNER_MIGRATION_"));
   const firstReport = firstReportLine ? JSON.parse(firstReportLine) : null;
-  if (!hasMigrationActions(firstReport, { status: "CMS_OWNER_MIGRATION_DRY_RUN_PASS", actions: ["apply", "already-applied"], expectedCount: OWNER_MIGRATION_COUNT })) {
+  if (!hasMigrationActions(firstReport, { status: "CMS_OWNER_MIGRATION_DRY_RUN_PASS", actions: ["apply", "already-applied"], expectedCount: OWNER_MIGRATION_COUNT, expectedNames: EXPECTED_RELEASE_MIGRATIONS })) {
     throw new Error("Guarded production owner-experience migration dry-run returned an inconsistent result.");
   }
   if (!migrationNeedsApply(firstReport)) {
@@ -1686,8 +1687,8 @@ function runProductionOwnerExperienceMigration(expectedSha, backupId) {
     .filter((line) => line.startsWith("{\"status\":\"CMS_OWNER_MIGRATION_"))
     .map((line) => JSON.parse(line));
   if (reports.length !== 2 ||
-      !hasMigrationActions(reports[0], { status: "CMS_OWNER_MIGRATION_APPLY_PASS", actions: ["applied", "already-applied"], expectedCount: OWNER_MIGRATION_COUNT }) ||
-      !hasMigrationActions(reports[1], { status: "CMS_OWNER_MIGRATION_DRY_RUN_PASS", actions: ["already-applied"], expectedCount: OWNER_MIGRATION_COUNT })) {
+      !hasMigrationActions(reports[0], { status: "CMS_OWNER_MIGRATION_APPLY_PASS", actions: ["applied", "already-applied"], expectedCount: OWNER_MIGRATION_COUNT, expectedNames: EXPECTED_RELEASE_MIGRATIONS }) ||
+      !hasMigrationActions(reports[1], { status: "CMS_OWNER_MIGRATION_DRY_RUN_PASS", actions: ["already-applied"], expectedCount: OWNER_MIGRATION_COUNT, expectedNames: EXPECTED_RELEASE_MIGRATIONS })) {
     throw new Error("Guarded production owner-experience migration did not pass apply/idempotency checks.");
   }
   return { status: "production-migration-pass", migrations: reports[0].appliedLedgerEntries };

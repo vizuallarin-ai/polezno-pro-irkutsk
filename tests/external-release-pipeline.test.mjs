@@ -32,6 +32,7 @@ import {
   fingerprintLockfileBytes,
   validateReleaseArtifact,
 } from "../lib/external-release-pipeline.mjs";
+import { EXPECTED_RELEASE_MIGRATIONS } from "../lib/release-isolated-schema.mjs";
 import { partitionReleaseCleanupTargets } from "../lib/release-retention.mjs";
 import { containsVisibleText, hasImageWithAlt, hasReviewedOwnerPhotoCredits, resolveOwnerPhotoPhotographer } from "../lib/owner-photo-acceptance.mjs";
 
@@ -366,7 +367,9 @@ test("the owner-experience migration gate is ordered after staging and before ac
 test("owner-experience migration gate expects the full registered plan", () => {
   const pipeline = readFileSync(new URL("../scripts/release-external.mjs", import.meta.url), "utf8");
   const runner = readFileSync(new URL("../scripts/migrate-owner-experience.mjs", import.meta.url), "utf8");
-  const expected = Number(pipeline.match(/const OWNER_MIGRATION_COUNT = (\d+);/u)?.[1]);
+  assert.match(pipeline, /const OWNER_MIGRATION_COUNT = EXPECTED_RELEASE_MIGRATIONS\.length;/u);
+  assert.equal([...pipeline.matchAll(/expectedNames: EXPECTED_RELEASE_MIGRATIONS/gu)].length, 6);
+  const expected = EXPECTED_RELEASE_MIGRATIONS.length;
   const names = [...runner.matchAll(/^    name: "(\d{8}_\d{6}_[a-z_]+)",$/gmu)].map((match) => match[1]);
   assert.ok(names.includes("20261217_090000_premium_navigation"));
   assert.ok(names.includes("20261219_200000_passport_stamp_details"));
@@ -386,6 +389,7 @@ test("owner-experience migration gate expects the full registered plan", () => {
   assert.ok(names.includes("20261225_135000_press_source_mark_frame"));
   assert.equal(new Set(names).size, names.length);
   assert.equal(expected, names.length);
+  assert.deepEqual(names, EXPECTED_RELEASE_MIGRATIONS);
 });
 
 test("owner-experience migration reports accept only complete, explicit idempotent outcomes", () => {
@@ -767,4 +771,16 @@ test("read-only public release probes retry transport failures but never swallow
   }), /network/);
   assert.equal(calls, 4);
   await assert.rejects(() => fetchReleaseProbe("https://example.test/", {method:"POST"}), /read-only/);
+});
+
+
+test("23-migration authoritative release report rejects missing, duplicated, reordered or wrong names", () => {
+  const migrations=EXPECTED_RELEASE_MIGRATIONS.map((name,index)=>({name,action:index===EXPECTED_RELEASE_MIGRATIONS.length-1?"apply":"already-applied"}));
+  const status="CMS_OWNER_MIGRATION_DRY_RUN_PASS";
+  const options={status,actions:["apply","already-applied"],expectedCount:EXPECTED_RELEASE_MIGRATIONS.length,expectedNames:EXPECTED_RELEASE_MIGRATIONS};
+  assert.equal(hasMigrationActions({status,migrations},options),true);
+  assert.equal(hasMigrationActions({status,migrations:migrations.slice(0,-1)},options),false);
+  assert.equal(hasMigrationActions({status,migrations:[...migrations.slice(0,-1),migrations[0]]},options),false);
+  assert.equal(hasMigrationActions({status,migrations:[...migrations].reverse()},options),false);
+  assert.equal(hasMigrationActions({status,migrations:[...migrations.slice(0,-1),{name:"unregistered",action:"apply"}]},options),false);
 });
