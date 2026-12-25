@@ -3,10 +3,11 @@
  */
 import {addCalendarDays,irkutskDay,irkutskMidnight,parseEventInstant} from "@/lib/events/calendar";
 import {isValidSlug} from "@/lib/slug";
+import {classifyMediaPath} from "@/lib/media-file-barrier";
 import {publicMediaCreditUrl} from "@/lib/public-media-credit";
 import {pressArchiveAnchor} from "@/lib/press-archive-anchor";
 import {placementDecision,type FreshnessPlacement} from "./placement";
-import type {FreshCard,FreshKind} from "./policy";
+import type {FreshCard,FreshKind,FreshMedia} from "./policy";
 
 export const UPDATE_TYPES=["all","events","routes","articles","press","announcements"] as const;
 export const UPDATE_TOPICS=["all","baikal","history","passport","project","culture","excursions"] as const;
@@ -58,12 +59,28 @@ type Ranked={item:UpdateItem;time:number};
 const prefixes={event:"/events/",route:"/map/",article:"/explore/"} as const;
 const safeKey=(key:unknown):key is string=>typeof key==="string"&&/^(?:event|route|article|press):[a-z0-9:-]{1,100}$/i.test(key);
 function validCard(card:CardBase):boolean {
- if(!safeKey(card.key)||!card.key.startsWith(card.kind+":")||card.scope!=="irkutsk-baikal"||!card.title.trim())return false;
+ if(!safeKey(card.key)||!card.key.startsWith(card.kind+":")||card.scope!=="irkutsk-baikal"||typeof card.title!=="string"||!card.title.trim()||typeof card.canonicalHref!=="string")return false;
  if(card.kind==="press"){
   const original=publicMediaCreditUrl(card.originalHref),anchor=pressArchiveAnchor(original);
   return Boolean(anchor&&card.canonicalHref==="/press#"+anchor);
  }
  const prefix=prefixes[card.kind];return card.canonicalHref.startsWith(prefix)&&isValidSlug(card.canonicalHref.slice(prefix.length));
+}
+const optionalText=(value:unknown)=>typeof value==="string"&&value.trim()?value.trim():undefined;
+const positive=(value:unknown)=>typeof value==="number"&&Number.isFinite(value)&&value>0?value:undefined;
+function safeMedia(value:FreshMedia|undefined):FreshMedia|undefined {
+ if(!value||typeof value.url!=="string"||!value.url.startsWith("/")||value.url.startsWith("//")||/[?#\\]/.test(value.url))return;
+ const path=classifyMediaPath(value.url);
+ if(path.kind!=="managed")return;
+ return {url:path.nativePath,alt:optionalText(value.alt)??"",caption:optionalText(value.caption),width:positive(value.width),height:positive(value.height)};
+}
+/** Defense in depth: never spread caller objects into a public archive result. */
+function safeCard(card:CardBase):CardBase {
+ const text=optionalText(card.summary),summary=text&&Array.from(text).length>260?Array.from(text).slice(0,260).join("").trimEnd()+"…":text;
+ return {key:card.key,kind:card.kind,scope:"irkutsk-baikal",title:card.title.trim(),summary,canonicalHref:card.canonicalHref,
+  venue:card.kind==="event"?optionalText(card.venue):undefined,price:card.kind==="event"?optionalText(card.price):undefined,
+  sourceName:card.kind==="press"?optionalText(card.sourceName):undefined,originalHref:card.kind==="press"?publicMediaCreditUrl(card.originalHref):undefined,
+  media:safeMedia(card.media),sourceMark:card.kind==="press"?safeMedia(card.sourceMark):undefined};
 }
 function validEditorial(value:Publication|undefined,now:Date):UpdateClock|undefined {
  if(!value)return;
@@ -109,7 +126,7 @@ export function projectUpdate(candidate:UpdateCandidate,filter:UpdatesFilter,now
  if(card.kind==="press"&&!candidate.publication)return;
  if(filter.type==="announcements"&&editorial?.kind!=="announcement")return;
  const safeSchedule=schedule?{start:schedule.start,end:schedule.end}:undefined;
- const base={...card,topics,editorial,schedule:safeSchedule,important:decision.pinOrder!=null||undefined};
+ const base={...safeCard(card),topics,editorial,schedule:safeSchedule,important:decision.pinOrder!=null||undefined};
  if(filter.view==="upcoming"){
   if(!schedule)return;
   return {item:{...base,dateKind:"event",date:schedule.start},time:schedule.time};

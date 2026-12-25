@@ -103,3 +103,13 @@ test("upcoming cursor sorted ascending, partial/unavailable not false empty or p
  const empty=pageMergedUpdates([],filter,now,{completeness:"complete"});assert.equal(empty.completeness,"complete");assert.deepEqual(empty.items,[]);
  assert(!("totalCount" in first));assert(!("popularity" in first));
 });
+test("public projection whitelists fields, strips raw provenance and unsafe media even if adapter passes extra fields",()=>{
+ const raw=article(1);Object.assign(raw.card,{sourceReference:"PRIVATE-MARKER",privateAudit:"PRIVATE-AUDIT",
+  originalHref:"https://secret.example.com/private",media:{url:"/media/approved.webp",alt:"Approved",sourceReference:"PRIVATE-MEDIA"}});
+ const result=pageMergedUpdates([raw],all,now);
+ assert.equal(result.items[0].media?.url,"/api/media/file/approved.webp");
+ assert.equal(result.items[0].originalHref,undefined);
+ assert(!JSON.stringify(result).includes("PRIVATE"));
+ const unsafe=article(2);Object.assign(unsafe.card,{media:{url:"https://remote.example.com/secret",alt:"Unsafe"}});
+ assert.equal(pageMergedUpdates([unsafe],all,now).items[0].media,undefined);
+});
