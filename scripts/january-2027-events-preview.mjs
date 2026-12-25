@@ -24,7 +24,7 @@ const normalize=(v)=>v??null;
 function assertExisting(row,x,id){
  const expected=fields(x,id,row.status);assert(["draft","published"].includes(row.status));
  for(const key of Object.keys(expected)){
-  if(key==="startDate"||key==="endDate")assert.equal(new Date(row[key]).toISOString(),expected[key],key);
+  if(key==="startDate"||key==="endDate")assert.equal(new Date(row[key]).toISOString(),new Date(expected[key]).toISOString(),key);
   else assert.deepEqual(normalize(row[key]),normalize(expected[key]),key);
  }
 }
