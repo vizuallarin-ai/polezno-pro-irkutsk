@@ -32,3 +32,10 @@ test("owner press attachments are attributed only to the verified Agency MAX sou
  assert.equal(agency.sourceMarkLibraryFileId,"libfile_1a91c4eadd18819185446db520af1f31");
  assert.match(agency.secondaryPhotoPlacement,/retained privately/);
 });
+test("supplied source marks match only the exact native articles",()=>{
+ const d=JSON.parse(readFileSync(new URL("../docs/owner-content/passport-press-source-marks.json",import.meta.url),"utf8"));
+ assert.equal(d.marks.length,2);assert.equal(d.marks[0].filename,"ircity_logo.png");assert.equal(d.marks[0].articleUrl,"https://ircity.ru/text/gorod/2026/12/21/76846604/");
+ assert.equal(d.marks[1].filename,"yandex.jpg");assert.equal(d.marks[1].articleUrl,"https://travel.yandex.ru/journal/pasport-puteshestvennika-poyavilsya-v-irkutske-marshruty-ot-mestnyh-gidov-i-unikalnye-shtampy/");
+ for(const mark of d.marks)assert.match(mark.sha256,/^[a-f0-9]{64}$/);
+ assert.equal(new Set(d.marks.map((x:{ownerMediaId:string})=>x.ownerMediaId)).size,2);
+});

@@ -1,0 +1,8 @@
+{
+ "purpose": "Owner supplied source logos, 25.12.2026 12:38 IRKT. Local preview only; actual publication authorization and rights review separate.",
+ "marks": [
+ {"filename":"ircity_logo.png","bytes":10410,"width":600,"height":300,"mimeType":"image/png","sha256":"e9647691433a36889b164d5f2395a7a01dc888b410ed4009bb44a75cea4b2005","ownerMediaId":"passport-press-logo-ircity-20261225","alt":"ИрСити","articleUrl":"https://ircity.ru/text/gorod/2026/12/21/76846604/"},
+ {"filename":"yandex.jpg","bytes":15454,"width":525,"height":350,"mimeType":"image/jpeg","sha256":"695e9c81c1d225718496bac4bc9d25200a756091f282ef4ad99c865e1e56798d","ownerMediaId":"passport-press-logo-yandex-20261225","alt":"Яндекс Путешествия","articleUrl":"https://travel.yandex.ru/journal/pasport-puteshestvennika-poyavilsya-v-irkutske-marshruty-ot-mestnyh-gidov-i-unikalnye-shtampy/"}
+ ],
+ "placement":"Canonical project mediaCoverage[].sourceMark only. Original marks unchanged; CSS contain preserves source artwork. Source logos do not imply endorsement. Yandex publication image remains empty; Agency photos and mark remain Agency-specific."
+}
