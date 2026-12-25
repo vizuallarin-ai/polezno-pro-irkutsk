@@ -4,7 +4,7 @@ import {irkutskDay,irkutskMidnight,parseEventInstant} from "@/lib/events/calenda
 import {freshArticle,freshEvent,freshPress,freshRoute,type FreshKind} from "./policy";
 import type {FreshnessPlacement} from "./placement";
 import {idsWhere,joinPlacement,publicWhere,type NativeKind} from "./server";
-import {compareUpdateKey,decodeUpdatesCursor,pageMergedUpdates,projectUpdate,UPDATES_PAGE_SIZE,type UpdateCandidate,type UpdateCursor,type UpdatePage,type UpdatesFilter} from "./feed-policy";
+import {decodeUpdatesCursor,pageMergedUpdates,projectUpdate,UPDATES_PAGE_SIZE,type UpdateCandidate,type UpdateCursor,type UpdatePage,type UpdatesFilter} from "./feed-policy";
 
 const RAW_LIMIT=40,MAX_CHUNKS=4,PRESS_LIMIT=500;
 const KINDS={events:"event",articles:"article",routes:"route"} as const;

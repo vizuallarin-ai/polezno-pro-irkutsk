@@ -6,7 +6,7 @@ import { EXPLORE_CATEGORIES } from "@/lib/explore-constants";
 import { isValidSlug } from "@/lib/slug";
 import { isEditorialRole, roleOf, type UserWithRole } from "@/payload/roles";
 import { ADMIN_BASE } from "./admin-routes";
-import { PAGE_SURFACES, headingLocations, loc, type SurfaceId } from "./page-field-locations";
+import { PAGE_SURFACES, headingLocations, loc, retiredPassportHeadingReason, type SurfaceId } from "./page-field-locations";
 import { ENTITY_FIELDS, MEDIA_FIELDS, STAFF, type RegistryField, type CollectionSlug } from "./page-entity-fields";
 export type { RegistryField, FieldKind, FieldOwner, GlobalSlug, CollectionSlug } from "./page-entity-fields";
 export type { PageLocation, SurfaceId } from "./page-field-locations";
@@ -19,7 +19,7 @@ const headingFields:RegistryField[]=PUBLIC_HEADINGS.map(d=>{
   const locations=headingLocations(d);
   return {id:d.key,owner:{kind:"global",slug:"public-headings"},fieldPath:d.key,type:"textarea",locale:"ru",localized:false,
     sectionLabel:d.label,locations,publication:"global-save",editableBy:STAFF,contentKind:"copy",state:locations.length?"registered":"inactive",
-    note:!locations.length?"Retained schema/history only: no active public render location.":locations.some(l=>l.state==="fallback")?"Conditional fallback; the current CMS relationship or section may take priority.":undefined};
+    note:!locations.length?(retiredPassportHeadingReason(d.key)??"Retained schema/history only: no active public render location."):locations.some(l=>l.state==="fallback")?"Conditional fallback; the current CMS relationship or section may take priority.":undefined};
 });
 // One identity per storage field, even when it appears on several pages.
 const extendedEntityFields=ENTITY_FIELDS.map(field=>{

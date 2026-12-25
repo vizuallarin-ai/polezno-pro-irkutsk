@@ -5,14 +5,14 @@ import { PUBLIC_HEADINGS } from "@/lib/public-headings-registry";
 import { normalizeHeadingOverrides, visibleHeadingText, headingByDefault } from "@/lib/public-headings";
 import { mediaEditorialCrop, readEditorialCrop } from "@/lib/editorial-crop";
 import { PAGE_FIELD_REGISTRY, getAdminPageFields, getPageField, resolvePageFieldTarget, headingAdminLocationHint, LEGACY_FIELD_ALIASES, EDITORIAL_CROP_USAGE, type RecordSelection } from "@/lib/admin/page-field-registry";
-import { PAGE_SURFACES } from "@/lib/admin/page-field-locations";
+import { PAGE_SURFACES, RETIRED_PASSPORT_HEADING_KEYS } from "@/lib/admin/page-field-locations";
 const owner={id:1,role:"admin" as const,collection:"users"},editor={id:2,role:"editor" as const,collection:"users"},developer={id:3,role:"developer" as const,collection:"users"};
 const article:RecordSelection={collection:"articles",id:5,slug:"historic-irkutsk",status:"published",_status:"published",publicReady:true};
-const dormant=["walks_routesidebar_01","contact_cta_12","contact_cta_13","contact_cta_25","contact_cta_26","business_businesscopy_13","business_businesscopy_26","shared_prelaunch_02","shared_prelaunch_07","shared_prelaunch_08","shared_prelaunch_10","shared_prelaunch_15","shared_prelaunch_16"];
+const dormant=[...RETIRED_PASSPORT_HEADING_KEYS,"walks_routesidebar_01","contact_cta_12","contact_cta_13","contact_cta_25","contact_cta_26","business_businesscopy_13","business_businesscopy_26","shared_prelaunch_02","shared_prelaunch_07","shared_prelaunch_08","shared_prelaunch_10","shared_prelaunch_15","shared_prelaunch_16"];
 
-test("all 341 existing slots are represented once, and inactive does not mean active",()=>{
+test("all 341 legacy slots plus one migrated freshness heading are represented once, inactive is not active",()=>{
  const staticFields=PAGE_FIELD_REGISTRY.filter(f=>f.owner.kind==="global"&&f.owner.slug==="public-headings");
- assert.equal(staticFields.length,341);assert.deepEqual(staticFields.map(f=>f.id),PUBLIC_HEADINGS.map(d=>d.key));
+ assert.equal(staticFields.length,342);assert.deepEqual(staticFields.map(f=>f.id),PUBLIC_HEADINGS.map(d=>d.key));
  assert.equal(new Set(PAGE_FIELD_REGISTRY.map(f=>f.id)).size,PAGE_FIELD_REGISTRY.length);
  assert.equal(new Set(PAGE_FIELD_REGISTRY.map(f=>`${f.owner.kind}/${f.owner.slug}/${f.fieldPath}`)).size,PAGE_FIELD_REGISTRY.length);
  assert.deepEqual(staticFields.filter(f=>f.state==="inactive").map(f=>f.id).sort(),[...dormant].sort());
@@ -41,7 +41,7 @@ test("existing roles and canonical ownership; metadata never contains record val
  const accessible=getAdminPageFields(editor)!;assert.ok(accessible.some(f=>f.id==="home_hero_title"));
  for(const slug of ["site-settings","navigation"])assert.ok(!accessible.some(f=>f.owner.slug===slug));
  assert.equal(resolvePageFieldTarget(editor,"site-settings:authorPhoto"),null);
- assert.equal(accessible.length,497);assert.equal(resolvePageFieldTarget(editor,"places:title")?.editHref,"/admin/collections/places");
+ assert.equal(accessible.length,498);assert.equal(resolvePageFieldTarget(editor,"places:title")?.editHref,"/admin/collections/places");
  assert.equal(resolvePageFieldTarget(editor,"places:title",0,{collection:"places",id:9,slug:"historic-place"})?.canonicalHref,null);
  assert.equal(resolvePageFieldTarget(null,"home_hero_title"),null);
  assert.equal(resolvePageFieldTarget(owner,"site-settings:heroTitle"),null);
@@ -92,6 +92,11 @@ test("explicit render sources and named dictionary lookups cover the same canoni
  const keys=new Set<string>(PUBLIC_HEADINGS.map(d=>d.key));
  for(const source of sources)for(const m of source.text.matchAll(/<ManagedText\s+field="([a-z0-9_]+)"/g))assert.ok(keys.has(m[1]),`Unregistered public slot ${m[1]}`);
  for(const heading of PUBLIC_HEADINGS){
+  if((RETIRED_PASSPORT_HEADING_KEYS as readonly string[]).includes(heading.key)){
+   const field=getPageField(heading.key);assert.equal(field?.state,"inactive");assert.deepEqual(field?.locations,[]);
+   assert.equal(resolvePageFieldTarget(owner,heading.key)?.canonicalHref,null);assert.equal(resolvePageFieldTarget(owner,heading.key)?.staffPreviewHref,null);
+   assert("source" in heading);assert(!readFileSync(heading.source,"utf8").includes(heading.key));continue;
+  }
   if("source" in heading)assert.ok(readFileSync(heading.source,"utf8").includes(heading.key),`${heading.key} missing from ${heading.source}`);
   else if("scope" in heading)assert.equal(headingByDefault(heading.scope,heading.role,heading.default),heading.key,`Ambiguous dictionary slot ${heading.key}`);
   else assert.ok(sources.some(source=>source.text.includes(heading.key)),`No explicit source for ${heading.key}`);

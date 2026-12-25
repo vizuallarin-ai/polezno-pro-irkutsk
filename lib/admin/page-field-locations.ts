@@ -81,8 +81,21 @@ const cta:Readonly<Record<number,readonly SurfaceId[]>>={
 const prelaunch:Readonly<Record<number,readonly SurfaceId[]>>={1:["map","explore"],3:["souvenirs","home"],4:["postcards"],5:["photos"],6:["guides"]};
 const suffix=(key:string)=>Number(key.split("_").at(-1));
 
+/** Stored owner copy is retained for history/rollback, but these approved removed
+ * duplicate route/Explore/ordinal and former press intro slots no longer render.
+ */
+export const RETIRED_PASSPORT_HEADING_KEYS = [
+ "passport_passportexperi_19","passport_passportexperi_20","passport_passportexperi_21",
+ "passport_passportexperi_23","passport_passportexperi_24","passport_passportexperi_25",
+ "passport_press_heading","passport_passportmedia_01",
+] as const;
+export function retiredPassportHeadingReason(key:string):string|undefined {
+ if(!(RETIRED_PASSPORT_HEADING_KEYS as readonly string[]).includes(key))return;
+ return "Retained schema/history only: approved passport route/Explore duplication, decorative ordinals or former press intro was removed; no active public render location.";
+}
 export function headingLocations(d:PublicHeadingDefinition):readonly PageLocation[]{
   const k=d.key,n=suffix(k);
+  if(retiredPassportHeadingReason(k))return [];
   if(d.scope==="homeScenario"||k==="home_scenario_heading")return [loc("home","scenarios","active","scenarios")];
   if(d.scope==="exploreCategory"){
     const category=EXPLORE_CATEGORIES.find(c=>k===`explore_cat_${c.slug.replace(/-/g,"_")}_${d.role==="heading"?"title":"subtitle"}`);
