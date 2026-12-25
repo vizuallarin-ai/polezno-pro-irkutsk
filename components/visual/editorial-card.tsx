@@ -32,7 +32,7 @@ export function EditorialCard({kind,label,title,headingLevel=3,id,dataKey,media,
       <div className={styles.posterNote}><span>Афиша</span>{schedule&&<><strong>Дата события</strong>{schedule}</>}</div>
     </div>:portrait?<div className={styles.portraitStrip}>
       <Image src={media.url} alt={media.alt||""} {...artworkSize} sizes="(max-width:600px) 45vw, 220px" className={styles.portraitThumb}/>
-      <div className={styles.portraitNote}>{kind==="press"&&sourceName&&sourceVisual}<span>Фотоматериал</span>{kind!=="press"&&<strong>{label}</strong>}</div>
+      <div className={styles.portraitNote}>{kind==="press"&&sourceName&&sourceVisual}<span>Фото</span>{kind!=="press"&&<strong>{label}</strong>}</div>
     </div>:<Image src={media.url} alt={media.alt||""} {...artworkSize} sizes="(max-width:600px) 90vw, (max-width:1000px) 45vw, 30vw" className={styles.previewImage}/>
     :kind==="press"?<div className={styles.outletVisual}>{sourceVisual}<strong>Источник публикации</strong></div>
     :<div className={styles.typeVisual}><Icon size={30} aria-hidden="true"/><strong>{label}</strong></div>}
