@@ -1,3 +1,4 @@
+import { redactUnpublishedRoutePoints, protectRoutePointQueries } from "../hooks/route-point-privacy";
 import { freshnessFields, routeFirstPublishedField } from "../fields/freshness";
 import { nativeFreshnessHook } from "../hooks/freshness";
 import { recommendedField, preserveCatalogOrderOnRestore, captureCatalogEditorialWrite } from '../hooks/catalog-order';
@@ -105,6 +106,7 @@ export const Routes: CollectionConfig = {
     description:
       "Порядок карточек на /map: перетаскивайте строки в режиме сортировки «Порядок». Маршруты для карты /map. Если список пуст - добавьте первый маршрут с точками. Для публикации нужны описание и хотя бы одна точка с координатами.",
   },
+  forceSelect: { routePoints: { published: true } },
   versions: CONTENT_VERSIONS,
   access: {
     admin: adminPanelAccess,
@@ -114,7 +116,7 @@ export const Routes: CollectionConfig = {
     delete: contentDeleteAccess,
   },
   hooks: {
-    beforeOperation: [captureCatalogEditorialWrite],
+    beforeOperation: [captureCatalogEditorialWrite, protectRoutePointQueries],
     beforeValidate: [
       createAutoSlugBeforeValidate({ sourceField: "title", fallback: "route" }),
       routePublishGuardBeforeValidate,
@@ -122,6 +124,7 @@ export const Routes: CollectionConfig = {
     beforeChange: [preserveCatalogOrderOnRestore, syncRouteGeometryBeforeChange, nativeFreshnessHook],
     beforeDelete: [createContentDeleteGuard()],
     afterChange: [revalidateAfterChange],
+    afterRead: [redactUnpublishedRoutePoints],
   },
   fields: [
     recommendedField,
@@ -295,6 +298,11 @@ export const Routes: CollectionConfig = {
         {
           label: "Точки и карта",
           fields: [
+            {
+              name: "routeStopPicker",
+              type: "ui",
+              admin: { components: { Field: "./payload/components/RouteStopPicker#RouteStopPicker" } },
+            },
             {
               name: "routePoints",
               type: "array",

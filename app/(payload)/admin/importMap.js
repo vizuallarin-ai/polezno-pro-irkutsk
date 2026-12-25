@@ -26,6 +26,7 @@ import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997e
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { default as default_512b9829d3ce00a29d8343fd578d11ac } from '../../../payload/components/RoutePublishChecklist'
+import { RouteStopPicker as RouteStopPicker_6d8ec5cf7475307bd944543f958b6b77 } from '../../../payload/components/RouteStopPicker'
 import { RouteGeometryPanel as RouteGeometryPanel_4ba95e61211b3a4d063fb25d9edaf532 } from '../../../payload/components/RouteGeometryPanel'
 import { RelativeSafeLinkFeatureClient as RelativeSafeLinkFeatureClient_8908521aa406a2d15b585d6a34ea12bd } from '../../../payload/lexical/safe-link-feature-client'
 import { default as default_7ce70c73580e72c7c1513dd8dad42af4 } from '../../../payload/components/ArPostcardQrPreview'
@@ -65,6 +66,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "./payload/components/RoutePublishChecklist#default": default_512b9829d3ce00a29d8343fd578d11ac,
+  "./payload/components/RouteStopPicker#RouteStopPicker": RouteStopPicker_6d8ec5cf7475307bd944543f958b6b77,
   "./payload/components/RouteGeometryPanel#RouteGeometryPanel": RouteGeometryPanel_4ba95e61211b3a4d063fb25d9edaf532,
   "./payload/lexical/safe-link-feature-client#RelativeSafeLinkFeatureClient": RelativeSafeLinkFeatureClient_8908521aa406a2d15b585d6a34ea12bd,
   "./payload/components/ArPostcardQrPreview#default": default_7ce70c73580e72c7c1513dd8dad42af4,
