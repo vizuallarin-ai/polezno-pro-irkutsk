@@ -19,4 +19,3 @@ test("free native route with nine published landmarks keeps text and hides unver
   const map = routeToMapRoute(r);
   assert.equal(map.geoLine, undefined); assert.equal(map.places?.length, 9);
 });
-
