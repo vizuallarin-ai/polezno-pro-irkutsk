@@ -1,0 +1,20 @@
+.picker button {
+  min-height: 44px;
+  min-width: 44px;
+  border: 1px solid var(--theme-elevation-300);
+  border-radius: 6px;
+  padding: 7px 12px;
+  background: var(--theme-elevation-50);
+  color: var(--theme-text);
+  font: inherit;
+  cursor: pointer;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.picker button[aria-pressed="true"] { border-color: #1c7299; color: var(--theme-text); background: var(--theme-elevation-150); }
+.picker button:disabled { opacity: .55; cursor: not-allowed; }
+.picker button:focus-visible, .picker input:focus-visible, .picker textarea:focus-visible { outline: 2px solid #1c7299; outline-offset: 2px; }
+.picker label { display: flex; gap: 6px; align-items: start; flex-wrap: wrap; }
+.picker input:not([type="checkbox"]), .picker textarea { min-height: 44px; max-width: 100%; flex: 1 1 160px; font: inherit; border: 1px solid var(--theme-elevation-300); border-radius: 5px; padding: 8px; color: var(--theme-text); background: var(--theme-input-bg); }
+.picker textarea { min-height: 88px; }
+.picker .surface button { padding: 0; }

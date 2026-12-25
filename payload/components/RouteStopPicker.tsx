@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import styles from "./route-stop-picker.module.css";
 import type { FormState, UIFieldClientProps } from "payload";
 import { useDocumentInfo, useForm, useFormFields, useFormModified } from "@payloadcms/ui";
 import { coordinateAtPixel, moveArrayIndex, parseStopCoordinate, validStopCoordinate, viewportPoint, type StopCoordinate } from "@/lib/route-geometry/stop-picker";
@@ -26,8 +27,8 @@ export function RouteStopPicker({ readOnly }: UIFieldClientProps) {
   const fields=useFormFields(([state])=>state);
   const rows=nativeRows(fields);
   const [selected,setSelected]=useState<string|null>(null);
-  const [center,setCenter]=useState<StopCoordinate>(fallbackCenter);
-  const [zoom,setZoom]=useState(14);
+  const [center,setCenter]=useState<StopCoordinate|null>(null);
+  const [zoom,setZoom]=useState(13);
   const [pending,setPending]=useState<Pending|null>(null);
   const [title,setTitle]=useState("");
   const [description,setDescription]=useState("");
@@ -68,7 +69,7 @@ export function RouteStopPicker({ readOnly }: UIFieldClientProps) {
       if(current.some(other=>other.id!==row.id&&other.coordinate?.lat===point.lat&&other.coordinate.lng===point.lng)){setMessage("На этих координатах уже есть остановка.");return;}
       update(`${path}.${row.index}.lat`,point.lat);update(`${path}.${row.index}.lng`,point.lng);
     }
-    markGeometry();setPending(null);setUndo(null);setMessage("Изменение внесено в форму. Сохраните маршрут обычной кнопкой.");
+    markGeometry();setCenter(point);setPending(null);setUndo(null);setMessage("Изменение внесено в форму. Сохраните маршрут обычной кнопкой.");
   }
   function reorder(id:string,direction:number){
     if(locked||pending)return;const current=nativeRows(getFields()),from=current.findIndex(row=>row.id===id),to=from+direction;
@@ -89,12 +90,12 @@ export function RouteStopPicker({ readOnly }: UIFieldClientProps) {
     if(current.map(r=>r.id).join("|")!==undo.remaining.join("|")){setMessage("Список изменился; восстановление отменено, чтобы не перезаписать данные.");return;}
     addFieldRow({path,schemaPath:path,rowIndex:undo.index,subFieldState:undo.state});markGeometry();setUndo(null);setMessage("Остановка восстановлена.");
   }
-  const viewport={center,zoom,width:640,height:320};
+  const viewport={center:center??rows.find(r=>r.coordinate)?.coordinate??fallbackCenter,zoom,width:640,height:320};
   const candidate=pending?parseStopCoordinate(pending.lat,pending.lng):null;
   const candidatePixel=candidate?viewportPoint(candidate,viewport):null;
   function pan(dx:number,dy:number){const point=coordinateAtPixel(320+dx,160+dy,viewport);if(point)setCenter(point);}
   const controls={display:"flex",gap:8,flexWrap:"wrap" as const,alignItems:"center"};
-  return <section aria-label="Редактор остановок" style={{border:"1px solid var(--theme-elevation-200)",borderRadius:8,padding:16,marginBottom:20}}>
+  return <section className={styles.picker} aria-label="Редактор остановок" style={{border:"1px solid var(--theme-elevation-200)",borderRadius:8,padding:16,marginBottom:20}}>
     <h3>Остановки маршрута</h3><p>Карта-подложка не подключена. Ниже координатная схема, не карта улиц. Введите координаты вручную или выберите место на координатной схеме, затем подтвердите. Данные хранятся только в обычной форме маршрута.</p>
     <div style={controls}>
       <button type="button" disabled={locked} onClick={()=>stage("add")}>Добавить остановку</button>
@@ -105,7 +106,7 @@ export function RouteStopPicker({ readOnly }: UIFieldClientProps) {
       <button type="button" onClick={()=>setCenter(fallbackCenter)}>Центр Иркутска</button>
       <button type="button" aria-label="Панорама влево" onClick={()=>pan(-160,0)}>←</button><button type="button" aria-label="Панорама вправо" onClick={()=>pan(160,0)}>→</button><button type="button" aria-label="Панорама вверх" onClick={()=>pan(0,-100)}>↑</button><button type="button" aria-label="Панорама вниз" onClick={()=>pan(0,100)}>↓</button>
     </div>
-    <div style={{position:"relative",margin:"12px 0",background:"var(--theme-elevation-50)",border:"1px solid var(--theme-elevation-200)",aspectRatio:"2/1",maxWidth:640,overflow:"hidden"}}
+    <div className={styles.surface} style={{position:"relative",margin:"12px 0",background:"var(--theme-elevation-50)",border:"1px solid var(--theme-elevation-200)",aspectRatio:"2/1",maxWidth:640,overflow:"hidden"}}
       aria-label="Координатная схема без подложки" onClick={event=>{
         if(locked||!pending)return;const box=event.currentTarget.getBoundingClientRect();const point=coordinateAtPixel((event.clientX-box.left)/box.width*640,(event.clientY-box.top)/box.height*320,viewport);
         if(point)setPending({...pending,lat:String(point.lat),lng:String(point.lng)});
@@ -114,7 +115,7 @@ export function RouteStopPicker({ readOnly }: UIFieldClientProps) {
       {candidatePixel&&candidatePixel.x>=0&&candidatePixel.x<=640&&candidatePixel.y>=0&&candidatePixel.y<=320&&<span aria-label="Предлагаемая координата" style={{position:"absolute",left:`${candidatePixel.x/640*100}%`,top:`${candidatePixel.y/320*100}%`,transform:"translate(-50%,-50%)",border:"2px solid #1c7299",background:"white",color:"#1c7299",borderRadius:24,padding:8,pointerEvents:"none"}}>+</span>}
       {rows.map(row=>{
         if(!row.coordinate)return null;const p=viewportPoint(row.coordinate,viewport);if(p.x<0||p.x>640||p.y<0||p.y>320)return null;
-        return <button key={row.id} type="button" aria-label={row.title||"Остановка"} aria-pressed={selected===row.id} onClick={event=>{event.stopPropagation();setSelected(row.id);setPending(null);}} style={{position:"absolute",left:`${p.x/640*100}%`,top:`${p.y/320*100}%`,transform:"translate(-50%,-50%)",minWidth:37,minHeight:37,borderRadius:24,background:selected===row.id?"#1c7299":"var(--theme-elevation-200)",color:selected===row.id?"white":"var(--theme-text)"}}>{row.order||row.index+1}</button>;
+        return <button key={row.id} type="button" aria-label={row.title||"Остановка"} aria-pressed={selected===row.id} onClick={event=>{event.stopPropagation();setSelected(row.id);if(row.coordinate)setCenter(row.coordinate);setPending(null);}} style={{position:"absolute",left:`${p.x/640*100}%`,top:`${p.y/320*100}%`,transform:"translate(-50%,-50%)",minWidth:44,minHeight:44,borderRadius:24,background:selected===row.id?"#1c7299":"var(--theme-elevation-200)",color:selected===row.id?"white":"var(--theme-text)"}}>{row.order||row.index+1}</button>;
       })}
     </div>
     {pending&&<div style={{display:"grid",gap:8}}>
@@ -126,7 +127,7 @@ export function RouteStopPicker({ readOnly }: UIFieldClientProps) {
     </div>}
     <ol style={{paddingLeft:24}}>
       {rows.map((row,index)=><li key={row.id} style={{margin:"8px 0"}}>
-        <div style={controls}><button type="button" aria-pressed={row.id===selected} onClick={()=>{setSelected(row.id);setPending(null);}}>{row.title||"Без названия"}</button><span>{row.coordinate?`${row.coordinate.lat}, ${row.coordinate.lng}`:"Координаты не заданы"} · {row.published?"Открытая":"Скрытая"}</span>
+        <div style={controls}><button type="button" aria-pressed={row.id===selected} onClick={()=>{setSelected(row.id);if(row.coordinate)setCenter(row.coordinate);setPending(null);}}>{row.title||"Без названия"}</button><span>{row.coordinate?`${row.coordinate.lat}, ${row.coordinate.lng}`:"Координаты не заданы"} · {row.published?"Открытая":"Скрытая"}</span>
         <button type="button" disabled={locked||index===0||!!pending} aria-label={`Выше: ${row.title}`} onClick={()=>reorder(row.id,-1)}>↑</button><button type="button" disabled={locked||index===rows.length-1||!!pending} aria-label={`Ниже: ${row.title}`} onClick={()=>reorder(row.id,1)}>↓</button><button type="button" disabled={locked} onClick={()=>{setDeleteId(row.id);setPending(null);}}>Удалить</button></div>
         {deleteId===row.id&&<div style={controls}>Удалить эту остановку из формы?<button type="button" disabled={locked} onClick={remove}>Да, удалить</button><button type="button" onClick={()=>setDeleteId(null)}>Отмена</button></div>}
       </li>)}
