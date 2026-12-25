@@ -1,54 +1,67 @@
-/* Shared list/preview card family; no detail page styles. */
-
-
-.homeCard{width:100%;min-width:0;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--border);border-radius:var(--sh-radius-card-a);background:var(--card);box-shadow:var(--elevation-card)}
+/* Shared list/preview card family. Text-led press/event previews and visual
+   route/article cards retain one panel, action rhythm and native destinations. */
+.homeCard{
+ width:100%;min-width:0;display:flex;flex-direction:column;overflow:hidden;
+ border:1px solid var(--border);border-radius:var(--sh-radius-card-a);background:var(--card);
+ box-shadow:0 2px 5px -2px rgb(var(--brand-shadow-rgb)/.14),0 8px 18px -7px rgb(var(--brand-shadow-rgb)/.18);
+ scroll-margin-top:7rem;
+}
 .homeFigure{margin:0;min-width:0}
 .homeMedia{aspect-ratio:16/9;width:100%;position:relative;overflow:hidden;background:var(--brand-tint);color:var(--foreground)}
 .previewImage{display:block;width:100%;height:100%;object-fit:contain;object-position:center}
-.posterStrip{height:100%;width:100%;display:grid;grid-template-columns:minmax(0,37%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:center;gap:clamp(.7rem,1.5vw,1.2rem);padding:clamp(.5rem,1vw,.85rem);background:var(--brand-deep);color:white}
-.posterThumb{height:100%;width:100%;min-width:0;min-height:0;object-fit:contain;display:block}
-.posterNote{display:grid;align-content:center;gap:.4rem;min-width:0;overflow-wrap:anywhere}
-.posterNote>span{font-size:.68rem;text-transform:uppercase;letter-spacing:.12em;color:var(--brand-tint)}
-.posterNote strong{font-size:.82rem;font-weight:600;color:white}
-.posterNote time{font-size:clamp(.8rem,1.25vw,1rem);line-height:1.35;color:white}
-.outletVisual,.typeVisual{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;text-align:center;padding:1rem;overflow-wrap:anywhere;background:var(--brand-tint)}
-.outletVisual>span:not([aria-hidden]){font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted-foreground)}
-.outletVisual>strong,.typeVisual>strong{font-size:clamp(.9rem,1.4vw,1.05rem);font-weight:600;line-height:1.3}
-.outletVisual .sourceLogo,.outletVisual .sourceInitials{width:clamp(58px,8vw,90px);height:clamp(58px,8vw,90px);background:var(--card)}
+.typeVisual{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;text-align:center;padding:1rem;overflow-wrap:anywhere;background:var(--brand-tint)}
+.typeVisual>strong{font-size:clamp(.9rem,1.4vw,1.05rem);font-weight:600;line-height:1.3}
 .typeVisual>svg{color:var(--brand-primary)}
 .homeCredit{font-size:.72rem;line-height:1.35;color:var(--muted-foreground);padding:.35rem .85rem 0;overflow-wrap:anywhere}
-.homeCopy{padding:clamp(.75rem,1.2vw,1rem);min-width:0;flex:1;display:flex;flex-direction:column;gap:.35rem}
-.homeMeta{display:flex;flex-wrap:wrap;gap:.35rem .6rem;color:var(--muted-foreground);font-size:.78rem;line-height:1.3}
+.homeCopy{padding:clamp(.85rem,1.4vw,1.125rem);min-width:0;flex:1;display:flex;flex-direction:column;gap:.45rem}
+.homeMeta{display:flex;flex-wrap:wrap;gap:.35rem .6rem;color:var(--muted-foreground);font-size:.78rem;line-height:1.35;overflow-wrap:anywhere}
 .homeMeta strong{color:var(--brand-primary)}
 .homeDate,.homeSource{font-size:.8rem;line-height:1.35;color:var(--muted-foreground);overflow-wrap:anywhere}
 .homeTitle{font-size:clamp(1rem,1.4vw,1.15rem);font-weight:650;line-height:1.32;overflow-wrap:anywhere}
-.homeSummary{font-size:.88rem;line-height:1.4;color:var(--muted-foreground);overflow-wrap:anywhere}
-.homePrice{font-size:.85rem;font-weight:600;overflow-wrap:anywhere}
-
-@media(max-width:600px){
-
- .homeMedia{aspect-ratio:16/9}
- .posterNote{gap:.3rem}
- .posterNote time{font-size:.8rem}
+.homeSummary{font-size:.9rem;line-height:1.5;color:var(--muted-foreground);overflow-wrap:anywhere}
+.homeTitle a:hover{text-decoration:underline;text-underline-offset:3px}
+.homeFacts{display:grid;gap:.4rem;font-size:.87rem;line-height:1.42;overflow-wrap:anywhere}
+.homeActions{display:flex;flex-wrap:wrap;gap:.5rem .65rem;align-items:center;margin-top:auto;padding-top:.6rem}
+.homeActions a{min-height:44px;max-width:100%}
+.action{
+ min-height:44px;max-width:100%;display:inline-flex;align-items:center;align-self:flex-start;justify-content:center;
+ gap:.45rem;padding:.6rem .9rem;border:1px solid var(--brand-primary);border-radius:var(--sh-radius-control);
+ background:var(--brand-primary);color:#fff;font:600 .9rem/1.25 var(--sh-font-interface);
+ text-decoration:none;overflow-wrap:anywhere;white-space:normal;
+ transition:background-color .18s ease,border-color .18s ease;
 }
+.action:hover{background:var(--brand-hover);border-color:var(--brand-hover);color:#fff;text-decoration:none}
+.action svg{flex-shrink:0}
+.homeActions:has(.actionPrimary) .action:not(.actionPrimary){background:transparent;color:var(--brand-primary)}
+.homeActions:has(.actionPrimary) .action:not(.actionPrimary):hover{background:var(--brand-soft);color:var(--brand-hover);border-color:var(--brand-hover)}
+.action:focus-visible,.homeTitle a:focus-visible,.homeActions a:focus-visible{outline:2px solid var(--brand-primary);outline-offset:3px}
 
+/* Text-led cards grow with the actual copy; no crop, line clamp or fixed height.
+   Desktop minimum gives the short notices a balanced, near-square footprint. */
+.textCard{min-block-size:clamp(20rem,26vw,23rem)}
+.textCard .homeCopy{padding:clamp(1.05rem,1.65vw,1.5rem);gap:.75rem}
+.textCard .homeTitle{font-size:clamp(1.15rem,1.65vw,1.35rem);line-height:1.32}
+.textCard .homeSummary{font-size:.95rem;line-height:1.55}
+.textCard .homeActions{padding-top:.75rem}
+.pressMeta{display:flex;align-items:center;gap:.75rem;min-width:0}
+.pressMetaText{display:grid;gap:.23rem;min-width:0;flex:1}
+.pressMeta .homeMeta{font-size:.74rem}
+.pressSource{font-size:.88rem;line-height:1.35;font-weight:600;color:var(--foreground);overflow-wrap:anywhere}
+.sourceLogo,.sourceInitials{display:grid;place-items:center;position:relative;width:44px;height:44px;flex:none;border:1px solid var(--border);border-radius:50%;overflow:hidden;background:var(--card)}
+.sourceInitials{font-weight:600;color:var(--brand-primary)}
+.eventSchedule{color:var(--brand-primary);font-weight:650;font-size:clamp(1.02rem,1.7vw,1.25rem);line-height:1.3;overflow-wrap:anywhere}
+.eventSubtitle{color:var(--muted-foreground);font-weight:550;font-size:.92rem;line-height:1.4;overflow-wrap:anywhere}
+
+/* Existing approved visual treatment for routes, articles and excursions. */
 .portraitStrip{width:100%;height:100%;display:grid;grid-template-columns:minmax(0,54%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:.8rem;align-items:center;padding:clamp(.5rem,1vw,.85rem)}
 .portraitThumb{display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:contain}
 .portraitNote{display:grid;gap:.5rem;min-width:0;overflow-wrap:anywhere}
 .portraitNote>span{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted-foreground)}
 .portraitNote>strong{font-size:clamp(.8rem,1.3vw,1rem);line-height:1.35;font-weight:600}
-
-.sourceLogo,.sourceInitials{display:grid;place-items:center;position:relative;width:40px;height:40px;flex:none;border:1px solid var(--border);border-radius:50%;overflow:hidden;background:var(--card)}
-.sourceInitials{font-weight:500;color:var(--brand-primary)}
-.homeCard{scroll-margin-top:7rem}
-.homeTitle a:hover{text-decoration:underline;text-underline-offset:3px}
-.homeFacts{display:grid;gap:.35rem;font-size:.85rem;line-height:1.4;overflow-wrap:anywhere}
-.homeActions{display:flex;flex-wrap:wrap;gap:.45rem .7rem;align-items:center;margin-top:auto;padding-top:.25rem}
-.homeActions a{min-height:44px;max-width:100%}
-.action{min-height:44px;display:inline-flex;gap:.4rem;align-items:center;align-self:flex-start;color:var(--brand-primary);font-size:.9rem;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
-.action svg{flex-shrink:0}
-.action:focus-visible,.homeTitle a:focus-visible,.homeActions a:focus-visible{outline:2px solid var(--brand-primary);outline-offset:3px}
-
-.inlineSource{display:flex;gap:.5rem;align-items:center;min-width:0}
-
-.portraitNote .sourceLogo,.portraitNote .sourceInitials{width:clamp(44px,5vw,60px);height:clamp(44px,5vw,60px)}
+@media(max-width:600px){
+ .textCard{min-block-size:0}
+ .textCard .homeCopy{padding:1rem;gap:.65rem}
+ .sourceLogo,.sourceInitials{width:42px;height:42px}
+ .action{font-size:.86rem}
+}
+@media(prefers-reduced-motion:reduce){.action{transition:none}}

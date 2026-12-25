@@ -1,3 +1,5 @@
+import { eventListSummary } from "@/lib/events/editorial";
+import { homePreviewText } from "./home-preview";
 import { placementDecision, type FreshnessPlacement } from "./placement";
 import { pressArchiveAnchor } from "@/lib/press-archive-anchor";
 import { readSourceMarkFrame, sourceMarkId, type SourceMarkFrame } from "@/lib/press-source-mark-frame";
@@ -28,6 +30,7 @@ export type FreshCard = {
   /** Explicit editorial timestamp for the home event preview; never inferred from its schedule. */
   announcementAt?: string;
   venue?: string;
+  address?: string;
   price?: string;
   sourceName?: string;
   originalHref?: string;
@@ -102,8 +105,8 @@ export function freshEvent(raw: unknown, now: Date, placement?: FreshnessPlaceme
   const at = now.getTime(), horizon = Date.parse(eventWindow(now).end);
   if (!Number.isFinite(at) || (!archive && start.ms >= horizon) || (endExclusive === null ? start.ms < at : endExclusive <= at)) return;
   return { key: "event:" + id, kind: "event", scope: "irkutsk-baikal", title: event.title,
-    subtitle: text(r.subtitle), summary: summary(r.description), canonicalHref: "/events/" + slug, dateKind: "event", date: event.startDate,
-    eventEnd: event.endDate ?? undefined, ...(!archive&&decision.announcementAt?{announcementAt:decision.announcementAt}:{}), venue: event.venue ?? undefined, price: event.price ?? undefined, media: media(r.coverImage, true), pinOrder:decision.pinOrder };
+    subtitle: text(r.subtitle), summary: eventListSummary(r.description,320)||undefined, canonicalHref: "/events/" + slug, dateKind: "event", date: event.startDate,
+    eventEnd: event.endDate ?? undefined, ...(!archive&&decision.announcementAt?{announcementAt:decision.announcementAt}:{}), venue: event.venue ?? undefined, address: event.address ?? undefined, price: event.price ?? undefined, media: media(r.coverImage, true), pinOrder:decision.pinOrder };
 }
 export function freshArticle(raw: unknown, now: Date, placement?: FreshnessPlacement | null, archive = false): FreshCandidate | undefined {
   const decision=placementDecision(placement,now); if(decision.hidden)return;
@@ -148,7 +151,7 @@ export function freshPress(row: PassportMedia, now: Date, placement?: FreshnessP
   const sourceMarkFrame=mark&&markId?readSourceMarkFrame(published.sourceMarkFrame,markId):undefined;
   const anchor=pressArchiveAnchor(originalHref)!;
   const key = "press:" + anchor;
-  return { key, kind: "press", scope: "irkutsk-baikal", title, summary: summary(published.description), canonicalHref: "/press#" + anchor,
+  return { key, kind: "press", scope: "irkutsk-baikal", title, summary: homePreviewText(text(published.description),360), canonicalHref: "/press#" + anchor,
     dateKind: announcement?"announcement":"published", date, sourceName, originalHref, media: media(published.image, false), sourceMark, sourceMarkFrame, pinOrder:decision.pinOrder };
 }
 const kinds = ["event", "article", "press", "route"] as const;

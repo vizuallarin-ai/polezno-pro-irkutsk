@@ -104,12 +104,6 @@ export default async function SoftHeritageHomePage() {
               <span className={styles.scenarioText}><strong><ManagedText field={headingByDefault("homeScenario", "heading", scenario.title)} fallback={scenario.title} /></strong><small><ManagedText field={headingByDefault("homeScenario", "subtitle", scenario.description)} fallback={scenario.description} /></small></span>
             </Link>})}
           </div>
-          <nav className={styles.scenarioLinks} aria-label="Другие разделы портала">
-            <Link href="/discover/guest#places">Достопримечательности</Link>
-            <Link href="/explore/photos">Фотоархив</Link>
-            <Link href="/souvenirs">{settings.homeCopy.souvenirsCtaLabel||"Сувениры и подарки"}</Link>
-            <Link href="/press">СМИ о нас</Link>
-          </nav>
         </section>
 
         {freshness&&<HomeFreshness cards={freshness.cards}/>}
