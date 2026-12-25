@@ -8,7 +8,7 @@ assert.equal(db.username,"phase15_builder_catalog_ca1031");
 assert.equal(db.hostname,"127.0.0.1");
 const payload=await getPayload({config});
 for(const role of ["admin","editor","developer","coordinator"]) {
-  await payload.create({collection:"users",overrideAccess:true,data:{name:"Catalog "+role,email:"catalog-"+role+"@example.invalid",password:process.env.CATALOG_USER_PASSWORD,role}});
+  await payload.create({collection:"users",overrideAccess:true,context:{bypassDeleteGuards:true},data:{name:"Catalog "+role,email:"catalog-"+role+"@example.invalid",password:process.env.CATALOG_USER_PASSWORD,role}});
 }
 const ids={routes:[],excursions:[]};
 for(let i=1;i<=4;i++){
