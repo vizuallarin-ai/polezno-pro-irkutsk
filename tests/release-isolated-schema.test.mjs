@@ -14,7 +14,7 @@ const good = () => ({
 test("release migration exact list matches official runner", () => {
   const runner = readFileSync(new URL("../scripts/migrate-owner-experience.mjs", import.meta.url), "utf8");
   assert.deepEqual([...runner.matchAll(/name: "(\d{8}_\d{6}_[a-z_]+)",/gu)].map(m => m[1]), EXPECTED_RELEASE_MIGRATIONS);
-  assert.equal(EXPECTED_RELEASE_MIGRATIONS.length, 19);
+  assert.equal(EXPECTED_RELEASE_MIGRATIONS.length, 20);
   assert.equal(releaseDatabaseName(url), database);
   assert.doesNotThrow(() => assertMigratedReleaseReport(good(), database));
 });

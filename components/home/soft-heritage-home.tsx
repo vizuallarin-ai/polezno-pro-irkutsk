@@ -1,3 +1,5 @@
+import { HomeFreshness } from "./home-freshness";
+import { publicMediaCreditUrl } from "@/lib/public-media-credit";
 import { headingByDefault } from "@/lib/public-headings";
 import { ManagedText } from "@/components/cms/managed-text";
 import { editorialCropProps } from "@/lib/editorial-crop";
@@ -54,7 +56,11 @@ export default async function SoftHeritageHomePage() {
   const [settings, photo, cmsPhotos, stories, press] = await Promise.all([
     getSiteSettings(), getHomeHeroPhoto(), getFeaturedPhotos(12), getFeaturedExploreMaterials(3), getPublicPress(),
   ]);
-  const storiesWithCredits = await Promise.all(stories.map(async material => ({
+  const freshness=settings.homeFreshnessEnabled ? await (await import("@/lib/home-freshness/server")).getHomeFreshness() : null;
+  const shownArticleHrefs=new Set(freshness?.cards.filter(card=>card.kind==="article").map(card=>card.canonicalHref));
+  const shownPressUrls=new Set(freshness?.cards.filter(card=>card.kind==="press").map(card=>card.originalHref));
+  const remainingPress=press.items.filter(item=>!shownPressUrls.has(publicMediaCreditUrl(item.url)));
+  const storiesWithCredits = await Promise.all(stories.filter(material=>!shownArticleHrefs.has("/explore/"+material.slug)).map(async material => ({
     material, photo: material.coverMediaId ? await getPhotoByMediaId(material.coverMediaId) : null,
   })));
   const icons = [MapPinned, CalendarDays, Compass, GraduationCap, BookOpen, NotebookTabs];
@@ -134,6 +140,17 @@ export default async function SoftHeritageHomePage() {
           </figure>
         </section>
 
+        {settings.homeFreshnessEnabled&&(<section className={styles.about+" "+styles.aboutCompact} aria-label="О проекте">
+          <AuthorBlock
+            name={settings.authorName}
+            role={settings.authorRole}
+            shortText={settings.authorShortText}
+            photoUrl={authorPhoto}
+            editorialCrop={settings.authorEditorialCrop}
+            photoCredit={authorPhotoCredit}
+          />
+        </section>)}
+        {freshness&&<HomeFreshness cards={freshness.cards}/>}
         <section className={styles.scenarios} id="scenarios" aria-labelledby="scenario-title">
           <div className={styles.sectionHeading}>
             <h2 id="scenario-title"><ManagedText field="home_scenario_heading" /></h2>
@@ -163,7 +180,7 @@ export default async function SoftHeritageHomePage() {
           </section>
         )}
 
-        <section className={styles.about} aria-label="О проекте">
+        {!settings.homeFreshnessEnabled&&(<section className={styles.about} aria-label="О проекте">
           <AuthorBlock
             name={settings.authorName}
             role={settings.authorRole}
@@ -172,7 +189,7 @@ export default async function SoftHeritageHomePage() {
             editorialCrop={settings.authorEditorialCrop}
             photoCredit={authorPhotoCredit}
           />
-        </section>
+        </section>)}
 
         <section className={styles.photos} aria-labelledby="photos-title">
           <div className={styles.sectionHeading}>
@@ -205,7 +222,7 @@ export default async function SoftHeritageHomePage() {
           <div><Link href="/business?taskType=corporate_event&sourceBlock=home-business#business-form">Корпоративные программы</Link><Link href="/contact?intent=walk&sourceBlock=home-birthday#lead-form">День рождения в Иркутске</Link><Link href="/business?taskType=delegation&sourceBlock=home-business#business-form">Приём делегации</Link><Link href="/business?taskType=consulting&sourceBlock=home-business#business-form">Консультация</Link><Link href="/passport">Паспорт путешественника</Link></div>
         </section>
 
-        <PassportMediaSection enabled items={press.items} mode="home"/>
+        <PassportMediaSection enabled items={remainingPress} mode="home"/>
         <section className={styles.finalCta} aria-labelledby="final-title">
           <p className={styles.eyebrow}><ManagedText field="home_final_eyebrow" /></p><h2 id="final-title"><ManagedText field="home_final_heading" /></h2>
           <div><ActionLink className={styles.finalPrimary} href={primaryHref} label="Выбрать экскурсию" /><ActionLink className={styles.finalSecondary} href="/contact" label="Связаться с Алёной" variant="secondary" /></div>

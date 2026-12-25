@@ -1,3 +1,6 @@
+import { freshnessFields } from "../fields/freshness";
+import { pressFreshnessHook } from "../hooks/freshness";
+import { revalidateAfterChange, revalidateAfterDelete } from "../hooks/revalidate";
 import { validatePublicHttpsUrl } from "@/lib/contact-display";
 import type { CollectionConfig } from "payload";
 import { adminPanelAccess, canHardDelete, contentCrud, staffOnlyRead } from "../access";
@@ -15,6 +18,7 @@ export const PassportPages: CollectionConfig = {
   },
   access: { admin: adminPanelAccess, read: staffOnlyRead, create: contentCrud, update: contentCrud, delete: canHardDelete },
   versions: CONTENT_VERSIONS,
+  hooks: { beforeChange:[pressFreshnessHook], afterChange:[revalidateAfterChange], afterDelete:[revalidateAfterDelete] },
   fields: [
     { name: "key", type: "select", label: "Раздел", required: true, unique: true, options: [
       { label: "О проекте", value: "project" }, { label: "Взрослый паспорт", value: "adult" }, { label: "Детский паспорт", value: "child" },
@@ -54,6 +58,7 @@ export const PassportPages: CollectionConfig = {
       labels: { singular: "публикацию", plural: "публикации" },
       admin: { condition: (data) => data.key === "project", description: "Перетаскивайте строки для изменения порядка. Черновики скрыты от посетителей." },
       fields: [
+        freshnessFields(),
         { name: "topic", type: "select", label: "Тема", options: [{label:"Паспорт",value:"passport"},{label:"Проект",value:"project"},{label:"Экскурсии",value:"excursions"},{label:"Мероприятия",value:"events"},{label:"Другое",value:"other"}], admin:{description:"Без темы материал остаётся в общем разделе СМИ. Для показа на странице паспорта выберите «Паспорт»."} },
         { name: "sourceMark", type: "upload", relationTo: "media", label: "Логотип / аватар источника", admin:{description:"Только разрешённое изображение. Без него будет использована нейтральная монограмма."} },
 

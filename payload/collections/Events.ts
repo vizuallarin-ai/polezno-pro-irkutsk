@@ -1,3 +1,5 @@
+import { freshnessFields } from "../fields/freshness";
+import { nativeFreshnessHook } from "../hooks/freshness";
 import type { CollectionConfig } from "payload";
 import {
   adminPanelAccess,
@@ -48,6 +50,7 @@ export const Events: CollectionConfig = {
     ],
     beforeDelete: [createContentDeleteGuard()],
     beforeChange: [
+      nativeFreshnessHook,
       ({ data }) => {
         if (data?.startDate) {
           const end = data.endDate
@@ -61,6 +64,7 @@ export const Events: CollectionConfig = {
     afterChange: [revalidateAfterChange],
   },
   fields: [
+    freshnessFields(),
     {
       name: "title",
       type: "textarea",

@@ -1,3 +1,4 @@
+import * as portalFreshness from "./20261225_140000_portal_freshness";
 import * as crmOperatorReceipts from "./20261225_030000_crm_operator_receipts";
 import * as passportGalleryPress from "./20261225_120000_passport_gallery_press";
 import * as editorTasks from "./20261225_000100_editor_tasks";
@@ -89,4 +90,5 @@ export const migrations = [
   { name: "20261225_000100_editor_tasks", up: editorTasks.up, down: editorTasks.down },
   { name: "20261225_030000_crm_operator_receipts", up: crmOperatorReceipts.up, down: crmOperatorReceipts.down },
   { name: "20261225_120000_passport_gallery_press", up: passportGalleryPress.up, down: passportGalleryPress.down },
+  { name: "20261225_140000_portal_freshness", up: portalFreshness.up, down: portalFreshness.down },
 ];

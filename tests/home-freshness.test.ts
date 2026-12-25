@@ -60,7 +60,7 @@ test("route is deferred without independently verified announcement; no updatedA
 test("press civil publication date and HTTPS source; private image/logo stripped, not attached to different outlet", () => {
   const card = freshPress(press(), now)!;
   assert.equal(card.date, "2026-12-21"); assert.equal(card.originalHref, "https://news.example.com/story");
-  assert.equal(card.canonicalHref,"/press");assert.equal(card.sourceName,"Press");
+  assert.match(card.canonicalHref,/^\/press#press-[a-f0-9]{24}$/);assert.equal(card.sourceName,"Press");
   assert(!JSON.stringify(card).includes("PRIVATE-MARKER"));
   const privateMark = freshPress(press({image:{...image,visibility:"private"}, sourceMark:{...image,visibility:"private"}}),now)!;
   assert(privateMark);assert.equal(privateMark.media,undefined);assert.equal(privateMark.sourceMark,undefined);
@@ -108,10 +108,10 @@ test("server where gates status and schedule/publication, no stale isPast or upd
 test("actual source orchestration preserves verified peers when one source rejects, and reports no database unavailable",async()=>{
  const r=await resolveFreshnessSources({event:async()=>{throw Error("event source unavailable");},
    article:async()=>source("article",[freshArticle(art(),now)!]),
-   press:async()=>source("press",[freshPress(press(),now)!])});
- assert.equal(r.state,"partial");assert.deepEqual(r.sources,{event:"unavailable",article:"ready",press:"ready",route:"deferred"});
+   press:async()=>source("press",[freshPress(press(),now)!]),route:async()=>source("route",[])});
+ assert.equal(r.state,"partial");assert.deepEqual(r.sources,{event:"unavailable",article:"ready",press:"ready",route:"ready"});
  assert.deepEqual(r.cards.map(c=>c.kind).sort(),["article","press"]);
- const wrong=await resolveFreshnessSources({event:async()=>source("article",[freshArticle(art(),now)!]),article:async()=>source("article",[]),press:async()=>source("press",[])});
+ const wrong=await resolveFreshnessSources({event:async()=>source("article",[freshArticle(art(),now)!]),article:async()=>source("article",[]),press:async()=>source("press",[]),route:async()=>source("route",[])});
  assert.equal(wrong.sources.event,"unavailable");assert.deepEqual(wrong.cards,[]);
  // Invalid clock must never attempt I/O, even when another environment is configured.
  const noDb=await getHomeFreshness(new Date(NaN));assert.equal(noDb.state,"unavailable");assert.deepEqual(noDb.cards,[]);

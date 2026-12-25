@@ -1,3 +1,4 @@
+import { pressArchiveAnchor } from "@/lib/press-archive-anchor";
 import { formatRussianText } from "@/lib/typography/russian";
 import Image from "next/image";
 import Link from "next/link";
@@ -12,7 +13,7 @@ export function PassportMediaSection({ enabled, items, mode="passport" }: { enab
   {mode!=="all"&&<h2 id="passport-media-heading" className="type-section-title">О проекте рассказывают</h2>}
   {mode==="all"&&<h2 id="passport-media-heading" className="sr-only">Публикации СМИ</h2>}
   <div className="mt-7 grid items-start gap-5 md:grid-cols-2 xl:grid-cols-3">
-   {publications.map((item,index)=><article key={item.url+index} className="flex min-w-0 flex-col rounded-[var(--sh-radius-card-a)] border border-border bg-card p-5">
+   {publications.map((item,index)=><article id={mode==="all"&&publications.findIndex(row=>row.url===item.url)===index?pressArchiveAnchor(item.url):undefined} key={item.url+index} className="flex min-w-0 flex-col rounded-[var(--sh-radius-card-a)] border border-border bg-card p-5">
     <div className="flex items-center gap-3">
      {item.sourceMark?.url ? <span data-press-source-mark={isWidePressSourceMark(item.sourceMark) ? "wide" : "square"} className={`relative grid shrink-0 place-items-center rounded-[var(--sh-radius-control)] border border-border bg-card ${isWidePressSourceMark(item.sourceMark) ? "h-12 w-[76px] sm:h-[52px] sm:w-[88px]" : "h-12 w-12"}`}>
        <Image src={item.sourceMark.url} alt="" fill sizes={isWidePressSourceMark(item.sourceMark) ? "(min-width: 640px) 88px, 76px" : "48px"} className="object-contain"/>

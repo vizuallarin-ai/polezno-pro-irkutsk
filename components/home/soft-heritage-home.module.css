@@ -128,3 +128,12 @@
  .creativeRoot .passport h2{max-width:100%;font-size:clamp(1.55rem,7.55vw,2.15rem);line-height:1.18;white-space:normal;overflow-wrap:break-word}
  .passport h2{min-width:0}
 }
+
+/* Home-only compact author intro when freshness is enabled; existing other author uses unchanged. */
+.about.aboutCompact :global(section.section-pad){padding:var(--space-4)}
+.about.aboutCompact :global(section.section-pad>div>div){grid-template-columns:minmax(120px,180px) minmax(0,1fr);gap:var(--space-4)}
+.about.aboutCompact :global(.city-card){aspect-ratio:3/4}
+.about.aboutCompact :global(section.section-pad>div>div>div:last-child){min-width:0;gap:.65rem;padding:0}
+.about.aboutCompact :global(.type-body){font-size:1rem;line-height:1.5;max-width:68ch;overflow-wrap:anywhere}
+.about.aboutCompact :global(h2){font-size:clamp(1.25rem,2.8vw,2rem);overflow-wrap:anywhere}
+@media(max-width:600px){.about.aboutCompact :global(section.section-pad>div>div){grid-template-columns:minmax(76px,105px) minmax(0,1fr);gap:var(--space-3);align-items:start}.about.aboutCompact :global(figcaption){position:static;max-width:100%;font-size:.65rem}.about.aboutCompact :global(.type-body){font-size:.9rem}.about.aboutCompact :global(.cta-primary),.about.aboutCompact :global(.cta-secondary){white-space:normal;min-height:44px}}

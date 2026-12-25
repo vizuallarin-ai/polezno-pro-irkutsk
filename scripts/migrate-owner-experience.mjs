@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { up as portalFreshnessUp, FRESHNESS_MARKERS } from "../payload/migrations/20261225_140000_portal_freshness.ts";
 import { up as crmOperatorReceiptsUp } from "../payload/migrations/20261225_030000_crm_operator_receipts.ts";
 import { up as passportGalleryPressUp } from "../payload/migrations/20261225_120000_passport_gallery_press.ts";
 import { up as editorTasksUp } from "../payload/migrations/20261225_000100_editor_tasks.ts";
@@ -257,6 +258,7 @@ const MIGRATIONS = [
     ],
   },
 
+  { name:"20261225_140000_portal_freshness",up:portalFreshnessUp,...FRESHNESS_MARKERS },
 ];
 
 function dropProductionProcessPrivileges() {
