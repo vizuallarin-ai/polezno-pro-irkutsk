@@ -2,6 +2,7 @@ import { ManagedText } from "@/components/cms/managed-text";
 import { sectionMetadata } from "@/lib/seo-metadata";
 import { publicPlaces } from "@/lib/discovery";
 import { getSiteSettings } from "@/lib/site-settings";
+import { passportSocialLinks } from "@/lib/social-contact";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -40,7 +41,8 @@ export default async function PassportPage({ searchParams }: { searchParams: Pro
         publicHref: places.some(p => String(p.id) === place.id && p.slug === place.slug) ? "/places/" + place.slug : undefined,
       }));
     }
-    return <PassportExperience key={version} telegram={(await getSiteSettings()).contact.telegram} data={data} initialVersion={version} preview={false} />;
+    const settings=await getSiteSettings();
+    return <PassportExperience key={version} socials={passportSocialLinks(settings.contact)} socialDisclaimer={settings.socialDisclaimerText} data={data} initialVersion={version} preview={false} />;
   }
 
   return (

@@ -20,6 +20,7 @@ import {
 } from "@/lib/route-geometry/format";
 import { ROUTE_CATEGORY_LABELS } from "@/types/map";
 import { Badge } from "@/components/ui/badge";
+import { RouteMap } from "@/components/routes/route-map";
 import { RoutePointsList } from "@/components/routes/route-points-list";
 import { RouteSalesBlock } from "@/components/routes/route-cta-block";
 import { RouteVisualCard } from "@/components/visual/route-visual-card";
@@ -109,7 +110,7 @@ function RoutePassageBlock({
 
   return (
     <div className="grid gap-6 md:grid-cols-3">
-      {variants.map((variant) => (
+      {variants.filter(variant => variant.available).map((variant) => (
         <div
           key={variant.key}
           className={`border border-border p-6 bg-card ${
@@ -164,7 +165,7 @@ export function RouteDetailClient({
   return (
     <>
       <section className="border-b border-border bg-background pt-24 lg:pt-28">
-        {(() => {
+        {route.coverImage && !route.coverImage.endsWith("map-preview.svg") && (() => {
           const heroVisual = resolveVisualImage({
             coverUrl: route.coverImage,
             fallback: "route",
@@ -209,7 +210,7 @@ export function RouteDetailClient({
           <h1 className="text-3xl lg:text-4xl font-medium text-foreground mb-4 max-w-3xl">
             {route.title}
           </h1>
-          <p className="text-muted-foreground text-sm lg:text-base max-w-2xl leading-relaxed mb-8">
+          <p className="text-muted-foreground text-sm lg:text-base max-w-2xl leading-relaxed whitespace-pre-line mb-8">
             {route.fullDescription}
           </p>
 
@@ -230,7 +231,7 @@ export function RouteDetailClient({
               <span>
                 {route.geometry?.distanceMeters
                   ? formatRouteDistance(route.geometry.distanceMeters)
-                  : `${route.distance} км`}
+                  : route.distance > 0 ? `${route.distance} км` : "Расстояние уточняется"}
               </span>
             </div>
             <div className="flex items-center gap-2">
@@ -278,6 +279,12 @@ export function RouteDetailClient({
       <section id="route-points" className="border-b border-border">
         <div className="mx-auto max-w-7xl px-6 lg:px-8 py-8 lg:py-12">
           <h2 className="type-section-title mb-6"><ManagedText field="walks_routedetailcli_01" /></h2>
+          {route.points.length > 0 && (
+            <div className="mb-6">
+              {route.geometry?.showRouteLine === false && <p className="mb-3 text-sm text-muted-foreground">Отмечены только ориентиры. Линия пешеходного маршрута пока не проверена.</p>}
+              <RouteMap mode="detail" route={route} className="h-[360px]" />
+            </div>
+          )}
           <RoutePointsList points={route.points} />
         </div>
       </section>
@@ -292,11 +299,11 @@ export function RouteDetailClient({
         </div>
       </section>
 
-      <section className="bg-muted/30">
+      {(route.type === "paid" || route.isGuidedAvailable !== false) && <section className="bg-muted/30">
         <div className="mx-auto max-w-7xl px-6 lg:px-8 py-12 lg:py-16">
           <RouteSalesBlock route={route} />
         </div>
-      </section>
+      </section>}
 
       {relatedSouvenirs.length > 0 && (
         <section className="border-b border-border">

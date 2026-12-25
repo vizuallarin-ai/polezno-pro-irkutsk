@@ -29,14 +29,17 @@ function EventItem({event,day,showRange=false}:{event:CalendarEvent;day:string;s
 }
 export function EventCalendar({selection,data}:{selection:CalendarSelection;data:MonthCalendarData}){
  const {month,day,today,view}=selection;
- const router=useRouter();const [focused,setFocused]=useState(day);
+ const router=useRouter();const [focusState,setFocusState]=useState({selected:day,focused:day});
+ // Reset roving focus when the selected date changes, without cascading effect renders.
+ if(focusState.selected!==day)setFocusState({selected:day,focused:day});
+ const focused=focusState.selected===day?focusState.focused:day;
+ const setFocused=(date:string)=>setFocusState({selected:day,focused:date});
  const pendingFocus=useRef(false);const days=useRef(new Map<string,HTMLAnchorElement>());
  const weeks=calendarWeeks(month);const bounds={firstDay:month+"-01",lastDay:monthDate(month,daysInMonth(month))};
  const selected=eventsOnDate(data.events,day);const groups=calendarMonthGroups(data.events,month);
  const prev=moveCalendarMonth(month,-1),next=moveCalendarMonth(month,1);
  const previousDay=(targetMonth:string)=>monthDate(targetMonth,Number(day.slice(-2)));
  useEffect(()=>{
-  setFocused(day);
   if(pendingFocus.current){pendingFocus.current=false;days.current.get(day)?.focus();}
  },[month,day]);
  function handleKeys(event:KeyboardEvent<HTMLAnchorElement>,date:string){
@@ -102,12 +105,12 @@ export function EventCalendar({selection,data}:{selection:CalendarSelection;data
         tabIndex={date===tabDay?0:-1} onFocus={()=>setFocused(date)} onKeyDown={e=>handleKeys(e,date)}
         aria-current={date===today?"date":undefined} data-date={date} data-count={count} data-selected={isSelected} data-today={date===today}>
         <span className={styles.dayNumber}>{Number(date.slice(-2))}<span className="sr-only">{" "+calendarDateLabel(date).replace(/^\d+\s*/u,"")+(count===0?" События не опубликованы":"")}</span></span>
-        {count>0&&<span className={styles.dayCount}><span className="sr-only"> Событий: </span><span aria-hidden="true" className={styles.dot}/>{count}</span>}
+        {count>0&&<span className={styles.dayCount}><span className="sr-only"> Событий: </span>{count}</span>}
        </Link>
       </div>;
      })}</div>)}
     </div>
-    <p className="text-xs text-muted-foreground mt-2"><span aria-hidden="true" className={styles.dot}/> Число опубликованных событий</p>
+    <p className="text-xs text-muted-foreground mt-2"><span aria-hidden="true" className={styles.countLegend}>1</span> Число опубликованных событий</p>
    </div>
    <div className={styles.listPanel}>
     <form action="/events#event-calendar" method="get" className={styles.dateForm}>

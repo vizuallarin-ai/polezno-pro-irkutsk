@@ -1,5 +1,6 @@
 "use client";
 
+import { LandmarkScheme } from "@/components/routes/landmark-scheme";
 import { useEffect, useRef, useCallback, useState, useMemo } from "react";
 import type { MapRoute } from "@/types/map";
 import type { Route, RoutePoint } from "@/lib/data/routes";
@@ -106,13 +107,11 @@ export function RouteMap(props: RouteMapProps) {
       }
 
       for (const route of routes) {
-        if (!route.geoLine?.coordinates?.length) continue;
-
         const isActive = route.id === activeRouteId;
         const color =
           route.lineColor || ROUTE_CATEGORY_COLORS[route.category] || "#0B3D5C";
         const isDetail = mode === "detail";
-        const coordinates = route.geoLine.coordinates as [number, number][];
+        const coordinates = (route.geoLine?.coordinates ?? []) as [number, number][];
         const highlighted = isActive || isDetail;
 
         if (coordinates.length >= 2 && mode === "detail") {
@@ -139,44 +138,46 @@ export function RouteMap(props: RouteMapProps) {
           }
         }
 
-        const routeClick =
-          mode === "overview" && onRouteSelect
-            ? {
-                onFastClick: () => onRouteSelect(route),
-              }
-            : {};
+        if (coordinates.length >= 2) {
+          const routeClick =
+            mode === "overview" && onRouteSelect
+              ? {
+                  onFastClick: () => onRouteSelect(route),
+                }
+              : {};
 
-        const bgLine = new YMapFeature({
-          id: `bg-${route.id}`,
-          geometry: { type: "LineString", coordinates },
-          style: {
-            stroke: [
-              {
-                color: "#FAF9F7",
-                width: highlighted ? 8 : 5,
-              },
-            ],
-          },
-          ...routeClick,
-        });
+          const bgLine = new YMapFeature({
+            id: `bg-${route.id}`,
+            geometry: { type: "LineString", coordinates },
+            style: {
+              stroke: [
+                {
+                  color: "#FAF9F7",
+                  width: highlighted ? 8 : 5,
+                },
+              ],
+            },
+            ...routeClick,
+          });
 
-        const line = new YMapFeature({
-          id: `line-${route.id}`,
-          geometry: { type: "LineString", coordinates },
-          style: {
-            stroke: [
-              {
-                color: highlighted ? color : "#9CA3AF",
-                width: highlighted ? 4 : 2,
-              },
-            ],
-          },
-          ...routeClick,
-        });
+          const line = new YMapFeature({
+            id: `line-${route.id}`,
+            geometry: { type: "LineString", coordinates },
+            style: {
+              stroke: [
+                {
+                  color: highlighted ? color : "#9CA3AF",
+                  width: highlighted ? 4 : 2,
+                },
+              ],
+            },
+            ...routeClick,
+          });
 
-        map.addChild(bgLine);
-        map.addChild(line);
-        layersRef.current.push(bgLine, line);
+          map.addChild(bgLine);
+          map.addChild(line);
+          layersRef.current.push(bgLine, line);
+        }
 
         if (route.places) {
           for (const place of route.places) {
@@ -192,7 +193,7 @@ export function RouteMap(props: RouteMapProps) {
                 ? detailRoute.points.find((p) => p.id === place.id)?.order
                 : undefined;
 
-            const size = isPointActive ? 14 : 10;
+            const size = mode === "detail" ? (isPointActive ? 28 : 24) : (isPointActive ? 14 : 10);
             const el = document.createElement("div");
             el.title = place.title;
             el.style.cssText = `
@@ -233,6 +234,7 @@ export function RouteMap(props: RouteMapProps) {
         r.geoLine?.coordinates?.forEach((c) => {
           allCoords.push(c as [number, number]);
         });
+        for (const p of r.places ?? []) allCoords.push([p.coordinates.lng, p.coordinates.lat]);
       }
 
       if (mode === "detail" && allCoords.length > 0) {
@@ -240,7 +242,7 @@ export function RouteMap(props: RouteMapProps) {
         if (bounds) map.setLocation({ bounds, duration: 300 });
       } else if (mode === "overview" && activeRouteId) {
         const active = routes.find((r) => r.id === activeRouteId);
-        const coords = active?.geoLine?.coordinates as [number, number][] | undefined;
+        const coords = [...(active?.geoLine?.coordinates ?? []), ...(active?.places ?? []).map(p => [p.coordinates.lng, p.coordinates.lat])] as [number, number][];
         if (coords?.length) {
           const bounds = boundsFromLngLatCoords(coords);
           if (bounds) map.setLocation({ bounds, duration: 300 });
@@ -332,7 +334,10 @@ export function RouteMap(props: RouteMapProps) {
     };
   }, [mapReady, mode, routes, activeRouteId, activePointId, detailRoute]);
 
-  if (mapError) {
+  if (mode === "detail" && detailRoute && (!getYandexMapsApiKey() || mapError)) {
+    return <LandmarkScheme points={detailRoute.points} osmCoordinates={detailRoute.slug === "sekrety-karla-marksa-chast-1"} />;
+  }
+  if (mapError || !getYandexMapsApiKey()) {
     return (
       <div
         className={cn(
@@ -342,7 +347,7 @@ export function RouteMap(props: RouteMapProps) {
         role="alert"
       >
         <p className="text-sm text-muted-foreground max-w-md leading-relaxed whitespace-pre-line">
-          {mapError}
+          Интерактивная карта сейчас недоступна. Остановки можно посмотреть в описании маршрута.
         </p>
       </div>
     );

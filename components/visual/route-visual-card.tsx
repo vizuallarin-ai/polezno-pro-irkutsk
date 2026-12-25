@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Clock, MapPin, ArrowRight } from "lucide-react";
+import { Clock, ArrowRight } from "lucide-react";
 import type { Route } from "@/lib/data/routes";
 import {
   ROUTE_DIFFICULTY_LABELS,
@@ -35,7 +35,7 @@ export function RouteVisualCard({ route, className }: RouteVisualCardProps) {
 
   const meta = [
     formatRouteDuration(route.duration),
-    `${route.distance} км`,
+    ...(route.distance > 0 ? [`${route.distance} км`] : []),
     `${route.pointsCount} точек`,
     ROUTE_DIFFICULTY_LABELS[route.difficulty],
   ].join(" · ");
@@ -48,7 +48,8 @@ export function RouteVisualCard({ route, className }: RouteVisualCardProps) {
         aria-label={`Открыть маршрут: ${route.title}`}
       >
         <CityImage
-          src={visual.src}
+          src={route.coverImage && !route.coverImage.endsWith("map-preview.svg") ? visual.src : null}
+          showPlaceholder
           alt={visual.alt}
           aspectRatio="16/10"
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
@@ -86,12 +87,12 @@ export function RouteVisualCard({ route, className }: RouteVisualCardProps) {
               className="transition-transform duration-200 group-hover:translate-x-0.5"
             />
           </Link>
-          <Link
+          {route.isGuidedAvailable !== false && <Link
             href={routeContactHref(route.slug, "route-card")}
             className="type-ui-label text-muted-foreground hover:text-foreground transition-colors duration-200 min-h-[44px] inline-flex items-center"
           >
             {CTA.guided.label}
-          </Link>
+          </Link>}
         </div>
       </div>
     </article>
