@@ -74,5 +74,5 @@ test("source catalogue adapters hide card posters/photos but preserve full detai
  const press=readFileSync(new URL("../components/passport/passport-media.tsx",import.meta.url),"utf8");
  assert(!eventList.includes("publicEventPoster"));assert(eventDetail.includes("publicEventPoster"));
  assert(!press.includes("media={item.image}"));assert(press.includes("item.image?.url")&&press.includes('mode!=="passport"'));
- assert(eventList.includes("eventRegistrationHref(calendar.slug"));
+ assert(eventList.includes("EventCardActions href={href}")&&eventList.includes("canRegisterForEvent(event)"));
 });

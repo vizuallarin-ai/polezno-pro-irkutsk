@@ -1,4 +1,4 @@
-import { formatEventPrice } from "@/lib/events/editorial";
+import { EventRegistrationContext } from "@/components/events/event-registration-context";
 import { headingByDefault } from "@/lib/public-headings";
 import { ManagedText } from "@/components/cms/managed-text";
 import { sectionMetadata } from "@/lib/seo-metadata";
@@ -318,21 +318,17 @@ export default async function ContactPage({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24">
           <div className="lg:sticky lg:top-32 lg:self-start flex flex-col gap-10">
             <div>
-              <p className="type-eyebrow text-muted-foreground mb-4">
-                <ManagedText field={headingByDefault("chrome", "eyebrow", chrome.eyebrow)} fallback={chrome.eyebrow} />
-              </p>
-              <h1 className="type-page-title text-foreground mb-6 max-w-[14ch] leading-[1.14]!">
-                {intent === "event" && slug ? sourceTitle : <ManagedText field={headingByDefault("chrome", "heading", chrome.title)} fallback={chrome.title} />}
-              </h1>
-              <p className="type-lead text-muted-foreground mb-4 max-w-sm text-pretty">
-                <ManagedText field={headingByDefault("chrome", "subtitle", chrome.description)} fallback={chrome.description} />
-              </p>
-              {eventRegistration && <div className="mb-6 border-t border-border pt-4 text-sm leading-relaxed">
-                <p>{eventRegistration.dateLabel}</p>
-                {(eventRegistration.venue || eventRegistration.address) && <p>{[eventRegistration.venue, eventRegistration.address].filter(Boolean).join(" · ")}</p>}
-                <p className="font-medium mt-2">{formatEventPrice(eventRegistration.price) || "Стоимость уточняется"}</p>
-                <p className="text-muted-foreground mt-2">Заявка не является подтверждением брони или оплатой.</p>
-              </div>}
+              {!eventRegistration&&<>
+                <p className="type-eyebrow text-muted-foreground mb-4">
+                  <ManagedText field={headingByDefault("chrome", "eyebrow", chrome.eyebrow)} fallback={chrome.eyebrow} />
+                </p>
+                <h1 className="type-page-title text-foreground mb-6 max-w-[14ch] leading-[1.14]!">
+                  {intent === "event" && slug ? sourceTitle : <ManagedText field={headingByDefault("chrome", "heading", chrome.title)} fallback={chrome.title} />}
+                </h1>
+                <p className="type-lead text-muted-foreground mb-4 max-w-sm text-pretty">
+                  <ManagedText field={headingByDefault("chrome", "subtitle", chrome.description)} fallback={chrome.description} />
+                </p>
+              </>}
               <p className="type-body-sm text-muted-foreground mb-8 max-w-sm text-pretty">
                 Для программ компаний и делегаций - раздел{" "}
                 <Link
@@ -378,7 +374,10 @@ export default async function ContactPage({
           </div>
 
           <div id="lead-form" className="scroll-mt-28">
-            <h2 className="type-section-title mb-6 lg:hidden leading-[1.14]!">{intent === "event" && slug ? sourceTitle : <ManagedText field={headingByDefault("chrome", "heading", chrome.title)} fallback={chrome.title} />}</h2>
+            {eventRegistration?<EventRegistrationContext event={eventRegistration}
+              eyebrow={<ManagedText field={headingByDefault("chrome", "eyebrow", chrome.eyebrow)} fallback={chrome.eyebrow} />}
+              introduction={<ManagedText field={headingByDefault("chrome", "subtitle", chrome.description)} fallback={chrome.description} />}
+            />:<h2 className="type-section-title mb-6 lg:hidden leading-[1.14]!">{intent === "event" && slug ? sourceTitle : <ManagedText field={headingByDefault("chrome", "heading", chrome.title)} fallback={chrome.title} />}</h2>}
             <ContactForm
               key={JSON.stringify([sourceBlock, sourceTitle, slug])}
               consentText={settings.leadSettings.consentText}

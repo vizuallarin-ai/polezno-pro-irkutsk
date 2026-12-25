@@ -81,7 +81,7 @@ export async function getHomeFreshness(now: Date = new Date()): Promise<Freshnes
     return collectFreshSource("event",async(page,limit)=>{
       const result=await payload.find({collection:"events",where:freshnessEventWhere(now),page,limit,depth:1,
         overrideAccess:false,draft:false,sort:["startDate","id"],
-        select:{status:true,title:true,subtitle:true,slug:true,category:true,startDate:true,endDate:true,venue:true,address:true,price:true,description:true,coverImage:true,seo:true}});
+        select:{status:true,title:true,subtitle:true,slug:true,category:true,startDate:true,endDate:true,venue:true,address:true,price:true,description:true,coverImage:true,seo:true,hasApplicationForm:true}});
       const docs=await joinPlacement("events",result.docs,payload);
       return {docs,hasNextPage:result.hasNextPage,page:result.page};
     },row=>freshEvent(row.doc,now,row.placement.freshness));

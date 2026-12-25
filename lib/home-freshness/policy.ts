@@ -1,4 +1,5 @@
 import { eventListSummary } from "@/lib/events/editorial";
+import { canRegisterForEvent } from "@/lib/events/registration";
 import { homePreviewText } from "./home-preview";
 import { placementDecision, type FreshnessPlacement } from "./placement";
 import { pressArchiveAnchor } from "@/lib/press-archive-anchor";
@@ -27,6 +28,8 @@ export type FreshCard = {
   dateKind: "event" | "published" | "announcement";
   date: string;
   eventEnd?: string;
+  /** True only for a native registration CTA admitted by the server; not seat availability. */
+  registrationAvailable?: true;
   /** Explicit editorial timestamp for the home event preview; never inferred from its schedule. */
   announcementAt?: string;
   venue?: string;
@@ -106,7 +109,7 @@ export function freshEvent(raw: unknown, now: Date, placement?: FreshnessPlaceme
   if (!Number.isFinite(at) || (!archive && start.ms >= horizon) || (endExclusive === null ? start.ms < at : endExclusive <= at)) return;
   return { key: "event:" + id, kind: "event", scope: "irkutsk-baikal", title: event.title,
     subtitle: text(r.subtitle), summary: eventListSummary(r.description,320)||undefined, canonicalHref: "/events/" + slug, dateKind: "event", date: event.startDate,
-    eventEnd: event.endDate ?? undefined, ...(!archive&&decision.announcementAt?{announcementAt:decision.announcementAt}:{}), venue: event.venue ?? undefined, address: event.address ?? undefined, price: event.price ?? undefined, media: media(r.coverImage, true), pinOrder:decision.pinOrder };
+    eventEnd: event.endDate ?? undefined, ...(canRegisterForEvent(r,now)?{registrationAvailable:true as const}:{}), ...(!archive&&decision.announcementAt?{announcementAt:decision.announcementAt}:{}), venue: event.venue ?? undefined, address: event.address ?? undefined, price: event.price ?? undefined, media: media(r.coverImage, true), pinOrder:decision.pinOrder };
 }
 export function freshArticle(raw: unknown, now: Date, placement?: FreshnessPlacement | null, archive = false): FreshCandidate | undefined {
   const decision=placementDecision(placement,now); if(decision.hidden)return;

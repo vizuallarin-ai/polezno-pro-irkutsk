@@ -11,9 +11,10 @@ import { contactsForDisplay } from "@/lib/contact-display";
 import { buildContactHref } from "@/lib/cta-constants";
 import type { Event } from "@/payload-types";
 import { eventEditorialTitle,eventListSummary,formatEventPrice } from "@/lib/events/editorial";
-import { EditorialCard, EditorialCardAction } from "@/components/visual/editorial-card";
+import { EditorialCard } from "@/components/visual/editorial-card";
+import { EventCardActions } from "@/components/events/event-card-actions";
 
-import { canRegisterForEvent, eventDateTimeLabel, eventRegistrationHref } from "@/lib/events/registration";
+import { canRegisterForEvent, eventDateTimeLabel } from "@/lib/events/registration";
 import styles from "./events.module.css";
 import { Badge } from "@/components/ui/badge";
 import { CalendarDays, List, MapPin, Ticket } from "lucide-react";
@@ -88,8 +89,7 @@ function EventRow({ event, upcoming }: { event: Event; upcoming: boolean }) {
     facts={<>{(calendar.venue||calendar.address)&&<p className="flex items-start gap-1.5"><MapPin size={14} aria-hidden="true" className="shrink-0 mt-0.5"/>{[calendar.venue,calendar.address].filter(Boolean).join(" · ")}</p>}
       {calendar.price?<p>Стоимость: <strong>{formatEventPrice(calendar.price)}</strong></p>:registration?<p>Стоимость уточняется</p>:null}
       {!upcoming&&<p>Мероприятие завершилось</p>}</>}
-    actions={<>{registration&&<EditorialCardAction href={eventRegistrationHref(calendar.slug,"event-register-list")} primary ariaLabel={"Записаться: "+calendar.title}>Записаться</EditorialCardAction>}
-      <EditorialCardAction href={href} ariaLabel={"Подробнее: "+calendar.title}>Подробнее</EditorialCardAction>
+    actions={<><EventCardActions href={href} title={calendar.title} registrationAvailable={registration}/>
       {event.ticketUrl&&<span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground"><Ticket size={14} aria-hidden="true"/>Билеты</span>}</>}
   />;
 }export default async function EventsPage({searchParams}: {searchParams:Promise<{month?:string|string[];day?:string|string[];view?:string|string[]}>}) {
