@@ -86,7 +86,7 @@ export default async function RouteDetailPage({ params }: PageProps) {
         relatedSouvenirs={relatedSouvenirs}
       />
       <PlaceLinks kind="walks" slug={slug} />
-      <ContactCtaSection
+      {route.isGuidedAvailable !== false && <ContactCtaSection
         variant="route_detail"
         sourceType="route"
         sourceSlug={route.slug}
@@ -97,7 +97,7 @@ export default async function RouteDetailPage({ params }: PageProps) {
         compact
         showForm
         formId="lead-form"
-      />
+      />}
     </PublicPageFrame>
   );
 }

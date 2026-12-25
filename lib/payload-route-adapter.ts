@@ -147,8 +147,7 @@ export function payloadRouteToRoute(doc: RouteDoc): Route {
   });
 
   const routeLine =
-    (publicGeo.geometry?.coordinates as [number, number][] | undefined) ??
-    publishedPoints.map((p) => [p.lng ?? 0, p.lat ?? 0] as [number, number]);
+    publicGeo.showRouteLine ? ((publicGeo.geometry?.coordinates as [number, number][] | undefined) ?? []) : [];
 
   const mapCategory = doc.category ?? "history";
   const routeType = doc.type ?? "free";
@@ -156,7 +155,7 @@ export function payloadRouteToRoute(doc: RouteDoc): Route {
   const distanceKm =
     publicGeo.distanceMeters && publicGeo.distanceMeters > 0
       ? publicDistanceKm(publicGeo)
-      : (doc.distance ?? 3);
+      : (doc.distance ?? 0);
 
   const durationMinutes =
     publicGeo.durationMinutesMax && publicGeo.durationMinutesMax > 0
