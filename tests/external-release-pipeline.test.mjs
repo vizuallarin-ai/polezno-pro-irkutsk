@@ -22,6 +22,11 @@ import {
   migrationNeedsApply,
   isValidWindowsSshKeyPath,
   snapshotDataDumpArgs,
+  SNAPSHOT_EXCLUDED_SEQUENCE_OWNERS,
+  SNAPSHOT_FINGERPRINT_VERSION,
+  SNAPSHOT_SEQUENCE_OWNERSHIP_SHA256,
+  validateSnapshotSequenceOwnership,
+  hasSnapshotFingerprintContract,
   localPgDumpCommand,
   fetchReleaseProbe,
   snapshotsHaveCompatibleContent,
@@ -39,6 +44,8 @@ import { containsVisibleText, hasImageWithAlt, hasReviewedOwnerPhotoCredits, res
 const sha = "a".repeat(40);
 const previousSha = "b".repeat(40);
 const checksum = "c".repeat(64);
+const ownershipFixture=()=>SNAPSHOT_EXCLUDED_SEQUENCE_OWNERS.map(([sequence,ownerTable,ownerColumn])=>({sequence,kind:"S",ownerSchema:"public",ownerTable,ownerColumn,ownerKind:"r",dependency:"a"}));
+const fingerprintContract={fingerprintVersion:SNAPSHOT_FINGERPRINT_VERSION,sequenceOwnershipSha256:SNAPSHOT_SEQUENCE_OWNERSHIP_SHA256};
 
 test("owner photo acceptance reads visible bylines across React text separators", () => {
   const sources = {
@@ -216,6 +223,7 @@ test("sanitized rehearsal excludes private and Payload relation data with their 
 
 test("build snapshot compatibility compares sanitized CMS data and refuses missing or changed fingerprints", () => {
   const source = {
+    ...fingerprintContract,
     pgDumpVersion: "pg_dump (PostgreSQL) 16.15",
     dataFingerprint: checksum,
   };
@@ -225,8 +233,8 @@ test("build snapshot compatibility compares sanitized CMS data and refuses missi
   assert.equal(snapshotsHaveCompatibleContent({ ...source, pgDumpVersion: "pg_dump (PostgreSQL) 16.15 (Ubuntu A)" }, { ...source, pgDumpVersion: "pg_dump (PostgreSQL) 16.15 (Ubuntu B)" }), true);
   assert.equal(snapshotsHaveCompatibleContent(source, { pgDumpVersion: source.pgDumpVersion }), false);
   assert.throws(() => snapshotDataDumpArgs("unsafe;drop_database"), /safe database identifier/);
-  const args = snapshotDataDumpArgs("polezno_production");
-  assert.ok(args.includes("--restrict-key=IrkportalFingerprintV1"));
+  const args = snapshotDataDumpArgs("polezno_production",ownershipFixture());
+  assert.ok(args.includes("--restrict-key=IrkportalFingerprintV2"));
   assert.ok(args.includes("--exclude-table-data=public.users"));
   assert.ok(args.includes("--exclude-table-data=public.leads"));
   assert.ok(args.includes("--exclude-table-data=public.owner_lead_inbox"));
@@ -243,6 +251,11 @@ test("build snapshot compatibility compares sanitized CMS data and refuses missi
   assert.ok(args.includes("--dbname"));
   assert.ok(args.includes("polezno_production"));
   assert.equal(args.includes("--table-data=public.articles"), false);
+  for(const [seq,table] of SNAPSHOT_EXCLUDED_SEQUENCE_OWNERS){assert(shouldExcludeSnapshotTableData(table));assert(args.includes("--exclude-table-data=public."+seq));}
+  assert(!args.includes("--exclude-table-data=public.articles_id_seq"));assert(!args.includes("--exclude-table-data=public.unreviewed_id_seq"));
+  assert.equal(snapshotsHaveCompatibleContent({pgDumpVersion:source.pgDumpVersion,dataFingerprint:source.dataFingerprint},source),false);
+  assert.equal(snapshotsHaveCompatibleContent(source,{...source,fingerprintVersion:1}),false);
+  assert.equal(snapshotsHaveCompatibleContent(source,{...source,sequenceOwnershipSha256:"f".repeat(64)}),false);
 });
 
 test("build disk-space preflight requires safe headroom on C: and D:", () => {
@@ -748,7 +761,7 @@ test("an isolated pg_dump override preserves version/hash guards and rejects she
     assert.throws(() => localPgDumpCommand(invalid), /safe absolute path/);
   }
   const hash = "a".repeat(64);
-  assert.equal(snapshotsHaveCompatibleContent({pgDumpVersion:"pg_dump (PostgreSQL) 16.15",dataFingerprint:hash},{pgDumpVersion:"pg_dump (PostgreSQL) 16.16",dataFingerprint:hash}),false);
+  assert.equal(snapshotsHaveCompatibleContent({...fingerprintContract,pgDumpVersion:"pg_dump (PostgreSQL) 16.15",dataFingerprint:hash},{...fingerprintContract,pgDumpVersion:"pg_dump (PostgreSQL) 16.16",dataFingerprint:hash}),false);
 });
 test("read-only public release probes retry transport failures but never swallow HTTP failures", async () => {
   let calls = 0;
@@ -783,4 +796,26 @@ test("23-migration authoritative release report rejects missing, duplicated, reo
   assert.equal(hasMigrationActions({status,migrations:[...migrations.slice(0,-1),migrations[0]]},options),false);
   assert.equal(hasMigrationActions({status,migrations:[...migrations].reverse()},options),false);
   assert.equal(hasMigrationActions({status,migrations:[...migrations.slice(0,-1),{name:"unregistered",action:"apply"}]},options),false);
+});
+
+
+test("operational sequence exclusions require exact proven catalog ownership and reject old artifacts",()=>{
+ const rows=ownershipFixture();
+ assert.equal(rows.length,12);
+ assert.equal(validateSnapshotSequenceOwnership(rows),SNAPSHOT_SEQUENCE_OWNERSHIP_SHA256);
+ assert.equal(hasSnapshotFingerprintContract(fingerprintContract),true);
+ assert.equal(hasSnapshotFingerprintContract({fingerprintVersion:1,sequenceOwnershipSha256:SNAPSHOT_SEQUENCE_OWNERSHIP_SHA256}),false);
+ assert.equal(hasSnapshotFingerprintContract({}),false);
+ assert.throws(()=>snapshotDataDumpArgs("polezno_production"),/inventory/);
+ assert.throws(()=>validateSnapshotSequenceOwnership(rows.slice(1)),/inventory/);
+ assert.throws(()=>validateSnapshotSequenceOwnership([...rows.slice(1),rows[1]]),/inventory/);
+ for(const change of [{ownerTable:"articles"},{ownerSchema:"other"},{ownerColumn:"different"},{kind:"r"},{dependency:null},{ownerKind:"v"},{sequence:"unreviewed_id_seq"}]){
+  assert.throws(()=>snapshotDataDumpArgs("polezno_production",[{...rows[0],...change},...rows.slice(1)]),/ownership/);
+ }
+ const release=readFileSync(new URL("../scripts/release-external.mjs",import.meta.url),"utf8");
+ assert.match(release,/snapshotDataDumpArgs\(PRODUCTION_DB, sequenceOwnership\)/);
+ assert.match(release,/snapshotDataDumpArgs\(database, sequenceOwnership\)/);
+ assert.match(release,/!hasSnapshotFingerprintContract\(sourceSnapshot\)/);
+ assert.match(release,/fingerprintVersion: backup\.fingerprintVersion/);
+ assert.match(release,/sequenceOwnershipSha256: backup\.sequenceOwnershipSha256/);
 });

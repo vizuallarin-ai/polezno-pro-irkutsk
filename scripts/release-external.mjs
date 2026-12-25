@@ -40,6 +40,10 @@ import {
   migrationNeedsApply,
   isValidWindowsSshKeyPath,
   snapshotDataDumpArgs,
+  SNAPSHOT_FINGERPRINT_VERSION,
+  SNAPSHOT_SEQUENCE_OWNERSHIP_SQL,
+  validateSnapshotSequenceOwnership,
+  hasSnapshotFingerprintContract,
   localPgDumpCommand,
   fetchReleaseProbe,
   snapshotsHaveCompatibleContent,
@@ -435,6 +439,19 @@ function assertHotfixPendingDeployment(policy) {
   if (state.status === "already-active") throw new Error("Exact hotfix is already active; stop this in-progress deployment and inspect before rerunning.");
 }
 
+function remoteSnapshotSequenceOwnership() {
+  const output=remoteScript(`set -euo pipefail\ntest "$(hostname)" = "${HOSTNAME}"\nrunuser -u postgres -- env PGOPTIONS='-c default_transaction_read_only=on' psql --no-psqlrc -Atq -v ON_ERROR_STOP=1 --dbname ${PRODUCTION_DB} <<'IRKPORTAL_SEQUENCE_OWNERSHIP'\n${SNAPSHOT_SEQUENCE_OWNERSHIP_SQL}\nIRKPORTAL_SEQUENCE_OWNERSHIP\n`).stdout;
+  const rows=JSON.parse(output.trim());
+  validateSnapshotSequenceOwnership(rows);
+  return rows;
+}
+function restoredSnapshotSequenceOwnership(database) {
+  if (!/^irkportal_phase15_rel\d{14}[a-f0-9]{6}$/.test(database)) throw new Error("Refusing sequence ownership query outside the disposable release DB.");
+  const output=run("sudo",["-n","-u","postgres","env","PGOPTIONS=-c default_transaction_read_only=on","psql","--no-psqlrc","-Atq","-v","ON_ERROR_STOP=1","--dbname",database,"-c",SNAPSHOT_SEQUENCE_OWNERSHIP_SQL]).stdout;
+  const rows=JSON.parse(output.trim());
+  validateSnapshotSequenceOwnership(rows);
+  return rows;
+}
 function remoteBackup(targetSha) {
   const script = `set -eu\ncd /var/www/polezno\nTARGET_RELEASE_SHA=${targetSha} EXPECTED_HOSTNAME=${HOSTNAME} bash scripts/backup-phase-a-predeploy.sh\n`;
   const output = remoteScript(script).stdout;
@@ -450,7 +467,9 @@ function remoteBackup(targetSha) {
     expectedHost: HOSTNAME,
     expectedDatabase: PRODUCTION_DB,
   });
-  const fingerprintScript = `set -euo pipefail\npg_dump_version="$(runuser -u postgres -- pg_dump --version)"\ndata_fingerprint="$(runuser -u postgres -- env PGOPTIONS='-c timezone=UTC' pg_dump ${snapshotDataDumpArgs(PRODUCTION_DB).join(" ")} | sed -E '1,20{/^-- Dumped (from database|by pg_dump) version /d;}' | sha256sum | awk '{print $1}')"\nprintf 'PG_DUMP_VERSION=%s\\nDATABASE_FINGERPRINT=%s\\n' "$pg_dump_version" "$data_fingerprint"\n`;
+  const sequenceOwnership = remoteSnapshotSequenceOwnership();
+  const sequenceOwnershipSha256 = validateSnapshotSequenceOwnership(sequenceOwnership);
+  const fingerprintScript = `set -euo pipefail\npg_dump_version="$(runuser -u postgres -- pg_dump --version)"\ndata_fingerprint="$(runuser -u postgres -- env PGOPTIONS='-c timezone=UTC' pg_dump ${snapshotDataDumpArgs(PRODUCTION_DB, sequenceOwnership).join(" ")} | sed -E '1,20{/^-- Dumped (from database|by pg_dump) version /d;}' | sha256sum | awk '{print $1}')"\nprintf 'PG_DUMP_VERSION=%s\\nDATABASE_FINGERPRINT=%s\\n' "$pg_dump_version" "$data_fingerprint"\n`;
   const fingerprintOutput = remoteScript(fingerprintScript).stdout;
   const fingerprint = Object.fromEntries(fingerprintOutput.split(/\r?\n/).filter(Boolean).map((line) => {
     const separator = line.indexOf("=");
@@ -459,7 +478,8 @@ function remoteBackup(targetSha) {
   if (!/^pg_dump \(PostgreSQL\) [0-9]+(?:\.[0-9]+){1,2}(?: .+)?$/.test(fingerprint.PG_DUMP_VERSION || "") || !HASH_PATTERN.test(fingerprint.DATABASE_FINGERPRINT || "")) {
     throw new Error("Fresh production backup has no valid sanitized content fingerprint.");
   }
-  return { backupId, metadata, dataFingerprint: fingerprint.DATABASE_FINGERPRINT, pgDumpVersion: fingerprint.PG_DUMP_VERSION };
+  if (validateSnapshotSequenceOwnership(remoteSnapshotSequenceOwnership()) !== sequenceOwnershipSha256) throw new Error("Snapshot sequence ownership changed during fingerprinting.");
+  return { backupId, metadata, dataFingerprint: fingerprint.DATABASE_FINGERPRINT, pgDumpVersion: fingerprint.PG_DUMP_VERSION, fingerprintVersion: SNAPSHOT_FINGERPRINT_VERSION, sequenceOwnershipSha256 };
 }
 
 function streamRemoteFile(remotePath, localPath) {
@@ -525,10 +545,13 @@ async function fingerprintRestoredSnapshot(database) {
   if (!/^pg_dump \(PostgreSQL\) [0-9]+(?:\.[0-9]+){1,2}(?: .+)?$/.test(pgDumpVersion)) {
     throw new Error("Disposable snapshot cannot be fingerprinted with a recognized pg_dump version.");
   }
+  const sequenceOwnership = restoredSnapshotSequenceOwnership(database);
+  const sequenceOwnershipSha256 = validateSnapshotSequenceOwnership(sequenceOwnership);
   const dataFingerprint = await hashCommandOutput("bash", ["-o", "pipefail", "-c",
-    `sudo -n -u postgres env PGOPTIONS='-c timezone=UTC' ${pgDump} ${snapshotDataDumpArgs(database).join(" ")} | sed -E '1,20{/^-- Dumped (from database|by pg_dump) version /d;}'`,
+    `sudo -n -u postgres env PGOPTIONS='-c timezone=UTC' ${pgDump} ${snapshotDataDumpArgs(database, sequenceOwnership).join(" ")} | sed -E '1,20{/^-- Dumped (from database|by pg_dump) version /d;}'`,
   ]);
-  return { pgDumpVersion, dataFingerprint };
+  if (validateSnapshotSequenceOwnership(restoredSnapshotSequenceOwnership(database)) !== sequenceOwnershipSha256) throw new Error("Restored sequence ownership changed during fingerprinting.");
+  return { pgDumpVersion, dataFingerprint, fingerprintVersion: SNAPSHOT_FINGERPRINT_VERSION, sequenceOwnershipSha256 };
 }
 
 function restoreSnapshot(directory, backupId, onCreated = () => {}) {
@@ -1055,6 +1078,8 @@ function createArtifact(expectedSha, backup, tempDirectory, mediaArchive, buildR
       database: PRODUCTION_DB,
       pgDumpVersion: backup.pgDumpVersion,
       dataFingerprint: backup.dataFingerprint,
+      fingerprintVersion: backup.fingerprintVersion,
+      sequenceOwnershipSha256: backup.sequenceOwnershipSha256,
     },
     ...(hotfixPolicy ? { hotfix: hotfixPolicy } : {}),
     mediaReferences: mediaCheck,
@@ -1092,7 +1117,7 @@ function readVerifiedArtifact(expectedSha, artifactDirectory) {
     !Number.isSafeInteger(manifest.runtimeBytes) || manifest.runtimeBytes < 1 ||
     bundleStat.size !== manifest.artifactBytes || sha256Sync(bundlePath) !== manifest.artifactSha256 ||
     !isValidBackupId(sourceSnapshot?.backupId) || !SHA_PATTERN.test(sourceSnapshot?.productionSha || "") ||
-    sourceSnapshot?.database !== PRODUCTION_DB ||
+    sourceSnapshot?.database !== PRODUCTION_DB || !hasSnapshotFingerprintContract(sourceSnapshot) ||
     !HASH_PATTERN.test(sourceSnapshot?.dataFingerprint || "") ||
     !/^pg_dump \(PostgreSQL\) [0-9]+(?:\.[0-9]+){1,2}(?: .+)?$/.test(sourceSnapshot?.pgDumpVersion || "") ||
     !["not-requested", "pending", "pass", "failed"].includes(manifest.browserAcceptance?.status)
