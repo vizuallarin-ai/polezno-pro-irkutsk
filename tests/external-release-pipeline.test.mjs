@@ -368,7 +368,7 @@ test("owner-experience migration gate expects the full registered plan", () => {
   const pipeline = readFileSync(new URL("../scripts/release-external.mjs", import.meta.url), "utf8");
   const runner = readFileSync(new URL("../scripts/migrate-owner-experience.mjs", import.meta.url), "utf8");
   assert.match(pipeline, /const OWNER_MIGRATION_COUNT = EXPECTED_RELEASE_MIGRATIONS\.length;/u);
-  assert.equal([...pipeline.matchAll(/expectedNames: EXPECTED_RELEASE_MIGRATIONS/gu)].length, 5);
+  assert.equal([...pipeline.matchAll(/expectedNames: EXPECTED_RELEASE_MIGRATIONS/gu)].length, 6);
   const expected = EXPECTED_RELEASE_MIGRATIONS.length;
   const names = [...runner.matchAll(/^    name: "(\d{8}_\d{6}_[a-z_]+)",$/gmu)].map((match) => match[1]);
   assert.ok(names.includes("20261217_090000_premium_navigation"));
