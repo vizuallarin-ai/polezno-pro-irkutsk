@@ -25,6 +25,7 @@ type RoutePointDoc = {
 };
 
 type RouteDoc = {
+  recommended?: boolean;
   id: string;
   slug: string;
   title: string;
@@ -166,6 +167,7 @@ export function payloadRouteToRoute(doc: RouteDoc): Route {
     id: String(doc.id),
     slug: doc.slug,
     title: doc.title,
+    recommended: doc.recommended === true,
     description: doc.description ?? "",
     fullDescription: doc.fullDescription ?? doc.description ?? "",
     format: doc.format ?? "walking",
@@ -308,6 +310,7 @@ export function payloadRouteToRouteDocument(input: object): RouteDoc {
     id: String(raw.id ?? ""),
     slug: stringValue(raw.slug) ?? "",
     title: stringValue(raw.title) ?? "",
+    recommended: raw.recommended === true,
     description: stringValue(raw.description),
     fullDescription: stringValue(raw.fullDescription),
     category,

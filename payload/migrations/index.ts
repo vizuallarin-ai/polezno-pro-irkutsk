@@ -1,4 +1,5 @@
 import * as pressSourceMarkFrame from "./20261225_135000_press_source_mark_frame";
+import * as catalogOrder from "./20261225_150000_catalog_order_recommendations";
 import * as portalFreshness from "./20261225_140000_portal_freshness";
 import * as crmOperatorReceipts from "./20261225_030000_crm_operator_receipts";
 import * as passportGalleryPress from "./20261225_120000_passport_gallery_press";
@@ -95,4 +96,5 @@ export const migrations = [
   { name: "20261225_130000_event_subtitle", up: eventSubtitle.up, down: eventSubtitle.down },
   { name: "20261225_135000_press_source_mark_frame", up: pressSourceMarkFrame.up, down: pressSourceMarkFrame.down },
   { name: "20261225_140000_portal_freshness", up: portalFreshness.up, down: portalFreshness.down },
+  { name: "20261225_150000_catalog_order_recommendations", up: catalogOrder.up, down: catalogOrder.down },
 ];

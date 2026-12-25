@@ -46,9 +46,19 @@ export type ExcursionDoc = {
     description?: string | null;
   }> | null;
   showInRoutesPage?: boolean | null;
+  recommended?: boolean;
 };
 
-export async function getPublishedExcursions(options: { draft?: boolean } = {}): Promise<ExcursionDoc[]> {
+/** Public excursion cards must not expose an inaccessible media relation or draft. */
+export function isReadyExcursionDoc(input: object): boolean {
+  const doc = toUnknownRecord(input);
+  const seo = doc.seo && typeof doc.seo === "object" ? toUnknownRecord(doc.seo) : {};
+  const readableMedia = (ref: unknown) =>
+    ref == null || (typeof ref === "object" && "visibility" in ref && ref.visibility === "public");
+  return readableMedia(doc.cover) && readableMedia(seo.image) &&
+    isPublicPublishedReady(commercialInputFromDoc("excursion", doc));
+}
+export async function getPublishedExcursions(options: { draft?: boolean; editorialOrder?: boolean } = {}): Promise<ExcursionDoc[]> {
   if (!process.env.DATABASE_URL) return [];
   try {
     const { getPayloadClient } = await import("@/lib/payload");
@@ -57,11 +67,13 @@ export async function getPublishedExcursions(options: { draft?: boolean } = {}):
       collection: "excursions",
       where: options.draft ? { status: { equals: "draft" } } : PUBLISHED_STATUS_WHERE,
       draft: Boolean(options.draft),
+      overrideAccess: Boolean(options.draft),
       limit: 50,
-      sort: "-updatedAt",
+      sort: options.editorialOrder ? ["_order", "-updatedAt", "id"] : ["-updatedAt", "id"],
       depth: 2,
     });
     return result.docs
+      .filter((doc) => options.draft || isReadyExcursionDoc(doc))
       .map((doc) => mapExcursionDoc(doc))
       .filter((e) => options.draft || isPublicPublishedReady({
           kind: "excursion",
@@ -91,11 +103,12 @@ export async function getExcursionBySlug(
         ? { slug: { equals: slug } }
         : { and: [{ slug: { equals: slug } }, PUBLISHED_STATUS_WHERE] },
       draft: Boolean(options.draft),
+      overrideAccess: Boolean(options.draft),
       limit: 1,
       depth: 2,
     });
     const doc = result.docs[0];
-    if (!doc) return null;
+    if (!doc || (!options.draft && !isReadyExcursionDoc(doc))) return null;
     const mapped = mapExcursionDoc(doc);
     if (options.draft) return mapped;
     if (
@@ -165,6 +178,7 @@ function mapExcursionDoc(input: object): ExcursionDoc {
     excludes: doc.excludes as ExcursionDoc["excludes"],
     relatedRoutes,
     showInRoutesPage: doc.showInRoutesPage !== false,
+    recommended: doc.recommended === true,
   });
 }
 
@@ -178,6 +192,7 @@ export async function getExcursionForRoute(
     const payload = await getPayloadClient();
     const routeRes = await payload.find({
       collection: "routes",
+      overrideAccess: false,
       where: { slug: { equals: routeSlug } },
       limit: 1,
       depth: 0,
@@ -187,6 +202,7 @@ export async function getExcursionForRoute(
 
     const result = await payload.find({
       collection: "excursions",
+      overrideAccess: false,
       where: {
         and: [
           PUBLISHED_STATUS_WHERE,
@@ -197,10 +213,7 @@ export async function getExcursionForRoute(
       depth: 1,
     });
     const doc = result.docs[0];
-    if (!doc) return null;
-    if (!isPublicPublishedReady(commercialInputFromDoc("excursion", doc))) {
-      return null;
-    }
+    if (!doc || !isReadyExcursionDoc(doc)) return null;
     return formatPublicTextFields({
       id: doc.id,
       slug: String(doc.slug),

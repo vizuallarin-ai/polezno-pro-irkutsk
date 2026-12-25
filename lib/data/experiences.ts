@@ -14,6 +14,7 @@ export interface ExperienceBadge {
 }
 
 export interface ExperienceItem {
+  recommended?: boolean;
   id: string;
   kind: ExperienceKind;
   slug: string;

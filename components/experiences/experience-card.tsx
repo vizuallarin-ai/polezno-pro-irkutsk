@@ -1,3 +1,4 @@
+import {RecommendationMark} from "@/components/visual/recommendation-mark";
 import {PhotoCredit} from "@/components/visual/photo-credit";
 import {EditorialCard,EditorialCardAction} from "@/components/visual/editorial-card";
 import Link from "next/link";
@@ -67,7 +68,7 @@ export function ExperienceCard({experience,className,headingLevel=2}:ExperienceC
  return <EditorialCard kind={experience.kind} label={experience.kind==="route"?"Маршрут":"Экскурсия"} className={className} headingLevel={headingLevel}
   title={<Link href={experience.href}>{formatRussianText(experience.title).replace(/ +-(?= )/g,"\u00a0-")}</Link>}
   media={cover?{url:cover,alt:approvedVisual?.alt??experience.coverAlt??"",...(approvedVisual?{width:800,height:600}:{})}:undefined}
-  meta={!cover&&ROUTE_VISUAL_LABELS[experience.slug]?<span>{ROUTE_VISUAL_LABELS[experience.slug]}</span>:undefined}
+  meta={<>{experience.recommended===true&&<RecommendationMark/>}{!cover&&ROUTE_VISUAL_LABELS[experience.slug]&&<span>{ROUTE_VISUAL_LABELS[experience.slug]}</span>}</>}
   credit={cover&&(approvedVisual||credit)?<PhotoCredit className="min-h-[44px] max-w-full" author={approvedVisual?.credit||credit?.author}
    photoTitle={credit?.sourceTitle||credit?.title} sourceUrl={publicMediaCreditUrl(credit?.source)}
    license={credit?.license} licenseUrl={publicMediaCreditUrl(credit?.licenseUrl)} modification={credit?.modification}/>:undefined}
@@ -83,4 +84,3 @@ export function ExperienceCard({experience,className,headingLevel=2}:ExperienceC
   </>}
  />;
 }
-

@@ -1,234 +1,52 @@
-/** Загрузка Яндекс Maps JavaScript API 3.0 (один раз на страницу). */
-
+/** Runtime-only public JS3 configuration; no preflight provider fetch or automatic retry. */
 import type * as Ymaps3 from "@yandex/ymaps3-types";
-
+import { PILOT_MAP_PATH } from './public-map-config';
 export type Ymaps3Api = typeof Ymaps3;
-
-export type YandexMapsErrorCode =
-  | "missing_key"
-  | "script"
-  | "ready"
-  | "timeout"
-  | "browser"
-  | "forbidden"
-  | "rate_limit"
-  | "network";
-
-export class YandexMapsLoadError extends Error {
-  constructor(
-    message: string,
-    readonly code: YandexMapsErrorCode
-  ) {
-    super(message);
-    this.name = "YandexMapsLoadError";
-  }
-}
 
 let loadPromise: Promise<Ymaps3Api> | null = null;
 
-const REFERER_HELP =
-  "В кабинете developer.tech.yandex.ru откройте ключ «Полезно про Иркутск» → Изменить → «Ограничение по HTTP Referer». " +
-  "Каждый домен — отдельная строка; для production используйте ASCII IDN нового домена и отдельно localhost. " +
-  "Нужны домен нового сайта и localhost — без https:// и без путей. " +
-  "Сохраните и подождите до 15 минут.";
-
-export function getYandexMapsApiKey(): string | undefined {
-  return process.env.NEXT_PUBLIC_YANDEX_MAPS_API_KEY?.trim() || undefined;
-}
-
-function ymapsScriptUrl(apiKey: string): string {
-  return `https://api-maps.yandex.ru/v3/?apikey=${encodeURIComponent(apiKey)}&lang=ru_RU`;
-}
-
-async function readYandexErrorBody(response: Response): Promise<string> {
-  try {
-    const data = (await response.json()) as { message?: string };
-    return data.message?.trim() ?? "";
-  } catch {
-    try {
-      return (await response.text()).trim().slice(0, 200);
-    } catch {
-      return "";
-    }
-  }
-}
-
-function forbiddenMessage(status: number, detail: string): string {
-  const suffix = detail ? `: «${detail}»` : "";
-  const invalidKey = /invalid\s*api\s*key/i.test(detail);
-
-  if (invalidKey) {
-    return (
-      `Яндекс отклонил ключ (HTTP ${status}${suffix}). ` +
-      "Ответ «Invalid api key» часто означает не сам ключ, а неверный Referer: домены через запятую в одной строке не принимаются. " +
-      REFERER_HELP
-    );
-  }
-
-  return `Доступ к Яндекс Картам запрещён (HTTP ${status}${suffix}). ${REFERER_HELP}`;
-}
-
-/** Проверяет URL скрипта до вставки <script>, чтобы отличить 403/429 от сетевого сбоя. */
-async function probeYandexMapsAccess(apiKey: string): Promise<void> {
-  let response: Response;
-
-  try {
-    response = await fetch(ymapsScriptUrl(apiKey), {
-      method: "GET",
-      credentials: "omit",
-      referrerPolicy: "strict-origin-when-cross-origin",
-      cache: "force-cache",
-    });
-  } catch {
-    // CORS или сеть — пробуем загрузку через <script>, как раньше.
-    return;
-  }
-
-  if (response.type === "opaque" || response.status === 0) {
-    return;
-  }
-
-  if (response.status === 429) {
-    throw new YandexMapsLoadError(
-      "Превышен лимит запросов к Яндекс Картам. Подождите несколько минут и обновите страницу.",
-      "rate_limit"
-    );
-  }
-
-  if (response.status === 401 || response.status === 403) {
-    const detail = await readYandexErrorBody(response);
-    throw new YandexMapsLoadError(forbiddenMessage(response.status, detail), "forbidden");
-  }
-
-  if (!response.ok) {
-    const detail = await readYandexErrorBody(response);
-    throw new YandexMapsLoadError(
-      `Яндекс Карты вернули ошибку HTTP ${response.status}${detail ? `: «${detail}»` : ""}. Попробуйте обновить страницу.`,
-      "script"
-    );
-  }
-}
-
-function waitForGlobalYmaps3(timeoutMs = 12_000): Promise<Ymaps3Api> {
-  return new Promise((resolve, reject) => {
-    if (window.ymaps3) {
-      window.ymaps3.ready.then(() => resolve(window.ymaps3)).catch(reject);
-      return;
-    }
-
-    const started = Date.now();
-    const timer = window.setInterval(() => {
-      if (window.ymaps3) {
-        window.clearInterval(timer);
-        window.ymaps3.ready.then(() => resolve(window.ymaps3)).catch(reject);
-        return;
-      }
-      if (Date.now() - started > timeoutMs) {
-        window.clearInterval(timer);
-        reject(
-          new YandexMapsLoadError(
-            `Яндекс Карты не инициализировались за ${timeoutMs / 1000} с. ${REFERER_HELP}`,
-            "timeout"
-          )
-        );
-      }
-    }, 100);
-  });
-}
-
-async function injectYandexMapsScript(apiKey: string): Promise<Ymaps3Api> {
-  const existing = document.querySelector<HTMLScriptElement>(
-    'script[src*="api-maps.yandex.ru/v3"]'
-  );
-  if (existing) {
-    return waitForGlobalYmaps3();
-  }
-
-  await probeYandexMapsAccess(apiKey);
-
+function loadScript(key: string): Promise<Ymaps3Api> {
   return new Promise((resolve, reject) => {
     const script = document.createElement("script");
-    script.id = "yandex-maps-api-v3";
-    script.src = ymapsScriptUrl(apiKey);
+    const timer = window.setTimeout(() => fail(), 15000);
+    function fail() {
+      window.clearTimeout(timer);
+      script.remove();
+      reject(new Error("Map unavailable"));
+    }
+    script.src = "https://api-maps.yandex.ru/v3/?apikey=" + encodeURIComponent(key) + "&lang=ru_RU";
     script.async = true;
     script.referrerPolicy = "strict-origin-when-cross-origin";
-
-    script.onerror = () => {
-      loadPromise = null;
-      reject(
-        new YandexMapsLoadError(
-          `Скрипт Яндекс Карт не загрузился (сеть или блокировка). ${REFERER_HELP}`,
-          "script"
-        )
-      );
-    };
-
+    script.onerror = fail;
     script.onload = () => {
-      if (!window.ymaps3) {
-        loadPromise = null;
-        reject(
-          new YandexMapsLoadError(
-            `Скрипт загрузился, но API не активирован. ${REFERER_HELP}`,
-            "script"
-          )
-        );
-        return;
-      }
-
-      window.ymaps3.ready
-        .then(() => resolve(window.ymaps3))
-        .catch(() => {
-          loadPromise = null;
-          reject(
-            new YandexMapsLoadError(
-              `Ключ JavaScript API не активирован для этого домена. ${REFERER_HELP}`,
-              "ready"
-            )
-          );
-        });
+      if (!window.ymaps3) { fail(); return; }
+      window.ymaps3.ready.then(() => {
+        window.clearTimeout(timer);
+        resolve(window.ymaps3);
+      }).catch(fail);
     };
-
     document.head.appendChild(script);
   });
 }
 
 export function loadYandexMaps(): Promise<Ymaps3Api> {
-  const apiKey = getYandexMapsApiKey();
-  if (!apiKey) {
-    return Promise.reject(
-      new YandexMapsLoadError(
-        "NEXT_PUBLIC_YANDEX_MAPS_API_KEY is not configured",
-        "missing_key"
-      )
-    );
-  }
-
-  if (typeof window === "undefined") {
-    return Promise.reject(
-      new YandexMapsLoadError("Yandex Maps can only load in the browser", "browser")
-    );
-  }
-
-  if (window.ymaps3) {
-    return window.ymaps3.ready.then(() => window.ymaps3);
-  }
-
-  if (!loadPromise) {
-    loadPromise = injectYandexMapsScript(apiKey).catch((err) => {
-      loadPromise = null;
-      throw err;
+  if (typeof window === "undefined") return Promise.reject(new Error("Browser required"));
+  if (window.location.pathname !== PILOT_MAP_PATH) return Promise.reject(new Error("Map unavailable"));
+  // Deliberately retain rejected promise for this document: no repeated quota requests.
+  if (!loadPromise) loadPromise = (async () => {
+    const response = await fetch("/api/public/map-config", {
+      credentials: "same-origin", cache: "no-store",
+      referrerPolicy: "strict-origin-when-cross-origin",
+      signal: AbortSignal.timeout(5000),
     });
-  }
-
+    if (!response.ok) throw new Error("Map unavailable");
+    const { key } = await response.json() as { key?: unknown };
+    if (typeof key !== "string" || !/^[a-f0-9-]{36}$/i.test(key)) throw new Error("Map unavailable");
+    return loadScript(key);
+  })();
   return loadPromise;
 }
 
-export function yandexMapsErrorMessage(error: unknown): string {
-  if (error instanceof YandexMapsLoadError) {
-    if (error.code === "missing_key") {
-      return "Карта временно недоступна: не настроен ключ Яндекс Карт.";
-    }
-    return error.message;
-  }
-  return "Не удалось загрузить Яндекс Карты. Попробуйте обновить страницу.";
+export function yandexMapsErrorMessage(): string {
+  return "Интерактивная карта сейчас недоступна. Схема и список остановок доступны ниже.";
 }

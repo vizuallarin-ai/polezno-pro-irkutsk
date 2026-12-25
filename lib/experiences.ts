@@ -52,6 +52,7 @@ export function routeToExperience(route: Route): ExperienceItem {
     kind: "route",
     slug: route.slug,
     title: route.title,
+    recommended: route.recommended === true,
     description: route.description,
     href: `/map/${route.slug}`,
     cover: route.coverImage,
@@ -141,6 +142,7 @@ export function excursionToExperience(excursion: ExcursionDoc): ExperienceItem {
     kind: "excursion",
     slug: excursion.slug,
     title: excursion.title,
+    recommended: excursion.recommended === true,
     description: excursion.shortDescription,
     href: `/excursions/${excursion.slug}`,
     cover,
@@ -161,22 +163,22 @@ export function excursionToExperience(excursion: ExcursionDoc): ExperienceItem {
   };
 }
 
-export async function getExcursionsForCatalog(): Promise<ExcursionDoc[]> {
-  const all = await getPublishedExcursions();
+export async function getExcursionsForCatalog(editorialOrder = false): Promise<ExcursionDoc[]> {
+  const all = await getPublishedExcursions({ editorialOrder });
   return all.filter((e) => e.showInRoutesPage !== false);
 }
 
-export async function getExperienceCatalog(options: { draft?: boolean } = {}): Promise<{
+export async function getExperienceCatalog(options: { draft?: boolean; editorialOrder?: boolean } = {}): Promise<{
   experiences: ExperienceItem[];
   mapRoutes: MapRoute[];
   source: "cms" | "demo";
 }> {
   // These independent CMS reads must not block each other or mix preview/public results.
   const [{ routes, mapRoutes, source }, excursions] = await Promise.all([
-    getRoutesForMap(),
+    getRoutesForMap(options.editorialOrder),
     options.draft
-      ? getPublishedExcursions({ draft: true }).then(items => items.filter(e => e.showInRoutesPage !== false))
-      : getExcursionsForCatalog(),
+      ? getPublishedExcursions({ draft: true, editorialOrder: options.editorialOrder }).then(items => items.filter(e => e.showInRoutesPage !== false))
+      : getExcursionsForCatalog(options.editorialOrder),
   ]);
 
   const experiences: ExperienceItem[] = [

@@ -25,7 +25,7 @@ type MapPageProps = {
 export default async function MapPage({ searchParams }: MapPageProps) {
   const { isEnabled } = await draftMode();
   const { filter } = await searchParams;
-  const { experiences } = await getExperienceCatalog({ draft: isEnabled });
+  const { experiences } = await getExperienceCatalog({ draft: isEnabled, editorialOrder: true });
   const filterParam = Array.isArray(filter) ? filter[0] : filter;
 
   return (

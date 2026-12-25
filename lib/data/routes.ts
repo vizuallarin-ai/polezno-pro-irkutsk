@@ -53,6 +53,7 @@ export interface RouteGeometryMeta {
 }
 
 export interface Route {
+  recommended?: boolean;
   id: string;
   slug: string;
   title: string;
