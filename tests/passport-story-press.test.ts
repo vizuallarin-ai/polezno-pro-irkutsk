@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import { passportGallery } from "../lib/passport-gallery";
 import { compactPassportPlaces } from "../lib/passport-edition-places";
-import { passportPress, latestPress, publishedPassportMedia, pressPublicationDate, isWidePressSourceMark, type PassportMedia } from "../lib/passport-media";
+import { passportPress, latestPress, publishedPassportMedia, pressPublicationDate, pressCivilDay, sortPress, type PassportMedia } from "../lib/passport-media";
+import {defaultSourceMarkFrame,readSourceMarkFrame,sourceMarkId,sourceMarkImageStyle,validateSourceMarkFrame} from "../lib/press-source-mark-frame";
 const image={url:"/api/media/file/synthetic.png",alt:"Synthetic fixture",mimeType:"image/png",visibility:"public",filename:"secret",sourceReference:"private source"};
 test("gallery is ordered, bounded, public-only, image-only and defaults to original contain",()=>{
  const rows=[{image,caption:"Example"},{image:{...image,visibility:"private"}},{image:{...image,mimeType:"application/pdf"}},{image,fit:"cover",x:999,y:-1,zoom:4}];
@@ -61,12 +62,21 @@ test("compact adult edition places preserve selected public href and edition-onl
  assert.deepEqual(compactPassportPlaces(undefined,"adult"),[]);
 });
 
-test("source mark framing distinguishes wide supplied originals from square/emblem/unknown",()=>{
- assert(isWidePressSourceMark({width:600,height:300}));
- assert(isWidePressSourceMark({width:525,height:350}));
- assert(!isWidePressSourceMark({width:48,height:48}));
- assert(!isWidePressSourceMark({width:300,height:600}));
- assert(!isWidePressSourceMark({width:-1,height:0}));
- assert(!isWidePressSourceMark({width:undefined,height:null}));
- assert(!isWidePressSourceMark(null));
+test("all source marks share a circle; default inscribed contain preserves wide logos and row frame is per media",()=>{
+ assert.equal(sourceMarkId({relationTo:"media",value:{id:7}}),7);const fallback=sourceMarkImageStyle();assert.equal(fallback.objectFit,"contain");assert.equal(fallback.transform,"scale(1)");const wide=sourceMarkImageStyle(undefined,{width:600,height:300});const width=parseFloat(String(wide.width)),height=parseFloat(String(wide.height));assert(width>88&&height>44);assert(Math.hypot(width,height)<100);assert.equal(width/height,2);
+ const frame={...defaultSourceMarkFrame(7),fit:"cover" as const,x:25,y:80,zoom:1.8};
+ assert.deepEqual(readSourceMarkFrame(frame,7),frame);assert.equal(readSourceMarkFrame(frame,8),undefined);assert.equal(validateSourceMarkFrame(null),true);
+ for(const invalid of [{...frame,zoom:4},{...frame,x:-1},{...frame,mediaId:0},{...frame,extra:1},{...frame,fit:"stretch"}])assert.equal(typeof validateSourceMarkFrame(invalid),"string");
+ assert.deepEqual([sourceMarkImageStyle(frame).objectFit,sourceMarkImageStyle(frame).objectPosition,sourceMarkImageStyle(frame).transform],["cover","25% 80%","scale(1.8)"]);
+ const base:PassportMedia={outlet:"Mark",title:"Source",url:"https://example.com/",status:"published",type:"article",sourceMark:{...image,id:7},sourceMarkFrame:frame};
+ const rows=publishedPassportMedia(true,[base,{...base,sourceMark:{...image,id:8}},{...base,sourceMark:{...image,id:7,visibility:"private"}}]);
+ assert.deepEqual(rows[0].sourceMarkFrame,frame);assert.equal(rows[1].sourceMarkFrame,undefined);assert.equal(rows[2].sourceMark,null);assert.equal(rows[2].sourceMarkFrame,undefined);
+ assert.deepEqual(publishedPassportMedia(true,rows)[0].sourceMarkFrame,frame);assert(!JSON.stringify(rows).includes("private source"));
+});
+
+test("press newest civil day first, same-day follows native row order, undated and invalid remain last",()=>{
+ const base:PassportMedia={outlet:"Source",title:"",url:"https://example.com/",status:"published",type:"article",topic:"passport"};
+ const rows=[{...base,title:"21a",publishedAt:"2026-12-21T10:00:00Z"},{...base,title:"unknown"},{...base,title:"21b",publishedAt:"2026-12-20T16:00:00Z"},{...base,title:"24",publishedAt:"2026-12-23T16:00:00Z"},{...base,title:"invalid",publishedAt:"2026-02-31"},{...base,title:"21c",publishedAt:"2026-12-21"}];
+ assert.deepEqual(sortPress(rows).map(r=>r.title),["24","21a","21b","21c","unknown","invalid"]);assert.deepEqual(latestPress(passportPress(rows)).map(x=>x.title),["24","21a","21b"]);assert.equal(rows[0].title,"21a");
+ assert.equal(pressCivilDay("2026-12-20T16:00:00Z"),"2026-12-21");assert.equal(pressCivilDay("2026-02-29"),undefined);assert.equal(pressCivilDay("2024-02-29"),"2024-02-29");assert.equal(pressCivilDay("2026-12-21T10:00:00"),undefined);assert.equal(pressCivilDay("2026-12-21T24:00:00Z"),undefined);
 });

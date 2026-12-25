@@ -1,3 +1,4 @@
+import * as pressSourceMarkFrame from "./20261225_135000_press_source_mark_frame";
 import * as crmOperatorReceipts from "./20261225_030000_crm_operator_receipts";
 import * as passportGalleryPress from "./20261225_120000_passport_gallery_press";
 import * as eventSubtitle from "./20261225_130000_event_subtitle";
@@ -91,4 +92,5 @@ export const migrations = [
   { name: "20261225_030000_crm_operator_receipts", up: crmOperatorReceipts.up, down: crmOperatorReceipts.down },
   { name: "20261225_120000_passport_gallery_press", up: passportGalleryPress.up, down: passportGalleryPress.down },
   { name: "20261225_130000_event_subtitle", up: eventSubtitle.up, down: eventSubtitle.down },
+  { name: "20261225_135000_press_source_mark_frame", up: pressSourceMarkFrame.up, down: pressSourceMarkFrame.down },
 ];

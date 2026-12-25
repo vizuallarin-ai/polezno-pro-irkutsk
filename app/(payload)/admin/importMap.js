@@ -30,6 +30,7 @@ import { RouteGeometryPanel as RouteGeometryPanel_4ba95e61211b3a4d063fb25d9edaf5
 import { RelativeSafeLinkFeatureClient as RelativeSafeLinkFeatureClient_8908521aa406a2d15b585d6a34ea12bd } from '../../../payload/lexical/safe-link-feature-client'
 import { default as default_7ce70c73580e72c7c1513dd8dad42af4 } from '../../../payload/components/ArPostcardQrPreview'
 import { default as default_7fbdfe1c852b8bd55f3602e987584e8c } from '../../../payload/components/EditorialCropField'
+import { default as default_0ddbf565c568016772dbd5074cf2cf0f } from '../../../payload/components/PressSourceMarkFrameField'
 import { default as default_53db3d32df06f78ab8091c15cb646ba3 } from '../../../payload/components/PagePreviewView'
 import { default as default_8c8bd22bbe82069728a8e587ecb197fc } from '../../../payload/components/OwnerDashboardView'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
@@ -68,6 +69,7 @@ export const importMap = {
   "./payload/lexical/safe-link-feature-client#RelativeSafeLinkFeatureClient": RelativeSafeLinkFeatureClient_8908521aa406a2d15b585d6a34ea12bd,
   "./payload/components/ArPostcardQrPreview#default": default_7ce70c73580e72c7c1513dd8dad42af4,
   "./payload/components/EditorialCropField#default": default_7fbdfe1c852b8bd55f3602e987584e8c,
+  "./payload/components/PressSourceMarkFrameField#default": default_0ddbf565c568016772dbd5074cf2cf0f,
   "./payload/components/PagePreviewView#default": default_53db3d32df06f78ab8091c15cb646ba3,
   "./payload/components/OwnerDashboardView#default": default_8c8bd22bbe82069728a8e587ecb197fc,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1

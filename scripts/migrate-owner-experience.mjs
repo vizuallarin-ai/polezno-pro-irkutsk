@@ -1,3 +1,4 @@
+import { up as pressSourceMarkFrameUp } from "../payload/migrations/20261225_135000_press_source_mark_frame.ts";
 #!/usr/bin/env node
 import { up as crmOperatorReceiptsUp } from "../payload/migrations/20261225_030000_crm_operator_receipts.ts";
 import { up as passportGalleryPressUp } from "../payload/migrations/20261225_120000_passport_gallery_press.ts";
@@ -263,6 +264,11 @@ const MIGRATIONS = [
     up: eventSubtitleUp,
     tables: [],
     columns: [["events","subtitle"],["events","show_full_description"]],
+  },
+  {
+    name: "20261225_135000_press_source_mark_frame",
+    up: pressSourceMarkFrameUp,
+    columns:[["passport_pages_media_coverage","source_mark_frame"],["_passport_pages_v_version_media_coverage","source_mark_frame"]],
   },
 ];
 
