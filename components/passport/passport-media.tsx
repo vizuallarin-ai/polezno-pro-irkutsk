@@ -10,7 +10,7 @@ export function PassportMediaSection({ enabled, items, mode="passport" }: { enab
  const publications=mode==="passport"?latestPress(passportPress(rows)):mode==="home"?latestPress(rows):sortPress(rows);
  if(!publications.length)return null;
  return <section aria-labelledby="passport-media-heading" className="mx-auto max-w-7xl px-6 py-12 lg:px-8 lg:py-16">
-  {mode!=="all"&&<h2 id="passport-media-heading" className="type-section-title">О проекте рассказывают</h2>}
+  {mode!=="all"&&<h2 id="passport-media-heading" className="type-section-title">СМИ о нас</h2>}
   {mode==="all"&&<h2 id="passport-media-heading" className="sr-only">Публикации СМИ</h2>}
   <div className="mt-7 grid items-start gap-5 md:grid-cols-2 xl:grid-cols-3">
    {publications.map((item,index)=><article key={item.url+index} className="flex min-w-0 flex-col rounded-[var(--sh-radius-card-a)] border border-border bg-card p-5">

@@ -112,19 +112,14 @@ export default async function AboutPage() {
               <div>
                 <h2 className="type-h2 text-foreground mb-8"><ManagedText field="about_about_02" /></h2>
                 <div className="flex flex-col gap-8">
-                  {settings.aboutCopy.values.map((value, index) => (
-                    <div key={value.id} className="flex gap-6">
-                      <span className="type-meta text-muted-foreground tabular-nums shrink-0">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                      <div>
+                  {settings.aboutCopy.values.map((value) => (
+                    <div key={value.id}>
                         <p className="type-ui-label text-foreground mb-2">
                           {formatRussianText(value.title)}
                         </p>
                         <p className="type-body-sm text-muted-foreground">
                           {formatRussianText(value.text)}
                         </p>
-                      </div>
                     </div>
                   ))}
                 </div>

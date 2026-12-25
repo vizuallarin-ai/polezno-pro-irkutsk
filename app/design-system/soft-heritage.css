@@ -164,8 +164,7 @@
 .sh-public .sh-business-hero-panel__eyebrow { color: var(--sh-wave); font: 600 .72rem/1.4 var(--sh-font-interface); letter-spacing: .16em; text-transform: uppercase; }
 .sh-public .sh-business-hero-panel h2 { max-width: 10ch; font: 400 clamp(2.5rem, 4.8vw, 4.4rem)/1.08 var(--sh-font-editorial); letter-spacing: -.035em; text-wrap: balance; }
 .sh-public .sh-business-hero-panel__list { display: grid; max-width: 30rem; gap: .75rem; }
-.sh-public .sh-business-hero-panel__list p { display: grid; grid-template-columns: 2rem minmax(1.2rem, .45fr) 1fr; align-items: center; gap: .7rem; margin: 0; color: color-mix(in srgb, var(--sh-ink) 82%, transparent); font-size: .92rem; }
-.sh-public .sh-business-hero-panel__list b { color: var(--sh-brick); font: 400 .9rem/1.2 var(--sh-font-editorial); }
+.sh-public .sh-business-hero-panel__list p { display: grid; grid-template-columns: minmax(1.2rem, .18fr) 1fr; align-items: center; gap: .7rem; margin: 0; color: color-mix(in srgb, var(--sh-ink) 82%, transparent); font-size: .92rem; }
 .sh-public .sh-business-hero-panel__list i { height: 1px; background: color-mix(in srgb, var(--sh-wood) 40%, transparent); }
 .sh-public .sh-business-hero-panel__note { justify-self: end; align-self: flex-end; color: var(--sh-ink); font: 400 1rem/1.4 var(--sh-font-editorial); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -314,7 +313,7 @@
   .sh-public .sh-business-hero-panel { min-height: 27rem; padding: 1.5rem; border-radius: var(--sh-radius-panel); }
   .sh-public .sh-business-hero-panel::before { inset: .55rem; background-size: min(58%, 15rem); }
   .sh-public .sh-business-hero-panel h2 { max-width: 11ch; font-size: clamp(2.1rem, 10vw, 3rem); }
-  .sh-public .sh-business-hero-panel__list p { grid-template-columns: 1.7rem minmax(1rem, .3fr) 1fr; gap: .5rem; font-size: .82rem; }
+  .sh-public .sh-business-hero-panel__list p { grid-template-columns: minmax(1rem, .15fr) 1fr; gap: .5rem; font-size: .82rem; }
 }
 @media (min-width: 701px) and (max-width: 1365px) {
   .sh-public .sh-header-panel { gap: 1rem; }

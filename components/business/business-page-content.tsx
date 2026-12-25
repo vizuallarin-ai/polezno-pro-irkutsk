@@ -99,9 +99,9 @@ export function BusinessPageContent({
               <p className="sh-business-hero-panel__eyebrow">Иркутск · для команд</p>
               <h2><ManagedText field="business_businesspageco_02" /></h2>
               <div className="sh-business-hero-panel__list" aria-hidden="true">
-                <p><b>01</b><i /><span>Гости и делегации</span></p>
-                <p><b>02</b><i /><span>Сопровождение проектов</span></p>
-                <p><b>03</b><i /><span>Обучение команд</span></p>
+                <p><i /><span>Гости и делегации</span></p>
+                <p><i /><span>Сопровождение проектов</span></p>
+                <p><i /><span>Обучение команд</span></p>
               </div>
               <p className="sh-business-hero-panel__note">{formatRussianText("Авторский взгляд на город и его контекст")}</p>
             </div>
@@ -139,9 +139,6 @@ export function BusinessPageContent({
                 >
                   <div className="flex flex-col gap-4">
                     <div className="flex items-center gap-4">
-                      <span className="font-serif text-4xl font-light text-muted-foreground">
-                        {direction.number}
-                      </span>
                       <Icon size={22} className="text-baikal" strokeWidth={1.25} />
                     </div>
                     <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground">
