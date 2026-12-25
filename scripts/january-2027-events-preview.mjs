@@ -19,7 +19,7 @@ assert.equal(data.events.length,6);assert.equal(new Set(data.events.map(x=>x.slu
 const sha=b=>createHash("sha256").update(b).digest("hex");
 const inputs=data.events.map(x=>{const bytes=readFileSync(source+"/"+x.filename);assert.equal(bytes.length,x.bytes);assert.equal(sha(bytes),x.sha256);return {x,bytes}});
 const p=await getPayload({config});
-const fields=(x,id,status)=>({title:x.title,slug:x.slug,category:x.category,status,startDate:x.startDate,endDate:x.endDate,venue:x.venue,address:x.address,price:x.price,description:x.description,hasApplicationForm:true,ticketUrl:null,coverImage:id});
+const fields=(x,id,status)=>({title:x.title,subtitle:x.subtitle,slug:x.slug,category:x.category,status,startDate:x.startDate,endDate:x.endDate,venue:x.venue,address:x.address,price:x.price,description:x.description,fullDescription:x.fullDescription,showFullDescription:true,hasApplicationForm:true,ticketUrl:null,coverImage:id});
 const normalize=(v)=>v??null;
 function assertExisting(row,x,id){
  const expected=fields(x,id,row.status);assert(["draft","published"].includes(row.status));

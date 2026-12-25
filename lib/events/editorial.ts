@@ -1,7 +1,6 @@
-/** Keep the native title intact; editorial series are a visual hierarchy only. */
-export function eventEditorialTitle(title:string) {
- const m=/^(Нескучный лекторий|неслуЧАЙные истории)\s*:\s*(.+)$/iu.exec(title);
- return m?{series:m[1],theme:m[2]}:{series:null,theme:title};
+/** Optional native subtitle is independently editable; never parse a delimiter from the title. */
+export function eventEditorialTitle(title:string,subtitle?:string|null) {
+ return {theme:title,series:typeof subtitle==="string"&&subtitle.trim()?subtitle.trim():null};
 }
 /** The list stays skimmable; the detail renders the full canonical description. */
 export function eventListSummary(description:unknown,limit=215) {

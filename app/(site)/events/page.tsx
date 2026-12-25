@@ -77,7 +77,7 @@ function EventRow({ event, upcoming }: { event: Event; upcoming: boolean }) {
   if (!calendar) return null;
   const href = `/events/${encodeURIComponent(calendar.slug)}`;
   const registration = upcoming && canRegisterForEvent(event);
-  const editorial=eventEditorialTitle(calendar.title); const summary=eventListSummary(event.description);
+  const editorial=eventEditorialTitle(calendar.title,event.subtitle); const summary=eventListSummary(event.description);
   return (
     <article className={styles.card}>
       <EventPoster media={event.coverImage} title={calendar.title} />

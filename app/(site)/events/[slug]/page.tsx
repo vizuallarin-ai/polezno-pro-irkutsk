@@ -89,8 +89,8 @@ export default async function EventPage({ params }: PageProps) {
 
   const calendar = projectCalendarEvent(event);
   if (!calendar) notFound();
-  const editorial=eventEditorialTitle(calendar.title);
-  const upcoming = eventIsUpcoming(event);
+  const editorial=eventEditorialTitle(calendar.title,event.subtitle);
+  const fullProgram=(event.showFullDescription === true ? event.fullDescription?.trim() : null) || event.description?.trim(); const upcoming = eventIsUpcoming(event);
   const registration = canRegisterForEvent(event);
   const ticketUrl = normalizePublicHttpsUrl(event.ticketUrl);
 
@@ -169,7 +169,7 @@ export default async function EventPage({ params }: PageProps) {
 
         <EventPoster media={event.coverImage} title={calendar.title} detail />
 
-        {event.description && <section className={styles.program}><h2 className="type-section-title mb-5">Программа встречи</h2>{String(event.description).split(/\n\s*\n/u).map((paragraph,index)=><p key={index} className="type-body whitespace-pre-line text-muted-foreground leading-relaxed">{paragraph}</p>)}</section>}
+        {fullProgram && <section className={styles.program}><h2 className="type-section-title mb-5">Программа встречи</h2>{String(fullProgram).split(/\n\s*\n/u).map((paragraph,index)=><p key={index} className="type-body whitespace-pre-line text-muted-foreground leading-relaxed">{paragraph}</p>)}</section>}
 
         {event.price ? <p className={styles.detailPrice}><span>Стоимость участия</span><strong>{event.price}</strong></p> : registration ? <p className="text-sm text-muted-foreground mb-6">Стоимость уточняется</p> : null}
         {registration && <div className="mb-8">
