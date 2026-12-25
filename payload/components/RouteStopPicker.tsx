@@ -117,7 +117,7 @@ export function RouteStopPicker({ readOnly }: UIFieldClientProps) {
       <button type="button" aria-label="Панорама влево" onClick={()=>pan(-Math.min(100,viewport.width/3),0)}>←</button><button type="button" aria-label="Панорама вправо" onClick={()=>pan(Math.min(100,viewport.width/3),0)}>→</button><button type="button" aria-label="Панорама вверх" onClick={()=>pan(0,-Math.min(100,viewport.height/3))}>↑</button><button type="button" aria-label="Панорама вниз" onClick={()=>pan(0,Math.min(100,viewport.height/3))}>↓</button>
     </div>
     <div ref={surfaceRef} className={styles.surface} style={{position:"relative",margin:"12px 0",background:"var(--theme-elevation-50)",border:"1px solid var(--theme-elevation-200)",height:"clamp(240px, 34vw, 320px)",maxWidth:640,overflow:"hidden"}}
-      aria-label="Координатная схема без подложки" onClick={event=>{
+      aria-label={tiles.ready?"Карта остановок Яндекс Карт":"Координатная схема без подложки"} onClick={event=>{
         if(locked||!pending)return;const box=event.currentTarget.getBoundingClientRect();const point=coordinateAtPixel(event.clientX-box.left-event.currentTarget.clientLeft,event.clientY-box.top-event.currentTarget.clientTop,viewport);
         if(point)setPending({...pending,lat:String(point.lat),lng:String(point.lng)});
       }}>
