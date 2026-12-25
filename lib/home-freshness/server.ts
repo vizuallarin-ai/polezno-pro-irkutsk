@@ -66,7 +66,7 @@ async function joinPlacement<T extends PublicRow>(kind:NativeKind, docs:readonly
  const ids=docs.map(doc=>doc.id);
  if(!ids.length)return [];
  const meta=await payload.find({collection:kind,where:{and:[publicWhere(kind),idsWhere(ids)]},overrideAccess:true,draft:false,depth:0,
-  limit:ids.length,select:kind==="routes"?{freshness:true,firstPublishedAt:true}:{freshness:true}});
+  limit:ids.length,select:kind==="routes"?{freshness:{mode:true,announcementAt:true,pinOrder:true,pinUntil:true},firstPublishedAt:true}:{freshness:{mode:true,announcementAt:true,pinOrder:true,pinUntil:true}}});
  const selected=new Map(meta.docs.map(doc=>[doc.id,doc as Meta]));
  return docs.flatMap(doc=>{const placement=selected.get(doc.id);return placement?[{doc,placement}]:[]});
 }
@@ -115,7 +115,7 @@ export async function getHomeFreshness(now: Date = new Date()): Promise<Freshnes
     const {getPayloadClient}=await import("@/lib/payload");const payload=await getPayloadClient();
     // Same intentionally narrow staff-only public press source; no raw project content returned.
     const data=await payload.find({collection:"passport-pages",where:{and:[{key:{equals:"project"}},{status:{equals:"published"}}]},
-      overrideAccess:true,draft:false,depth:1,limit:1,select:{status:true,key:true,mediaCoverageEnabled:true,mediaCoverage:true}});
+      overrideAccess:true,draft:false,depth:1,limit:1,select:{status:true,key:true,mediaCoverageEnabled:true,mediaCoverage:{topic:true,outlet:true,title:true,description:true,publishedAt:true,type:true,url:true,status:true,image:true,sourceMark:true,freshness:{mode:true,announcementAt:true,pinOrder:true,pinUntil:true}}}});
     const project=data.docs[0];
     if(!project||project.mediaCoverageEnabled!==true)return {kind:"press",state:"ready",cards:[]};
     const rows=project.mediaCoverage??[],limit=PAGE_SIZE*MAX_PAGES;

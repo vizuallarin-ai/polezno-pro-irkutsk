@@ -16,7 +16,8 @@ export const FRESHNESS_MARKERS = {
  columns: [...PLACEMENT_TABLES.flatMap(([table,prefix])=>PLACEMENT_COLUMNS.map(field=>[table,prefix+field])),
   ["routes","first_published_at"],["_routes_v","version_first_published_at"],["site_settings","home_freshness_enabled"],["_site_settings_v","version_home_freshness_enabled"],["public_headings","home_freshness_heading"],["_public_headings_v","version_home_freshness_heading"]],
  enums: PLACEMENT_TABLES.flatMap(([, ,kind])=>["auto","hidden","pinned"].map(mode=>[kind,mode])),
- defaults: [["site_settings","home_freshness_enabled","false"],["_site_settings_v","version_home_freshness_enabled","false"]],
+ defaults: [...PLACEMENT_TABLES.flatMap(([table,prefix,kind])=>[[table,prefix+"mode","'auto'::"+kind],[table,prefix+"revision","0"]]),
+  ["site_settings","home_freshness_enabled","false"],["_site_settings_v","version_home_freshness_enabled","false"]],
  constraints: PLACEMENT_TABLES.map(([table,,,name])=>[table,name,"c"]),
 };
 export async function up({db}:MigrateUpArgs):Promise<void>{
