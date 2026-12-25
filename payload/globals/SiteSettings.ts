@@ -152,6 +152,7 @@ export const SiteSettings: GlobalConfig = {
     afterChange: [revalidateGlobalAfterChange],
   },
   fields: [
+    { name:"homeFreshnessEnabled", type:"checkbox", label:"Показывать Новое на портале", defaultValue:false, admin:{description:"Включает блок только после проверки источников. Отключение сохраняет редакционные настройки."} },
     {
       type: "tabs",
       tabs: [

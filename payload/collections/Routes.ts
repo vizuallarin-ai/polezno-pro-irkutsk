@@ -1,3 +1,5 @@
+import { freshnessFields, routeFirstPublishedField } from "../fields/freshness";
+import { nativeFreshnessHook } from "../hooks/freshness";
 import type { CollectionConfig } from "payload";
 import {
   adminPanelAccess,
@@ -113,11 +115,13 @@ export const Routes: CollectionConfig = {
       createAutoSlugBeforeValidate({ sourceField: "title", fallback: "route" }),
       routePublishGuardBeforeValidate,
     ],
-    beforeChange: [syncRouteGeometryBeforeChange],
+    beforeChange: [syncRouteGeometryBeforeChange, nativeFreshnessHook],
     beforeDelete: [createContentDeleteGuard()],
     afterChange: [revalidateAfterChange],
   },
   fields: [
+    freshnessFields(),
+    routeFirstPublishedField,
     {
       type: "tabs",
       tabs: [

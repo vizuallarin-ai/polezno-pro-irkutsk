@@ -1,3 +1,4 @@
+import { pressArchiveAnchor } from "@/lib/press-archive-anchor";
 import { formatRussianText } from "@/lib/typography/russian";
 import Image from "next/image";
 import Link from "next/link";
@@ -13,7 +14,7 @@ export function PassportMediaSection({ enabled, items, mode="passport" }: { enab
   {mode!=="all"&&<h2 id="passport-media-heading" className="type-section-title">СМИ о нас</h2>}
   {mode==="all"&&<h2 id="passport-media-heading" className="sr-only">Публикации СМИ</h2>}
   <div className="mt-7 grid items-start gap-5 md:grid-cols-2 xl:grid-cols-3">
-   {publications.map((item,index)=><article key={item.url+index} className="flex min-w-0 flex-col rounded-[var(--sh-radius-card-a)] border border-border bg-card p-5">
+   {publications.map((item,index)=><article id={mode==="all"&&publications.findIndex(row=>row.url===item.url)===index?pressArchiveAnchor(item.url):undefined} key={item.url+index} className="flex min-w-0 flex-col rounded-[var(--sh-radius-card-a)] border border-border bg-card p-5">
     <div className="flex items-center gap-3">
      {item.sourceMark?.url ? <span data-press-source-mark="circle" aria-hidden="true" className="relative block h-14 w-14 shrink-0 overflow-hidden rounded-full border border-border bg-white">
        <Image src={item.sourceMark.url} alt="" width={140} height={140} className="max-w-none" style={sourceMarkImageStyle(item.sourceMarkFrame,item.sourceMark)}/>

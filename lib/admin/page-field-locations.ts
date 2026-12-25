@@ -4,7 +4,7 @@ import type { PublicHeadingDefinition } from "@/lib/public-headings-registry";
 /** Code-owned route templates. A template is not a clickable URL until its
  * allowlisted category or authorized document selection has been resolved. */
 export const PAGE_SURFACES = {
-  home: {path:"/"}, about:{path:"/about"}, guides:{path:"/about/guides"},
+  home: {path:"/"}, updates:{path:"/updates"}, about:{path:"/about"}, guides:{path:"/about/guides"},
   passport:{path:"/passport"}, passportAdult:{path:"/passport?version=adult"}, passportChild:{path:"/passport?version=child"},
   explore:{path:"/explore"}, category:{path:"/explore/:category"}, article:{path:"/explore/:slug",collection:"articles"},
   map:{path:"/map"}, route:{path:"/map/:slug",collection:"routes"}, excursion:{path:"/excursions/:slug",collection:"excursions"},
@@ -101,6 +101,7 @@ export function headingLocations(d:PublicHeadingDefinition):readonly PageLocatio
     return [loc("business",section)];
   }
   if(k.startsWith("home_hero_"))return [loc("home","hero","active","hero-title")];
+  if(k==="home_freshness_heading")return [loc("home","freshness","conditional","home-freshness-heading"),loc("updates","feed","conditional","updates-title")];
   if(k.startsWith("home_editorial_"))return [loc("home","stories","conditional","home-stories")];
   if(["home_photo_heading","home_photos_eyebrow","home_softheritageho_01"].includes(k))return [loc("home","photos","active","photos-title")];
   if(k.startsWith("home_passport_"))return [loc("home","passport")];

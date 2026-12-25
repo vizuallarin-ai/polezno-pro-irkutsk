@@ -45,7 +45,14 @@ test("every stored field path and Payload field type exists, and no new headings
   if(!native||native.type!==field.type)mismatches.push(`${field.id}: expected ${field.type}, native ${native?.type||"missing"}`);
  }
  assert.deepEqual(mismatches,[]);
- assert.equal(flattened.get("public-headings")?.size,341);
+ // One explicitly migrated NF2 heading; all other native field paths remain verified.
+ assert.equal(flattened.get("public-headings")?.size,342);
+ assert.equal(flattened.get("public-headings")?.get("home_freshness_heading")?.type,"textarea");
+ const freshness=PAGE_FIELD_REGISTRY.find(field=>field.fieldPath==="home_freshness_heading");
+ assert.equal(freshness?.id,"home_freshness_heading");
+ assert.equal(freshness?.owner.slug,"public-headings");
+ assert.equal(freshness?.type,"textarea");
+ assert.deepEqual(freshness?.locations.map(location=>location.surface),["home","updates"]);
  assert.equal(flattened.get("media")?.get("editorialCrop")?.type,"json");
 });
 test("role exposure obeys real global/collection update and admin access",async()=>{

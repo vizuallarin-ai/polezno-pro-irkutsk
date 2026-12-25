@@ -61,6 +61,7 @@ export type SiteSettingsData = {
   heroBadge: string;
   heroDescription: string;
   homeCopy: HomeCopy;
+  homeFreshnessEnabled: boolean;
   homeScenarios: HomeScenario[];
   homeTopics: Record<HomeTopic["id"], HomeTopic>;
   homeCtas: HomeCtaOverrides;
@@ -96,6 +97,7 @@ const DEFAULTS: SiteSettingsData = {
   heroBadge: BRAND.heroBadge,
   heroDescription: HOME_COPY_DEFAULTS.heroDescription,
   homeCopy: resolveHomeCopy(undefined),
+  homeFreshnessEnabled: false,
   homeScenarios: resolveHomeScenarios(undefined),
   homeTopics: resolveHomeTopics(undefined),
   homeCtas: {},
@@ -239,6 +241,7 @@ export const getSiteSettings = cache(async (): Promise<SiteSettingsData> => {
       heroDescription: typeof raw.heroDescription === "string"
         ? raw.heroDescription
         : DEFAULTS.heroDescription,
+      homeFreshnessEnabled: raw.homeFreshnessEnabled === true,
       homeCopy: resolveHomeCopy({
         heroDescription: raw.heroDescription,
         scenariosEyebrow: scenarios.eyebrow,

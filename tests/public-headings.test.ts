@@ -1,3 +1,4 @@
+import { FRESHNESS_MARKERS } from "@/payload/migrations/20261225_140000_portal_freshness";
 import test from "node:test";
 import { strict as assert } from "node:assert";
 import React, { createElement } from "react";
@@ -13,7 +14,7 @@ test("registry has unique short database-safe fields and exactly the frozen sche
   const keys=PUBLIC_HEADINGS.map(d=>d.key);
   assert.equal(new Set(keys).size,keys.length);
   assert.ok(keys.every(k=>/^[a-z0-9_]+$/.test(k)&&k.length+8<=63));
-  assert.deepEqual([...keys].sort(),[...headingMigrationFields].sort());
+  assert.deepEqual([...keys].sort(),[...headingMigrationFields,...FRESHNESS_MARKERS.columns.filter(([table])=>table==="public_headings").map(([,column])=>column)].sort());
   assert.deepEqual(Object.fromEntries(PUBLIC_HEADINGS.map(d=>[d.key,d.default])),PUBLIC_HEADING_DEFAULTS);
   assert.equal(headingByDefault("homeScenario","heading","Пойти на экскурсию"),"home_scenario_01_title");
 });

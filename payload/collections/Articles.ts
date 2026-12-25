@@ -1,3 +1,5 @@
+import { freshnessFields } from "../fields/freshness";
+import { nativeFreshnessHook } from "../hooks/freshness";
 import { ValidationError, type CollectionConfig } from "payload";
 import { lexicalEditor, UploadFeature } from "@payloadcms/richtext-lexical";
 import {
@@ -70,12 +72,13 @@ export const Articles: CollectionConfig = {
       },
       createAutoSlugBeforeValidate({ sourceField: "title", fallback: "article" }),
     ],
-    beforeChange: [articleStatusSyncBeforeChange],
+    beforeChange: [articleStatusSyncBeforeChange, nativeFreshnessHook],
     beforeDelete: [createContentDeleteGuard()],
     afterChange: [revalidateAfterChange],
     afterDelete: [revalidateAfterDelete],
   },
   fields: [
+    freshnessFields(),
     {
       name: "title",
       type: "textarea",
