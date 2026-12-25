@@ -3,7 +3,8 @@ import { DEFAULT_SITE_HOST } from "./site-url";
 export const PILOT_MAP_PATH = "/map/sekrety-karla-marksa-chast-1";
 const CANONICAL_ORIGIN = "https://" + DEFAULT_SITE_HOST;
 // Next constructs Request.url using its listener behind this exact nginx proxy.
-const INTERNAL_CANONICAL_TARGET = "http://localhost:3001";
+const INTERNAL_CANONICAL_HTTP = "http://localhost:3001";
+const INTERNAL_CANONICAL_HTTPS = "https://localhost:3001";
 
 /** Public browser credential only. Referrer is a scope check, not authentication. */
 export function publicMapKey(request: Request, key: string | undefined): string | null {
@@ -26,7 +27,11 @@ export function publicMapKey(request: Request, key: string | undefined): string 
     if (source.origin === CANONICAL_ORIGIN) {
       if (host && host !== DEFAULT_SITE_HOST) return null;
       const directCanonical = target.origin === CANONICAL_ORIGIN;
-      const knownProxy = target.origin === INTERNAL_CANONICAL_TARGET && host === DEFAULT_SITE_HOST;
+      // Next 16.4.6 attachRequestMeta uses X-Forwarded-Proto to construct its
+      // internal URL, so nginx HTTPS appears as https://localhost:3001.
+      const knownProxy = host === DEFAULT_SITE_HOST && (
+        target.origin === INTERNAL_CANONICAL_HTTP ||
+        (target.origin === INTERNAL_CANONICAL_HTTPS && forwardedProto === "https"));
       if (!directCanonical && !knownProxy) return null;
     } else {
       // Local development only; no cross-origin port/scheme switch or forged

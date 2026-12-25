@@ -31,12 +31,13 @@ test("canonical HTTPS through exact nginx internal listener only with canonical 
  assert.equal(publicMapKey(request(canonical,"same-origin",internal,host),key),key);
  assert.equal(publicMapKey(request(canonical,"same-origin",internal,proxy),key),key);
  assert.equal(publicMapKey(request(canonical,"same-origin",site,proxy),key),key);
+ assert.equal(publicMapKey(request(canonical,"same-origin","https://localhost:3001",proxy),key),key);
  for(const [target,headers] of [
    [internal,{}],[internal,{"x-forwarded-host":DEFAULT_SITE_HOST,"x-forwarded-proto":"https"}],
    [internal,{host:"localhost:3001"}],[internal,{host:"evil.invalid"}],
    [internal,{...host,"x-forwarded-host":"evil.invalid"}],[internal,{...host,"x-forwarded-proto":"http"}],
    [internal,{host:DEFAULT_SITE_HOST+":443"}],[site,{host:"evil.invalid"}],
-   ["http://127.0.0.1:3001",proxy],["http://localhost:3002",proxy],["https://localhost:3001",proxy],["https://evil.invalid",proxy]
+   ["http://127.0.0.1:3001",proxy],["http://localhost:3002",proxy],["https://localhost:3001",host],["https://localhost:3001",{...host,"x-forwarded-proto":"http"}],["https://localhost:3001",{"x-forwarded-host":DEFAULT_SITE_HOST,"x-forwarded-proto":"https"}],["https://localhost:3002",proxy],["https://evil.invalid",proxy]
  ] as [string,Record<string,string>][]){
    assert.equal(publicMapKey(request(canonical,"same-origin",target,headers),key),null,target+JSON.stringify(headers));
  }
