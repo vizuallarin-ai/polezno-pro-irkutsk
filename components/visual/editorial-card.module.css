@@ -13,7 +13,7 @@
 .typeVisual>strong{font-size:clamp(.9rem,1.4vw,1.05rem);font-weight:600;line-height:1.3}
 .typeVisual>svg{color:var(--brand-primary)}
 .homeCredit{font-size:.72rem;line-height:1.35;color:var(--muted-foreground);padding:.35rem .85rem 0;overflow-wrap:anywhere}
-.homeCopy{padding:clamp(.85rem,1.4vw,1.125rem);min-width:0;flex:1;display:flex;flex-direction:column;gap:.45rem}
+.homeCopy{--action-inset:clamp(.85rem,1.4vw,1.125rem);padding:var(--action-inset);min-width:0;flex:1;display:flex;flex-direction:column;gap:.45rem}
 .homeMeta{display:flex;flex-wrap:wrap;gap:.35rem .6rem;color:var(--muted-foreground);font-size:.78rem;line-height:1.35;overflow-wrap:anywhere}
 .homeMeta strong{color:var(--brand-primary)}
 .homeDate,.homeSource{font-size:.8rem;line-height:1.35;color:var(--muted-foreground);overflow-wrap:anywhere}
@@ -39,7 +39,7 @@
 /* Text-led cards grow with the actual copy; no crop, line clamp or fixed height.
    Desktop minimum gives the short notices a balanced, near-square footprint. */
 .textCard{min-block-size:clamp(20rem,26vw,23rem)}
-.textCard .homeCopy{padding:clamp(1.05rem,1.65vw,1.5rem);gap:.75rem}
+.textCard .homeCopy{padding:clamp(1.05rem,1.65vw,1.5rem);padding-block-end:var(--action-inset);gap:.75rem}
 .textCard .homeTitle{font-size:clamp(1.15rem,1.65vw,1.35rem);line-height:1.32}
 .textCard .homeSummary{font-size:.95rem;line-height:1.55}
 .textCard .homeActions{padding-top:.75rem}
@@ -60,7 +60,7 @@
 .portraitNote>strong{font-size:clamp(.8rem,1.3vw,1rem);line-height:1.35;font-weight:600}
 @media(max-width:600px){
  .textCard{min-block-size:0}
- .textCard .homeCopy{padding:1rem;gap:.65rem}
+ .textCard .homeCopy{padding:1rem;padding-block-end:var(--action-inset);gap:.65rem}
  .sourceLogo,.sourceInitials{width:42px;height:42px}
  .action{font-size:.86rem}
 }

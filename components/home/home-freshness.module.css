@@ -48,6 +48,8 @@
 }
 @media(max-width:600px){
  .track{padding-inline:calc(var(--shadow-room) + 20px);scroll-padding-inline:calc(var(--shadow-room) + 20px)}
+ .previous{inset-inline-start:calc(-1 * var(--shadow-room))}
+ .next{inset-inline-end:calc(-1 * var(--shadow-room))}
 }
 @media(pointer:fine){
  .trackShell[data-overflow="true"] .track{cursor:grab}

@@ -14,7 +14,7 @@ const visibleMetric=async card=>card.evaluate(c=>{
  figureCount:c.querySelectorAll("figure").length,posterImageCount:c.querySelectorAll("img:not([data-press-source-mark] img)").length,sourceMark:markRect?{width:markRect.width,height:markRect.height}:null,
  title:c.querySelector("h2,h3")?.textContent,summary:c.querySelector('[class*="homeSummary"]')?.textContent||"",schedule:c.querySelector("[data-editorial-schedule]")?.textContent||"",text:c.textContent,
  action:aRect?{href:a.getAttribute("href"),left:aRect.left,bottom:aRect.bottom,height:aRect.height,bg:getComputedStyle(a).backgroundColor,decoration:getComputedStyle(a).textDecorationLine}:null,
- copyLeft:c.querySelector('[class*="homeCopy"]')?.getBoundingClientRect().left};
+ copyLeft:(()=>{const n=c.querySelector('[class*="homeCopy"]');return n.getBoundingClientRect().left+parseFloat(getComputedStyle(n).paddingLeft)})()};
 });
 function checkCard(m){
  assert(m.scroll<=m.client+1,"card overflow");assert(m.action&&m.action.height>=43&&m.action.decoration==="none","native button");
@@ -52,11 +52,11 @@ function checkCard(m){
   await p.setViewportSize({width,height:width>700?1000:844});await p.evaluate(()=>document.fonts.ready);
   await author.scrollIntoViewIfNeeded();await imageCheck(author);
   const ag=await author.evaluate(el=>({viewport:innerWidth,doc:document.documentElement.scrollWidth,section:el.getBoundingClientRect().width,portrait:el.querySelector(".city-card").getBoundingClientRect().width,image:el.querySelector("img").naturalWidth,credit:el.querySelector("figcaption")?.textContent}));
-  assert(ag.doc<=width+2&&ag.image>100&&ag.credit);assert(width>=1024?ag.portrait/ag.section>.32&&ag.portrait/ag.section<.48:ag.portrait/ag.section>.8);
+  assert(ag.doc<=width&&ag.image>100&&ag.credit);assert(width>700?ag.portrait/ag.section>.32&&ag.portrait/ag.section<.48:ag.portrait/ag.section>.8);
   await author.screenshot({path:path.join(out,"author-"+width+".png")});
   await root.scrollIntoViewIfNeeded();const list=root.locator(track);await list.evaluate(el=>{el.scrollLeft=0});await imageCheck(root);
   const bounds=await root.evaluate(el=>{const sr=el.getBoundingClientRect(),t=el.querySelector("#home-freshness-track"),tr=t.getBoundingClientRect(),cs=getComputedStyle(t);return {viewport:innerWidth,doc:document.documentElement.scrollWidth,section:{left:sr.left,right:sr.right},track:{left:tr.left,right:tr.right,top:tr.top,bottom:tr.bottom},width:t.clientWidth,scrollWidth:t.scrollWidth,padLeft:parseFloat(cs.paddingLeft),padRight:parseFloat(cs.paddingRight),padBottom:parseFloat(cs.paddingBottom),scrollbar:cs.scrollbarWidth}});
-  assert(bounds.doc<=width+2&&bounds.scrollbar==="none",JSON.stringify(bounds));
+  assert(bounds.doc<=width&&bounds.scrollbar==="none",JSON.stringify(bounds));
   const metrics=[];for(const c of await root.locator(cards).all()){const m=await visibleMetric(c);checkCard(m);metrics.push(m)}
   assert(metrics.length>=3,"shadow/arrow fixture expects at least three native cards");assert(Math.max(...metrics.map(m=>m.height))-Math.min(...metrics.map(m=>m.height))<2);
   const first=metrics[0];const rail=width<=600?20:width<=1000?12:0;assert(Math.abs(first.left-bounds.section.left-rail)<=1,"master-grid first card with explicit mobile control rail");
@@ -67,7 +67,7 @@ function checkCard(m){
   const overlays=await root.evaluate(el=>[...el.querySelectorAll("[data-edge]")].map(n=>n.getBoundingClientRect().toJSON()).filter(b=>b.width>0));assert(overlays.every(o=>full.every(m=>o.right<=m.left+1||o.left>=m.right-1)),"edge blur overlaps a full card");
   assert(Math.max(...metrics.map(m=>m.action.bottom))-Math.min(...metrics.map(m=>m.action.bottom))<2,"bottom action baseline");
   geometry.push({author:ag,bounds,metrics});
-  await root.screenshot({path:path.join(out,"home-feed-"+width+".png")});
+  await root.screenshot({path:path.join(out,"home-feed-"+width+".png")});await p.screenshot({path:path.join(out,"home-full-"+width+".png"),fullPage:true});
   // First and last card shadows have independent scrollport padding.
   await list.evaluate(el=>{el.scrollLeft=el.scrollWidth});await p.waitForTimeout(200);
   const end=await root.evaluate(el=>{const t=el.querySelector("#home-freshness-track"),r=t.getBoundingClientRect(),last=el.querySelectorAll("[data-editorial-card]"),b=last[last.length-1].getBoundingClientRect();return {right:r.right-b.right,bottom:r.bottom-b.bottom,scrollLeft:t.scrollLeft,max:t.scrollWidth-t.clientWidth}});
