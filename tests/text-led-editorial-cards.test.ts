@@ -9,7 +9,17 @@ Object.assign(globalThis,{React});
 const {EditorialCard,EditorialCardAction}=await import("../components/visual/editorial-card");
 const {FreshnessCard,HomeFreshness}=await import("../components/home/home-freshness");
 const {freshEvent,freshPress}=await import("../lib/home-freshness/policy");
-const text=(node:React.ReactNode)=>renderToStaticMarkup(node).replace(/\u00a0/gu," ");
+// Node's standalone loader exposes Next Image as a module namespace. Convert
+// only the already-projected image node to its native DOM analogue; keep the
+// actual shared component, metadata, figure condition and props under test.
+function nativeImages(node:React.ReactNode):React.ReactNode{
+ if(Array.isArray(node))return node.map(nativeImages);
+ if(!React.isValidElement(node))return node;
+ const props=node.props as {src?:string;alt?:string;width?:number;height?:number;children?:React.ReactNode};
+ if(typeof node.type==="object"&&typeof props.src==="string"&&typeof props.alt==="string")return createElement("img",{src:props.src,alt:props.alt,width:props.width,height:props.height});
+ return React.cloneElement(node as React.ReactElement<{children?:React.ReactNode}>,{},nativeImages(props.children));
+}
+const text=(node:React.ReactNode)=>renderToStaticMarkup(nativeImages(node)).replace(/\u00a0/gu," ");
 const cover={url:"/api/media/file/hidden-native-preview.png",alt:"NATIVE-PHOTO",caption:"NATIVE-CREDIT",width:720,height:1080};
 const logo={url:"/api/media/file/source-mark.webp",alt:"Source",width:200,height:100};
 const nativeAction=createElement("a",{href:"/native"}, "Читать");
