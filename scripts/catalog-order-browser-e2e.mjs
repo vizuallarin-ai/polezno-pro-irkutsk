@@ -102,18 +102,18 @@ try {
  }
  assert.equal((await anon.request.get(new URL("excursions/catalog-private-tour",base).href)).status(),404);
  const publicMap=await anon.request.get(new URL("api/public/routes",base).href);assert.equal(publicMap.status(),200);
- const publicMapRows=await publicMap.json();assert(!publicMapRows.some(x=>x.slug==="catalog-private-route"));
+ const publicMapRows=await publicMap.json();assert.deepEqual(publicMapRows.map(x=>x.slug),["catalog-route-3","catalog-route-2","catalog-route-1"]);
  const expected=["catalog-route-3","catalog-route-2","catalog-route-1","catalog-excursion-2","catalog-excursion-1","catalog-excursion-3"];
  for(const width of [1440,390,320]){
   const publicPage=await anon.newPage();await publicPage.setViewportSize({width,height:1000});await publicPage.goto(new URL("map",base).href);
   const cards=publicPage.locator("article.e5-experience");await cards.first().waitFor({timeout:30000});
-  const slugs=await cards.locator("h2 a").evaluateAll(links=>links.map(a=>a.href.split("/").pop()));assert.deepEqual(slugs,expected);
+  const slugs=await cards.locator("h2 a").evaluateAll(links=>links.map(a=>new URL(a.href).pathname.split("/").pop()));assert.deepEqual(slugs,expected);
   assert.equal(await cards.filter({hasText:"Рекомендуем"}).count(),2);
   assert.equal(await cards.filter({hasText:"Популярное"}).count(),0);
   assert(await publicPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),"public horizontal overflow "+width);
   if(screenshotDir)await publicPage.screenshot({path:screenshotDir+"/public-catalog-"+width+".png",fullPage:true});
   const search=publicPage.getByRole("searchbox");await search.fill("Речной");await publicPage.waitForTimeout(200);
-  assert.deepEqual(await cards.locator("h2 a").evaluateAll(links=>links.map(a=>a.href.split("/").pop())),expected.slice(0,3));await publicPage.close();
+  assert.deepEqual(await cards.locator("h2 a").evaluateAll(links=>links.map(a=>new URL(a.href).pathname.split("/").pop())),expected.slice(0,3));await publicPage.close();
  }
  console.log("PASS native mouse, keyboard, touch, REST roles, geometry, versions, recommendation, public order, filter and widths");
 } finally {for(const [c,collection,id] of temporaryPublished) {const r=await c.request.patch(new URL("api/"+collection+"/"+id,base).href,{data:{status:"archived"}});assert.equal(r.status(),200);} await Promise.all(contexts.map(c=>c.close()));await browser.close();}
