@@ -1,3 +1,4 @@
+import { redactUnpublishedRoutePoints } from "../hooks/route-point-privacy";
 import { freshnessFields, routeFirstPublishedField } from "../fields/freshness";
 import { nativeFreshnessHook } from "../hooks/freshness";
 import type { CollectionConfig } from "payload";
@@ -102,6 +103,7 @@ export const Routes: CollectionConfig = {
     description:
       "Маршруты для карты /map. Если список пуст - добавьте первый маршрут с точками. Для публикации нужны описание и хотя бы одна точка с координатами.",
   },
+  forceSelect: { routePoints: { published: true } },
   versions: CONTENT_VERSIONS,
   access: {
     admin: adminPanelAccess,
@@ -118,6 +120,7 @@ export const Routes: CollectionConfig = {
     beforeChange: [syncRouteGeometryBeforeChange, nativeFreshnessHook],
     beforeDelete: [createContentDeleteGuard()],
     afterChange: [revalidateAfterChange],
+    afterRead: [redactUnpublishedRoutePoints],
   },
   fields: [
     freshnessFields(),
