@@ -26,3 +26,8 @@
 .contactEvidence label {display:grid;gap:4px;}
 .contactEvidence .attestation {display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
 .contactEvidence .attestation input {min-height:20px;width:20px;height:20px;}
+
+/* Hide the previous document synchronously during owner session revalidation, including bfcache resumes. */
+.contextNotice { display:none; }
+.workspace[data-owner-suspended="true"] > :not(.contextNotice) { display:none; }
+.workspace[data-owner-suspended="true"] > .contextNotice { display:block; }

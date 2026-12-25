@@ -23,3 +23,17 @@ test("owner context header narrows authenticated CRM access and denies owner swi
  assert.equal(ownerContextMatches("3","coordinator",3),false);
  assert.equal(ownerContextMatches("03","admin",3),false);
 });
+
+test("owner resume conceals stale data even when a receipt is pending; native scope unchanged", async()=>{
+ const {readFileSync}=await import("node:fs");
+ const s=readFileSync(new URL("../payload/components/CoordinatorWorkspace.tsx",import.meta.url),"utf8");
+ assert.match(s,/if\(ownerId===undefined\|\|!mutationBlocked\)return/);
+ assert.match(s,/const validate=\(\)=>\{conceal\(\);if\(!document.hidden\)/);
+ assert.match(s,/setAttribute\("data-owner-suspended","true"\)/);
+ assert.match(s,/queueRequest.current\?\.abort\(\);detailRequest.current\?\.abort\(\)/);
+ assert.match(s,/epoch!==contextEpoch.current/);
+ assert.match(s,/disabled=\{busy\|\|!ownerVerified\} onClick=\{\(\)=>execute\(pending\)\}/);
+ assert.match(s,/window.addEventListener\("pagehide",conceal\)/);
+ const css=readFileSync(new URL("../payload/components/coordinator-workspace.module.css",import.meta.url),"utf8");
+ assert.match(css,/data-owner-suspended="true"\] > :not\(\.contextNotice\) \{ display:none; \}/);
+});

@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState} from "react";
 import {REQUEST_TYPE_OPTIONS} from "@/lib/leads-constants";
 import {OWNER_TIMEZONE} from "@/lib/leads/crm";
+import {OWNER_BADGE_CHANNEL} from "@/lib/owner-inbox-badge";
 import {CRM_QUEUE_BUCKETS,CRM_QUEUE_PERIODS,CRM_REQUEST_TYPES,CRM_SOURCES,DEFAULT_CRM_FILTERS,crmQueueParams,irkutskContactIso,type CrmQueueFilters} from "@/lib/leads/queue-contract";
 import {CRM_COMMAND_VERSION,CRM_CONTACT_CHANNELS,CRM_ATTEMPT_OUTCOMES,type CrmCommandKind} from "@/lib/leads/command-contract";
 import styles from "./coordinator-workspace.module.css";
@@ -17,56 +18,83 @@ const contacts=(lead:Lead)=>[...new Set([lead.contact,lead.email,lead.phone].map
 const labels:Record<string,string>={new:"Новая",in_progress:"Нужно связаться",replied:"Обсуждение",booked:"Бронь",closed:"Завершено",declined:"Отказ",spam:"Спам",claim:"Принята в работу",assign:"Назначена",follow_up:"Назначен контакт",decline:"Отказ",withdraw:"Отозвана",contact_attempt:"Попытка связи",contact_received:"Получен ответ"};
 const followUpLabel:Record<string,string>={overdue:"Просрочено",today:"На сегодня",unscheduled:"Без следующего шага"};
 const date=(v:string|null|undefined)=>v&&Number.isFinite(Date.parse(v))?new Intl.DateTimeFormat("ru-RU",{dateStyle:"short",timeStyle:"short",timeZone:OWNER_TIMEZONE}).format(new Date(v)):"Не назначен";
-async function get<T>(url:string,signal?:AbortSignal,ownerId?:number):Promise<T>{const r=await fetch(url,{cache:"no-store",signal,headers:ownerId===undefined?undefined:{"X-Owner-Control-Actor":String(ownerId)}});if(!r.ok)throw Error("CRM недоступна");return r.json();}
+async function get<T>(url:string,signal?:AbortSignal,ownerId?:number):Promise<T>{const r=await fetch(url,{cache:"no-store",signal,headers:ownerId===undefined?undefined:{"X-Owner-Control-Actor":String(ownerId)}});if(!r.ok)throw Object.assign(Error("CRM недоступна"),{status:r.status});return r.json();}
 export function CoordinatorWorkspace({initialBucket="all",ownerId}: {initialBucket?:CrmQueueFilters["bucket"];ownerId?:number} = {}){
  const [filters,setFilters]=useState<CrmQueueFilters>(()=>({...DEFAULT_CRM_FILTERS,bucket:initialBucket})),[revision,setRevision]=useState(0),[result,setResult]=useState<QueueResult|null>(null);
  const [detail,setDetail]=useState<Detail|null>(null),[detailLoading,setDetailLoading]=useState(false),[error,setError]=useState(""),[busy,setBusy]=useState(false),[when,setWhen]=useState(""),[assign,setAssign]=useState("");
  const detailRequest=useRef<AbortController|null>(null);
+ const queueRequest=useRef<AbortController|null>(null),contextEpoch=useRef(0),suspended=useRef(false),workspaceRef=useRef<HTMLElement|null>(null);
  const inFlight=useRef(false);
  const [pending,setPending]=useState<Pending|null>(null),[staleLead,setStaleLead]=useState<number|null>(null);
  const [contactMode,setContactMode]=useState<"contact_attempt"|"contact_received">("contact_attempt"),[channel,setChannel]=useState(""),[attemptOutcome,setAttemptOutcome]=useState(""),[occurred,setOccurred]=useState(""),[attested,setAttested]=useState(false);
  const mutationBlocked=busy||pending!==null;
- useEffect(()=>{if(!mutationBlocked)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue="";};window.addEventListener("beforeunload",warn);return()=>window.removeEventListener("beforeunload",warn);},[mutationBlocked]);
+ useEffect(()=>{if(ownerId===undefined||!mutationBlocked)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue="";};window.addEventListener("beforeunload",warn);return()=>window.removeEventListener("beforeunload",warn);},[ownerId,mutationBlocked]);
  const query=crmQueueParams(filters);
  const current=result?.key===query&&result.revision===revision?result:null;
  const data=current?.data??null;
  // Keep filter controls stable while the next page loads; never reuse stale lead rows or counts.
- const optionsData=data??(!current?result?.data:null);
+ const optionsData=data??(ownerId===undefined&&!current?result?.data:null);
+ const ownerVerified=ownerId===undefined||Boolean(data?.role==="admin"&&data.actorId===ownerId);
  useEffect(()=>{
-  const controller=new AbortController();
-  void get<Data>(endpoint+"?"+query,controller.signal,ownerId).then(data=>{if(!controller.signal.aborted)setResult({key:query,revision,data,error:""});}).catch(()=>{if(!controller.signal.aborted)setResult({key:query,revision,data:null,error:"Не удалось загрузить CRM"});});
+  if(ownerId!==undefined&&suspended.current)return;
+  const controller=new AbortController();queueRequest.current=controller;
+  const epoch=contextEpoch.current;
+  void get<Data>(endpoint+"?"+query,controller.signal,ownerId).then(data=>{
+   if(controller.signal.aborted||epoch!==contextEpoch.current)return;
+   if(ownerId!==undefined&&(data.role!=="admin"||data.actorId!==ownerId))throw Object.assign(Error("Context"),{status:403});
+   setResult({key:query,revision,data,error:""});
+  }).catch((e:unknown)=>{
+   if(controller.signal.aborted||epoch!==contextEpoch.current)return;
+   if(ownerId!==undefined&&(e as {status?:number})?.status===403){setPending(null);setStaleLead(null);}
+   setResult({key:query,revision,data:null,error:"Не удалось загрузить CRM"});
+  });
   return ()=>controller.abort();
  },[query,revision,ownerId]);
+ useEffect(()=>{if(ownerId!==undefined&&current&&!suspended.current)workspaceRef.current?.removeAttribute("data-owner-suspended");},[ownerId,current]);
  useEffect(()=>()=>detailRequest.current?.abort(),[]);
  function clearDetail(){detailRequest.current?.abort();setDetail(null);setDetailLoading(false);setError("");setWhen("");setAssign("");setStaleLead(null);setChannel("");setAttemptOutcome("");setOccurred("");setAttested(false);}
  function change(next:Partial<CrmQueueFilters>){clearDetail();setFilters(prev=>({...prev,...next,page:next.page??1}));}
  function refresh(){clearDetail();setRevision(n=>n+1);}
  useEffect(()=>{
   if(ownerId===undefined)return;
-  const changed=()=>window.location.replace("/owner-control/inbox");
-  // A new principal must pass the owner page guard; pending actions remain retryable while this page stays mounted.
-  const validate=()=>{if(!document.hidden&&!mutationBlocked){detailRequest.current?.abort();setDetail(null);setDetailLoading(false);setResult(null);setError("");setRevision(n=>n+1);}};
+  const conceal=()=>{
+   ++contextEpoch.current; suspended.current=true;
+   workspaceRef.current?.setAttribute("data-owner-suspended","true");
+   queueRequest.current?.abort();detailRequest.current?.abort();
+   setResult(null);setDetail(null);setDetailLoading(false);setError("");setWhen("");setAssign("");setStaleLead(null);setChannel("");setAttemptOutcome("");setOccurred("");setAttested(false);
+  };
+  const validate=()=>{conceal();if(!document.hidden){suspended.current=false;setRevision(n=>n+1);}};
+  const visibility=()=>document.hidden?conceal():validate();
+  const changed=()=>{conceal();setPending(null);window.location.replace("/owner-control/inbox");};
+  let channel:BroadcastChannel|undefined;
+  if(typeof BroadcastChannel!=="undefined"){try{channel=new BroadcastChannel(OWNER_BADGE_CHANNEL);channel.onmessage=e=>{if(e.data?.kind==="owner-badge-clear"||e.data?.kind==="owner-badge-reconcile")validate();};}catch{}}
   window.addEventListener("irkportal-owner-badge-session-clear",changed);
-  document.addEventListener("visibilitychange",validate);
+  document.addEventListener("visibilitychange",visibility);
+  window.addEventListener("pagehide",conceal);
   window.addEventListener("pageshow",validate);
-  return()=>{window.removeEventListener("irkportal-owner-badge-session-clear",changed);document.removeEventListener("visibilitychange",validate);window.removeEventListener("pageshow",validate);};
- },[ownerId,mutationBlocked]);
+  window.addEventListener("focus",validate);
+  window.addEventListener("offline",conceal);
+  window.addEventListener("online",validate);
+  return()=>{channel?.close();window.removeEventListener("irkportal-owner-badge-session-clear",changed);document.removeEventListener("visibilitychange",visibility);window.removeEventListener("pagehide",conceal);window.removeEventListener("pageshow",validate);window.removeEventListener("focus",validate);window.removeEventListener("offline",conceal);window.removeEventListener("online",validate);};
+ },[ownerId]);
  async function open(id:number,historyPage=1){
+  if(ownerId!==undefined&&(!ownerVerified||suspended.current))return;
   detailRequest.current?.abort();const controller=new AbortController();detailRequest.current=controller;
   setError("");setDetail(null);setDetailLoading(true);setWhen("");setAssign("");setStaleLead(null);setChannel("");setAttemptOutcome("");setOccurred("");setAttested(false);
   try{const item=await get<Detail>(endpoint+"?"+new URLSearchParams({leadId:String(id),historyPage:String(historyPage)}),controller.signal,ownerId);if(!controller.signal.aborted)setDetail(item);}
   catch{if(!controller.signal.aborted)setError("Заявка недоступна");}finally{if(!controller.signal.aborted)setDetailLoading(false);}
  }
  async function execute(attempt:Pending){
-  if(inFlight.current)return;inFlight.current=true;setBusy(true);setPending(attempt);setError("");setStaleLead(null);
+  if(inFlight.current||!ownerVerified||suspended.current)return;const epoch=contextEpoch.current;inFlight.current=true;setBusy(true);setPending(attempt);setError("");setStaleLead(null);
   try{
    const r=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json",...(ownerId===undefined?{}:{"X-Owner-Control-Actor":String(ownerId)})},body:JSON.stringify(attempt.body)});
+   if(epoch!==contextEpoch.current)return;
    if(r.status===409||r.status===428){setPending(null);clearDetail();setRevision(n=>n+1);setStaleLead(attempt.leadId);setError("Данные изменились. Обновите карточку и подтвердите действие заново.");return;}
    if(r.status===400||r.status===403||r.status===404){setPending(null);clearDetail();setRevision(n=>n+1);setError("Действие недоступно или данные некорректны. Обновите список.");return;}
    if(!r.ok)throw Error("command");
-   const reply=await r.json();if(reply.ok!==true)throw Error("command");
+   const reply=await r.json();if(epoch!==contextEpoch.current)return;if(reply.ok!==true)throw Error("command");
    setPending(null);setRevision(n=>n+1);await open(attempt.leadId);
-  }catch{clearDetail();setError("Результат действия не подтверждён. Можно повторить то же действие без дублирования или обновить карточку.");}
+  }catch{if(epoch!==contextEpoch.current)return;clearDetail();setError("Результат действия не подтверждён. Можно повторить то же действие без дублирования или обновить карточку.");}
   finally{inFlight.current=false;setBusy(false);}
  }
  function begin(lead:Lead,kind:CrmCommandKind,extra:Record<string,unknown>={}){
@@ -74,13 +102,14 @@ export function CoordinatorWorkspace({initialBucket="all",ownerId}: {initialBuck
   if(!globalThis.crypto?.randomUUID||!lead.revision){setError("Обновите страницу для безопасного выполнения действия.");return;}
   void execute({leadId:lead.id,body:{version:CRM_COMMAND_VERSION,kind,leadId:lead.id,commandKey:crypto.randomUUID(),expectedRevision:lead.revision,...extra}});
  }
- function discardPending(){if(!pending||busy)return;const id=pending.leadId;setPending(null);setRevision(n=>n+1);void open(id);}
+ function discardPending(){if(!pending||busy||!ownerVerified||suspended.current)return;const id=pending.leadId;setPending(null);setRevision(n=>n+1);void open(id);}
  const action=(kind:CrmCommandKind,extra:Record<string,unknown>={})=>detail&&begin(detail.lead,kind,extra);
  const occurredIso=irkutskContactIso(occurred);
  const contactIso=irkutskContactIso(when);
  const pages=data?Math.max(1,Math.ceil(data.total/data.pageSize)):1;
  const historyPages=detail?Math.max(1,Math.ceil(detail.historyTotal/detail.historyPageSize)):1;
- return <section aria-labelledby="crm-coordinator-heading" className={styles.workspace} data-crm-workspace>
+ return <section aria-labelledby="crm-coordinator-heading" ref={workspaceRef} className={styles.workspace} data-crm-workspace>
+  {ownerId!==undefined&&<p className={styles.contextNotice} role="status">Проверяем доступ. Без подтверждённой сессии или связи данные недоступны.</p>}
   <h2 id="crm-coordinator-heading">Заявки и координатор</h2><p>Иркутск · рабочая очередь. Не является системой бронирования или оплаты.</p>
   <div className={styles.toolbar}><button type="button" disabled={mutationBlocked} onClick={refresh}>Обновить очередь</button><span>Время Иркутска (UTC+8)</span></div>
   <fieldset className={styles.filters} disabled={mutationBlocked}><legend>Фильтры очереди</legend>
@@ -106,7 +135,7 @@ export function CoordinatorWorkspace({initialBucket="all",ownerId}: {initialBuck
    {pages>1&&<nav aria-label="Страницы заявок" className={styles.pager}><button disabled={mutationBlocked||data.page<=1} onClick={()=>change({page:data.page-1})}>Предыдущая</button><span>{data.page} / {pages}</span><button disabled={mutationBlocked||data.page>=pages} onClick={()=>change({page:data.page+1})}>Следующая</button></nav>}
   </>}
   {error&&<p role="alert">{error}</p>}
-  {pending&&<div className={styles.toolbar}><button type="button" disabled={busy} onClick={()=>execute(pending)}>Повторить то же действие</button><button type="button" disabled={busy} onClick={discardPending}>Обновить вместо повтора</button></div>}
+  {pending&&<div className={styles.toolbar}><span>{ownerVerified?"Результат действия не подтверждён. Можно проверить или повторить то же действие.":"Сначала проверяем доступ."}</span><button type="button" disabled={busy||!ownerVerified} onClick={()=>execute(pending)}>Повторить то же действие</button><button type="button" disabled={busy||!ownerVerified} onClick={discardPending}>Обновить вместо повтора</button></div>}
   {staleLead!==null&&<button type="button" disabled={busy} onClick={()=>open(staleLead)}>Обновить карточку</button>}
   {detailLoading&&<p role="status">Загрузка карточки…</p>}
   {detail&&<article className={styles.detail}><h3>{detail.lead.name} · №{detail.lead.id}</h3>

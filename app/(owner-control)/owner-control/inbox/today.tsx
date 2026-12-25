@@ -28,11 +28,12 @@ export function OwnerToday({ownerId}: {ownerId:number}) {
     void refresh();
     const invalidate = () => { active.current?.abort(); setSnapshot(null); setState("error"); };
     const onShow = () => { if (!document.hidden) void refresh(); };
-    window.addEventListener("focus", onShow); window.addEventListener("pageshow", onShow);
+    const onVisibility=()=>document.hidden?invalidate():onShow();
+    window.addEventListener("focus", onShow); window.addEventListener("pageshow", onShow); window.addEventListener("pagehide",invalidate);
     window.addEventListener("offline", invalidate); window.addEventListener("online", onShow);
     window.addEventListener("irkportal-owner-badge-session-clear", invalidate);
-    document.addEventListener("visibilitychange", onShow);
-    return () => {active.current?.abort(); window.removeEventListener("focus", onShow); window.removeEventListener("pageshow", onShow); window.removeEventListener("offline", invalidate); window.removeEventListener("online", onShow); window.removeEventListener("irkportal-owner-badge-session-clear", invalidate); document.removeEventListener("visibilitychange", onShow);};
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {active.current?.abort(); window.removeEventListener("focus", onShow); window.removeEventListener("pageshow", onShow); window.removeEventListener("pagehide",invalidate); window.removeEventListener("offline", invalidate); window.removeEventListener("online", onShow); window.removeEventListener("irkportal-owner-badge-session-clear", invalidate); document.removeEventListener("visibilitychange", onVisibility);};
   }, [refresh]);
   return <section className={styles.today} aria-labelledby="owner-today-heading">
     <div className={styles.todayHeader}><div><h2 id="owner-today-heading">Следующие действия</h2><p>Рабочая очередь заявок · время Иркутска</p></div><button className={styles.refreshToday} type="button" disabled={state==="loading"} onClick={()=>void refresh()}>Обновить</button></div>
