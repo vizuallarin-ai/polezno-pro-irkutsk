@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import type { FormState, UIFieldClientProps } from "payload";
-import { useForm, useFormFields } from "@payloadcms/ui";
+import { useDocumentInfo, useForm, useFormFields, useFormModified } from "@payloadcms/ui";
 import { coordinateAtPixel, moveArrayIndex, parseStopCoordinate, validStopCoordinate, viewportPoint, type StopCoordinate } from "@/lib/route-geometry/stop-picker";
 
 const path="routePoints";
 const fallbackCenter={lat:52.2978,lng:104.2964};
 type Pending={kind:"add"|"move";id?:string;previous?:StopCoordinate;lat:string;lng:string};
-type Undo={index:number;state:FormState;remaining:string[]};
+type Undo={index:number;state:FormState;remaining:string[];revision:string};
 function fieldValue(value:unknown){return {value,initialValue:value,valid:true,passesCondition:true};}
 function nativeRows(fields:FormState) {
   return (fields[path]?.rows??[]).map((row,index)=>{
@@ -20,6 +20,9 @@ function nativeRows(fields:FormState) {
 
 export function RouteStopPicker({ readOnly }: UIFieldClientProps) {
   const {getFields,addFieldRow,moveFieldRow,removeFieldRow,dispatchFields,setModified,disabled}=useForm();
+  const {id,versionCount,savedDocumentData}=useDocumentInfo();
+  const modified=useFormModified();
+  const revision=JSON.stringify([id,versionCount,savedDocumentData?.updatedAt]);
   const fields=useFormFields(([state])=>state);
   const rows=nativeRows(fields);
   const [selected,setSelected]=useState<string|null>(null);
@@ -79,10 +82,10 @@ export function RouteStopPicker({ readOnly }: UIFieldClientProps) {
     if(!row)return;const prefix=`${path}.${row.index}.`,state:FormState={};
     for(const [key,value] of Object.entries(currentFields))if(key.startsWith(prefix))state[key.slice(prefix.length)]={...value};
     if(!state.id?.value){setMessage("Строка ещё загружается. Повторите позже.");return;}
-    removeFieldRow({path,rowIndex:row.index});markGeometry();setUndo({index:row.index,state,remaining:current.filter(r=>r.id!==row.id).map(r=>r.id)});setSelected(null);setDeleteId(null);setMessage("Остановка удалена из формы. Можно восстановить до сохранения.");
+    removeFieldRow({path,rowIndex:row.index});markGeometry();setUndo({index:row.index,state,revision,remaining:current.filter(r=>r.id!==row.id).map(r=>r.id)});setSelected(null);setDeleteId(null);setMessage("Остановка удалена из формы. Можно восстановить до сохранения.");
   }
   function restore(){
-    if(locked||!undo)return;const current=nativeRows(getFields());
+    if(locked||!undo||!modified||undo.revision!==revision)return;const current=nativeRows(getFields());
     if(current.map(r=>r.id).join("|")!==undo.remaining.join("|")){setMessage("Список изменился; восстановление отменено, чтобы не перезаписать данные.");return;}
     addFieldRow({path,schemaPath:path,rowIndex:undo.index,subFieldState:undo.state});markGeometry();setUndo(null);setMessage("Остановка восстановлена.");
   }
@@ -128,7 +131,7 @@ export function RouteStopPicker({ readOnly }: UIFieldClientProps) {
         {deleteId===row.id&&<div style={controls}>Удалить эту остановку из формы?<button type="button" disabled={locked} onClick={remove}>Да, удалить</button><button type="button" onClick={()=>setDeleteId(null)}>Отмена</button></div>}
       </li>)}
     </ol>
-    {undo&&<button type="button" disabled={locked} onClick={restore}>Восстановить удалённую остановку</button>}
+    {undo&&modified&&undo.revision===revision&&<button type="button" disabled={locked} onClick={restore}>Восстановить удалённую остановку</button>}
     <p role="status">{message}</p><p>Название, подробное описание, фото и другие поля существующих остановок можно редактировать ниже в нативных полях. Изменение положения или порядка скрывает старую линию до повторной проверки.</p>
   </section>;
 }
