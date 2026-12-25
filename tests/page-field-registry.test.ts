@@ -20,7 +20,7 @@ test("all 341 legacy slots plus one migrated freshness heading are represented o
 });
 test("every location uses a real Next page template; category and conditional contexts are explicit",()=>{
  for(const [surface,{path}] of Object.entries(PAGE_SURFACES)){
-  let pathname=path.split(/[?#]/)[0].replace(/:slug|:category/g,"[slug]").replace(/\/discover\/(guest|local)/,"/discover/[audience]");
+  const pathname=path.split(/[?#]/)[0].replace(/:slug|:category/g,"[slug]").replace(/\/discover\/(guest|local)/,"/discover/[audience]");
   assert.ok(existsSync(`app/(site)${pathname==="/"?"":pathname}/page.tsx`),`${surface}: ${pathname}`);
  }
  assert.equal(resolvePageFieldTarget(owner,"explore_cat_architecture_title",1)?.canonicalHref,"/explore/architecture");
