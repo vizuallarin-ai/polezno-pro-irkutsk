@@ -15,7 +15,7 @@ function nativeRows(fields:FormState) {
   return (fields[path]?.rows??[]).map((row,index)=>{
     const get=(name:string)=>fields[`${path}.${index}.${name}`]?.value;
     return {id:row.id,index,title:String(get("title")??""),description:String(get("description")??""),order:Number(get("order")??0),
-      coordinate:validStopCoordinate(get("lat"),get("lng")),published:get("published")!==false,loading:row.isLoading===true};
+      coordinate:validStopCoordinate(get("lat"),get("lng")),published:get("published")!==false};
   });
 }
 
@@ -36,7 +36,8 @@ export function RouteStopPicker({ readOnly }: UIFieldClientProps) {
   const [undo,setUndo]=useState<Undo|null>(null);
   const [deleteId,setDeleteId]=useState<string|null>(null);
   const [message,setMessage]=useState("");
-  const locked=Boolean(readOnly||disabled||rows.some(row=>row.loading));
+  // Payload native array actions support freshly staged rows; server hydration can remain pending.
+  const locked=Boolean(readOnly||disabled);
   const chosen=rows.find(row=>row.id===selected);
   function stage(kind:Pending["kind"],coordinate?:StopCoordinate) {
     if(locked)return;
@@ -61,7 +62,7 @@ export function RouteStopPicker({ readOnly }: UIFieldClientProps) {
       const order=Math.max(0,...current.map(row=>Number.isFinite(row.order)?row.order:0))+1;
       addFieldRow({path,schemaPath:path,rowIndex:current.length,subFieldState:{
         title:fieldValue(title.trim()),description:fieldValue(description),lat:fieldValue(point.lat),lng:fieldValue(point.lng),
-        order:fieldValue(order),published:fieldValue(published),
+        order:fieldValue(order),published:fieldValue(published),whatToNotice:fieldValue(""),timeOnSite:fieldValue(""),image:fieldValue(null),
       }});
     }else{
       const row=current.find(row=>row.id===pending.id);
