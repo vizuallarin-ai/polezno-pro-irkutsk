@@ -29,14 +29,17 @@ function EventItem({event,day,showRange=false}:{event:CalendarEvent;day:string;s
 }
 export function EventCalendar({selection,data}:{selection:CalendarSelection;data:MonthCalendarData}){
  const {month,day,today,view}=selection;
- const router=useRouter();const [focused,setFocused]=useState(day);
+ const router=useRouter();const [focusState,setFocusState]=useState({selected:day,focused:day});
+ // Reset roving focus when the selected date changes, without cascading effect renders.
+ if(focusState.selected!==day)setFocusState({selected:day,focused:day});
+ const focused=focusState.selected===day?focusState.focused:day;
+ const setFocused=(date:string)=>setFocusState({selected:day,focused:date});
  const pendingFocus=useRef(false);const days=useRef(new Map<string,HTMLAnchorElement>());
  const weeks=calendarWeeks(month);const bounds={firstDay:month+"-01",lastDay:monthDate(month,daysInMonth(month))};
  const selected=eventsOnDate(data.events,day);const groups=calendarMonthGroups(data.events,month);
  const prev=moveCalendarMonth(month,-1),next=moveCalendarMonth(month,1);
  const previousDay=(targetMonth:string)=>monthDate(targetMonth,Number(day.slice(-2)));
  useEffect(()=>{
-  setFocused(day);
   if(pendingFocus.current){pendingFocus.current=false;days.current.get(day)?.focus();}
  },[month,day]);
  function handleKeys(event:KeyboardEvent<HTMLAnchorElement>,date:string){

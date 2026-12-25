@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Clock, MapPin, ArrowRight } from "lucide-react";
+import { Clock, ArrowRight } from "lucide-react";
 import type { Route } from "@/lib/data/routes";
 import {
   ROUTE_DIFFICULTY_LABELS,

@@ -1,4 +1,5 @@
-const {chromium}=require("C:/Users/vizua/AppData/Local/npm-cache/_npx/9833c18b2d85bc59/node_modules/playwright");
+/* eslint-disable @typescript-eslint/no-require-imports -- Standalone CommonJS browser harness. */
+const {chromium}=require("playwright");
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path");
 const base=new URL(process.env.EVENT_AGENDA_BASE||"http://127.0.0.1:3205/");
 assert(base.protocol==="http:"&&base.hostname==="127.0.0.1"&&/^3[123]\d\d$/.test(base.port)&&base.pathname==="/"&&!base.search&&!base.hash&&!base.username&&!base.password);
@@ -6,8 +7,8 @@ const sha=process.env.EVENT_AGENDA_SHA,phase=process.env.EVENT_AGENDA_PHASE||"ba
 assert.match(sha||"",/^[a-f0-9]{40}$/);assert(["base","counts"].includes(phase));assert(out&&out.includes("Artifacts")&&/agenda/i.test(out));fs.mkdirSync(out,{recursive:true});
 const origin=base.origin,url=p=>origin+p,calendar="#event-calendar",agenda='[data-sh-template="events"] article';
 const fixture=JSON.parse(fs.readFileSync(path.join(__dirname,"../docs/owner-content/january-2027-events.json"),"utf8")).events;
-const axesPath="D:/AI_WORKSPACE/Projects/PoleznoProIrkutsk/Artifacts/design-evolution/NIGHT2/axe.min.js";
-(async()=>{const b=await chromium.launch({executablePath:"C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",headless:true,args:["--disable-gpu"]});try{
+const axesPath=process.env.EVENT_AGENDA_AXE;assert(axesPath&&fs.existsSync(axesPath),"Provide local axe fixture path");
+(async()=>{const b=await chromium.launch({headless:true,args:["--disable-gpu"],...(process.env.EVENT_AGENDA_BROWSER_EXECUTABLE?{executablePath:process.env.EVENT_AGENDA_BROWSER_EXECUTABLE}:{})});try{
  const p=await b.newPage({viewport:{width:1440,height:1000},reducedMotion:"reduce"});
  await p.route("**/*",route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
  const health=await p.request.get(url("/api/health"));assert.equal(health.status(),200);assert.equal((await health.json()).commitSha,sha);
@@ -36,7 +37,7 @@ const axesPath="D:/AI_WORKSPACE/Projects/PoleznoProIrkutsk/Artifacts/design-evol
    for(const c of g.cards)for(const peer of g.cards.filter(k=>Math.abs(k.rect.top-c.rect.top)<2)){
     assert(Math.abs(c.rect.bottom-peer.rect.bottom)<2);assert(Math.abs(c.lastButton.bottom-peer.lastButton.bottom)<2);
    }
-   geometry.push(g);await p.locator(agenda+" img").first().scrollIntoViewIfNeeded();await p.locator(agenda+" img").first().evaluate(img=>img.decode());await p.evaluate(()=>window.scrollTo(0,0));
+   geometry.push(g);for(const img of await p.locator(agenda+" img").all()){await img.scrollIntoViewIfNeeded();await img.evaluate(el=>el.decode());}await p.evaluate(()=>window.scrollTo(0,0));
    await p.screenshot({path:path.join(out,"agenda-"+width+".png")});
   }
   await p.setViewportSize({width:1440,height:1000});await p.evaluate(()=>window.scrollTo(0,0));const axes=await getAxe('[data-sh-template="events"]');
