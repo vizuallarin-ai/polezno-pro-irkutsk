@@ -53,6 +53,7 @@ export function FreshnessCard({item,schedule,headingLevel=3}:{item:FreshCard;sch
 function HomeFreshnessCard({item}:{item:FreshCard}){
  const artwork=item.media;
  const poster=item.kind==="event"&&Boolean(artwork?.height&&artwork?.width&&artwork.height/artwork.width>1.2);
+ const narrowPhoto=Boolean(!poster&&artwork?.height&&artwork?.width&&artwork.height/artwork.width>.9);
  const summary=homePreviewText(item.summary);
  const editorialDate=item.kind==="event"?item.announcementAt:item.date;
  const editorialInstant=parseEventInstant(editorialDate);
@@ -63,10 +64,13 @@ function HomeFreshnessCard({item}:{item:FreshCard}){
  const schedule=<time dateTime={item.date}>{formatUpdateSchedule(item.date,item.eventEnd)}</time>;
  return <article className={styles.homeCard} data-fresh-kind={item.kind} data-fresh-key={item.key}>
   <figure className={styles.homeFigure}>
-    <div className={styles.homeMedia} data-home-media={poster?"poster":artwork?"image":item.kind==="press"?"source":"type"}>
+    <div className={styles.homeMedia} data-home-media={poster?"poster":narrowPhoto?"portrait":artwork?"image":item.kind==="press"?"source":"type"}>
       {artwork?poster?<div className={styles.posterStrip}>
         <Image src={artwork.url} alt={artwork.alt||""} width={artwork.width||800} height={artwork.height||600} sizes="150px" className={styles.posterThumb}/>
         <div className={styles.posterNote}><span>Афиша</span><strong>Дата события</strong>{schedule}</div>
+      </div>:narrowPhoto?<div className={styles.portraitStrip}>
+        <Image src={artwork.url} alt={artwork.alt||""} width={artwork.width||800} height={artwork.height||600} sizes="(max-width:600px) 45vw, 220px" className={styles.portraitThumb}/>
+        <div className={styles.portraitNote}><span>Фотоматериал</span><strong>{formatRussianText(item.sourceName||labels[item.kind])}</strong></div>
       </div>:<Image src={artwork.url} alt={artwork.alt||""} width={artwork.width||800} height={artwork.height||600} sizes="(max-width:600px) 90vw, (max-width:1000px) 45vw, 30vw" className={styles.previewImage}/>
       :item.kind==="press"?<div className={styles.outletVisual}>{sourceMark}<span>СМИ о нас</span><strong>{formatRussianText(item.sourceName||"")}</strong></div>
       :<div className={styles.typeVisual}><Icon size={30} aria-hidden="true"/><strong>{eventLabel}</strong></div>}
@@ -77,7 +81,7 @@ function HomeFreshnessCard({item}:{item:FreshCard}){
     <p className={styles.homeMeta}><span>{eventLabel}</span>{item.important&&<strong>Важно</strong>}</p>
     {editorialInstant&&<p className={styles.homeDate}><time dateTime={editorialDate}>{publicationLabel}{calendarDateLabel(irkutskDay(editorialInstant.ms),false)}</time></p>}
     {item.kind==="event"&&!poster&&<p className={styles.homeDate}>Дата события: {schedule}</p>}
-    {item.sourceName&&artwork&&<p className={styles.homeSource}>{formatRussianText(item.sourceName)}</p>}
+    {item.sourceName&&artwork&&!narrowPhoto&&<p className={styles.homeSource}>{formatRussianText(item.sourceName)}</p>}
     <h3 className={styles.homeTitle}>{formatRussianText(item.title)}</h3>
     {item.subtitle&&<p className={styles.homeSource}>{formatRussianText(item.subtitle)}</p>}
     {summary&&<p className={styles.homeSummary}>{formatRussianText(summary)}</p>}

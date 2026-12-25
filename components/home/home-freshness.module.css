@@ -25,9 +25,9 @@
 .homeCard{width:100%;min-width:0;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--border);border-radius:var(--sh-radius-card-a);background:var(--card);box-shadow:var(--elevation-card)}
 .homeFigure{margin:0;min-width:0}
 .homeMedia{aspect-ratio:16/9;width:100%;position:relative;overflow:hidden;background:var(--brand-tint);color:var(--foreground)}
-.previewImage{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 33%}
+.previewImage{display:block;width:100%;height:100%;object-fit:contain;object-position:center}
 .posterStrip{height:100%;width:100%;display:grid;grid-template-columns:minmax(0,37%) minmax(0,1fr);align-items:center;gap:clamp(.7rem,1.5vw,1.2rem);padding:clamp(.5rem,1vw,.85rem);background:var(--brand-deep);color:white}
-.posterThumb{height:100%;width:100%;min-width:0;object-fit:contain;display:block}
+.posterThumb{height:100%;width:100%;min-width:0;min-height:0;object-fit:contain;display:block}
 .posterNote{display:grid;align-content:center;gap:.4rem;min-width:0;overflow-wrap:anywhere}
 .posterNote>span{font-size:.68rem;text-transform:uppercase;letter-spacing:.12em;color:var(--brand-tint)}
 .posterNote strong{font-size:.82rem;font-weight:600;color:white}
@@ -52,3 +52,9 @@
  .posterNote{gap:.3rem}
  .posterNote time{font-size:.8rem}
 }
+
+.portraitStrip{width:100%;height:100%;display:grid;grid-template-columns:minmax(0,54%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:.8rem;align-items:center;padding:clamp(.5rem,1vw,.85rem)}
+.portraitThumb{display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:contain}
+.portraitNote{display:grid;gap:.5rem;min-width:0;overflow-wrap:anywhere}
+.portraitNote>span{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted-foreground)}
+.portraitNote>strong{font-size:clamp(.8rem,1.3vw,1rem);line-height:1.35;font-weight:600}
