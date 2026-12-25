@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ownerLeadBucket, ownerLeadHref, ownerTodayCounts, ownerContextMatches } from "../lib/leads/owner-today.ts";
+import { ownerLeadBucket, ownerLeadHref, ownerTodayCounts, ownerContextMatches } from "../lib/leads/owner-today";
 test("owner summary uses actual zero and separate overlapping status + follow-up counts",()=>{
  const payload={role:"admin",totals:{all:5,new:3,today:2,overdue:1,unscheduled:2}};
  assert.deepEqual(ownerTodayCounts(payload),{new:3,today:2,overdue:1,unscheduled:2});
