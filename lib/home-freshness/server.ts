@@ -43,11 +43,11 @@ export async function resolveFreshnessSources(loaders: Record<FreshKind, () => P
   const each = await Promise.allSettled(kinds.map(kind => Promise.resolve().then(loaders[kind])));
   return selectFreshness(each.map((result, i) => result.status === "fulfilled" && result.value.kind === kinds[i] ? result.value : unavailable(kinds[i])));
 }
-type NativeKind="events"|"articles"|"routes";
+export type NativeKind="events"|"articles"|"routes";
 type Meta = { id:number; freshness?:FreshnessPlacement|null; firstPublishedAt?:string|null };
 type PublicRow = { id:number };
-const publicWhere=(kind:NativeKind):Where => kind==="articles"?{and:[{status:{equals:"published"}},{_status:{equals:"published"}}]}:{status:{equals:"published"}};
-const idsWhere=(ids:number[]):Where=>({id:{in:ids}});
+export const publicWhere=(kind:NativeKind):Where => kind==="articles"?{and:[{status:{equals:"published"}},{_status:{equals:"published"}}]}:{status:{equals:"published"}};
+export const idsWhere=(ids:number[]):Where=>({id:{in:ids}});
 function publicationWindow(now:Date):Where {
   const since=irkutskMidnight(addCalendarDays(irkutskDay(now),-FRESHNESS_POLICY.editorialDays-1));
   return {and:[{"freshness.announcementAt":{greater_than_equal:since}},{"freshness.announcementAt":{less_than_equal:now.toISOString()}}]};
@@ -62,7 +62,7 @@ function articleWindow(now:Date):Where {
 /** Narrow placement metadata only AFTER anonymous native rows have been admitted.
  * Missing metadata (including retracted publication between reads) fails closed.
  */
-async function joinPlacement<T extends PublicRow>(kind:NativeKind, docs:readonly T[], payload:Awaited<ReturnType<typeof import("@/lib/payload").getPayloadClient>>) {
+export async function joinPlacement<T extends PublicRow>(kind:NativeKind, docs:readonly T[], payload:Awaited<ReturnType<typeof import("@/lib/payload").getPayloadClient>>) {
  const ids=docs.map(doc=>doc.id);
  if(!ids.length)return [];
  const meta=await payload.find({collection:kind,where:{and:[publicWhere(kind),idsWhere(ids)]},overrideAccess:true,draft:false,depth:0,

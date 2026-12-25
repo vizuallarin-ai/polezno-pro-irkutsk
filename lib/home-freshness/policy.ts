@@ -67,21 +67,21 @@ function publicRelations(row: Row, cover: "cover" | "coverImage") {
   const refs = [row[cover], record(row.seo)?.image];
   return refs.every(ref => ref == null || Boolean(media(ref, true)));
 }
-function recentPublication(value: unknown, now: Date, civil: boolean): string | undefined {
+function recentPublication(value: unknown, now: Date, civil: boolean, archive = false): string | undefined {
   const parsed = parseEventInstant(value);
   if (!parsed || typeof value !== "string" || !Number.isFinite(now.getTime())) return;
   if (civil) {
     const day = irkutskDay(parsed.ms);
     const today = irkutskDay(now);
-    return day <= today && day >= addCalendarDays(today, -FRESHNESS_POLICY.editorialDays) ? day : undefined;
+    return day <= today && (archive || day >= addCalendarDays(today, -FRESHNESS_POLICY.editorialDays)) ? day : undefined;
   }
-  return parsed.ms <= now.getTime() && parsed.ms >= now.getTime() - DAY * FRESHNESS_POLICY.editorialDays ? value : undefined;
+  return parsed.ms <= now.getTime() && (archive || parsed.ms >= now.getTime() - DAY * FRESHNESS_POLICY.editorialDays) ? value : undefined;
 }
 export function eventWindow(now: Date) {
   const day = irkutskDay(now);
   return { start: irkutskMidnight(day), end: new Date(now.getTime() + FRESHNESS_POLICY.eventDays * DAY).toISOString() };
 }
-export function freshEvent(raw: unknown, now: Date, placement?: FreshnessPlacement | null): FreshCandidate | undefined {
+export function freshEvent(raw: unknown, now: Date, placement?: FreshnessPlacement | null, archive = false): FreshCandidate | undefined {
   const decision=placementDecision(placement,now); if(decision.hidden)return;
   const r = record(raw);
   if (!r || !Number.isFinite(now.getTime()) || !inPortal(r) || r.status !== "published" || !publicRelations(r, "coverImage")) return;
@@ -95,18 +95,18 @@ export function freshEvent(raw: unknown, now: Date, placement?: FreshnessPlaceme
   const endExclusive = end ? (end.dateOnly ? Date.parse(irkutskMidnight(addCalendarDays(irkutskDay(end.ms), 1))) : end.ms)
     : start.dateOnly ? Date.parse(irkutskMidnight(addCalendarDays(irkutskDay(start.ms), 1))) : null;
   const at = now.getTime(), horizon = Date.parse(eventWindow(now).end);
-  if (!Number.isFinite(at) || start.ms >= horizon || (endExclusive === null ? start.ms < at : endExclusive <= at)) return;
+  if (!Number.isFinite(at) || (!archive && start.ms >= horizon) || (endExclusive === null ? start.ms < at : endExclusive <= at)) return;
   return { key: "event:" + id, kind: "event", scope: "irkutsk-baikal", title: event.title,
     summary: summary(r.description), canonicalHref: "/events/" + slug, dateKind: "event", date: event.startDate,
     eventEnd: event.endDate ?? undefined, venue: event.venue ?? undefined, price: event.price ?? undefined, media: media(r.coverImage, true), pinOrder:decision.pinOrder };
 }
-export function freshArticle(raw: unknown, now: Date, placement?: FreshnessPlacement | null): FreshCandidate | undefined {
+export function freshArticle(raw: unknown, now: Date, placement?: FreshnessPlacement | null, archive = false): FreshCandidate | undefined {
   const decision=placementDecision(placement,now); if(decision.hidden)return;
   const r = record(raw);
   if (!r || !inPortal(r) || r.status !== "published" || r._status !== "published" || !isCmsDocPublicReady("article", r) || !publicRelations(r, "coverImage")) return;
   const native=parseEventInstant(r.publishedAt); if(r.publishedAt!=null&&(!native||native.ms>now.getTime()))return;
-  const announcement=recentPublication(decision.announcementAt,now,false);
-  const id = identity(r.id), slug = safeSlug(r.slug), title = text(r.title), date = announcement??recentPublication(r.publishedAt, now, false);
+  const announcement=recentPublication(decision.announcementAt,now,false,archive);
+  const id = identity(r.id), slug = safeSlug(r.slug), title = text(r.title), date = announcement??recentPublication(r.publishedAt, now, false,archive);
   if (!id || !slug || !title || !date) return;
   return { key: "article:" + id, kind: "article", scope: "irkutsk-baikal", title, summary: summary(r.excerpt),
     canonicalHref: "/explore/" + slug, dateKind: announcement?"announcement":"published", date, media: media(r.coverImage, true), pinOrder:decision.pinOrder };
@@ -114,12 +114,12 @@ export function freshArticle(raw: unknown, now: Date, placement?: FreshnessPlace
 /** Explicitly trusted announcement is a separate argument, not an inferred native timestamp.
  * NF1 has no native route announcement field, so the actual server adapter is deferred.
  */
-export function freshRoute(raw: unknown, verifiedAnnouncementAt: string | undefined, now: Date, placement?: FreshnessPlacement | null, firstPublishedAt?: string): FreshCandidate | undefined {
+export function freshRoute(raw: unknown, verifiedAnnouncementAt: string | undefined, now: Date, placement?: FreshnessPlacement | null, firstPublishedAt?: string, archive = false): FreshCandidate | undefined {
   const decision=placementDecision(placement,now); if(decision.hidden)return;
   const r = record(raw);
   if (!r || !inPortal(r) || !isReadyRouteDoc(r) || !publicRelations(r, "cover")) return;
-  const announcement=recentPublication(decision.announcementAt??verifiedAnnouncementAt,now,false);
-  const id = identity(r.id), slug = safeSlug(r.slug), title = text(r.title), date = announcement??recentPublication(firstPublishedAt, now, false);
+  const announcement=recentPublication(decision.announcementAt??verifiedAnnouncementAt,now,false,archive);
+  const id = identity(r.id), slug = safeSlug(r.slug), title = text(r.title), date = announcement??recentPublication(firstPublishedAt, now, false,archive);
   if (!id || !slug || !title || !date) return;
   return { key: "route:" + id, kind: "route", scope: "irkutsk-baikal", title, summary: summary(r.description),
     canonicalHref: "/map/" + slug, dateKind: announcement?"announcement":"published", date, media: media(r.cover, true), pinOrder:decision.pinOrder };
@@ -128,14 +128,14 @@ export function freshRoute(raw: unknown, verifiedAnnouncementAt: string | undefi
  * No privileged raw row is serialized, no external URL fetch. Published status is editorial approval,
  * not a new claim of official partnership or independent verification.
  */
-export function freshPress(row: PassportMedia, now: Date, placement?: FreshnessPlacement | null): FreshCandidate | undefined {
+export function freshPress(row: PassportMedia, now: Date, placement?: FreshnessPlacement | null, archive = false): FreshCandidate | undefined {
   const decision=placementDecision(placement,now); if(decision.hidden)return;
   if (!Number.isFinite(now.getTime()) || !inPortal(row as unknown as Row)) return;
   const published = publishedPassportMedia(true, [row])[0];
   if (!published) return;
   const native=parseEventInstant(published.publishedAt); if(!native||irkutskDay(native.ms)>irkutskDay(now))return;
-  const announcement=recentPublication(decision.announcementAt,now,false);
-  const title = text(published.title), sourceName = text(published.outlet), date = announcement??recentPublication(published.publishedAt, now, true);
+  const announcement=recentPublication(decision.announcementAt,now,false,archive);
+  const title = text(published.title), sourceName = text(published.outlet), date = announcement??recentPublication(published.publishedAt, now, true,archive);
   const originalHref = publicMediaCreditUrl(published.url);
   if (!title || !sourceName || !date || !originalHref) return;
   const anchor=pressArchiveAnchor(originalHref)!;

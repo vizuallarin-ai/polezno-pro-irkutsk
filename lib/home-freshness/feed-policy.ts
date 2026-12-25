@@ -57,7 +57,18 @@ export type UpdateItem=CardBase&{topics:Exclude<UpdateTopic,"all">[];editorial?:
  dateKind:"event"|"published"|"announcement";date:string;important?:boolean};
 type Ranked={item:UpdateItem;time:number};
 const prefixes={event:"/events/",route:"/map/",article:"/explore/"} as const;
-const safeKey=(key:unknown):key is string=>typeof key==="string"&&/^(?:event|route|article|press):[a-z0-9:-]{1,100}$/i.test(key);
+const safeKey=(key:unknown):key is string=>{
+ if(typeof key!=="string")return false;
+ if(/^press:[a-z0-9:-]{1,100}$/i.test(key))return true;
+ const native=/^(?:event|route|article):([1-9]\d{0,15})$/.exec(key);
+ return Boolean(native&&Number.isSafeInteger(Number(native[1])));
+};
+export function compareUpdateKey(a:string,b:string){
+ const aKind=a.slice(0,a.indexOf(":")),bKind=b.slice(0,b.indexOf(":"));
+ if(aKind!==bKind)return aKind<bKind?-1:1;
+ if(aKind!=="press")return Number(a.slice(a.indexOf(":")+1))-Number(b.slice(b.indexOf(":")+1));
+ return a<b?-1:a>b?1:0;
+}
 function validCard(card:CardBase):boolean {
  if(!safeKey(card.key)||!card.key.startsWith(card.kind+":")||card.scope!=="irkutsk-baikal"||typeof card.title!=="string"||!card.title.trim()||typeof card.canonicalHref!=="string")return false;
  if(card.kind==="press"){
@@ -135,18 +146,18 @@ export function projectUpdate(candidate:UpdateCandidate,filter:UpdatesFilter,now
  return {item:{...base,dateKind:editorial.kind,date:editorial.date},time:editorial.time};
 }
 const compare=(a:Ranked,b:Ranked,filter:UpdatesFilter)=>(filter.view==="upcoming"?a.time-b.time:b.time-a.time)||
- (a.item.key<b.item.key?-1:a.item.key>b.item.key?1:0);
+ compareUpdateKey(a.item.key,b.item.key);
 const filterKey=(filter:UpdatesFilter)=>[filter.type,filter.view,filter.topic].join(":");
-type Cursor={v:1;filter:string;time:number;key:string};
+export type UpdateCursor={v:1;filter:string;time:number;key:string};
 function cursorFor(row:Ranked,filter:UpdatesFilter):string {
- return Buffer.from(JSON.stringify({v:1,filter:filterKey(filter),time:row.time,key:row.item.key} satisfies Cursor)).toString("base64url");
+ return Buffer.from(JSON.stringify({v:1,filter:filterKey(filter),time:row.time,key:row.item.key} satisfies UpdateCursor)).toString("base64url");
 }
-export function decodeUpdatesCursor(value:unknown,filter:UpdatesFilter):Cursor|undefined {
+export function decodeUpdatesCursor(value:unknown,filter:UpdatesFilter):UpdateCursor|undefined {
  if(typeof value!=="string"||value.length<1||value.length>512||!/^[A-Za-z0-9_-]+$/.test(value))return;
  try{
-  const cursor=JSON.parse(Buffer.from(value,"base64url").toString("utf8")) as Partial<Cursor>;
+  const cursor=JSON.parse(Buffer.from(value,"base64url").toString("utf8")) as Partial<UpdateCursor>;
   if(cursor.v!==1||cursor.filter!==filterKey(filter)||!Number.isSafeInteger(cursor.time)||Math.abs(cursor.time!)>8.64e15||!safeKey(cursor.key))return;
-  return cursor as Cursor;
+  return cursor as UpdateCursor;
  }catch{return;}
 }
 export type FeedCompleteness="complete"|"partial"|"unavailable";
@@ -165,8 +176,8 @@ export function pageMergedUpdates(candidates:readonly UpdateCandidate[],filter:U
  const seen=new Set<string>(),hrefs=new Set<string>();
  const unique=rows.filter(row=>{if(seen.has(row.item.key)||hrefs.has(row.item.canonicalHref))return false;seen.add(row.item.key);hrefs.add(row.item.canonicalHref);return true;});
  const after=cursor?unique.filter(row=>filter.view==="upcoming"?
-  row.time>cursor.time||row.time===cursor.time&&row.item.key>cursor.key:
-  row.time<cursor.time||row.time===cursor.time&&row.item.key>cursor.key):unique;
+  row.time>cursor.time||row.time===cursor.time&&compareUpdateKey(row.item.key,cursor.key)>0:
+  row.time<cursor.time||row.time===cursor.time&&compareUpdateKey(row.item.key,cursor.key)>0):unique;
  const limit=Number.isInteger(options.limit)&&options.limit!>=1&&options.limit!<=24?options.limit!:UPDATES_PAGE_SIZE;
  const selected=after.slice(0,limit);
  return {items:selected.map(row=>row.item),nextCursor:after.length>limit?cursorFor(selected[selected.length-1],filter):undefined,completeness,invalidCursor:false};
