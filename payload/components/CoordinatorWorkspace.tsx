@@ -17,15 +17,16 @@ const contacts=(lead:Lead)=>[...new Set([lead.contact,lead.email,lead.phone].map
 const labels:Record<string,string>={new:"Новая",in_progress:"Нужно связаться",replied:"Обсуждение",booked:"Бронь",closed:"Завершено",declined:"Отказ",spam:"Спам",claim:"Принята в работу",assign:"Назначена",follow_up:"Назначен контакт",decline:"Отказ",withdraw:"Отозвана",contact_attempt:"Попытка связи",contact_received:"Получен ответ"};
 const followUpLabel:Record<string,string>={overdue:"Просрочено",today:"На сегодня",unscheduled:"Без следующего шага"};
 const date=(v:string|null|undefined)=>v&&Number.isFinite(Date.parse(v))?new Intl.DateTimeFormat("ru-RU",{dateStyle:"short",timeStyle:"short",timeZone:OWNER_TIMEZONE}).format(new Date(v)):"Не назначен";
-async function get<T>(url:string,signal?:AbortSignal):Promise<T>{const r=await fetch(url,{cache:"no-store",signal});if(!r.ok)throw Error("CRM недоступна");return r.json();}
-export function CoordinatorWorkspace(){
- const [filters,setFilters]=useState<CrmQueueFilters>(DEFAULT_CRM_FILTERS),[revision,setRevision]=useState(0),[result,setResult]=useState<QueueResult|null>(null);
+async function get<T>(url:string,signal?:AbortSignal,ownerId?:number):Promise<T>{const r=await fetch(url,{cache:"no-store",signal,headers:ownerId===undefined?undefined:{"X-Owner-Control-Actor":String(ownerId)}});if(!r.ok)throw Error("CRM недоступна");return r.json();}
+export function CoordinatorWorkspace({initialBucket="all",ownerId}: {initialBucket?:CrmQueueFilters["bucket"];ownerId?:number} = {}){
+ const [filters,setFilters]=useState<CrmQueueFilters>(()=>({...DEFAULT_CRM_FILTERS,bucket:initialBucket})),[revision,setRevision]=useState(0),[result,setResult]=useState<QueueResult|null>(null);
  const [detail,setDetail]=useState<Detail|null>(null),[detailLoading,setDetailLoading]=useState(false),[error,setError]=useState(""),[busy,setBusy]=useState(false),[when,setWhen]=useState(""),[assign,setAssign]=useState("");
  const detailRequest=useRef<AbortController|null>(null);
  const inFlight=useRef(false);
  const [pending,setPending]=useState<Pending|null>(null),[staleLead,setStaleLead]=useState<number|null>(null);
  const [contactMode,setContactMode]=useState<"contact_attempt"|"contact_received">("contact_attempt"),[channel,setChannel]=useState(""),[attemptOutcome,setAttemptOutcome]=useState(""),[occurred,setOccurred]=useState(""),[attested,setAttested]=useState(false);
  const mutationBlocked=busy||pending!==null;
+ useEffect(()=>{if(!mutationBlocked)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue="";};window.addEventListener("beforeunload",warn);return()=>window.removeEventListener("beforeunload",warn);},[mutationBlocked]);
  const query=crmQueueParams(filters);
  const current=result?.key===query&&result.revision===revision?result:null;
  const data=current?.data??null;
@@ -33,23 +34,33 @@ export function CoordinatorWorkspace(){
  const optionsData=data??(!current?result?.data:null);
  useEffect(()=>{
   const controller=new AbortController();
-  void get<Data>(endpoint+"?"+query,controller.signal).then(data=>{if(!controller.signal.aborted)setResult({key:query,revision,data,error:""});}).catch(()=>{if(!controller.signal.aborted)setResult({key:query,revision,data:null,error:"Не удалось загрузить CRM"});});
+  void get<Data>(endpoint+"?"+query,controller.signal,ownerId).then(data=>{if(!controller.signal.aborted)setResult({key:query,revision,data,error:""});}).catch(()=>{if(!controller.signal.aborted)setResult({key:query,revision,data:null,error:"Не удалось загрузить CRM"});});
   return ()=>controller.abort();
- },[query,revision]);
+ },[query,revision,ownerId]);
  useEffect(()=>()=>detailRequest.current?.abort(),[]);
  function clearDetail(){detailRequest.current?.abort();setDetail(null);setDetailLoading(false);setError("");setWhen("");setAssign("");setStaleLead(null);setChannel("");setAttemptOutcome("");setOccurred("");setAttested(false);}
  function change(next:Partial<CrmQueueFilters>){clearDetail();setFilters(prev=>({...prev,...next,page:next.page??1}));}
  function refresh(){clearDetail();setRevision(n=>n+1);}
+ useEffect(()=>{
+  if(ownerId===undefined)return;
+  const changed=()=>window.location.replace("/owner-control/inbox");
+  // A new principal must pass the owner page guard; pending actions remain retryable while this page stays mounted.
+  const validate=()=>{if(!document.hidden&&!mutationBlocked){detailRequest.current?.abort();setDetail(null);setDetailLoading(false);setResult(null);setError("");setRevision(n=>n+1);}};
+  window.addEventListener("irkportal-owner-badge-session-clear",changed);
+  document.addEventListener("visibilitychange",validate);
+  window.addEventListener("pageshow",validate);
+  return()=>{window.removeEventListener("irkportal-owner-badge-session-clear",changed);document.removeEventListener("visibilitychange",validate);window.removeEventListener("pageshow",validate);};
+ },[ownerId,mutationBlocked]);
  async function open(id:number,historyPage=1){
   detailRequest.current?.abort();const controller=new AbortController();detailRequest.current=controller;
   setError("");setDetail(null);setDetailLoading(true);setWhen("");setAssign("");setStaleLead(null);setChannel("");setAttemptOutcome("");setOccurred("");setAttested(false);
-  try{const item=await get<Detail>(endpoint+"?"+new URLSearchParams({leadId:String(id),historyPage:String(historyPage)}),controller.signal);if(!controller.signal.aborted)setDetail(item);}
+  try{const item=await get<Detail>(endpoint+"?"+new URLSearchParams({leadId:String(id),historyPage:String(historyPage)}),controller.signal,ownerId);if(!controller.signal.aborted)setDetail(item);}
   catch{if(!controller.signal.aborted)setError("Заявка недоступна");}finally{if(!controller.signal.aborted)setDetailLoading(false);}
  }
  async function execute(attempt:Pending){
   if(inFlight.current)return;inFlight.current=true;setBusy(true);setPending(attempt);setError("");setStaleLead(null);
   try{
-   const r=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(attempt.body)});
+   const r=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json",...(ownerId===undefined?{}:{"X-Owner-Control-Actor":String(ownerId)})},body:JSON.stringify(attempt.body)});
    if(r.status===409||r.status===428){setPending(null);clearDetail();setRevision(n=>n+1);setStaleLead(attempt.leadId);setError("Данные изменились. Обновите карточку и подтвердите действие заново.");return;}
    if(r.status===400||r.status===403||r.status===404){setPending(null);clearDetail();setRevision(n=>n+1);setError("Действие недоступно или данные некорректны. Обновите список.");return;}
    if(!r.ok)throw Error("command");
