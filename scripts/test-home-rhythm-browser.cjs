@@ -13,7 +13,7 @@ const visibleMetric=async card=>card.evaluate(c=>{
  imageFits:m?[...m.querySelectorAll("img")].map(i=>({fit:getComputedStyle(i).objectFit,w:i.naturalWidth,h:i.naturalHeight})):[],
  figureCount:c.querySelectorAll("figure").length,posterImageCount:c.querySelectorAll("img:not([data-press-source-mark] img)").length,sourceMark:markRect?{width:markRect.width,height:markRect.height}:null,
  title:c.querySelector("h2,h3")?.textContent,summary:c.querySelector('[class*="homeSummary"]')?.textContent||"",schedule:c.querySelector("[data-editorial-schedule]")?.textContent||"",text:c.textContent,
- action:aRect?{href:a.getAttribute("href"),left:aRect.left,bottom:aRect.bottom,height:aRect.height,bg:getComputedStyle(a).backgroundColor,decoration:getComputedStyle(a).textDecorationLine}:null,
+ action:aRect?{href:a.getAttribute("href"),left:aRect.left,bottom:aRect.bottom,height:aRect.height,bg:getComputedStyle(a).backgroundColor,decoration:getComputedStyle(a).textDecorationLine}:null,actions:[...c.querySelectorAll("[data-card-action]")].map(link=>({type:link.dataset.cardAction,href:link.getAttribute("href"),bottom:link.getBoundingClientRect().bottom,height:link.getBoundingClientRect().height})),actionGroupBottom:Math.max(...[...c.querySelectorAll("[data-card-action]")].map(link=>link.getBoundingClientRect().bottom)),
  copyLeft:(()=>{const n=c.querySelector('[class*="homeCopy"]');return n.getBoundingClientRect().left+parseFloat(getComputedStyle(n).paddingLeft)})()};
 });
 function checkCard(m){
@@ -36,7 +36,7 @@ function checkCard(m){
  assert(await p.evaluate(()=>{const a=document.querySelector("#author-heading"),s=document.querySelector("#scenarios"),f=document.querySelector("[data-home-freshness]");return Boolean(a.compareDocumentPosition(s)&Node.DOCUMENT_POSITION_FOLLOWING)&&Boolean(s.compareDocumentPosition(f)&Node.DOCUMENT_POSITION_FOLLOWING)}));
  assert.equal(await root.getByRole("link",{name:"Смотреть всё"}).count(),1);assert.equal(await root.getByRole("link",{name:"Смотреть всё"}).getAttribute("href"),"/updates");
  assert.equal(await p.locator("#scenarios").locator('[class*="scenarioLinks"]').count(),0);
- const actual=await root.locator(cards).evaluateAll(els=>els.map(el=>({kind:el.dataset.cardKind,key:el.dataset.freshKey,href:el.querySelector("[data-card-action]")?.getAttribute("href"),important:el.textContent.includes("Важно"),times:[...el.querySelectorAll("time")].map(t=>({date:t.dateTime,text:t.textContent})),layout:el.dataset.cardLayout})));
+ const actual=await root.locator(cards).evaluateAll(els=>els.map(el=>({kind:el.dataset.cardKind,key:el.dataset.freshKey,href:el.querySelector("[data-card-action]")?.getAttribute("href"),registerHref:el.querySelector('a[href*="event-register-list"]')?.getAttribute("href")||null,important:el.textContent.includes("Важно"),times:[...el.querySelectorAll("time")].map(t=>({date:t.dateTime,text:t.textContent})),layout:el.dataset.cardLayout})));
  assert(actual.some(c=>c.kind==="event")&&actual.some(c=>c.kind==="press"));assert(actual.length<=8);assert(actual.length>=4,"peek/drag acceptance requires at least four native cards");
  assert(actual.filter(c=>c.important).length<=2);
  if(process.env.HOME_RHYTHM_EXPECT_PIN==="1")assert(actual[0].important,"Existing current pin retained");
@@ -65,7 +65,7 @@ function checkCard(m){
   if(width>=1300){assert.equal(full.length,3);const partial=metrics.filter(m=>m.left<bounds.track.right-2&&m.right>bounds.track.right+2);assert(partial.length>=1,"desktop next real partial card");}
   const edges=await root.evaluate(el=>{const shell=el.querySelector("[data-overflow]"),t=el.querySelector("#home-freshness-track"),r=t.getBoundingClientRect();const controls=[...shell.querySelectorAll("button[aria-controls=home-freshness-track]")].map(b=>({disabled:b.disabled,box:b.getBoundingClientRect().toJSON()}));return {prev:shell.dataset.prev,next:shell.dataset.next,left:shell.querySelector("[data-edge=left]")?.getBoundingClientRect().width,right:shell.querySelector("[data-edge=right]")?.getBoundingClientRect().width,controls,mid:(r.top+r.bottom)/2}});assert.equal(edges.prev,"false");assert.equal(edges.left,0);assert(edges.controls[0].disabled&&!edges.controls[1].disabled);if(width>=1300)assert(edges.right>0);assert(edges.controls.every(c=>c.box.width>=44&&c.box.height>=44&&Math.abs(c.box.y+c.box.height/2-edges.mid)<=2));
   const overlays=await root.evaluate(el=>[...el.querySelectorAll("[data-edge]")].map(n=>n.getBoundingClientRect().toJSON()).filter(b=>b.width>0));assert(overlays.every(o=>full.every(m=>o.right<=m.left+1||o.left>=m.right-1)),"edge blur overlaps a full card");
-  assert(Math.max(...metrics.map(m=>m.action.bottom))-Math.min(...metrics.map(m=>m.action.bottom))<2,"bottom action baseline");
+  assert(Math.max(...metrics.map(m=>m.actionGroupBottom))-Math.min(...metrics.map(m=>m.actionGroupBottom))<2,"bottom action baseline");
   geometry.push({author:ag,bounds,metrics});
   await root.screenshot({path:path.join(out,"home-feed-"+width+".png")});await p.screenshot({path:path.join(out,"home-full-"+width+".png"),fullPage:true});
   // First and last card shadows have independent scrollport padding.
@@ -109,7 +109,7 @@ function checkCard(m){
  for(const width of [1440,1300,768,390,320]){
   await p.setViewportSize({width,height:width>700?1000:844});
   await go("/events");const evt=p.locator(cards).filter({has:p.locator('a[href="'+event.href+'"]')}).first();await evt.waitFor();
-  const eventSource=await visibleMetric(evt);checkCard(eventSource);assert.equal(eventSource.layout,"text");assert(await evt.locator('a[href*="event-register-list"]').count()>0);
+  const eventSource=await visibleMetric(evt);checkCard(eventSource);assert.equal(eventSource.layout,"text");assert.equal(eventSource.actions[0].type,"primary");assert.equal(eventSource.actions[0].href,event.href);assert(event.registerHref,"owner fixture registration CTA present on home");assert.equal(eventSource.actions[1]?.type,"default");assert.equal(eventSource.actions[1]?.href,event.registerHref);assert(eventSource.actions.every(a=>a.height>=43));
   await evt.scrollIntoViewIfNeeded();await evt.screenshot({path:path.join(out,"same-event-catalog-"+width+".png")});
   const pressId=decodeURIComponent(press.href.split("#")[1]);await go(press.href);const pressCard=p.locator('[id="'+pressId+'"]');await pressCard.waitFor();await imageCheck(pressCard);
   const pressSource=await visibleMetric(pressCard);checkCard(pressSource);assert.equal(pressSource.layout,"text");
