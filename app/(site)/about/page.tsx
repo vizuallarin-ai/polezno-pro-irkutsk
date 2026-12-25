@@ -114,7 +114,7 @@ export default async function AboutPage() {
                 <div className="flex flex-col gap-8">
                   {settings.aboutCopy.values.map((value, index) => (
                     <div key={value.id} className="flex gap-6">
-                      <span className="type-meta text-muted-foreground/50 tabular-nums shrink-0">
+                      <span className="type-meta text-muted-foreground tabular-nums shrink-0">
                         {String(index + 1).padStart(2, "0")}
                       </span>
                       <div>
