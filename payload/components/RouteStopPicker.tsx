@@ -1,10 +1,12 @@
 "use client";
+/* eslint-disable @next/next/no-img-element -- raster tiles use transient local object URLs; no Next image optimizer/cache. */
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import styles from "./route-stop-picker.module.css";
+import {useStopTileLayer} from "./RouteStopTileLayer";
 import type { FormState, UIFieldClientProps } from "payload";
 import { useDocumentInfo, useForm, useFormFields, useFormModified } from "@payloadcms/ui";
-import { coordinateAtPixel, moveArrayIndex, parseStopCoordinate, validStopCoordinate, viewportPoint, type StopCoordinate } from "@/lib/route-geometry/stop-picker";
+import { coordinateAtPixel, fitStopViewport, moveArrayIndex, parseStopCoordinate, validStopCoordinate, viewportPoint, type StopCoordinate } from "@/lib/route-geometry/stop-picker";
 
 const path="routePoints";
 const fallbackCenter={lat:52.2978,lng:104.2964};
@@ -28,7 +30,7 @@ export function RouteStopPicker({ readOnly }: UIFieldClientProps) {
   const rows=nativeRows(fields);
   const [selected,setSelected]=useState<string|null>(null);
   const [center,setCenter]=useState<StopCoordinate|null>(null);
-  const [zoom,setZoom]=useState(13);
+  const [zoom,setZoom]=useState<number|null>(null);
   const [pending,setPending]=useState<Pending|null>(null);
   const [title,setTitle]=useState("");
   const [description,setDescription]=useState("");
@@ -70,7 +72,7 @@ export function RouteStopPicker({ readOnly }: UIFieldClientProps) {
       if(current.some(other=>other.id!==row.id&&other.coordinate?.lat===point.lat&&other.coordinate.lng===point.lng)){setMessage("На этих координатах уже есть остановка.");return;}
       update(`${path}.${row.index}.lat`,point.lat);update(`${path}.${row.index}.lng`,point.lng);
     }
-    markGeometry();setCenter(point);setPending(null);setUndo(null);setMessage("Изменение внесено в форму. Сохраните маршрут обычной кнопкой.");
+    markGeometry();setCenter(null);setZoom(null);setPending(null);setUndo(null);setMessage("Изменение внесено в форму. Сохраните маршрут обычной кнопкой.");
   }
   function reorder(id:string,direction:number){
     if(locked||pending)return;const current=nativeRows(getFields()),from=current.findIndex(row=>row.id===id),to=from+direction;
@@ -91,34 +93,44 @@ export function RouteStopPicker({ readOnly }: UIFieldClientProps) {
     if(current.map(r=>r.id).join("|")!==undo.remaining.join("|")){setMessage("Список изменился; восстановление отменено, чтобы не перезаписать данные.");return;}
     addFieldRow({path,schemaPath:path,rowIndex:undo.index,subFieldState:undo.state});markGeometry();setUndo(null);setMessage("Остановка восстановлена.");
   }
-  const viewport={center:center??rows.find(r=>r.coordinate)?.coordinate??fallbackCenter,zoom,width:640,height:320};
+  const surfaceRef=useRef<HTMLDivElement>(null);
+  const [size,setSize]=useState({width:640,height:320});
+  useEffect(()=>{const node=surfaceRef.current;if(!node)return;const watcher=new ResizeObserver(()=>{if(node.clientWidth>0&&node.clientHeight>0)setSize({width:node.clientWidth,height:node.clientHeight});});watcher.observe(node);return()=>watcher.disconnect();},[]);
+  const fit=fitStopViewport(rows.flatMap(r=>r.coordinate?[r.coordinate]:[]),size.width,size.height);
+  const viewport={center:center??fit?.center??fallbackCenter,zoom:zoom??fit?.zoom??13,width:size.width,height:size.height};
+  const tiles=useStopTileLayer(viewport);
   const candidate=pending?parseStopCoordinate(pending.lat,pending.lng):null;
   const candidatePixel=candidate?viewportPoint(candidate,viewport):null;
-  function pan(dx:number,dy:number){const point=coordinateAtPixel(320+dx,160+dy,viewport);if(point)setCenter(point);}
+  function pan(dx:number,dy:number){const point=coordinateAtPixel(viewport.width/2+dx,viewport.height/2+dy,viewport);if(point)setCenter(point);}
   const controls={display:"flex",gap:8,flexWrap:"wrap" as const,alignItems:"center"};
   return <section className={styles.picker} aria-label="Редактор остановок" style={{border:"1px solid var(--theme-elevation-200)",borderRadius:8,padding:16,marginBottom:20}}>
-    <h3>Остановки маршрута</h3><p>Карта-подложка не подключена. Ниже координатная схема, не карта улиц. Введите координаты вручную или выберите место на координатной схеме, затем подтвердите. Данные хранятся только в обычной форме маршрута.</p>
+    <h3>Остановки маршрута</h3><p>{tiles.ready?"Подложка Яндекс Карт.":"Карта-подложка не подключена. Ниже координатная схема, не карта улиц."} Введите координаты вручную или выберите место на координатной схеме, затем подтвердите. Данные хранятся только в обычной форме маршрута.</p>
     <div style={controls}>
       <button type="button" disabled={locked} onClick={()=>stage("add")}>Добавить остановку</button>
       <button type="button" disabled={locked||!chosen} onClick={()=>stage("move")}>Переместить выбранную</button>
       <button type="button" disabled={!chosen?.coordinate} onClick={()=>chosen?.coordinate&&setCenter(chosen.coordinate)}>Центр на остановке</button>
-      <button type="button" disabled={zoom<=10} onClick={()=>setZoom(z=>z-1)}>− Масштаб</button>
-      <button type="button" disabled={zoom>=18} onClick={()=>setZoom(z=>z+1)}>+ Масштаб</button>
-      <button type="button" onClick={()=>setCenter(fallbackCenter)}>Центр Иркутска</button>
-      <button type="button" aria-label="Панорама влево" onClick={()=>pan(-160,0)}>←</button><button type="button" aria-label="Панорама вправо" onClick={()=>pan(160,0)}>→</button><button type="button" aria-label="Панорама вверх" onClick={()=>pan(0,-100)}>↑</button><button type="button" aria-label="Панорама вниз" onClick={()=>pan(0,100)}>↓</button>
+      <button type="button" disabled={viewport.zoom<=10} onClick={()=>setZoom(viewport.zoom-1)}>− Масштаб</button>
+      <button type="button" disabled={viewport.zoom>=18} onClick={()=>setZoom(viewport.zoom+1)}>+ Масштаб</button>
+      <button type="button" onClick={()=>{setCenter(fallbackCenter);setZoom(13);}}>Центр Иркутска</button>
+      <button type="button" onClick={()=>{setCenter(null);setZoom(null);}}>Все остановки</button>
+      <button type="button" disabled={tiles.checking} onClick={()=>tiles.enabled?tiles.disable():void tiles.activate()}>{tiles.enabled?"Скрыть подложку":"Показать подложку"}</button>
+      <button type="button" aria-label="Панорама влево" onClick={()=>pan(-Math.min(100,viewport.width/3),0)}>←</button><button type="button" aria-label="Панорама вправо" onClick={()=>pan(Math.min(100,viewport.width/3),0)}>→</button><button type="button" aria-label="Панорама вверх" onClick={()=>pan(0,-Math.min(100,viewport.height/3))}>↑</button><button type="button" aria-label="Панорама вниз" onClick={()=>pan(0,Math.min(100,viewport.height/3))}>↓</button>
     </div>
-    <div className={styles.surface} style={{position:"relative",margin:"12px 0",background:"var(--theme-elevation-50)",border:"1px solid var(--theme-elevation-200)",aspectRatio:"2/1",maxWidth:640,overflow:"hidden"}}
+    <div ref={surfaceRef} className={styles.surface} style={{position:"relative",margin:"12px 0",background:"var(--theme-elevation-50)",border:"1px solid var(--theme-elevation-200)",height:"clamp(240px, 34vw, 320px)",maxWidth:640,overflow:"hidden"}}
       aria-label="Координатная схема без подложки" onClick={event=>{
-        if(locked||!pending)return;const box=event.currentTarget.getBoundingClientRect();const point=coordinateAtPixel((event.clientX-box.left)/box.width*640,(event.clientY-box.top)/box.height*320,viewport);
+        if(locked||!pending)return;const box=event.currentTarget.getBoundingClientRect();const point=coordinateAtPixel(event.clientX-box.left-event.currentTarget.clientLeft,event.clientY-box.top-event.currentTarget.clientTop,viewport);
         if(point)setPending({...pending,lat:String(point.lat),lng:String(point.lng)});
       }}>
-      <span style={{position:"absolute",top:8,left:8}}>Без карты улиц · z{zoom}</span>
-      {candidatePixel&&candidatePixel.x>=0&&candidatePixel.x<=640&&candidatePixel.y>=0&&candidatePixel.y<=320&&<span aria-label="Предлагаемая координата" style={{position:"absolute",left:`${candidatePixel.x/640*100}%`,top:`${candidatePixel.y/320*100}%`,transform:"translate(-50%,-50%)",border:"2px solid #1c7299",background:"white",color:"#1c7299",borderRadius:24,padding:8,pointerEvents:"none"}}>+</span>}
+      {tiles.ready?tiles.tiles.map(tile=><img key={`${tile.z}/${tile.x}/${tile.y}`} src={tile.url} alt="" draggable={false} style={{position:"absolute",left:`${tile.left/viewport.width*100}%`,top:`${tile.top/viewport.height*100}%`,width:`${256/viewport.width*100}%`,height:`${256/viewport.height*100}%`,pointerEvents:"none",maxWidth:"none"}} />):<span style={{position:"absolute",top:8,left:8}}>Без карты улиц · z{viewport.zoom}</span>}
+      {tiles.ready&&tiles.logo&&<a href="https://yandex.ru/maps/" target="_blank" rel="noopener noreferrer" aria-label="Яндекс Карты" onClick={event=>event.stopPropagation()} style={{position:"absolute",bottom:0,right:0,zIndex:4}}><img src={tiles.logo} alt="Яндекс Карты" style={{display:"block",maxWidth:120}} /></a>}
+      {candidatePixel&&candidatePixel.x>=0&&candidatePixel.x<=viewport.width&&candidatePixel.y>=0&&candidatePixel.y<=viewport.height&&<span aria-label="Предлагаемая координата" style={{position:"absolute",left:`${candidatePixel.x/viewport.width*100}%`,top:`${candidatePixel.y/viewport.height*100}%`,transform:"translate(-50%,-50%)",border:"2px solid #1c7299",background:"white",color:"#1c7299",borderRadius:24,padding:8,pointerEvents:"none"}}>+</span>}
       {rows.map(row=>{
-        if(!row.coordinate)return null;const p=viewportPoint(row.coordinate,viewport);if(p.x<0||p.x>640||p.y<0||p.y>320)return null;
-        return <button key={row.id} type="button" aria-label={row.title||"Остановка"} aria-pressed={selected===row.id} onClick={event=>{event.stopPropagation();setSelected(row.id);if(row.coordinate)setCenter(row.coordinate);setPending(null);}} style={{position:"absolute",left:`${p.x/640*100}%`,top:`${p.y/320*100}%`,transform:"translate(-50%,-50%)",minWidth:44,minHeight:44,borderRadius:24,background:selected===row.id?"#1c7299":"var(--theme-elevation-200)",color:selected===row.id?"white":"var(--theme-text)"}}>{row.order||row.index+1}</button>;
+        if(!row.coordinate)return null;const p=viewportPoint(row.coordinate,viewport);if(p.x<0||p.x>viewport.width||p.y<0||p.y>viewport.height)return null;
+        return <button key={row.id} type="button" aria-label={row.title||"Остановка"} aria-pressed={selected===row.id} onClick={event=>{event.stopPropagation();setSelected(row.id);if(row.coordinate)setCenter(row.coordinate);setPending(null);}} style={{position:"absolute",left:`${p.x/viewport.width*100}%`,top:`${p.y/viewport.height*100}%`,transform:"translate(-50%,-50%)",minWidth:44,minHeight:44,borderRadius:24,background:selected===row.id?"#1c7299":"var(--theme-elevation-200)",color:selected===row.id?"white":"var(--theme-text)"}}>{row.order||row.index+1}</button>;
       })}
     </div>
+    {tiles.error&&<p role="status">Подложка недоступна. Координаты и обычные поля сохранены.</p>}
+    {tiles.enabled&&!tiles.ready&&!tiles.error&&<p role="status">Загрузка подложки…</p>}
     {pending&&<div style={{display:"grid",gap:8}}>
       <strong>{pending.kind==="add"?"Новая остановка":"Новые координаты выбранной остановки"}</strong>
       <label>Широта<input inputMode="decimal" value={pending.lat} onChange={e=>setPending({...pending,lat:e.target.value})}/></label>

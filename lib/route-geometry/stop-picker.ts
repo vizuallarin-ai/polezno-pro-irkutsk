@@ -35,3 +35,26 @@ export function moveArrayIndex<T>(rows:readonly T[], from:number,to:number):T[] 
   if(from<0||to<0||from>=rows.length||to>=rows.length)return [...rows];
   const next=[...rows];const [item]=next.splice(from,1);next.splice(to,0,item);return next;
 }
+/** Fit actual known points, with padding for touch-size markers. Never invent a map. */
+export function fitStopViewport(points:StopCoordinate[],width:number,height:number) {
+  if(!points.length)return null;
+  for(let zoom=18;zoom>=10;zoom--){
+    const projected=points.map(p=>projectMercator(p,zoom));
+    const xs=projected.map(p=>p.x),ys=projected.map(p=>p.y);
+    const x1=Math.min(...xs),x2=Math.max(...xs),y1=Math.min(...ys),y2=Math.max(...ys);
+    if((x2-x1<=Math.max(1,width-120)&&y2-y1<=Math.max(1,height-120))||zoom===10){
+      const center=unprojectMercator((x1+x2)/2,(y1+y2)/2,zoom);
+      if(center)return {center,zoom};
+    }
+  }
+  return null;
+}
+export type StopTile={x:number;y:number;z:number;left:number;top:number};
+export function visibleStopTiles(view:StopViewport):StopTile[]{
+  const p=projectMercator(view.center,view.zoom),left=p.x-view.width/2,top=p.y-view.height/2;
+  const limit=2**view.zoom,tiles:StopTile[]=[];
+  for(let y=Math.floor(top/256);y<Math.ceil((top+view.height)/256);y++)for(let x=Math.floor(left/256);x<Math.ceil((left+view.width)/256);x++){
+    if(x>=0&&y>=0&&x<limit&&y<limit)tiles.push({x,y,z:view.zoom,left:x*256-left,top:y*256-top});
+  }
+  return tiles;
+}
