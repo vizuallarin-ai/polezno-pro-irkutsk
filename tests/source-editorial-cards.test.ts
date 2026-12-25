@@ -1,13 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import React from "react";
-import {registerHooks} from "node:module";
+import "./register-css-module-stub.mjs";
 import {renderToStaticMarkup} from "react-dom/server";
 import type {ExperienceItem} from "../lib/data/experiences";
-registerHooks({load(url,ctx,next){
- if(url.endsWith(".module.css"))return {format:"module",shortCircuit:true,source:"export default new Proxy({}, {get:(_target,key)=>String(key)});"};
- return next(url,ctx);
-}});
 Object.assign(globalThis,{React});
 const {ExperienceCard}=await import("../components/experiences/experience-card");
 const {EditorialCard,EditorialCardAction}=await import("../components/visual/editorial-card");

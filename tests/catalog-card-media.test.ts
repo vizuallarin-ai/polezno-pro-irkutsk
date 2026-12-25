@@ -10,6 +10,6 @@ test("card accepts same-origin known image types and native managed files only",
 test("public relation requires exact file identity, visibility and image media; no hidden metadata",()=>{
  const doc={id:7,url:"/api/media/file/cover.webp",filename:"cover.webp",visibility:"public",mimeType:"image/webp",width:720,height:1080,alt:"Фасад",caption:"Авторская фотография",sourceReference:"PRIVATE-TOKEN"};
  assert.deepEqual(catalogPublicMedia(doc),{id:7,url:doc.url,width:720,height:1080,alt:"Фасад",caption:"Авторская фотография"});
- for(const raw of [{...doc,visibility:"private"},{...doc,visibility:undefined},{...doc,id:undefined},{...doc,filename:"other.webp"},{...doc,mimeType:"application/pdf"}])assert.equal(catalogPublicMedia(raw),undefined);
+ for(const raw of [{...doc,visibility:"private"},{...doc,visibility:undefined},{...doc,id:undefined},{...doc,filename:"other.webp"},{...doc,mimeType:"application/pdf"},{...doc,url:"/api/media/file/cover.webp?secret=token",filename:"cover.webp?secret=token"}])assert.equal(catalogPublicMedia(raw),undefined);
  assert.equal(catalogPublicMedia({...doc,width:undefined})?.height,undefined);assert(!JSON.stringify(catalogPublicMedia(doc)).includes("PRIVATE-TOKEN"));
 });

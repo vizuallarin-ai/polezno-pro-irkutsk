@@ -1,16 +1,12 @@
 import {strict as assert} from "node:assert";
 import test from "node:test";
 import React,{createElement} from "react";
-import {registerHooks} from "node:module";
+import "./register-css-module-stub.mjs";
 import {renderToStaticMarkup} from "react-dom/server";
 import type {ExploreMaterialView} from "../lib/explore";
 
 // Standalone Node test uses the actual common component with CSS-module keys.
 // Browser integration remains a separate Next/Edge gate.
-registerHooks({load(url,ctx,next){
- if(url.endsWith(".module.css"))return {format:"module",shortCircuit:true,source:"export default new Proxy({}, {get:(_target,key)=>String(key)});"};
- return next(url,ctx);
-}});
 Object.assign(globalThis,{React});
 const {MaterialVisualCard}=await import("../components/visual/material-visual-card");
 const {EditorialCard}=await import("../components/visual/editorial-card");

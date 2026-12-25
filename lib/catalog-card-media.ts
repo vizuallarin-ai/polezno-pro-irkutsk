@@ -16,7 +16,8 @@ const dimension=(v:unknown)=>typeof v==="number"&&Number.isFinite(v)&&v>0?v:unde
 /** Never feed a raw CMS media relation into a card, even if the parent is published. */
 export function catalogPublicMedia(raw:unknown):EditorialCardMedia|undefined{
  const media=publicMediaSignal(raw);if(!media?.url)return;
- const target=classifyMediaPath(media.url);
+ const safeUrl=catalogCardImageUrl(media.url);if(!safeUrl)return;
+ const target=classifyMediaPath(safeUrl);
  if(target.kind!=="managed"||!media.filename||media.filename!==target.filename)return;
  const row=raw as Record<string,unknown>;
  // Require an image MIME when CMS provides one; no PDF/audio/video in cover previews.
