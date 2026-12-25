@@ -5,7 +5,7 @@
 .homeFigure{margin:0;min-width:0}
 .homeMedia{aspect-ratio:16/9;width:100%;position:relative;overflow:hidden;background:var(--brand-tint);color:var(--foreground)}
 .previewImage{display:block;width:100%;height:100%;object-fit:contain;object-position:center}
-.posterStrip{height:100%;width:100%;display:grid;grid-template-columns:minmax(0,37%) minmax(0,1fr);align-items:center;gap:clamp(.7rem,1.5vw,1.2rem);padding:clamp(.5rem,1vw,.85rem);background:var(--brand-deep);color:white}
+.posterStrip{height:100%;width:100%;display:grid;grid-template-columns:minmax(0,37%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:center;gap:clamp(.7rem,1.5vw,1.2rem);padding:clamp(.5rem,1vw,.85rem);background:var(--brand-deep);color:white}
 .posterThumb{height:100%;width:100%;min-width:0;min-height:0;object-fit:contain;display:block}
 .posterNote{display:grid;align-content:center;gap:.4rem;min-width:0;overflow-wrap:anywhere}
 .posterNote>span{font-size:.68rem;text-transform:uppercase;letter-spacing:.12em;color:var(--brand-tint)}
@@ -38,7 +38,7 @@
 .portraitNote>span{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted-foreground)}
 .portraitNote>strong{font-size:clamp(.8rem,1.3vw,1rem);line-height:1.35;font-weight:600}
 
-.sourceLogo,.sourceInitials{display:grid;place-items:center;position:relative;flex:none;border:1px solid var(--border);border-radius:50%;overflow:hidden;background:var(--card)}
+.sourceLogo,.sourceInitials{display:grid;place-items:center;position:relative;width:40px;height:40px;flex:none;border:1px solid var(--border);border-radius:50%;overflow:hidden;background:var(--card)}
 .sourceInitials{font-weight:500;color:var(--brand-primary)}
 .homeCard{scroll-margin-top:7rem}
 .homeTitle a:hover{text-decoration:underline;text-underline-offset:3px}
@@ -48,3 +48,5 @@
 .action{min-height:44px;display:inline-flex;gap:.4rem;align-items:center;align-self:flex-start;color:var(--brand-primary);font-size:.9rem;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
 .action svg{flex-shrink:0}
 .action:focus-visible,.homeTitle a:focus-visible,.homeActions a:focus-visible{outline:2px solid var(--brand-primary);outline-offset:3px}
+
+.inlineSource{display:flex;gap:.5rem;align-items:center;min-width:0}
