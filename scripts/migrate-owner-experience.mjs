@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { up as crmOperatorReceiptsUp } from "../payload/migrations/20261225_030000_crm_operator_receipts.ts";
+import { up as passportGalleryPressUp } from "../payload/migrations/20261225_120000_passport_gallery_press.ts";
 import { up as editorTasksUp } from "../payload/migrations/20261225_000100_editor_tasks.ts";
 import { up as factEvidenceUp } from "../payload/migrations/20261224_210000_fact_evidence.ts";
 import {matchesTriggerMarker} from "../lib/migration-schema-markers.mjs";
@@ -232,6 +233,30 @@ const MIGRATIONS = [
       ["crm_lead_activity","crm_lead_activity_noop_consistency","c"],
     ],
   },
+  {
+    name: "20261225_120000_passport_gallery_press",
+    up: passportGalleryPressUp,
+    tables:["passport_pages_gallery","_passport_pages_v_version_gallery"],
+    columns:[
+      ...["_order","_parent_id","id","image_id","caption","fit","x","y","zoom"].flatMap(c=>[["passport_pages_gallery",c],["_passport_pages_v_version_gallery",c]]),
+      ["_passport_pages_v_version_gallery","_uuid"],
+      ...["topic","source_mark_id"].flatMap(c=>[["passport_pages_media_coverage",c],["_passport_pages_v_version_media_coverage",c]]),
+    ],
+    enums:[
+      ...["enum_passport_pages_gallery_fit","enum__passport_pages_v_version_gallery_fit"].flatMap(t=>["contain","cover"].map(v=>[t,v])),
+      ...["enum_passport_pages_media_coverage_topic","enum__passport_pages_v_version_media_coverage_topic"].flatMap(t=>["passport","project","excursions","events","other"].map(v=>[t,v])),
+      ["enum_navigation_main_nav_item_id","press"],["enum__navigation_v_version_main_nav_item_id","press"],
+    ],
+    constraints:[
+      ["passport_pages_gallery","passport_pages_gallery__parent_id_fkey","f"],
+      ["passport_pages_gallery","passport_pages_gallery_image_id_fkey","f"],
+      ["_passport_pages_v_version_gallery","_passport_pages_v_version_gallery__parent_id_fkey","f"],
+      ["_passport_pages_v_version_gallery","_passport_pages_v_version_gallery_image_id_fkey","f"],
+      ["passport_pages_media_coverage","passport_pages_media_coverage_source_mark_id_fkey","f"],
+      ["_passport_pages_v_version_media_coverage","_passport_pages_v_version_media_coverage_source_mark_id_fkey","f"],
+    ],
+  },
+
 ];
 
 function dropProductionProcessPrivileges() {

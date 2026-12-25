@@ -15,6 +15,7 @@ export const NAVIGATION_ITEMS = [
   { id: "photos", href: "/explore/photos", label: "Фото Иркутска", placement: "explore", required: false },
   { id: "guides", href: "/about/guides", label: "Гайды", placement: "explore", required: false },
   { id: "about", href: "/about", label: "О проекте", placement: "explore", required: true },
+  { id: "press", href: "/press", label: "СМИ о нас", placement: "opportunities", required: false },
   { id: "business", href: CTA.b2bNav.href, label: "Для бизнеса", placement: "opportunities", required: false },
   { id: "local", href: "/discover/local", label: "Для иркутян", placement: "opportunities", required: false },
   { id: "guest", href: "/discover/guest", label: "Для гостей города", placement: "opportunities", required: false },

@@ -1,0 +1,14 @@
+{
+ "purpose": "Owner-reviewed local content input only, not a production seed. No new partner or pricing claims.",
+ "gallery": [
+ {"libraryFileId":"libfile_a9259ec05d7481919cde1f75ea7d4a68","caption":"Обложка взрослого паспорта","expectedPixels":"1701x957","fit":"contain"},
+ {"libraryFileId":"libfile_38a9a60c67588191969c695c4f81f0cf","caption":"Что внутри взрослого паспорта","expectedPixels":"1701x955","fit":"contain"},
+ {"libraryFileId":"libfile_d1b96069b9f081919de87924b604d60a","caption":"Примеры печатей и сотрудничества; иллюстрации не подтверждают наличие действующих точек","expectedPixels":"1698x955","fit":"contain"}
+ ],
+ "press": [
+ {"outlet":"ИрСити","topic":"passport","url":"https://ircity.ru/text/gorod/2026/12/21/76846604/","action":"preserve existing native row and title/status"},
+ {"outlet":"Яндекс Путешествия","topic":"passport","title":"Паспорт путешественника появился в Иркутске: маршруты от местных гидов и уникальные штампы","publishedAt":"2026-12-21","description":"Журнал рассказал, как паспорт помогает выбрать маршрут по Иркутску, собрать дизайнерские штампы и узнать о партнёрских точках.","url":"https://travel.yandex.ru/journal/pasport-puteshestvennika-poyavilsya-v-irkutske-marshruty-ot-mestnyh-gidov-i-unikalnye-shtampy/","source":"https://travel.yandex.ru/journal/category/news/"},
+ {"outlet":"Агентство по туризму Иркутской области","topic":"passport","title":"В новый год - с новым паспортом!","publishedAt":"2026-12-24","description":"Агентство представило проект Алёны, дизайнерские штампы, маршруты и местные партнёрские места; публикация также рассказывает о намерениях запуска с 2027 года.","url":"https://max.ru/id3808212643_gos/AaKm9QjtMdk","photoLibraryFileId":"libfile_87d1ff3c288881918e3aa2b30cac1938","secondaryPhotoLibraryFileId":"libfile_028bea5ce68081918457769461a8f479","secondaryPhotoPlacement":"Agency-specific retained privately until an approved additional image placement; never Yandex","sourceMarkLibraryFileId":"libfile_1a91c4eadd18819185446db520af1f31","source":"https://irkobl.ru/sites/tour/about/official_pages.php"}
+ ],
+ "assetStatus":"Selected reader initially failed; owner supplied six exact visual matches via local Artifacts/Passport-Media-20261225 and confirmed order 12:10. Files pinned in guarded owner preview script; originals unchanged. No assertion of byte identity with Library. Local preview authorized; production content update still requires separate approval and rights review."
+}

@@ -7,7 +7,7 @@ import { CONTENT_VERSIONS } from "../versioning";
 
 export const PassportPages: CollectionConfig = {
   slug: "passport-pages",
-  labels: { singular: "Страница паспорта", plural: "Страницы паспорта" },
+  labels: { singular: "Страница паспорта", plural: "Паспорт и СМИ о нас" },
   admin: {
     group: ADMIN_GROUP.TOURISM, useAsTitle: "title", defaultColumns: ["title", "key", "status", "updatedAt"],
     description: "Проект и две версии редактируются отдельно. Все страницы доступны только сотрудникам до запуска.",
@@ -25,6 +25,18 @@ export const PassportPages: CollectionConfig = {
     { name: "description", type: "textarea", label: "Описание" },
     { name: "rules", type: "textarea", label: "Правила использования" },
     { name: "heroImage", type: "upload", relationTo: "media", label: "Фотография" },
+    { name: "gallery", type: "array", label: "Галерея паспорта", maxRows: 12,
+      admin: { condition: (data) => data.key === "adult", description: "Выберите существующие оригиналы из медиатеки, перетащите строки для порядка. Кадрирование действует только в этой галерее. Предпросмотр страницы позволяет проверить телефон и компьютер." },
+      fields: [
+        { name: "image", type: "upload", relationTo: "media", required: true, label: "Оригинал изображения" },
+        { name: "caption", type: "text", label: "Подпись (в т.ч. пример печатей)" },
+        { name: "fit", type: "select", defaultValue: "contain", required: true, label: "Масштабирование", options: [{label:"Целиком",value:"contain"},{label:"Заполнить кадр",value:"cover"}] },
+        { name: "x", type: "number", min: 0, max: 100, defaultValue: 50, label: "Положение по горизонтали (%)" },
+        { name: "y", type: "number", min: 0, max: 100, defaultValue: 50, label: "Положение по вертикали (%)" },
+        { name: "zoom", type: "number", min: 1, max: 2, defaultValue: 1, label: "Приближение (1–2)" },
+      ],
+    },
+
     { name: "routes", type: "relationship", relationTo: "routes", hasMany: true, label: "Маршруты" },
     { name: "places", type: "relationship", relationTo: "places", hasMany: true, label: "Места и достопримечательности" },
     { name: "articles", type: "relationship", relationTo: "articles", hasMany: true, label: "Материалы об Иркутске" },
@@ -33,15 +45,18 @@ export const PassportPages: CollectionConfig = {
       type: "checkbox",
       label: "Показывать раздел «СМИ о нас»",
       defaultValue: true,
-      admin: { condition: (data) => data.key === "project", description: "Настройки раздела «СМИ о нас» на странице паспорта." },
+      admin: { condition: (data) => data.key === "project", description: "Единая база СМИ для /press, главной и паспорта (по теме)." },
     },
     {
       name: "mediaCoverage",
       type: "array",
-      label: "Публикации СМИ",
+      label: "СМИ о нас — публикации",
       labels: { singular: "публикацию", plural: "публикации" },
       admin: { condition: (data) => data.key === "project", description: "Перетаскивайте строки для изменения порядка. Черновики скрыты от посетителей." },
       fields: [
+        { name: "topic", type: "select", label: "Тема", options: [{label:"Паспорт",value:"passport"},{label:"Проект",value:"project"},{label:"Экскурсии",value:"excursions"},{label:"Мероприятия",value:"events"},{label:"Другое",value:"other"}], admin:{description:"Без темы материал остаётся в общем разделе СМИ. Для показа на странице паспорта выберите «Паспорт»."} },
+        { name: "sourceMark", type: "upload", relationTo: "media", label: "Логотип / аватар источника", admin:{description:"Только разрешённое изображение. Без него будет использована нейтральная монограмма."} },
+
         { name: "outlet", type: "text", label: "Название СМИ", required: true },
         { name: "title", type: "textarea", label: "Заголовок карточки" },
         { name: "description", type: "textarea", label: "Краткое описание" },

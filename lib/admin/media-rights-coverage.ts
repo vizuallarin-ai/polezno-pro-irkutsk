@@ -50,6 +50,7 @@ export function mediaRightsScopes(user:RegistryPrincipal):Scope[] {
   // an anonymous record label (never author, city, text or contact).
   for(const path of ["audioGuide","pdfGuide"])add("routes","collection",{path,kind:"upload"});
   add("reviews","collection",{path:"photo",kind:"upload"});
+  for(const path of ["gallery[].image","mediaCoverage[].sourceMark"])add("passport-pages","collection",{path,kind:"upload"});
   if(roleOf(user)!=="editor"){
     for(const path of ["heroVideo","heroVideoPoster","defaultSeo.ogImage","founderPhoto","ogImage"])
       add("site-settings","global",{path,kind:"upload"});

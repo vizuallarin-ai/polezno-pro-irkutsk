@@ -33,7 +33,7 @@ export type NavigationGroupId = MoreNavigationGroup["id"];
 
 const GROUPS: Array<{ id: NavigationGroupId; label: string; destinations: string[] }> = [
   { id: "explore", label: "Исследовать", destinations: ["articles", "photos", "places", "guides", "about"] },
-  { id: "opportunities", label: "Возможности", destinations: ["business", "local", "guest", "club", "contact"] },
+  { id: "opportunities", label: "Возможности", destinations: ["press", "business", "local", "guest", "club", "contact"] },
   { id: "keepsakes", label: "На память", destinations: ["souvenirs", "ar-postcards"] },
 ];
 

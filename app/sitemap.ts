@@ -1,3 +1,4 @@
+import { getPublicPress } from "@/lib/public-press";
 import { publicPlaces } from "@/lib/discovery";
 import type { MetadataRoute } from "next";
 import { DEMO_EXPLORE_MATERIALS } from "@/lib/data/explore-materials";
@@ -286,7 +287,7 @@ async function getCmsSitemap(): Promise<CmsSitemapResult> {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [cms, places] = await Promise.all([getCmsSitemap(), publicPlaces().catch(logSitemapCmsError)]);
+  const [cms, places, press] = await Promise.all([getCmsSitemap(), publicPlaces().catch(logSitemapCmsError), getPublicPress()]);
 
   const coreStatic: SitemapEntry[] = [
     entry("/", { changeFrequency: "daily", priority: 1.0 }),
@@ -310,7 +311,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   );
 
   /** Empty CMS shelves stay reachable but out of the sitemap until they have content. */
-  const conditionalSections: SitemapEntry[] = [];
+  const conditionalSections: SitemapEntry[] = press.items.length ? [entry("/press", {changeFrequency:"weekly",priority:0.65})] : [];
   if (cms.counts.photos > 0) {
     conditionalSections.push(
       entry("/explore/photos", { changeFrequency: "weekly", priority: 0.85 })

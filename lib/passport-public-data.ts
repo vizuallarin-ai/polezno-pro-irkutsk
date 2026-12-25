@@ -1,3 +1,4 @@
+import { passportGallery } from "@/lib/passport-gallery";
 import { publishedPassportMedia, type PassportMedia } from "@/lib/passport-media";
 import { getPayloadClient } from "@/lib/payload";
 import { publicMediaCreditUrl } from "@/lib/public-media-credit";
@@ -64,7 +65,7 @@ export async function getPublishedPassportData(): Promise<PassportData | null> {
       };
     });
     return {
-      title: text(page.title), summary: text(page.summary), description: text(page.description), rules: text(page.rules),
+      gallery: passportGallery(page.gallery), title: text(page.title), summary: text(page.summary), description: text(page.description), rules: text(page.rules),
       hero: mediaUrl(heroMedia), heroAlt: imageAlt(heroMedia, "Городская фотография Иркутска"),
       heroAuthor: creditParts[1] || "", heroSourceUrl: (publicMediaCreditUrl(heroMedia?.sourceReference) || ""), heroLicenseText: creditParts.slice(2).join(" · "),
       purchaseText: text(page.purchaseText), purchaseUrl: text(page.purchaseUrl), routes, places, articles,

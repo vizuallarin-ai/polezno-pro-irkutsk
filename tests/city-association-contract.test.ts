@@ -25,7 +25,7 @@ function flatten(source:string,fields:Field[],prefix="",out:NativeRow[]=[]):Nati
   return out;
 }
 const byPath=(a:NativeRow,b:NativeRow)=>(a.source+":"+a.path).localeCompare(b.source+":"+b.path);
-test("exact native schema inventory: 18 audited editorial/global sources, 89 explicit paths without private collections",async()=>{
+test("exact native schema inventory: 18 audited editorial/global sources, 91 explicit paths without private collections",async()=>{
   const cfg=await config;
   const names=new Set<string>([...AUDITED_COLLECTIONS,...AUDITED_GLOBALS]);
   const native=[...cfg.collections,...cfg.globals].filter(c=>names.has(c.slug));
@@ -33,7 +33,7 @@ test("exact native schema inventory: 18 audited editorial/global sources, 89 exp
   const actual=native.flatMap(c=>flatten(c.slug,c.fields)).sort(byPath);
   const expected=NATIVE_ASSOCIATIONS.map(({source,path,kind,target,many})=>({source,path,kind,target,many})).sort(byPath);
   assert.deepEqual(expected,actual);
-  assert.equal(expected.length,89);assert.equal(expected.filter(x=>x.kind==="relationship").length,52);assert.equal(expected.filter(x=>x.kind==="upload").length,37);
+  assert.equal(expected.length,91);assert.equal(expected.filter(x=>x.kind==="relationship").length,52);assert.equal(expected.filter(x=>x.kind==="upload").length,39);
   assert.equal(new Set(expected.map(x=>x.source+":"+x.path)).size,expected.length);
   assert(!JSON.stringify(expected).includes('"target":"users"'));assert(!JSON.stringify(expected).includes('"target":"leads"'));
 });
