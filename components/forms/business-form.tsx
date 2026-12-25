@@ -198,11 +198,11 @@ export function BusinessForm({
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label htmlFor={`${id}-company`}>Компания / проект *</Label>
+          <Label htmlFor={`${id}-company`}>{isPartner ? "Организация, которую предлагаете *" : "Компания / проект *"}</Label>
           <Input
             id={`${id}-company`}
             autoComplete="organization"
-            placeholder="Компания или проект"
+            placeholder={isPartner ? "Название организации или площадки" : "Компания или проект"}
             {...register("company")}
           />
           {errors.company && (
@@ -269,12 +269,12 @@ export function BusinessForm({
       )}
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor={`${id}-message`}>{isPartner ? "Что вы предлагаете гостям? *" : "Опишите задачу *"}</Label>
+        <Label htmlFor={`${id}-message`}>{isPartner ? "Что может быть интересно гостям? *" : "Опишите задачу *"}</Label>
         <Textarea
           id={`${id}-message`}
           rows={5}
           placeholder={isPartner
-            ? "Например, где гость сможет поставить штамп и у кого уточнить часы работы"
+            ? "Например, чем интересно место, как связаться с представителем и какие условия стоит обсудить"
             : "Даты, состав группы, цель визита, что уже продумано…"}
           {...register("message")}
         />

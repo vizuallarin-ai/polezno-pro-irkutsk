@@ -12,13 +12,15 @@ import {
   BUSINESS_AUDIENCES,
   BUSINESS_DIRECTIONS,
   type BusinessDirection,
-  BUSINESS_FAQ,
   BUSINESS_FORMATS,
   BUSINESS_TASK_EXAMPLES,
   BUSINESS_WHY_POINTS,
   BUSINESS_WORKFLOW_STEPS,
 } from "@/lib/business-constants";
 import { BusinessForm } from "@/components/forms/business-form";
+import { BusinessFaq } from "./business-faq";
+import { buildBusinessFormHref } from "@/lib/business-form-href";
+import { isPassportPartnerContext,PASSPORT_PARTNER_FORM_COPY } from "@/lib/passport-partnership";
 import { ROUTE_FORMAT_LABELS } from "@/lib/data/routes";
 import { ROUTE_CATEGORY_LABELS } from "@/types/map";
 import { cn } from "@/lib/utils";
@@ -37,11 +39,6 @@ interface BusinessPageContentProps {
   fallbackContact?: SiteContacts;
 }
 
-function buildBusinessFormHref(taskType: string, sourceBlock: string) {
-  const params = new URLSearchParams({ taskType, sourceBlock });
-  return `/business?${params.toString()}#business-form`;
-}
-
 export function BusinessPageContent({
   corporateRoutes,
   businessArticles,
@@ -55,6 +52,7 @@ export function BusinessPageContent({
   initialSourceTitle,
   fallbackContact,
 }: BusinessPageContentProps) {
+  const partnerContext=isPassportPartnerContext(initialTaskType);
   return (
     <div className="pt-24 min-h-screen">
       {isPreview && <div className="mx-auto max-w-7xl px-6 lg:px-8"><div className="mt-4 flex justify-between gap-3 border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"><span>Предпросмотр черновика направления - посетителям эта версия не видна.</span><Link href="/api/exit-preview" className="underline underline-offset-4">Выйти</Link></div></div>}
@@ -359,12 +357,12 @@ export function BusinessPageContent({
                 Заявка
               </p>
               <h2 className="type-section-title mb-6">
-                <ManagedText field="business_businesspageco_10" />
+                {partnerContext?<ManagedText fallback={PASSPORT_PARTNER_FORM_COPY.title}/>:<ManagedText field="business_businesspageco_10" />}
               </h2>
               <p className="text-muted-foreground leading-relaxed max-w-sm mb-8">
-                <ManagedText field="business_businesspageco_11" />
+                {partnerContext?<ManagedText fallback={PASSPORT_PARTNER_FORM_COPY.description}/>:<ManagedText field="business_businesspageco_11" />}
               </p>
-              {initialTaskType !== "partner_program" && (
+              {!partnerContext && (
                 <p className="mb-4">
                   <Link
                     href={buildBusinessFormHref("partner_program", "business-partnership")}
@@ -396,32 +394,7 @@ export function BusinessPageContent({
         </div>
       </section>
 
-      {/* FAQ */}
-      <section className="py-16 lg:py-20">
-        <div className="mx-auto max-w-3xl px-6 lg:px-8">
-          <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-4">
-            FAQ
-          </p>
-          <h2 className="type-section-title mb-10">
-            <ManagedText field="business_businesspageco_12" />
-          </h2>
-          <div className="flex flex-col divide-y divide-border border-y border-border">
-            {BUSINESS_FAQ.map((item) => (
-              <details key={item.question} className="group py-5">
-                <summary className="cursor-pointer text-sm font-medium list-none flex items-center justify-between gap-4">
-                  <ManagedText field={headingByDefault("businesscopy", "heading", item.question)} fallback={item.question} />
-                  <span className="text-muted-foreground group-open:rotate-45 transition-transform text-lg leading-none">
-                    +
-                  </span>
-                </summary>
-                <p className="text-sm text-muted-foreground leading-relaxed mt-3 pr-8">
-                  <ManagedText field={headingByDefault("businesscopy", "subtitle", item.answer)} fallback={item.answer} />
-                </p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
+      <BusinessFaq taskType={initialTaskType} heading={partnerContext?<ManagedText fallback="Вопросы о партнёрстве в Паспорте путешественника"/>:<ManagedText field="business_businesspageco_12" />} />
 
       {/* Related articles */}
       {businessArticles.length > 0 && (

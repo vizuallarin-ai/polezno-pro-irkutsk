@@ -21,3 +21,12 @@ export function socialContactLinks(raw: SiteContacts, includeInstagram = false) 
     channels: links(includeInstagram ? ["telegram", "max", "instagram"] : ["telegram", "max"]),
   };
 }
+
+/** Passport-only single row, without changing the site's grouped footer/contacts.
+ * Keep confirmed settings URLs only; MAX sits directly after Telegram. */
+export function passportSocialLinks(raw:SiteContacts):SocialContactLink[] {
+ const contact=contactsForDisplay(raw);
+ return (["telegram","max","instagram","whatsapp"] as const).flatMap(brand=>{
+  const href=contact[brand];return href?[{brand,href,label:SOCIAL_MARKS[brand].label}]:[];
+ });
+}
