@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
 import {coordinateAtPixel,viewportPoint,moveArrayIndex,parseStopCoordinate,validStopCoordinate} from "../lib/route-geometry/stop-picker";
-import {redactRoutePoints} from "../payload/hooks/route-point-privacy";
+import {redactRoutePoints,hasSensitiveRouteQuery} from "../payload/hooks/route-point-privacy";
 test("Web Mercator projection uses exact known viewport and bounded input",()=>{
  const center={lat:52.2978,lng:104.2964}, view={center,zoom:13,width:640,height:320};
  assert.deepEqual(coordinateAtPixel(320,160,view),center);
@@ -24,4 +24,9 @@ test("public route projection strips hidden points and raw geometry fail closed"
  const all={...raw,routePoints:[visible]};assert.equal(redactRoutePoints(all),all);
  assert.equal(redactRoutePoints({geoLine:line}).geoLine,null);
  assert.deepEqual(redactRoutePoints({routePoints:[{title:"Unknown flag"}]}).routePoints,[]);
+});
+test("nonpublic row query paths cannot act as filter/count oracles",()=>{
+ assert.equal(hasSensitiveRouteQuery({and:[{or:[{"routePoints.title":{contains:"secret"}}]}]}),true);
+ assert.equal(hasSensitiveRouteQuery({"routeGeometry.manualGeometry":{exists:true}}),true);
+ assert.equal(hasSensitiveRouteQuery({status:{equals:"published"},title:{contains:"routePoints"}}),false);
 });

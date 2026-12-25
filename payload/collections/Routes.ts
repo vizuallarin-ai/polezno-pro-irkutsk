@@ -1,4 +1,4 @@
-import { redactUnpublishedRoutePoints } from "../hooks/route-point-privacy";
+import { redactUnpublishedRoutePoints, protectRoutePointQueries } from "../hooks/route-point-privacy";
 import { freshnessFields, routeFirstPublishedField } from "../fields/freshness";
 import { nativeFreshnessHook } from "../hooks/freshness";
 import type { CollectionConfig } from "payload";
@@ -113,6 +113,7 @@ export const Routes: CollectionConfig = {
     delete: contentDeleteAccess,
   },
   hooks: {
+    beforeOperation: [protectRoutePointQueries],
     beforeValidate: [
       createAutoSlugBeforeValidate({ sourceField: "title", fallback: "route" }),
       routePublishGuardBeforeValidate,
