@@ -291,6 +291,11 @@ export const Routes: CollectionConfig = {
           label: "Точки и карта",
           fields: [
             {
+              name: "routeStopPicker",
+              type: "ui",
+              admin: { components: { Field: "./payload/components/RouteStopPicker#RouteStopPicker" } },
+            },
+            {
               name: "routePoints",
               type: "array",
               label: "Точки маршрута",

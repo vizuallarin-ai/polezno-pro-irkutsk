@@ -1,0 +1,130 @@
+"use client";
+
+import { useState, useRef } from "react";
+import type { FormState, UIFieldClientProps } from "payload";
+import { useForm, useFormFields } from "@payloadcms/ui";
+import { coordinateAtPixel, moveArrayIndex, parseStopCoordinate, validStopCoordinate, viewportPoint, type StopCoordinate } from "@/lib/route-geometry/stop-picker";
+
+const path="routePoints";
+const fallbackCenter={lat:52.2978,lng:104.2964};
+type Pending={kind:"add"|"move";id?:string;previous?:StopCoordinate;lat:string;lng:string};
+type Undo={index:number;state:FormState;remaining:string[]};
+function fieldValue(value:unknown){return {value,initialValue:value,valid:true,passesCondition:true};}
+function nativeRows(fields:FormState) {
+  return (fields[path]?.rows??[]).map((row,index)=>{
+    const get=(name:string)=>fields[`${path}.${index}.${name}`]?.value;
+    return {id:row.id,index,title:String(get("title")??""),description:String(get("description")??""),order:Number(get("order")??0),
+      coordinate:validStopCoordinate(get("lat"),get("lng")),published:get("published")!==false,loading:row.isLoading===true};
+  });
+}
+
+export function RouteStopPicker({ readOnly }: UIFieldClientProps) {
+  const {getFields,addFieldRow,moveFieldRow,removeFieldRow,dispatchFields,setModified,disabled}=useForm();
+  const fields=useFormFields(([state])=>state);
+  const rows=nativeRows(fields);
+  const [selected,setSelected]=useState<string|null>(null);
+  const [center,setCenter]=useState<StopCoordinate>(fallbackCenter);
+  const [zoom,setZoom]=useState(14);
+  const [pending,setPending]=useState<Pending|null>(null);
+  const [title,setTitle]=useState("");
+  const [description,setDescription]=useState("");
+  const [published,setPublished]=useState(false);
+  const [undo,setUndo]=useState<Undo|null>(null);
+  const [deleteId,setDeleteId]=useState<string|null>(null);
+  const [message,setMessage]=useState("");
+  const locked=Boolean(readOnly||disabled||rows.some(row=>row.loading));
+  const surface=useRef<HTMLDivElement>(null);
+  const chosen=rows.find(row=>row.id===selected);
+  function stage(kind:Pending["kind"],coordinate?:StopCoordinate) {
+    if(locked)return;
+    if(kind==="move"&&!chosen)return;
+    const current=kind==="move"?chosen?.coordinate:undefined;
+    setPending({kind,id:kind==="move"?chosen?.id:undefined,previous:current??undefined,
+      lat:coordinate?String(coordinate.lat):current?String(current.lat):"",lng:coordinate?String(coordinate.lng):current?String(current.lng):""});
+    setTitle("");setDescription("");setPublished(false);setMessage("");setDeleteId(null);
+  }
+  function update(name:string,value:unknown) {dispatchFields({type:"UPDATE",path:name,value});}
+  function markGeometry() {
+    update("routeGeometry.status","needs_review");update("routeGeometry.showRouteLine",false);setModified(true);
+  }
+  function confirm() {
+    if(locked||!pending)return;
+    const point=parseStopCoordinate(pending.lat,pending.lng);
+    if(!point){setMessage("Введите действительные широту и долготу.");return;}
+    const current=nativeRows(getFields());
+    if(pending.kind==="add"){
+      if(!title.trim()){setMessage("Укажите название остановки.");return;}
+      if(current.some(row=>row.coordinate?.lat===point.lat&&row.coordinate.lng===point.lng)){setMessage("Такая точка уже есть. Выберите её или измените координаты.");return;}
+      const order=Math.max(0,...current.map(row=>Number.isFinite(row.order)?row.order:0))+1;
+      addFieldRow({path,schemaPath:path,rowIndex:current.length,subFieldState:{
+        title:fieldValue(title.trim()),description:fieldValue(description),lat:fieldValue(point.lat),lng:fieldValue(point.lng),
+        order:fieldValue(order),published:fieldValue(published),
+      }});
+    }else{
+      const row=current.find(row=>row.id===pending.id);
+      if(!row||row.coordinate?.lat!==pending.previous?.lat||row.coordinate?.lng!==pending.previous?.lng){setMessage("Остановка изменилась. Отмените действие и выберите её снова.");return;}
+      if(current.some(other=>other.id!==row.id&&other.coordinate?.lat===point.lat&&other.coordinate.lng===point.lng)){setMessage("На этих координатах уже есть остановка.");return;}
+      update(`${path}.${row.index}.lat`,point.lat);update(`${path}.${row.index}.lng`,point.lng);
+    }
+    markGeometry();setPending(null);setUndo(null);setMessage("Изменение внесено в форму. Сохраните маршрут обычной кнопкой.");
+  }
+  function reorder(id:string,direction:number){
+    if(locked||pending)return;const current=nativeRows(getFields()),from=current.findIndex(row=>row.id===id),to=from+direction;
+    if(from<0||to<0||to>=current.length)return;
+    moveFieldRow({path,moveFromIndex:from,moveToIndex:to});
+    moveArrayIndex(current,from,to).forEach((_,index)=>update(`${path}.${index}.order`,index+1));
+    markGeometry();setUndo(null);setMessage("Порядок обновлён в форме.");
+  }
+  function remove() {
+    if(locked||!deleteId)return;const currentFields=getFields(),current=nativeRows(currentFields),row=current.find(row=>row.id===deleteId);
+    if(!row)return;const prefix=`${path}.${row.index}.`,state:FormState={};
+    for(const [key,value] of Object.entries(currentFields))if(key.startsWith(prefix))state[key.slice(prefix.length)]={...value};
+    if(!state.id?.value){setMessage("Строка ещё загружается. Повторите позже.");return;}
+    removeFieldRow({path,rowIndex:row.index});markGeometry();setUndo({index:row.index,state,remaining:current.filter(r=>r.id!==row.id).map(r=>r.id)});setSelected(null);setDeleteId(null);setMessage("Остановка удалена из формы. Можно восстановить до сохранения.");
+  }
+  function restore(){
+    if(locked||!undo)return;const current=nativeRows(getFields());
+    if(current.map(r=>r.id).join("|")!==undo.remaining.join("|")){setMessage("Список изменился; восстановление отменено, чтобы не перезаписать данные.");return;}
+    addFieldRow({path,schemaPath:path,rowIndex:undo.index,subFieldState:undo.state});markGeometry();setUndo(null);setMessage("Остановка восстановлена.");
+  }
+  const viewport={center,zoom,width:640,height:320};
+  const controls={display:"flex",gap:8,flexWrap:"wrap" as const,alignItems:"center"};
+  return <section aria-label="Редактор остановок" style={{border:"1px solid var(--theme-elevation-200)",borderRadius:8,padding:16,marginBottom:20}}>
+    <h3>Остановки маршрута</h3><p>Карта-подложка не подключена. Ниже координатная схема, не карта улиц. Введите координаты вручную или выберите место на координатной схеме, затем подтвердите. Данные хранятся только в обычной форме маршрута.</p>
+    <div style={controls}>
+      <button type="button" disabled={locked} onClick={()=>stage("add")}>Добавить остановку</button>
+      <button type="button" disabled={locked||!chosen} onClick={()=>stage("move")}>Переместить выбранную</button>
+      <button type="button" disabled={!chosen?.coordinate} onClick={()=>chosen?.coordinate&&setCenter(chosen.coordinate)}>Центр на остановке</button>
+      <button type="button" disabled={zoom<=10} onClick={()=>setZoom(z=>z-1)}>− Масштаб</button>
+      <button type="button" disabled={zoom>=18} onClick={()=>setZoom(z=>z+1)}>+ Масштаб</button>
+      <button type="button" onClick={()=>setCenter(fallbackCenter)}>Центр Иркутска</button>
+    </div>
+    <div ref={surface} style={{position:"relative",margin:"12px 0",background:"var(--theme-elevation-50)",border:"1px solid var(--theme-elevation-200)",aspectRatio:"2/1",maxWidth:640,overflow:"hidden"}}
+      aria-label="Координатная схема без подложки" onClick={event=>{
+        if(locked||!pending)return;const box=event.currentTarget.getBoundingClientRect();const point=coordinateAtPixel((event.clientX-box.left)/box.width*640,(event.clientY-box.top)/box.height*320,viewport);
+        if(point)setPending({...pending,lat:String(point.lat),lng:String(point.lng)});
+      }}>
+      <span style={{position:"absolute",top:8,left:8}}>Без карты улиц · z{zoom}</span>
+      {rows.map(row=>{
+        if(!row.coordinate)return null;const p=viewportPoint(row.coordinate,viewport);if(p.x<0||p.x>640||p.y<0||p.y>320)return null;
+        return <button key={row.id} type="button" aria-label={row.title||"Остановка"} aria-pressed={selected===row.id} onClick={event=>{event.stopPropagation();setSelected(row.id);setPending(null);}} style={{position:"absolute",left:`${p.x/640*100}%`,top:`${p.y/320*100}%`,transform:"translate(-50%,-50%)",minWidth:37,minHeight:37,borderRadius:24,background:selected===row.id?"#1c7299":"var(--theme-elevation-200)",color:selected===row.id?"white":"var(--theme-text)"}}>{row.order||row.index+1}</button>;
+      })}
+    </div>
+    {pending&&<div style={{display:"grid",gap:8}}>
+      <strong>{pending.kind==="add"?"Новая остановка":"Новые координаты выбранной остановки"}</strong>
+      <label>Широта<input inputMode="decimal" value={pending.lat} onChange={e=>setPending({...pending,lat:e.target.value})}/></label>
+      <label>Долгота<input inputMode="decimal" value={pending.lng} onChange={e=>setPending({...pending,lng:e.target.value})}/></label>
+      {pending.kind==="add"&&<><label>Название<input value={title} onChange={e=>setTitle(e.target.value)}/></label><label>Описание<textarea value={description} onChange={e=>setDescription(e.target.value)}/></label><label><input type="checkbox" checked={published} onChange={e=>setPublished(e.target.checked)}/> Показывать после публикации маршрута</label></>}
+      <div style={controls}><button type="button" disabled={locked} onClick={confirm}>Подтвердить</button><button type="button" onClick={()=>setPending(null)}>Отменить</button></div>
+    </div>}
+    <ol style={{paddingLeft:24}}>
+      {rows.map((row,index)=><li key={row.id} style={{margin:"8px 0"}}>
+        <div style={controls}><button type="button" aria-pressed={row.id===selected} onClick={()=>{setSelected(row.id);setPending(null);}}>{row.title||"Без названия"}</button><span>{row.coordinate?`${row.coordinate.lat}, ${row.coordinate.lng}`:"Координаты не заданы"} · {row.published?"Открытая":"Скрытая"}</span>
+        <button type="button" disabled={locked||index===0||!!pending} aria-label={`Выше: ${row.title}`} onClick={()=>reorder(row.id,-1)}>↑</button><button type="button" disabled={locked||index===rows.length-1||!!pending} aria-label={`Ниже: ${row.title}`} onClick={()=>reorder(row.id,1)}>↓</button><button type="button" disabled={locked} onClick={()=>{setDeleteId(row.id);setPending(null);}}>Удалить</button></div>
+        {deleteId===row.id&&<div style={controls}>Удалить эту остановку из формы?<button type="button" disabled={locked} onClick={remove}>Да, удалить</button><button type="button" onClick={()=>setDeleteId(null)}>Отмена</button></div>}
+      </li>)}
+    </ol>
+    {undo&&<button type="button" disabled={locked} onClick={restore}>Восстановить удалённую остановку</button>}
+    <p role="status">{message}</p><p>Название, подробное описание, фото и другие поля существующих остановок можно редактировать ниже в нативных полях. Изменение положения или порядка скрывает старую линию до повторной проверки.</p>
+  </section>;
+}
