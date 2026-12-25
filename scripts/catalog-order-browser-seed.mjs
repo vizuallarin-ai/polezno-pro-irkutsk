@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {getPayload} from "payload";
-import config from "./payload.config.ts";
+import config from "../payload.config.ts";
 import {writeFile} from "node:fs/promises";
 const db=new URL(process.env.DATABASE_URL);
 assert.equal(db.pathname,"/irkportal_phase15_rel20261225183500ca1031");
