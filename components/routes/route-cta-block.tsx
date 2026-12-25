@@ -93,12 +93,12 @@ export function RouteSalesBlock({ route }: { route: Route }) {
           Открыть закрытый маршрут
           <ArrowRight size={14} />
         </a>
-        <Link
+        {route.isGuidedAvailable !== false && <Link
           href={guidedHref}
           className="cta-label cta-label-wrap-sm inline-flex h-11 items-center justify-center gap-2 border border-border px-6 type-button text-foreground hover:bg-muted transition-colors duration-200"
         >
           {CTA.guided.label}
-        </Link>
+        </Link>}
       </div>
     </div>
   );

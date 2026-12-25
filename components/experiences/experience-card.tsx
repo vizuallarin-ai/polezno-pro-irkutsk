@@ -109,7 +109,7 @@ export function ExperienceCard({ experience, className }: ExperienceCardProps) {
     if (format) metaParts.push(formatRussianText(format));
     if (experience.groupSize) metaParts.push(formatRussianText(experience.groupSize));
   }
-  if (experience.kind === "route" && experience.distance != null) {
+  if (experience.kind === "route" && experience.distance != null && experience.distance > 0) {
     metaParts.push(`${experience.distance} км`);
   }
   if (experience.kind === "route" && experience.pointsCount != null) {
