@@ -5,7 +5,7 @@ import Link from "next/link";
 import { sourceMarkImageStyle } from "@/lib/press-source-mark-frame";
 import type { PassportMedia } from "@/lib/passport-media";
 import { EditorialCard, EditorialCardAction } from "@/components/visual/editorial-card";
-import { homePreviewText } from "@/lib/home-freshness/home-preview";
+
 import { publishedPassportMedia,latestPress,passportPress,pressPublicationDate,pressCivilDay,sortPress } from "@/lib/passport-media";
 
 export function PassportMediaSection({ enabled, items, mode="passport" }: { enabled: boolean; items: PassportMedia[]; mode?:"passport"|"home"|"all" }) {
@@ -21,9 +21,9 @@ export function PassportMediaSection({ enabled, items, mode="passport" }: { enab
     const day=pressCivilDay(item.publishedAt),date=pressPublicationDate(item.publishedAt);
     return <EditorialCard key={item.url+index} id={mode==="all"&&publications.findIndex(row=>row.url===item.url)===index?pressArchiveAnchor(item.url):undefined}
       kind="press" label="СМИ о нас" title={formatRussianText(item.title||"")}
-      media={item.image} sourceName={item.outlet} sourceMark={item.sourceMark} sourceMarkFrame={item.sourceMarkFrame}
-      editorialDate={day&&date?<time dateTime={day}>Опубликовано: {date}</time>:undefined}
-      summary={item.description?(mode==="home"?homePreviewText(formatRussianText(item.description)):formatRussianText(item.description)):undefined}
+      sourceName={item.outlet} sourceMark={item.sourceMark} sourceMarkFrame={item.sourceMarkFrame}
+      editorialDate={day&&date?<time dateTime={day}>{date}</time>:undefined}
+      summary={item.description?formatRussianText(item.description):undefined}
       actions={<EditorialCardAction href={item.url} external ariaLabel={(item.type==="video"?"Смотреть сюжет: ":"Читать публикацию: ")+(item.title||item.outlet)+" (внешний сайт)"}>{item.type==="video"?"Смотреть сюжет":"Читать публикацию"}</EditorialCardAction>}
     />;
    })}

@@ -13,7 +13,7 @@ import type { Event } from "@/payload-types";
 import { eventEditorialTitle,eventListSummary,formatEventPrice } from "@/lib/events/editorial";
 import { EditorialCard, EditorialCardAction } from "@/components/visual/editorial-card";
 
-import { canRegisterForEvent, eventDateTimeLabel, eventRegistrationHref, publicEventPoster } from "@/lib/events/registration";
+import { canRegisterForEvent, eventDateTimeLabel, eventRegistrationHref } from "@/lib/events/registration";
 import styles from "./events.module.css";
 import { Badge } from "@/components/ui/badge";
 import { CalendarDays, List, MapPin, Ticket } from "lucide-react";
@@ -78,10 +78,8 @@ function EventRow({ event, upcoming }: { event: Event; upcoming: boolean }) {
   if (!calendar) return null;
   const href = `/events/${encodeURIComponent(calendar.slug)}`;
   const registration = upcoming && canRegisterForEvent(event);
-  const editorial=eventEditorialTitle(calendar.title,event.subtitle); const summary=eventListSummary(event.description);
-  const poster=publicEventPoster(event.coverImage,calendar.title);
-  const media=poster?{...poster,caption:typeof event.coverImage==="object"&&event.coverImage?event.coverImage.caption:undefined}:undefined;
-  return <EditorialCard kind="event" label={upcoming?"Мероприятие":"Прошедшее событие"} media={media}
+  const editorial=eventEditorialTitle(calendar.title,event.subtitle); const summary=eventListSummary(event.description,320);
+  return <EditorialCard kind="event" label={upcoming?"Мероприятие":"Прошедшее событие"}
     title={<Link href={href}>{editorial.theme}</Link>}
     schedule={<time dateTime={calendar.startDate}>{eventDateTimeLabel(calendar)}</time>}
     meta={<>{calendar.category&&<Badge variant="outline" className="text-xs">{EVENT_CATEGORY_LABELS[calendar.category]||calendar.category}</Badge>}

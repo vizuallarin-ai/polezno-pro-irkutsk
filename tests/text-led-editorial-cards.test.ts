@@ -1,0 +1,78 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import React,{createElement} from "react";
+import "./register-css-module-stub.mjs";
+import {renderToStaticMarkup} from "react-dom/server";
+import {readFileSync} from "node:fs";
+import type {FreshCard} from "../lib/home-freshness/policy";
+Object.assign(globalThis,{React});
+const {EditorialCard,EditorialCardAction}=await import("../components/visual/editorial-card");
+const {FreshnessCard,HomeFreshness}=await import("../components/home/home-freshness");
+const {freshEvent,freshPress}=await import("../lib/home-freshness/policy");
+// Node's standalone loader exposes Next Image as a module namespace. Convert
+// only the already-projected image node to its native DOM analogue; keep the
+// actual shared component, metadata, figure condition and props under test.
+function nativeImages(node:React.ReactNode):React.ReactNode{
+ if(Array.isArray(node))return node.map(nativeImages);
+ if(!React.isValidElement(node))return node;
+ const props=node.props as {src?:string;alt?:string;width?:number;height?:number;children?:React.ReactNode};
+ if(typeof node.type==="object"&&typeof props.src==="string"&&typeof props.alt==="string")return createElement("img",{src:props.src,alt:props.alt,width:props.width,height:props.height});
+ return React.cloneElement(node as React.ReactElement<{children?:React.ReactNode}>,{},nativeImages(props.children));
+}
+const text=(node:React.ReactNode)=>renderToStaticMarkup(nativeImages(node)).replace(/\u00a0/gu," ");
+const cover={url:"/api/media/file/hidden-native-preview.png",alt:"NATIVE-PHOTO",caption:"NATIVE-CREDIT",width:720,height:1080};
+const logo={url:"/api/media/file/source-mark.webp",alt:"Source",width:200,height:100};
+const nativeAction=createElement("a",{href:"/native"}, "Читать");
+test("press text shell shows only small public source mark, metadata, native description and action; preview art retained in input but never rendered",()=>{
+ const body=text(EditorialCard({kind:"press",label:"СМИ о нас",title:"Источник выпуска",sourceName:"Нативная редакция",media:cover,sourceMark:logo,editorialDate:createElement("time",{dateTime:"2026-12-24"},"24 декабря"),summary:"Полное описание опубликованной статьи.",actions:nativeAction}));
+ assert.match(body,/data-card-layout="text"/u);assert.match(body,/data-press-source-mark="circle"/u);assert.match(body,/source-mark/u);
+ assert.match(body,/Нативная редакция/u);assert.match(body,/24 декабря/u);assert.match(body,/Полное описание/u);assert.match(body,/href="\/native"/u);
+ assert(!/data-home-media|<figure|NATIVE-PHOTO|NATIVE-CREDIT|hidden-native-preview|Источник публикации|Опубликовано:/u.test(body));
+ assert.equal((body.match(/<img /gu)||[]).length,1);
+});
+test("event text shell keeps actual prominent time, subtitle, description and price/location, never emits poster or credit",()=>{
+ const body=text(EditorialCard({kind:"event",label:"Мероприятие",title:"Встреча",media:cover,schedule:createElement("time",{dateTime:"2027-01-04T10:00:00+08:00"},"4 января · 10:00"),subtitle:"Серия встреч",summary:"Подробное описание встречи.",facts:createElement("div",null,"Место · 750 ₽"),credit:"NATIVE-CREDIT",actions:nativeAction}));
+ assert.match(body,/data-card-layout="text"/u);assert.match(body,/data-editorial-schedule="true"/u);assert.match(body,/eventSchedule/u);
+ for(const marker of ["4 января · 10:00","Встреча","Серия встреч","Подробное описание","Место · 750 ₽"])assert(body.includes(marker),marker);
+ assert(!/data-home-media|<figure|NATIVE-PHOTO|NATIVE-CREDIT|hidden-native-preview|<img /u.test(body));
+});
+test("route and article preserve existing real portrait artwork, 16:9 frame and exact attribution; links are visible buttons",()=>{
+ for(const kind of ["route","article","excursion"] as const){
+  const body=text(EditorialCard({kind,label:kind,title:"Материал",media:cover,actions:nativeAction}));
+  assert.match(body,/data-card-layout="visual"/u);assert.match(body,/data-home-media="portrait"/u);assert.match(body,/NATIVE-PHOTO/u);assert.match(body,/NATIVE-CREDIT/u);assert.match(body,/Фото/u);
+ }
+ const internal=EditorialCardAction({href:"/events/real",children:"Подробнее"});
+ assert.equal(internal.props.href,"/events/real");assert.equal(internal.props["data-card-action"],"default");assert.match(internal.props.className,/action/u);
+ const external=EditorialCardAction({href:"https://example.org/article",children:"Читать",external:true});
+ assert.equal(external.props.target,"_blank");assert.equal(external.props.rel,"noopener noreferrer");
+ const primary=EditorialCardAction({href:"/contact?intent=event#lead-form",children:"Записаться",primary:true});
+ assert.equal(primary.props["data-card-action"],"primary");
+});
+const summary="Содержательный текст для опубликованной карточки, уточняющий тему и детали материала. ".repeat(3);
+const pressItem:FreshCard={kind:"press",key:"press:actual",scope:"irkutsk-baikal",title:"Нативный заголовок",dateKind:"published",date:"2026-12-24",canonicalHref:"/press#actual",sourceName:"Редакция",sourceMark:{...logo,alt:"Source"},media:cover,summary};
+test("home and archive use one text-led shell, keep fuller supplied press copy and plain publication date",()=>{
+ const archive=FreshnessCard({item:pressItem});assert.equal(archive.type,EditorialCard);assert.equal(archive.props.media,undefined);
+ const home=HomeFreshness({cards:[pressItem]});
+ const track=home.props.children;const card=track.props.children[0].props.children;
+ const rendered=card.type(card.props);assert.equal(rendered.type,EditorialCard);assert.equal(rendered.props.media,undefined);
+ assert.equal(rendered.props.summary,archive.props.summary);assert(String(rendered.props.summary).length>96);
+ for(const item of [archive,rendered]){
+  const body=text(EditorialCard({...item.props,actions:nativeAction}));
+  assert(!body.includes("Опубликовано:"));assert.match(body,/data-card-layout="text"/u);assert.match(body,/Редакция/u);
+ }
+});
+test("event/press projection retains more meaningful native facts and existing asset identity without inventing records",()=>{
+ const now=new Date("2026-12-25T04:00:00Z");
+ const event=freshEvent({id:82,slug:"actual-meet",title:"Встреча",subtitle:"Цикл",status:"published",startDate:"2027-01-04T02:00:00Z",description:"Введение.\n\nЧто делаем: "+summary,venue:"Музей",address:"Улица",price:"750 ₽",coverImage:{id:12,visibility:"public",filename:"hidden-native-preview.png",...cover}},now);
+ assert(event);assert(event.summary?.startsWith("Содержательный"));assert((event.summary?.length||0)>96);assert.equal(event.venue,"Музей");assert.equal(event.address,"Улица");assert.equal(event.price,"750 ₽");assert.equal(event.media?.url,cover.url);
+ const press=freshPress({outlet:"Редакция",title:"Публикация",description:summary,publishedAt:"2026-12-24",url:"https://example.org/story",type:"article",status:"published",topic:"passport"} as Parameters<typeof freshPress>[0],now);
+ assert(press);assert((press.summary?.length||0)>96);
+});
+test("source catalogue adapters hide card posters/photos but preserve full detail and passport assets",()=>{
+ const eventList=readFileSync(new URL("../app/(site)/events/page.tsx",import.meta.url),"utf8");
+ const eventDetail=readFileSync(new URL("../app/(site)/events/[slug]/page.tsx",import.meta.url),"utf8");
+ const press=readFileSync(new URL("../components/passport/passport-media.tsx",import.meta.url),"utf8");
+ assert(!eventList.includes("publicEventPoster"));assert(eventDetail.includes("publicEventPoster"));
+ assert(!press.includes("media={item.image}"));assert(press.includes("item.image?.url")&&press.includes('mode!=="passport"'));
+ assert(eventList.includes("eventRegistrationHref(calendar.slug"));
+});
