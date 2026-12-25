@@ -1,3 +1,4 @@
+import { recommendedField, preserveCatalogOrderOnRestore, captureCatalogEditorialWrite } from '../hooks/catalog-order';
 import type { CollectionConfig } from "payload";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import {
@@ -21,6 +22,8 @@ import { validateRequiredSlug } from "../validators";
 
 export const Excursions: CollectionConfig = {
   slug: "excursions",
+  orderable: true,
+  defaultSort: "_order",
   labels: {
     singular: "Экскурсия",
     plural: "Экскурсии",
@@ -28,10 +31,10 @@ export const Excursions: CollectionConfig = {
   admin: {
     group: ADMIN_GROUP.TOURISM,
     useAsTitle: "title",
-    defaultColumns: ["title", "format", "price", "duration", "status", "updatedAt"],
+    defaultColumns: ["title", "format", "price", "duration", "status", "recommended", "updatedAt"],
     listSearchableFields: ["title", "slug", "shortDescription"],
     description:
-      "Коммерческие экскурсии. Если список пуст - начните с одной флагманской. Черновик можно сохранить неполным; для публикации нужны цена (или «по запросу»), длительность и описание.",
+      "Порядок карточек на /map: перетаскивайте строки в режиме сортировки «Порядок». Коммерческие экскурсии. Если список пуст - начните с одной флагманской. Черновик можно сохранить неполным; для публикации нужны цена (или «по запросу»), длительность и описание.",
     preview: (doc) => {
       if (doc?.slug) {
         const params = new URLSearchParams({
@@ -52,14 +55,17 @@ export const Excursions: CollectionConfig = {
     delete: contentDeleteAccess,
   },
   hooks: {
+    beforeOperation: [captureCatalogEditorialWrite],
     beforeValidate: [
       createAutoSlugBeforeValidate({ sourceField: "title", fallback: "excursion" }),
       excursionPublishGuardBeforeValidate,
     ],
+    beforeChange: [preserveCatalogOrderOnRestore],
     beforeDelete: [createContentDeleteGuard()],
     afterChange: [revalidateAfterChange],
   },
   fields: [
+    recommendedField,
     {
       name: "ownerContentId",
       type: "text",

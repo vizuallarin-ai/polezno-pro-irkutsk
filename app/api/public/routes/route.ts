@@ -8,7 +8,7 @@ export async function GET(request: NextRequest) {
   const category = searchParams.get("category");
   const type = searchParams.get("type");
 
-  const { mapRoutes } = await getRoutesForMap();
+  const { mapRoutes } = await getRoutesForMap(true);
 
   let filtered = mapRoutes;
   if (category && category !== "all") {
@@ -46,7 +46,7 @@ export async function GET(request: NextRequest) {
     });
 
     if (result.docs.length > 0) {
-      const { mapRoutes: cmsMapRoutes } = await getRoutesForMap();
+      const { mapRoutes: cmsMapRoutes } = await getRoutesForMap(true);
       let cmsFiltered = cmsMapRoutes;
       if (category && category !== "all") {
         cmsFiltered = cmsFiltered.filter((r) => r.category === category);

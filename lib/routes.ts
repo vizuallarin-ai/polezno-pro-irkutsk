@@ -82,7 +82,7 @@ export function publicRouteFromRecord(raw: object | undefined): Route | null {
     : null;
 }
 
-async function fetchPublishedCmsRoutes(): Promise<Route[]> {
+async function fetchPublishedCmsRoutes(editorialOrder = false): Promise<Route[]> {
   const payload = await getPayloadSafe();
   if (!payload) return [];
 
@@ -94,7 +94,7 @@ async function fetchPublishedCmsRoutes(): Promise<Route[]> {
       overrideAccess: false,
       limit: 200,
       depth: 2,
-      sort: "title",
+      sort: editorialOrder ? ["_order", "title", "id"] : ["title", "id"],
     });
 
     return result.docs
@@ -106,12 +106,12 @@ async function fetchPublishedCmsRoutes(): Promise<Route[]> {
 }
 
 /** CMS published-ready routes only. Demo fallback never in production public mode. */
-export async function getRoutesForMap(): Promise<{
+export async function getRoutesForMap(editorialOrder = false): Promise<{
   routes: Route[];
   mapRoutes: MapRoute[];
   source: "cms" | "demo";
 }> {
-  const cmsRoutes = await fetchPublishedCmsRoutes();
+  const cmsRoutes = await fetchPublishedCmsRoutes(editorialOrder);
 
   if (cmsRoutes.length > 0) {
     const mapRoutes = cmsRoutes
