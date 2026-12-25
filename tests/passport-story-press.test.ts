@@ -11,6 +11,7 @@ test("gallery is ordered, bounded, public-only, image-only and defaults to origi
  const out=passportGallery(rows);
  assert.equal(out.length,2);assert.deepEqual(out[0],{url:image.url,alt:image.alt,caption:"Example",fit:"contain",x:50,y:50,zoom:1});
  assert.deepEqual([out[1].fit,out[1].x,out[1].y,out[1].zoom],["cover",100,0,2]);
+ assert.deepEqual([passportGallery([{image:{...image,width:1701,height:957}}])[0].width,passportGallery([{image:{...image,width:1701,height:957}}])[0].height],[1701,957]);assert.equal(passportGallery([{image:{...image,width:-1,height:500}}])[0].width,undefined);
  assert.equal(passportGallery(rows,true).length,3);
  assert.equal(passportGallery(Array.from({length:15},()=>({image}))).length,12);
  assert(!JSON.stringify(out).includes("secret"));
