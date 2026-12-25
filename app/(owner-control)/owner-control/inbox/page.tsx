@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import Image from "next/image";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getPayloadClient } from "@/lib/payload";
@@ -25,7 +27,7 @@ export default async function OwnerControlPage({searchParams}: {searchParams: Pr
   const leads = params.view === "leads";
   return <main className={styles.page}>
     <header className={styles.header}>
-      <div className={styles.brand}>{/* eslint-disable-next-line @next/next/no-img-element */}<img className={styles.mark} src="/owner-control/icon.svg" width={48} height={48} alt=""/><div><div className={styles.brandName}>ИркПортал</div><div className={styles.brandSub}>Рабочее приложение</div></div></div>
+      <div className={styles.brand}><Image unoptimized className={styles.mark} src="/owner-control/icon.svg" width={48} height={48} alt=""/><div><div className={styles.brandName}>ИркПортал</div><div className={styles.brandSub}>Рабочее приложение</div></div></div>
       <span className={styles.privateLabel}><span className={styles.privateDot} aria-hidden="true"/>Личный доступ</span>
     </header>
     <div className={styles.hero}><p className={styles.eyebrow}>Рабочее пространство</p><h1>{leads?"Заявки":"Сегодня"}</h1><p>Личный центр управления · единая рабочая очередь CRM.</p></div>
@@ -34,7 +36,7 @@ export default async function OwnerControlPage({searchParams}: {searchParams: Pr
     {!leads&&<OwnerToday ownerId={Number(user.id)}/>}
     <div className={styles.grid}>{leads?<div className={styles.leadWorkspace}><CoordinatorWorkspace ownerId={Number(user.id)} initialBucket={ownerLeadBucket(params.bucket)}/></div>:<OwnerInbox variant="control"/>}<aside className={styles.aside} aria-label="Настройки приложения">
       <h2 className={styles.asideHeading}>Управление</h2>
-      <a className={styles.crmLink} href="/admin">Сегодня в CRM <span aria-hidden="true">↗</span></a>
+      <Link prefetch={false} className={styles.crmLink} href="/admin">Сегодня в CRM <span aria-hidden="true">↗</span></Link>
       <OwnerControlInstall />
       <OwnerPushControls />
     </aside></div>
