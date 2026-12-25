@@ -1,9 +1,9 @@
-const {chromium}=require("C:/Users/vizua/AppData/Local/npm-cache/_npx/9833c18b2d85bc59/node_modules/playwright");
+const {chromium}=require(process.env.COMBINED_PLAYWRIGHT_MODULE||(process.platform==="win32"?"C:/Users/vizua/AppData/Local/npm-cache/_npx/9833c18b2d85bc59/node_modules/playwright":"playwright"));
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path");
 const base=new URL(process.env.HOME_RHYTHM_BASE||"http://127.0.0.1:3235/");
 assert(base.protocol==="http:"&&base.hostname==="127.0.0.1"&&/^32\d\d$/.test(base.port)&&base.pathname==="/"&&!base.search&&!base.hash&&!base.username&&!base.password);
 const sha=process.env.HOME_RHYTHM_SHA,out=process.env.HOME_RHYTHM_OUT;assert.match(sha||"",/^[a-f0-9]{40}$/);assert(out&&out.includes("Artifacts"));fs.mkdirSync(out,{recursive:true});
-const origin=base.origin,url=p=>origin+p,feed="[data-home-freshness]",cards="[data-editorial-card]",track="#home-freshness-track",axePath="D:/AI_WORKSPACE/Projects/PoleznoProIrkutsk/Artifacts/design-evolution/NIGHT2/axe.min.js";
+const origin=base.origin,url=p=>origin+p,feed="[data-home-freshness]",cards="[data-editorial-card]",track="#home-freshness-track",axePath=process.env.COMBINED_AXE_PATH||(process.platform==="win32"?"D:/AI_WORKSPACE/Projects/PoleznoProIrkutsk/Artifacts/design-evolution/NIGHT2/axe.min.js":"/mnt/d/AI_WORKSPACE/Projects/PoleznoProIrkutsk/Artifacts/design-evolution/NIGHT2/axe.min.js");
 const norm=x=>String(x??"").replace(/\s+/gu," ").trim();
 const imageCheck=async locator=>{await locator.evaluate(async el=>{for(const img of el.querySelectorAll("img")){img.loading="eager";await img.decode();}});};
 const isText=k=>k==="event"||k==="press";
@@ -27,7 +27,7 @@ function checkCard(m){
   assert.equal(m.layout,"visual");assert(Math.abs(m.ratio-16/9)<.03);assert(m.imageFits.every(i=>i.fit==="contain"&&i.w>0&&i.h>0));
  }
 }
-(async()=>{const browser=await chromium.launch({executablePath:"C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",headless:true,args:["--disable-gpu"]});try{
+(async()=>{const browser=await chromium.launch({...(process.env.COMBINED_BROWSER_EXECUTABLE?{executablePath:process.env.COMBINED_BROWSER_EXECUTABLE}:process.platform==="win32"?{executablePath:"C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"}:{}),headless:true,args:["--disable-gpu"]});try{
  const p=await browser.newPage({viewport:{width:1300,height:1000},reducedMotion:"reduce"});
  await p.route("**/*",route=>new URL(route.request().url()).origin===origin&&["GET","HEAD"].includes(route.request().method())?route.continue():route.abort());
  const health=await p.request.get(url("/api/health"));assert.equal(health.status(),200);const identity=await health.json();assert.equal(identity.commitSha,sha);assert.equal(identity.database,"up");

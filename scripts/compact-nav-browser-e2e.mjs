@@ -1,6 +1,7 @@
 /** §33.6 read-only browser gate. Local disposable exact artifact only. */
 import assert from "node:assert/strict";
-import {chromium} from "playwright";
+import {createRequire} from "node:module";
+const {chromium}=createRequire(import.meta.url)(process.env.COMBINED_PLAYWRIGHT_MODULE||"playwright");
 import {mkdir} from "node:fs/promises";
 const base=new URL(process.env.NAV_BASE_URL||"http://127.0.0.1:3240/");
 assert.equal(base.protocol,"http:");assert.equal(base.hostname,"127.0.0.1");assert.equal(base.pathname,"/");assert(!base.search&&!base.hash&&!base.username&&!base.password);assert(Number(base.port)>=3200);
@@ -8,7 +9,7 @@ const expected=process.env.NAV_EXPECTED_SHA;assert.match(expected||"",/^[a-f0-9]
 const health=await fetch(new URL("api/health",base)).then(r=>r.json());
 assert.equal(health.commitSha,expected);assert.equal(health.identityComplete,true);assert.equal(health.worktreeDirty,false);assert.equal(health.database,"up");
 const screenshotDir=process.env.NAV_SCREENSHOTS;if(screenshotDir)await mkdir(screenshotDir,{recursive:true});
-const browser=await chromium.launch({headless:true});
+const browser=await chromium.launch({headless:true,...(process.env.COMBINED_BROWSER_EXECUTABLE?{executablePath:process.env.COMBINED_BROWSER_EXECUTABLE}:{}),args:["--disable-gpu"]});
 const names=["Паспорт","Иркутск","Байкал","На память","Актуальное"];
 const club="https://boosty.to/polezno_irkutsk";
 const expectHref=async(locator,href)=>assert.equal(await locator.getAttribute("href"),href);
@@ -34,7 +35,7 @@ try{
  for(const width of [1440,1300,768,390,320]){
   const desktop=width>=1280;
   const context=await browser.newContext({viewport:{width,height:900},hasTouch:!desktop,isMobile:!desktop});
-  await context.route("**/*",r=>new URL(r.request().url()).origin===base.origin?r.continue():r.abort());
+  await context.route("**/*",r=>new URL(r.request().url()).origin===base.origin&&["GET","HEAD"].includes(r.request().method())?r.continue():r.abort());
   const page=await context.newPage();await page.goto(base.href);
   const header=page.locator("header.sh-site-header");await header.waitFor();assert.equal(await page.locator("#home-places").count(),1);
   const my=header.getByRole("link",{name:"Мой Иркутск",exact:true});assert(await my.isVisible());await expectHref(my,"/my");
