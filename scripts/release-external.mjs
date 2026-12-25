@@ -52,6 +52,10 @@ import {
   validateReleaseArtifact,
   shouldIncludeOwnerMediaImport,
 } from "../lib/external-release-pipeline.mjs";
+import {
+  assertHotfixOptions, assertHotfixSource, assertHotfixArtifactPolicy, parseHotfixRemoteRef,
+  assertHotfixBaseline, assertHotfixAfterPush, assertHotfixPushReport, assertHotfixHealthIdentity,
+} from "../lib/hotfix-release-policy.mjs";
 import { assertPm2PortOwnership, assertPm2Process, normalizePm2Process } from "../lib/pm2-runtime-contract.mjs";
 import { containsVisibleText, hasImageWithAlt, hasReviewedOwnerPhotoCredits, resolveOwnerPhotoPhotographer } from "../lib/owner-photo-acceptance.mjs";
 
@@ -142,12 +146,14 @@ function assertBuildStorage(artifactDirectory) {
 }
 
 function parseArgs(argv) {
-  const parsed = { sha: null, execute: false, buildOnly: false, deployArtifact: false, qaArtifact: false, importOwnerMedia: false, expectedCurrentSha: null, help: false };
+  const parsed = { sha: null, execute: false, buildOnly: false, deployArtifact: false, qaArtifact: false, importOwnerMedia: false, expectedCurrentSha: null, hotfix: null, help: false };
+  let shaCount = 0, baselineCount = 0, hotfixCount = 0;
   for (let index = 0; index < argv.length; index += 1) {
     const key = argv[index];
     if (key === "--help" || key === "-h") parsed.help = true;
-    else if (key === "--sha") parsed.sha = argv[++index] || null;
-    else if (key === "--expected-current-sha") parsed.expectedCurrentSha = argv[++index] || null;
+    else if (key === "--sha") { shaCount += 1; parsed.sha = argv[++index] || null; }
+    else if (key === "--expected-current-sha") { baselineCount += 1; parsed.expectedCurrentSha = argv[++index] || null; }
+    else if (key === "--hotfix") { hotfixCount += 1; parsed.hotfix = argv[++index] || ""; }
     else if (key === "--execute") parsed.execute = true;
     else if (key === "--build-only") parsed.buildOnly = true;
     else if (key === "--deploy-artifact") parsed.deployArtifact = true;
@@ -156,6 +162,7 @@ function parseArgs(argv) {
     else throw new Error(`Unknown release option: ${key}`);
   }
   if ([parsed.buildOnly, parsed.deployArtifact, parsed.qaArtifact].filter(Boolean).length > 1) throw new Error("Choose one release mode.");
+  if (hotfixCount && (hotfixCount !== 1 || shaCount !== 1 || baselineCount !== 1)) throw new Error("Hotfix requires exactly one profile, --sha and --expected-current-sha.");
   return parsed;
 }
 
@@ -219,7 +226,22 @@ function remoteGit(args, options = {}) {
   }
 }
 
-function assertPushReadiness(expectedSha, branch) {
+function readHotfixRemoteSha() {
+  const ref = `refs/heads/${PRODUCTION_BRANCH}`;
+  return parseHotfixRemoteRef(remoteGit(["ls-remote", "origin", ref], { timeout: 20_000 }).stdout, ref);
+}
+
+function assertHotfixSourceStillExact(policy) {
+  const verified = assertHotfixSource({ profile: policy.profile, expectedCurrentSha: policy.baselineSha, targetSha: policy.targetSha, sourceBranch: policy.branch, git: args => git(args, { showStderr: false }).stdout });
+  if (JSON.stringify(verified) !== JSON.stringify(policy)) throw new Error("Hotfix source policy changed during the release; refusing mutation.");
+}
+
+function assertPushReadiness(expectedSha, branch, hotfixPolicy = null, liveSha = null) {
+  if (hotfixPolicy) {
+    const identitySha = readHotfixLiveSha();
+    if (identitySha !== liveSha) throw new Error("Hotfix live identity changed during preflight; refusing release.");
+    return assertHotfixBaseline(hotfixPolicy, { liveSha: identitySha, remoteSha: readHotfixRemoteSha() });
+  }
   if (branch !== "task/engineering-ops-closeout-20261201") {
     throw new Error("Release source branch is not the reviewed closeout branch; refusing to build a deployment candidate.");
   }
@@ -397,6 +419,19 @@ printf 'STAGE_EXISTS=%s\\n' "$(test -e "/var/www/.polezno-stage-${targetSha}" &&
     freeBytes: Number(values.WWW_FREE_BYTES),
     processes,
   };
+}
+
+// Staged candidate directories legitimately exist later in the pipeline. This read-only
+// identity gate intentionally does not re-use the preflight's before-stage directory check.
+function readHotfixLiveSha() {
+  const raw = remoteScript(`set -eu\ntest "$(hostname)" = "${HOSTNAME}"\ncurl -fsS --max-time 8 http://127.0.0.1:3001/api/health\n`).stdout;
+  return assertHotfixHealthIdentity(JSON.parse(raw));
+}
+
+function assertHotfixPendingDeployment(policy) {
+  assertHotfixSourceStillExact(policy);
+  const state = assertHotfixAfterPush(policy, { liveSha: readHotfixLiveSha(), remoteSha: readHotfixRemoteSha() });
+  if (state.status === "already-active") throw new Error("Exact hotfix is already active; stop this in-progress deployment and inspect before rerunning.");
 }
 
 function remoteBackup(targetSha) {
@@ -939,7 +974,7 @@ function validateMediaReferences(buildOutput, mediaArchive, ...rehearsalMediaDir
   return { checkedReferences: references.size, missing: 0 };
 }
 
-function createArtifact(expectedSha, backup, tempDirectory, mediaArchive, buildRoot, ownerMediaPackage) {
+function createArtifact(expectedSha, backup, tempDirectory, mediaArchive, buildRoot, ownerMediaPackage, hotfixPolicy = null) {
   const identityPath = path.join(buildRoot, ".next", "release-identity.json");
   const identity = JSON.parse(readFileSync(identityPath, "utf8"));
   const lockHash = fingerprintLockfileBytes(readFileSync(path.join(buildRoot, "package-lock.json")));
@@ -1020,12 +1055,14 @@ function createArtifact(expectedSha, backup, tempDirectory, mediaArchive, buildR
       pgDumpVersion: backup.pgDumpVersion,
       dataFingerprint: backup.dataFingerprint,
     },
+    ...(hotfixPolicy ? { hotfix: hotfixPolicy } : {}),
     mediaReferences: mediaCheck,
     browserAcceptance: {
       status: process.env.IRKPORTAL_OWNER_BROWSER_ACCEPTANCE === "1" ? "pending" : "not-requested",
     },
     ...(ownerMediaPackage ? { ownerMedia: { count: ownerMediaPackage.count, packageSha256: ownerMediaPackage.sha256 } } : {}),
   };
+  assertHotfixArtifactPolicy(manifest, hotfixPolicy);
   const manifestPath = `${bundlePath}.manifest.json`;
   writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, { mode: 0o600, flag: "wx" });
   return { bundlePath, manifestPath, artifactRoot, manifest };
@@ -1170,7 +1207,22 @@ async function rerunArtifactBrowserAcceptance(expectedSha, artifactDirectory, ar
   }
 }
 
-function pushExactCommit(expectedSha, branch) {
+function pushExactCommit(expectedSha, branch, hotfixPolicy = null) {
+  if (hotfixPolicy) {
+    assertHotfixSourceStillExact(hotfixPolicy);
+    // This is under the existing production release lock in hotfix mode.
+    const current = readProductionPreflight(expectedSha);
+    const ready = assertPushReadiness(expectedSha, branch, hotfixPolicy, current.currentSha);
+    if (ready.status === "already-active") return { status: "already-pushed", remoteSha: expectedSha };
+    const ref = `refs/heads/${PRODUCTION_BRANCH}`;
+    // Repeat exact remote/live agreement immediately before the ordinary non-force push.
+    assertHotfixBaseline(hotfixPolicy, { liveSha: current.currentSha, remoteSha: readHotfixRemoteSha() });
+    const pushed = remoteGit(["-c", "core.abbrev=40", "push", "--porcelain", "origin", `${expectedSha}:${ref}`], { timeout: 45_000 });
+    assertHotfixPushReport(pushed.stdout, ref, hotfixPolicy, value => git(["rev-parse", "--verify", `${value}^{commit}`], { showStderr: false }).stdout.trim());
+    const verified = readHotfixRemoteSha();
+    if (verified !== expectedSha) throw new Error("Hotfix remote SHA drift after push; stop before deployment, no automatic recovery.");
+    return { status: "pushed", remoteSha: verified };
+  }
   if (branch !== "task/engineering-ops-closeout-20261201") throw new Error("Push is limited to the reviewed closeout branch.");
   const ref = `refs/heads/${PRODUCTION_BRANCH}`;
   const remote = remoteGit(["ls-remote", "origin", ref], { timeout: 20_000 }).stdout.trim().split(/\s+/)[0];
@@ -1762,7 +1814,7 @@ function cleanRehearsal(snapshot, workDirectory) {
 }
 
 function printHelp() {
-  console.log(`IrkPortal external release pipeline\n\n  npm run release:production -- --sha <full-sha>\n  npm run release:production -- --sha <full-sha> --execute\n  npm run release:production -- --sha <full-sha> --build-only --execute\n  npm run release:production -- --sha <full-sha> --deploy-artifact --execute\n  npm run release:production -- --sha <full-sha> --qa-artifact --execute\n\nDry-run is the default. Media import is opt-in via --import-owner-media. QA is isolated and can be rerun against a verified artifact with --qa-artifact. Requires Linux/WSL Node ${REQUIRED_NODE}, the existing SSH key path in IRKPORTAL_SSH_KEY, and strict host-key verification. No build runs on the production VPS.`);
+  console.log(`IrkPortal external release pipeline\n\n  npm run release:production -- --sha <full-sha>\n  npm run release:production -- --sha <full-sha> --execute\n  npm run release:production -- --sha <full-sha> --build-only --execute\n  npm run release:production -- --sha <full-sha> --deploy-artifact --execute\n  npm run release:production -- --sha <full-sha> --qa-artifact --execute\n  npm run release:production -- --hotfix media-static --sha <full-sha> --expected-current-sha <live-sha> --build-only\n  npm run release:production -- --hotfix media-static --sha <full-sha> --expected-current-sha <live-sha> --build-only --execute\n  npm run release:production -- --hotfix media-static --sha <full-sha> --expected-current-sha <live-sha> --deploy-artifact --execute\n\nHotfix profiles: media-metadata, media-static, crm-review (exact reviewed diffs only).\nDry-run is the default. Media import is opt-in via --import-owner-media. QA is isolated and can be rerun against a verified artifact with --qa-artifact. Requires Linux/WSL Node ${REQUIRED_NODE}, the existing SSH key path in IRKPORTAL_SSH_KEY, and strict host-key verification. No build runs on the production VPS.`);
 }
 
 let releaseState = { currentSha: null, preflight: null };
@@ -1770,15 +1822,18 @@ let globalLocalLock = null;
 const cli = parseArgs(process.argv.slice(2));
 if (cli.help) printHelp();
 else try {
+  const hotfixProfile = assertHotfixOptions(cli);
   requireLinuxRuntime();
   if (!cli.sha || !SHA_PATTERN.test(cli.sha)) throw new Error("Pass --sha with the exact full candidate SHA.");
   if (cli.expectedCurrentSha && !SHA_PATTERN.test(cli.expectedCurrentSha)) throw new Error("--expected-current-sha must be a full SHA.");
   const source = assertCleanExactSource(cli.sha);
+  const hotfixPolicy = hotfixProfile ? assertHotfixSource({ profile: hotfixProfile, expectedCurrentSha: cli.expectedCurrentSha, targetSha: cli.sha, sourceBranch: source.branch, git: args => git(args, { showStderr: false }).stdout }) : null;
   const artifactDirectory = process.env.IRKPORTAL_ARTIFACT_DIR || path.join("/mnt/d", "AI_WORKSPACE", "Artifacts", "irkportal-releases");
   const releaseId = randomBytes(12).toString("hex");
 
   if (cli.qaArtifact) {
     const reusableArtifact = readVerifiedArtifact(cli.sha, artifactDirectory);
+    assertHotfixArtifactPolicy(reusableArtifact.manifest, hotfixPolicy);
     if (!cli.execute) {
       console.log(JSON.stringify({ event: "artifact-qa-plan", releaseId, targetSha: cli.sha, artifactSha256: reusableArtifact.manifest.artifactSha256, noBuild: true, noProductionMutation: true }));
       process.exit(0);
@@ -1817,14 +1872,27 @@ else try {
       preflight = readProductionPreflight(cli.sha);
       releaseState.currentSha = preflight.currentSha;
       releaseState.preflight = preflight;
-      if (cli.expectedCurrentSha && preflight.currentSha !== cli.expectedCurrentSha) throw new Error("Production SHA changed from the explicit expected baseline.");
-      if (isAlreadyActive(preflight.currentSha, cli.sha)) return { alreadyActive: true, currentSha: preflight.currentSha };
-      const pushReadiness = assertPushReadiness(cli.sha, source.branch);
-      console.log(JSON.stringify({ event: "release-preflight-pass", releaseId, mode: cli.execute ? "execute" : "plan", source, production: preflight, targetSha: cli.sha, branchTarget: PRODUCTION_BRANCH, pushReadiness }));
+      let pushReadiness;
+      if (hotfixPolicy) {
+        assertHotfixSourceStillExact(hotfixPolicy);
+        pushReadiness = assertPushReadiness(cli.sha, source.branch, hotfixPolicy, preflight.currentSha);
+        if (pushReadiness.status === "already-active") return { alreadyActive: true, currentSha: preflight.currentSha };
+      } else {
+        if (cli.expectedCurrentSha && preflight.currentSha !== cli.expectedCurrentSha) throw new Error("Production SHA changed from the explicit expected baseline.");
+        if (isAlreadyActive(preflight.currentSha, cli.sha)) return { alreadyActive: true, currentSha: preflight.currentSha };
+        pushReadiness = assertPushReadiness(cli.sha, source.branch);
+      }
+      console.log(JSON.stringify({ event: "release-preflight-pass", releaseId, mode: cli.execute ? "execute" : "plan", source, production: preflight, targetSha: cli.sha, branchTarget: PRODUCTION_BRANCH, pushReadiness, ...(hotfixPolicy ? { hotfix: hotfixPolicy } : {}) }));
       return { alreadyActive: false };
     } });
     steps.push({ name: "backup", run: async () => {
+      if (hotfixPolicy) {
+        assertHotfixSourceStillExact(hotfixPolicy);
+        const ready = assertHotfixBaseline(hotfixPolicy, { liveSha: readHotfixLiveSha(), remoteSha: readHotfixRemoteSha() });
+        if (ready.status === "already-active") throw new Error("Exact hotfix became active before snapshot; rerun the no-op preflight.");
+      }
       snapshotBackup = remoteBackup(cli.sha);
+      if (hotfixPolicy && snapshotBackup.metadata.previousProductionSha !== hotfixPolicy.baselineSha) throw new Error("Hotfix backup snapshot baseline changed; refusing build.");
       console.log(JSON.stringify({ event: "source-snapshot-backup-pass", releaseId, targetSha: cli.sha, backupId: snapshotBackup.backupId, previousSha: snapshotBackup.metadata.previousProductionSha }));
       return snapshotBackup;
     } });
@@ -1857,7 +1925,7 @@ else try {
       return { status: "build-pass" };
     } });
     steps.push({ name: "artifact", run: async () => {
-      artifact = createArtifact(cli.sha, snapshotBackup, temporaryDirectory, path.join(temporaryDirectory, `polezno_media_${snapshotBackup.backupId}.tar.gz`), buildRoot, ownerMediaPackage);
+      artifact = createArtifact(cli.sha, snapshotBackup, temporaryDirectory, path.join(temporaryDirectory, `polezno_media_${snapshotBackup.backupId}.tar.gz`), buildRoot, ownerMediaPackage, hotfixPolicy);
       mkdirSync(artifactDirectory, { recursive: true, mode: 0o700 });
       const bundleAction = persistVerifiedArtifactFile(artifact.bundlePath, path.join(artifactDirectory, path.basename(artifact.bundlePath)), artifact.manifest.artifactSha256);
       const manifestAction = persistVerifiedArtifactFile(artifact.manifestPath, path.join(artifactDirectory, path.basename(artifact.manifestPath)), sha256Sync(artifact.manifestPath));
@@ -1883,8 +1951,17 @@ else try {
     } });
   } else {
     artifact = readVerifiedArtifact(cli.sha, artifactDirectory);
+    assertHotfixArtifactPolicy(artifact.manifest, hotfixPolicy);
     preflight = readProductionPreflight(cli.sha);
-    if (cli.expectedCurrentSha && preflight.currentSha !== cli.expectedCurrentSha) {
+    let pushReadiness;
+    if (hotfixPolicy) {
+      assertHotfixSourceStillExact(hotfixPolicy);
+      pushReadiness = assertPushReadiness(cli.sha, source.branch, hotfixPolicy, preflight.currentSha);
+      if (pushReadiness.status === "already-active") {
+        console.log(JSON.stringify({ event: "hotfix-already-active", targetSha: cli.sha, hotfix: hotfixPolicy, noServerMutation: true }));
+        process.exit(0);
+      }
+    } else if (cli.expectedCurrentSha && preflight.currentSha !== cli.expectedCurrentSha) {
       throw new Error("Production SHA changed from the explicit expected baseline.");
     }
     if (artifact.manifest.sourceSnapshot.productionSha !== preflight.currentSha) {
@@ -1892,7 +1969,7 @@ else try {
     }
     releaseState.currentSha = preflight.currentSha;
     releaseState.preflight = preflight;
-    const pushReadiness = assertPushReadiness(cli.sha, source.branch);
+    if (!hotfixPolicy) pushReadiness = assertPushReadiness(cli.sha, source.branch);
     const includeOwnerMedia = shouldIncludeOwnerMediaImport({ requested: cli.importOwnerMedia, manifestHasOwnerMedia: Boolean(artifact.manifest.ownerMedia) });
     if (includeOwnerMedia) {
       const ownerMediaPath = path.join(artifactDirectory, `irkportal-owner-media-${cli.sha}.tar.gz`);
@@ -1914,16 +1991,20 @@ else try {
       await assertOwnerBrowserAcceptanceReady(artifactDirectory, true);
     }
     if (!cli.execute) {
-      console.log(JSON.stringify({ event: "artifact-deploy-plan", releaseId, targetSha: cli.sha, artifactSha256: artifact.manifest.artifactSha256, production: preflight, pushReadiness, ownerMediaImport: includeOwnerMedia, qaStatus, noServerMutation: true }));
+      console.log(JSON.stringify({ event: "artifact-deploy-plan", releaseId, targetSha: cli.sha, artifactSha256: artifact.manifest.artifactSha256, production: preflight, pushReadiness, ownerMediaImport: includeOwnerMedia, qaStatus, noServerMutation: true, ...(hotfixPolicy ? { hotfix: hotfixPolicy } : {}) }));
       process.exit(0);
     }
     steps.push({ name: "preflight", run: async () => {
       const current = readProductionPreflight(cli.sha);
-      if (current.currentSha !== preflight.currentSha) throw new Error("Production SHA changed while waiting to acquire the release lock.");
+      if (!hotfixPolicy && current.currentSha !== preflight.currentSha) throw new Error("Production SHA changed while waiting to acquire the release lock.");
       preflight = current;
       releaseState.currentSha = current.currentSha;
       releaseState.preflight = current;
-      const ready = assertPushReadiness(cli.sha, source.branch);
+      let ready;
+      if (hotfixPolicy) {
+        assertHotfixSourceStillExact(hotfixPolicy);
+        ready = assertPushReadiness(cli.sha, source.branch, hotfixPolicy, current.currentSha);
+      } else ready = assertPushReadiness(cli.sha, source.branch);
       return { alreadyActive: isAlreadyActive(current.currentSha, cli.sha), pushReadiness: ready };
     } });
     steps.push({ name: "artifact", run: async () => ({ status: "reused-verified-artifact", sha256: artifact.manifest.artifactSha256, bytes: artifact.manifest.artifactBytes }) });
@@ -1966,18 +2047,25 @@ else try {
   }
 
   const laterSteps = [
-    { name: "push", run: async () => pushExactCommit(cli.sha, source.branch) },
+    { name: "push", run: async () => pushExactCommit(cli.sha, source.branch, hotfixPolicy) },
     { name: "deploy-preflight", run: async () => {
       const current = readProductionPreflight(cli.sha);
-      if (current.currentSha !== preflight.currentSha) throw new Error("Production SHA changed during local QA/build; candidate deployment was refused.");
-      if (cli.expectedCurrentSha && current.currentSha !== cli.expectedCurrentSha) throw new Error("Production SHA changed from the explicit expected baseline.");
+      if (hotfixPolicy) {
+        assertHotfixSourceStillExact(hotfixPolicy);
+        assertHotfixAfterPush(hotfixPolicy, { liveSha: current.currentSha, remoteSha: readHotfixRemoteSha() });
+      } else {
+        if (current.currentSha !== preflight.currentSha) throw new Error("Production SHA changed during local QA/build; candidate deployment was refused.");
+        if (cli.expectedCurrentSha && current.currentSha !== cli.expectedCurrentSha) throw new Error("Production SHA changed from the explicit expected baseline.");
+      }
       preflight = current;
       releaseState.currentSha = current.currentSha;
       releaseState.preflight = current;
       return { alreadyActive: isAlreadyActive(current.currentSha, cli.sha) };
     } },
     { name: "deploy-backup", run: async () => {
+      if (hotfixPolicy) assertHotfixPendingDeployment(hotfixPolicy);
       backup = remoteBackup(cli.sha);
+      if (hotfixPolicy && backup.metadata.previousProductionSha !== hotfixPolicy.baselineSha) throw new Error("Hotfix deployment backup baseline changed; refusing stage.");
       if (!snapshotsHaveCompatibleContent(artifact.manifest.sourceSnapshot, backup)) {
         throw new Error("Production CMS data changed after the verified build snapshot; refusing to stage a potentially stale artifact.");
       }
@@ -1985,13 +2073,16 @@ else try {
       return backup;
     } },
     { name: "stage", run: async () => {
+      if (hotfixPolicy) assertHotfixPendingDeployment(hotfixPolicy);
       // Artifact-only deployment also needs a private workspace for its manifest/runtime archive.
       temporaryDirectory ??= mkdtempSync(path.join(os.tmpdir(), `irkportal-release-${cli.sha}-`));
       return stageArtifact(cli.sha, backup, artifact, temporaryDirectory, ownerMediaPackage, localLock, releaseId);
     } },
     { name: "migration", run: async () => {
+      if (hotfixPolicy) assertHotfixPendingDeployment(hotfixPolicy);
+      let result;
       try {
-        return runProductionOwnerExperienceMigration(cli.sha, backup.backupId);
+        result = runProductionOwnerExperienceMigration(cli.sha, backup.backupId);
       } catch (error) {
         try {
           cleanupInactiveStagedArtifact(cli.sha, preflight.currentSha);
@@ -2002,6 +2093,9 @@ else try {
         }
         throw error;
       }
+      // Outside cleanup/activation rollback paths: observed drift stops further mutations.
+      if (hotfixPolicy) assertHotfixPendingDeployment(hotfixPolicy);
+      return result;
     } },
     { name: "activate", run: async () => activateArtifact(cli.sha, backup.backupId) },
     ...(ownerMediaPackage ? [{ name: "owner-photo-import", run: async () => importOwnerPhotos(cli.sha, backup, ownerMediaPackage) }] : []),
@@ -2018,13 +2112,17 @@ else try {
       },
       releaseLock: async (lock) => { releaseReleaseLocks(lock); globalLocalLock = null; },
       rollback: async () => rollback(cli.sha, preflight.currentSha),
-      lockAt: "deploy-preflight",
+      lockAt: hotfixPolicy ? "push" : "deploy-preflight",
       releaseId,
       targetSha: cli.sha,
       onStep: (name, status, details) => console.log(JSON.stringify({ event: "release-step", step: name, status, ...details })),
     });
     if (result.status === "already-active") console.log(`Candidate ${cli.sha} was already active; no second activation was performed.`);
     else {
+      if (hotfixPolicy) {
+        const confirmed = assertHotfixAfterPush(hotfixPolicy, { liveSha: readHotfixLiveSha(), remoteSha: readHotfixRemoteSha() });
+        if (confirmed.status !== "already-active") throw new Error("Hotfix smoke completed but live/remote identity is not the exact target; inspect without automatic recovery.");
+      }
       console.log(JSON.stringify({ status: result.status, candidateSha: cli.sha, productionSha: cli.sha, backupId: backup.backupId, artifact: artifact.manifest.artifactSha256, acceptance: result.completed }, null, 2));
       if (ownerMediaPackage) {
         try {

@@ -8,7 +8,8 @@ import {getPayload} from "payload";
 
 import {parseCrmCommand} from "../lib/leads/coordinator.ts";
 import {canManageContent,canManageLeads,canManageUsers,contentDeleteAccess,staffOnlyRead,adminPanelAccess,staffPanelAdmission} from "../payload/access.ts";
-const dbName="irkportal_phase15_rel20261224193000c10001";
+const dbName=process.env.C1_FIXTURE_DB||"irkportal_phase15_rel20261224193000c10001";
+assert.match(dbName,/^irkportal_phase15_rel\d{14}[a-f0-9]{6}$/);
 const url=new URL(process.env.DATABASE_URL);
 assert.equal(url.hostname,"127.0.0.1");assert.equal(url.pathname,"/"+dbName);
 assert.equal(process.env.RESEND_API_KEY,"synthetic-c1-mail-sink");
@@ -16,16 +17,18 @@ assert(!process.env.OWNER_PUSH_DELIVERY_ENABLED&&!process.env.SMTP_HOST);
 const calls=[];
 globalThis.fetch=async (input,opts)=>{
  const value=new URL(typeof input==="string"?input:input instanceof URL?input.href:input.url);
- if(value.hostname==="api.resend.com"){calls.push(value.pathname);return new Response(JSON.stringify({id:"synthetic-test"}),{status:200,headers:{"Content-Type":"application/json"}});}
+ if(value.hostname==="api.resend.com"){const raw=opts?.body??(input instanceof Request?await input.clone().text():"{}");calls.push({path:value.pathname,body:JSON.parse(String(raw))});return new Response(JSON.stringify({id:"synthetic-test"}),{status:200,headers:{"Content-Type":"application/json"}});}
  throw Error("Unexpected fetch blocked by test sink");
 };
+const {assertDisposableDatabaseUrl,verifyRuntimeDatabaseHandshake}=await import("../lib/build-database-guard.ts");
+assertDisposableDatabaseUrl(url.href);const handshake=await verifyRuntimeDatabaseHandshake(url.href);assert.equal(handshake.currentDatabase,dbName);assert.equal(handshake.isSuperuser,false);
 const {default:config}=await import("../payload.config.ts");
 const {GET,POST}=await import("../app/api/admin/coordinator-crm/route.ts");
 const {POST:submit}=await import("../app/api/public/leads/route.ts");
-const {sendReviewRequest}=await import("../lib/email.ts");
+const {sendLeadNotification}=await import("../lib/lead-notification.ts");
 const db=new pg.Client({connectionString:url.href});await db.connect();
 const p=await getPayload({config}), sessions={}, ids={};
-const origin="http://127.0.0.1:3178";
+const origin=process.env.C1_ORIGIN||"http://127.0.0.1:3178";assert(/^http:\/\/127\.0\.0\.1:(3178|3215)$/.test(origin));
 const req=(method,token,body,query="",customOrigin=origin)=>new NextRequest(origin+"/api/admin/coordinator-crm"+query,{method,headers:{...(token?{Authorization:"JWT "+token}:{}),...(body?{"Content-Type":"application/json",Origin:customOrigin}:{})},...(body?{body:JSON.stringify(body)}:{})});
 try{
  assert.equal((await db.query("SELECT count(*)::int n FROM users")).rows[0].n,0);
@@ -39,9 +42,9 @@ try{
  for(const gate of [canManageContent,canManageLeads,canManageUsers,contentDeleteAccess,staffOnlyRead,adminPanelAccess])assert.equal(await gate(args),false);
  assert.equal(parseCrmCommand({kind:"claim",leadId:1,actorId:2}),null);
  assert.equal(parseCrmCommand({kind:"follow_up",leadId:1,nextContactAt:"bad"}),null);
- // Positive control, verify fake sink receives actual review mail; reset after.
- await sendReviewRequest({to:"sink@example.invalid",name:"Synthetic positive control"});
- assert.equal(calls.length,1);calls.length=0;
+ // Positive control: independent owner lead notification still reaches the fake provider sink.
+ const alert=await sendLeadNotification({leadId:"synthetic-c1-owner-alert",trustedRecipient:"sink@example.invalid"},{env:{RESEND_API_KEY:"synthetic-c1-mail-sink",EMAIL_FROM:"sender@example.invalid",EMAIL_TO:"sink@example.invalid"}});
+ assert.equal(alert.status,"sent");assert.equal(calls.length,1);assert.equal(calls[0].path,"/emails");assert.match(JSON.stringify(calls[0].body),/synthetic-c1-owner-alert/);assert(!JSON.stringify(calls[0].body).includes("Synthetic positive control"));calls.length=0;
  async function lead(label){
   const response=await submit(new NextRequest(origin+"/api/public/leads",{method:"POST",headers:{"Content-Type":"application/json","x-forwarded-for":"127.0.0.1"},body:JSON.stringify({name:"Synthetic "+label,contact:label+"@example.invalid",email:label+"@example.invalid",preferredContactMethod:"email",requestType:"event_interest",sourceType:"event",source:"event",message:"Synthetic C1 event discussion",consentAccepted:true})}));
   assert.equal(response.status,200);const body=await response.json();assert.equal(body.ok,true);assert(Number.isSafeInteger(body.id));return body.id;

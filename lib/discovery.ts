@@ -3,6 +3,7 @@ import { getPayloadClient } from "@/lib/payload";
 import { upcomingEventsWhere, PUBLISHED_STATUS_WHERE, ARTICLE_PUBLISHED_WHERE, PHOTO_PUBLISHED_WHERE } from "@/lib/cms-filters";
 import { isCmsDocPublicReady } from "@/lib/content-readiness";
 import type { Place } from "@/payload-types";
+import { publicPlacePhotos } from "@/lib/public-place-media";
 
 const id = (v: number | { id: number } | null | undefined) => typeof v === "number" ? v : v?.id;
 
@@ -16,8 +17,9 @@ export const publicPlaces = cache(async () => {
   if (!ids.length) return [];
   const { docs } = await payload.find({ collection: "places", depth: 1, where: { id: { in: ids } }, limit: ids.length });
   const byId = new Map(docs.map(p => [p.id, p]));
-  return ids.map(n => byId.get(n)).filter((p): p is Place =>
-    !!p?.slug && !!p.title && !!(p.address || p.description || p.photos?.length));
+  return ids.map(n => byId.get(n)).filter((p): p is Place => !!p?.slug && !!p.title)
+    .map(p => ({ ...p, photos: publicPlacePhotos(p.photos) }))
+    .filter(p => !!(p.address || p.description || p.photos.length));
 });
 
 export const discovery = cache(async () => {
@@ -67,7 +69,7 @@ export function sameVenue(title: string, venue: string) {
   return !!title.trim() && normalize(title) === normalize(venue);
 }
 
-export async function eventsAtPlace(place: Place) {
+export async function eventsAtPlace(place: Pick<Place, "title">) {
   const payload = await getPayloadClient();
   const result = await payload.find({
     collection: "events", depth: 0, where: upcomingEventsWhere(), sort: "startDate", limit: 100,
