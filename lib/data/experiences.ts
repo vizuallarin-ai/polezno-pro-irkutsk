@@ -22,7 +22,7 @@ export interface ExperienceItem {
   href: string;
   cover?: string;
   coverAlt?: string;
-  coverCredit?: { author: string; source: string; license: string; licenseUrl: string };
+  coverCredit?: { author: string; source: string; license: string; licenseUrl: string; title?: string; sourceTitle?: string; modification?: string };
   priceLabel?: string;
   additionalFee?: { amount: number; after?: number };
   groupSize?: string;

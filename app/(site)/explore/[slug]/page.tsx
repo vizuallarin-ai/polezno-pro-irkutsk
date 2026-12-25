@@ -160,7 +160,7 @@ export default async function ExploreSlugPage({ params }: PageProps) {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
               {materials.map((material) => (
-                <ExploreMaterialCard key={material.id} material={material} />
+                <ExploreMaterialCard key={material.id} material={material} headingLevel={2} />
               ))}
             </div>
           )}

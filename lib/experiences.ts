@@ -46,6 +46,7 @@ function routeBadges(route: Route): ExperienceBadge[] {
 }
 
 export function routeToExperience(route: Route): ExperienceItem {
+  const credited=licensedCover(route.coverImage);
   return {
     id: `route-${route.id}`,
     kind: "route",
@@ -54,6 +55,8 @@ export function routeToExperience(route: Route): ExperienceItem {
     description: route.description,
     href: `/map/${route.slug}`,
     cover: route.coverImage,
+    coverAlt: credited?.alt,
+    coverCredit: credited,
     priceLabel: routePriceLabel(route),
     duration: route.duration,
     distance: route.distance,
