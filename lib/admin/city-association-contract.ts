@@ -73,6 +73,8 @@ export const NATIVE_ASSOCIATIONS=[
   {source:"passport-pages",path:"places",target:"places",kind:"relationship",many:true,meaning:"edition-selection"},
   {source:"passport-pages",path:"articles",target:"articles",kind:"relationship",many:true,meaning:"edition-selection"},
   {source:"passport-pages",path:"mediaCoverage[].image",target:"media",kind:"upload",many:false,meaning:"asset"},
+  {source:"passport-pages",path:"mediaCoverage[].sourceMark",target:"media",kind:"upload",many:false,meaning:"asset"},
+  {source:"passport-pages",path:"gallery[].image",target:"media",kind:"upload",many:false,meaning:"asset"},
   {source:"site-settings",path:"authorPhoto",target:"media",kind:"upload",many:false,meaning:"asset"},
   {source:"site-settings",path:"heroVideo",target:"media",kind:"upload",many:false,meaning:"asset"},
   {source:"site-settings",path:"heroVideoPoster",target:"media",kind:"upload",many:false,meaning:"asset"},

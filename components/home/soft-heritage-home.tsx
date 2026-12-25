@@ -48,9 +48,11 @@ const scenarios = [
   { title: "Паспорт путешественника", description: "Собирать Иркутск в собственном темпе", href: "/passport", tag: "06" },
 ];
 
+import { getPublicPress } from "@/lib/public-press";
+import { PassportMediaSection } from "@/components/passport/passport-media";
 export default async function SoftHeritageHomePage() {
-  const [settings, photo, cmsPhotos, stories] = await Promise.all([
-    getSiteSettings(), getHomeHeroPhoto(), getFeaturedPhotos(12), getFeaturedExploreMaterials(3),
+  const [settings, photo, cmsPhotos, stories, press] = await Promise.all([
+    getSiteSettings(), getHomeHeroPhoto(), getFeaturedPhotos(12), getFeaturedExploreMaterials(3), getPublicPress(),
   ]);
   const storiesWithCredits = await Promise.all(stories.map(async material => ({
     material, photo: material.coverMediaId ? await getPhotoByMediaId(material.coverMediaId) : null,
@@ -203,6 +205,7 @@ export default async function SoftHeritageHomePage() {
           <div><Link href="/business?taskType=corporate_event&sourceBlock=home-business#business-form">Корпоративные программы</Link><Link href="/contact?intent=walk&sourceBlock=home-birthday#lead-form">День рождения в Иркутске</Link><Link href="/business?taskType=delegation&sourceBlock=home-business#business-form">Приём делегации</Link><Link href="/business?taskType=consulting&sourceBlock=home-business#business-form">Консультация</Link><Link href="/passport">Паспорт путешественника</Link></div>
         </section>
 
+        <PassportMediaSection enabled items={press.items} mode="home"/>
         <section className={styles.finalCta} aria-labelledby="final-title">
           <p className={styles.eyebrow}><ManagedText field="home_final_eyebrow" /></p><h2 id="final-title"><ManagedText field="home_final_heading" /></h2>
           <div><ActionLink className={styles.finalPrimary} href={primaryHref} label="Выбрать экскурсию" /><ActionLink className={styles.finalSecondary} href="/contact" label="Связаться с Алёной" variant="secondary" /></div>

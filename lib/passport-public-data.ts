@@ -1,3 +1,5 @@
+import { passportGallery } from "@/lib/passport-gallery";
+import { normalizePublicHttpsUrl } from "@/lib/contact-display";
 import { publishedPassportMedia, type PassportMedia } from "@/lib/passport-media";
 import { getPayloadClient } from "@/lib/payload";
 import type { PassportData } from "@/components/passport/passport-experience";
@@ -63,9 +65,9 @@ export async function getPublishedPassportData(): Promise<PassportData | null> {
       };
     });
     return {
-      title: text(page.title), summary: text(page.summary), description: text(page.description), rules: text(page.rules),
+      gallery: passportGallery(page.gallery), title: text(page.title), summary: text(page.summary), description: text(page.description), rules: text(page.rules),
       hero: mediaUrl(heroMedia), heroAlt: imageAlt(heroMedia, "Городская фотография Иркутска"),
-      heroAuthor: creditParts[1] || "", heroSourceUrl: text(heroMedia?.sourceReference), heroLicenseText: creditParts.slice(2).join(" · "),
+      heroAuthor: creditParts[1] || "", heroSourceUrl: normalizePublicHttpsUrl(text(heroMedia?.sourceReference)) || "", heroLicenseText: creditParts.slice(2).join(" · "),
       purchaseText: text(page.purchaseText), purchaseUrl: text(page.purchaseUrl), routes, places, articles,
     };
   };
@@ -92,7 +94,7 @@ export async function getPublishedPassportData(): Promise<PassportData | null> {
   return {
     project: { ...toPage(project), mediaCoverageEnabled: project.mediaCoverageEnabled === true, mediaCoverage: publishedPassportMedia(project.mediaCoverageEnabled === true, rows(project.mediaCoverage) as unknown as PassportMedia[]) }, adult: toPage(adult), child: toPage(child),
     hero, heroAlt: imageAlt(projectHeroMedia, "Городская фотография Иркутска"),
-    heroAuthor: captionParts[1] || "", heroSourceUrl: text(projectHeroMedia?.sourceReference), heroLicenseText: captionParts.slice(2).join(" · "),
+    heroAuthor: captionParts[1] || "", heroSourceUrl: normalizePublicHttpsUrl(text(projectHeroMedia?.sourceReference)) || "", heroLicenseText: captionParts.slice(2).join(" · "),
     partners, categories: rows(categoriesResult.docs).filter((category) => category.status === "published").map((category) => ({ id: String(category.id), name: text(category.name) })),
   };
 }
