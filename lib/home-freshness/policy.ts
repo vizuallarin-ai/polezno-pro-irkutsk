@@ -25,6 +25,8 @@ export type FreshCard = {
   dateKind: "event" | "published" | "announcement";
   date: string;
   eventEnd?: string;
+  /** Explicit editorial timestamp for the home event preview; never inferred from its schedule. */
+  announcementAt?: string;
   venue?: string;
   price?: string;
   sourceName?: string;
@@ -101,7 +103,7 @@ export function freshEvent(raw: unknown, now: Date, placement?: FreshnessPlaceme
   if (!Number.isFinite(at) || (!archive && start.ms >= horizon) || (endExclusive === null ? start.ms < at : endExclusive <= at)) return;
   return { key: "event:" + id, kind: "event", scope: "irkutsk-baikal", title: event.title,
     subtitle: text(r.subtitle), summary: summary(r.description), canonicalHref: "/events/" + slug, dateKind: "event", date: event.startDate,
-    eventEnd: event.endDate ?? undefined, venue: event.venue ?? undefined, price: event.price ?? undefined, media: media(r.coverImage, true), pinOrder:decision.pinOrder };
+    eventEnd: event.endDate ?? undefined, ...(!archive&&decision.announcementAt?{announcementAt:decision.announcementAt}:{}), venue: event.venue ?? undefined, price: event.price ?? undefined, media: media(r.coverImage, true), pinOrder:decision.pinOrder };
 }
 export function freshArticle(raw: unknown, now: Date, placement?: FreshnessPlacement | null, archive = false): FreshCandidate | undefined {
   const decision=placementDecision(placement,now); if(decision.hidden)return;
@@ -153,11 +155,17 @@ const kinds = ["event", "article", "press", "route"] as const;
 const ms = (card: FreshCard) => parseEventInstant(card.date)?.ms ?? 0;
 const tie = (a: FreshCard, b: FreshCard) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0;
 const editorial = (a: FreshCard, b: FreshCard) => ms(b) - ms(a) || tie(a, b);
-const chronological = (a: FreshCard, b: FreshCard) => ms(a) - ms(b) || tie(a, b);
-/** Deterministic, no random order or fabricated cross-type timestamps.
- * Nearest event first, then up to two recent editorial per next event.
- * Multiple types cap each at 3; one type may fill all 8.
- */
+// Dates are editorial publication/announcement clocks, never future event start dates.
+// Undated events remain eligible after dated updates, ordered by their actual schedule.
+const homeClock = (card: FreshCard) => parseEventInstant(card.dateKind==="event"?card.announcementAt:card.date)?.ms ?? null;
+function homeNewest(a:FreshCard,b:FreshCard){
+ const aa=homeClock(a),bb=homeClock(b);
+ if(aa!==null&&bb!==null)return bb-aa||tie(a,b);
+ if(aa!==null)return -1;if(bb!==null)return 1;
+ return ms(a)-ms(b)||tie(a,b);
+}
+/** Deterministic editorial chronology after active pins. Existing eligibility,
+ * dedup, cap per kind and total are intentionally retained. */
 export function selectFreshness(sources: readonly FreshSource[]): FreshnessResult {
   const states = Object.fromEntries(kinds.map(kind => [kind, sources.find(source => source.kind === kind)?.state ?? "unavailable"])) as Record<FreshKind, SourceState>;
   const active = kinds.filter(kind => states[kind] !== "deferred");
@@ -182,15 +190,16 @@ export function selectFreshness(sources: readonly FreshSource[]): FreshnessResul
   for(const card of usable.filter(card=>card.pinOrder!=null).sort((a,b)=>a.pinOrder!-b.pinOrder!||tie(a,b))){
     if(cards.length>=2)break; emit(card,true);
   }
-  const events = usable.filter(card => card.kind === "event"&&!selected.has(card.key)).sort(chronological);
-  const others = usable.filter(card => card.kind !== "event"&&!selected.has(card.key)).sort(editorial);
-  function take(queue: FreshCandidate[]) {
-    while (queue.length) { if(emit(queue.shift()!))return; }
-  }
-  while (cards.length < FRESHNESS_POLICY.total && (events.length || others.length)) {
-    take(events);
-    if (cards.length < FRESHNESS_POLICY.total) take(others);
-    if (cards.length < FRESHNESS_POLICY.total) take(others);
+  const ordered=usable.filter(card=>!selected.has(card.key)).sort(homeNewest);
+  // If dated updates would otherwise occupy every slot, retain one upcoming
+  // event in the last slot rather than relabel its schedule as publication.
+  for(const card of ordered){
+    if(cards.length>=FRESHNESS_POLICY.total)break;
+    if(cards.length===FRESHNESS_POLICY.total-1&&!cards.some(c=>c.kind==="event")){
+      const event=ordered.find(c=>c.kind==="event"&&!selected.has(c.key));
+      if(event&&emit(event))break;
+    }
+    emit(card);
   }
   return { state, sources: states, cards };
 }

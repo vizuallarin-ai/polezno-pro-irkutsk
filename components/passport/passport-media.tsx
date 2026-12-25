@@ -4,17 +4,36 @@ import Image from "next/image";
 import Link from "next/link";
 import { sourceMarkImageStyle } from "@/lib/press-source-mark-frame";
 import type { PassportMedia } from "@/lib/passport-media";
+import { EditorialCard, EditorialCardAction } from "@/components/visual/editorial-card";
+import { homePreviewText } from "@/lib/home-freshness/home-preview";
 import { publishedPassportMedia,latestPress,passportPress,pressPublicationDate,pressCivilDay,sortPress } from "@/lib/passport-media";
 
 export function PassportMediaSection({ enabled, items, mode="passport" }: { enabled: boolean; items: PassportMedia[]; mode?:"passport"|"home"|"all" }) {
  const rows=publishedPassportMedia(enabled,items);
  const publications=mode==="passport"?latestPress(passportPress(rows)):mode==="home"?latestPress(rows):sortPress(rows);
  if(!publications.length)return null;
+ // The source catalogue and the remaining homepage press cards use the shared
+ // editorial list family. The Passport detail section retains its existing layout.
+ if(mode!=="passport")return <section aria-labelledby="passport-media-heading" className="mx-auto max-w-7xl px-6 py-12 lg:px-8 lg:py-16">
+  <h2 id="passport-media-heading" className={mode==="all"?"sr-only":"type-section-title"}>{mode==="all"?"Публикации СМИ":"СМИ о нас"}</h2>
+  <div className="mt-7 grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
+   {publications.map((item,index)=>{
+    const day=pressCivilDay(item.publishedAt),date=pressPublicationDate(item.publishedAt);
+    return <EditorialCard key={item.url+index} id={mode==="all"&&publications.findIndex(row=>row.url===item.url)===index?pressArchiveAnchor(item.url):undefined}
+      kind="press" label="СМИ о нас" title={formatRussianText(item.title||"")}
+      media={item.image} sourceName={item.outlet} sourceMark={item.sourceMark} sourceMarkFrame={item.sourceMarkFrame}
+      editorialDate={day&&date?<time dateTime={day}>Опубликовано: {date}</time>:undefined}
+      summary={item.description?(mode==="home"?homePreviewText(formatRussianText(item.description)):formatRussianText(item.description)):undefined}
+      actions={<EditorialCardAction href={item.url} external ariaLabel={(item.type==="video"?"Смотреть сюжет: ":"Читать публикацию: ")+(item.title||item.outlet)+" (внешний сайт)"}>{item.type==="video"?"Смотреть сюжет":"Читать публикацию"}</EditorialCardAction>}
+    />;
+   })}
+  </div>
+  {mode==="home"&&<Link href="/press" className="sh-button sh-button--secondary mt-6">Все публикации СМИ →</Link>}
+ </section>;
  return <section aria-labelledby="passport-media-heading" className="mx-auto max-w-7xl px-6 py-12 lg:px-8 lg:py-16">
-  {mode!=="all"&&<h2 id="passport-media-heading" className="type-section-title">СМИ о нас</h2>}
-  {mode==="all"&&<h2 id="passport-media-heading" className="sr-only">Публикации СМИ</h2>}
+  {<h2 id="passport-media-heading" className="type-section-title">СМИ о нас</h2>}
   <div className="mt-7 grid items-start gap-5 md:grid-cols-2 xl:grid-cols-3">
-   {publications.map((item,index)=><article id={mode==="all"&&publications.findIndex(row=>row.url===item.url)===index?pressArchiveAnchor(item.url):undefined} key={item.url+index} className="flex min-w-0 flex-col rounded-[var(--sh-radius-card-a)] border border-border bg-card p-5">
+   {publications.map((item,index)=><article key={item.url+index} className="flex min-w-0 flex-col rounded-[var(--sh-radius-card-a)] border border-border bg-card p-5">
     <div className="flex items-center gap-3">
      {item.sourceMark?.url ? <span data-press-source-mark="circle" aria-hidden="true" className="relative block h-14 w-14 shrink-0 overflow-hidden rounded-full border border-border bg-white">
        <Image src={item.sourceMark.url} alt="" width={140} height={140} className="max-w-none" style={sourceMarkImageStyle(item.sourceMarkFrame,item.sourceMark)}/>
@@ -27,6 +46,6 @@ export function PassportMediaSection({ enabled, items, mode="passport" }: { enab
     <a href={item.url} target="_blank" rel="noopener noreferrer" className="sh-context-action mt-4 text-sm text-baikal">{item.type==="video"?"Смотреть сюжет":"Читать публикацию"} <span aria-label="на внешнем сайте">↗</span></a>
    </article>)}
   </div>
-  {mode!=="all"&&<Link href="/press" className="sh-button sh-button--secondary mt-6">Все публикации СМИ →</Link>}
+  {<Link href="/press" className="sh-button sh-button--secondary mt-6">Все публикации СМИ →</Link>}
  </section>;
 }
