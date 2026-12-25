@@ -1,5 +1,5 @@
 import { EventCalendar } from "@/components/events/event-calendar";
-import { calendarSelection, projectCalendarEvent, eventListWhere } from "@/lib/events/calendar";
+import { calendarSelection, projectCalendarEvent, eventListWhere, isCalendarRequested, agendaCalendarHref } from "@/lib/events/calendar";
 import { getMonthCalendarEvents } from "@/lib/events/calendar-server";
 import { ManagedText } from "@/components/cms/managed-text";
 import { SocialIconLink } from "@/components/contact/social-icon-link";
@@ -15,7 +15,7 @@ import { EventPoster } from "@/components/events/event-poster";
 import { canRegisterForEvent, eventDateTimeLabel, eventRegistrationHref } from "@/lib/events/registration";
 import styles from "./events.module.css";
 import { Badge } from "@/components/ui/badge";
-import { ArrowRight, MapPin, Ticket } from "lucide-react";
+import { ArrowRight, CalendarDays, List, MapPin, Ticket } from "lucide-react";
 import { EVENT_CATEGORY_LABELS } from "@/lib/content-labels";
 import { robotsForContentPresence } from "@/lib/seo/robots-policy";
 import { formatPublicTextFields } from "@/lib/typography/russian";
@@ -114,11 +114,15 @@ function EventRow({ event, upcoming }: { event: Event; upcoming: boolean }) {
   );
 }
 export default async function EventsPage({searchParams}: {searchParams:Promise<{month?:string|string[];day?:string|string[];view?:string|string[]}>}) {
-  const selection=calendarSelection(await searchParams);
-  const [{upcoming,past,unavailable},calendar]=await Promise.all([getEvents(),getMonthCalendarEvents(selection.month)]);
+  const query=await searchParams; const selection=calendarSelection(query); const calendarMode=isCalendarRequested(query);
+  const [{upcoming,past,unavailable},calendar]=await Promise.all([
+    calendarMode ? Promise.resolve({upcoming:[] as Event[],past:[] as Event[],unavailable:false}) : getEvents(),
+    calendarMode ? getMonthCalendarEvents(selection.month) : Promise.resolve(null),
+  ]);
+  const calendarLink=agendaCalendarHref(upcoming.flatMap(event=>{const item=projectCalendarEvent(event);return item?[item]:[];}),selection.today);
   const hasAny = upcoming.length > 0 || past.length > 0;
 
-  const channels = hasAny ? null : contactsForDisplay((await getSiteSettings()).contact);
+  const channels = calendarMode || hasAny || unavailable ? null : contactsForDisplay((await getSiteSettings()).contact);
   return (
     <div className="pt-24 sh-template" data-sh-template="events">
       <div className="mx-auto max-w-7xl px-6 lg:px-8 py-8 lg:py-14">
@@ -126,14 +130,20 @@ export default async function EventsPage({searchParams}: {searchParams:Promise<{
           <p className="type-caption uppercase tracking-[0.2em] text-muted-foreground mb-4">
             Событийный Иркутск
           </p>
-          <h1 className="type-display-l text-foreground max-w-[18ch]">
-            <ManagedText field="events_title" />
-          </h1>
+          <div className={styles.pageHeading}>
+            <h1 className="type-display-l text-foreground max-w-[18ch]">
+              <ManagedText field="events_title" />
+            </h1>
+            <Link href={calendarMode?"/events":calendarLink} prefetch={false}
+              className="sh-button sh-button--secondary" data-events-mode-toggle>
+              {calendarMode?<List size={18} aria-hidden="true"/>:<CalendarDays size={18} aria-hidden="true"/>}
+              {calendarMode?"К ближайшим событиям":"По календарю"}
+            </Link>
+          </div>
         </div>
 
-        <EventCalendar selection={selection} data={calendar}/>
-
-        {unavailable ? <section className="max-w-2xl border-y border-border py-6"><h2 className="type-h3">Список событий временно недоступен</h2><p className="mt-3 text-muted-foreground">Попробуйте обновить страницу позже.</p><Link className="sh-button sh-button--secondary mt-4" href={buildContactHref({intent:"event",sourceBlock:"calendar-unavailable"})}>Обсудить мероприятие</Link></section> : !hasAny ? (
+        {calendarMode&&calendar?<EventCalendar selection={selection} data={calendar}/>:
+        unavailable ? <section className="max-w-2xl border-y border-border py-6"><h2 className="type-h3">Список событий временно недоступен</h2><p className="mt-3 text-muted-foreground">Попробуйте обновить страницу позже.</p><Link className="sh-button sh-button--secondary mt-4" href={buildContactHref({intent:"event",sourceBlock:"calendar-unavailable"})}>Обсудить мероприятие</Link></section> : !hasAny ? (
           <section className="max-w-2xl border-y border-border py-6">
             <h2 className="type-h3"><ManagedText field="events_events_01" /></h2>
             <p className="mt-3 text-muted-foreground">

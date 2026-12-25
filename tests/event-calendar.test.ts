@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {addCalendarDays,calendarDateLabel,calendarEventDayTime,calendarEventRange,calendarHref,calendarMonthBounds,calendarMonthGroups,calendarMonthLabel,calendarMonthWhere,calendarSelection,calendarWeeks,daysInMonth,eventListWhere,eventsOnDate,formatEventCivilRange,irkutskDay,irkutskMidnight,monthDate,moveCalendarMonth,projectCalendarEvent,validCalendarDay,validCalendarMonth} from "../lib/events/calendar";
+import {agendaCalendarHref,isCalendarRequested,addCalendarDays,calendarDateLabel,calendarEventDayTime,calendarEventRange,calendarHref,calendarMonthBounds,calendarMonthGroups,calendarMonthLabel,calendarMonthWhere,calendarSelection,calendarWeeks,daysInMonth,eventListWhere,eventsOnDate,formatEventCivilRange,irkutskDay,irkutskMidnight,monthDate,moveCalendarMonth,projectCalendarEvent,validCalendarDay,validCalendarMonth} from "../lib/events/calendar";
 const base={id:1,slug:"calendar-qa-event",title:"Вечер в городе",category:"culture",status:"published",startDate:"2026-12-31T16:30:00.000Z",venue:"Городской зал",price:"350 ₽"};
 test("Irkutsk current civil day and exact month boundaries, independent of TZ",()=>{
  assert.equal(irkutskDay(new Date("2026-12-31T15:59:59.999Z")),"2026-12-31");
@@ -57,3 +57,20 @@ test("Month query overlap and list look at actual dates, not stale isPast",()=>{
  assert.match(JSON.stringify(future),/published/);assert.match(JSON.stringify(past),/less_than_equal/);
 });
 
+
+test("Plain events route is agenda-first; existing calendar links remain explicit",()=>{
+ assert.equal(isCalendarRequested({}),false);
+ assert.equal(isCalendarRequested({month:"bad",day:["2027-01-04"],view:"bad"}),false);
+ assert.equal(isCalendarRequested({view:"calendar"}),true);
+ assert.equal(isCalendarRequested({view:"list"}),true);
+ assert.equal(isCalendarRequested({month:"2027-01"}),true);
+ assert.equal(isCalendarRequested({day:"2027-01-04"}),true);
+});
+test("Calendar entry opens nearest upcoming Irkutsk event, retains today fallback",()=>{
+ const today="2026-12-25";
+ const january=[{firstDay:"2027-01-09",lastDay:"2027-01-09"},{firstDay:"2027-01-04",lastDay:"2027-01-04"}];
+ assert.equal(agendaCalendarHref(january,today),"/events?month=2027-01&day=2027-01-04&view=calendar");
+ assert.equal(agendaCalendarHref([...january,{firstDay:"2026-12-23",lastDay:"2026-12-26"}],today),"/events?month=2026-12&day=2026-12-25&view=calendar");
+ assert.equal(agendaCalendarHref([{firstDay:"2026-12-22",lastDay:"2026-12-23"}],today),"/events?month=2026-12&day=2026-12-25&view=calendar");
+ assert.equal(agendaCalendarHref([],today),"/events?month=2026-12&day=2026-12-25&view=calendar");
+});

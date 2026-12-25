@@ -102,12 +102,12 @@ export function EventCalendar({selection,data}:{selection:CalendarSelection;data
         tabIndex={date===tabDay?0:-1} onFocus={()=>setFocused(date)} onKeyDown={e=>handleKeys(e,date)}
         aria-current={date===today?"date":undefined} data-date={date} data-count={count} data-selected={isSelected} data-today={date===today}>
         <span className={styles.dayNumber}>{Number(date.slice(-2))}<span className="sr-only">{" "+calendarDateLabel(date).replace(/^\d+\s*/u,"")+(count===0?" События не опубликованы":"")}</span></span>
-        {count>0&&<span className={styles.dayCount}><span className="sr-only"> Событий: </span><span aria-hidden="true" className={styles.dot}/>{count}</span>}
+        {count>0&&<span className={styles.dayCount}><span className="sr-only"> Событий: </span>{count}</span>}
        </Link>
       </div>;
      })}</div>)}
     </div>
-    <p className="text-xs text-muted-foreground mt-2"><span aria-hidden="true" className={styles.dot}/> Число опубликованных событий</p>
+    <p className="text-xs text-muted-foreground mt-2"><span aria-hidden="true" className={styles.countLegend}>1</span> Число опубликованных событий</p>
    </div>
    <div className={styles.listPanel}>
     <form action="/events#event-calendar" method="get" className={styles.dateForm}>
