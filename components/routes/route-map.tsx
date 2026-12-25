@@ -12,7 +12,7 @@ import {
   IRKUTSK_ZOOM,
   boundsFromLngLatCoords,
 } from "@/lib/map-config";
-import { getYandexMapsApiKey, loadYandexMaps, yandexMapsErrorMessage } from "@/lib/yandex-maps-loader";
+import { loadYandexMaps, yandexMapsErrorMessage } from "@/lib/yandex-maps-loader";
 
 interface RoutesOverviewMapProps {
   mode: "overview";
@@ -50,6 +50,7 @@ export function RouteMap(props: RouteMapProps) {
   const layersRef = useRef<unknown[]>([]);
   const [mapError, setMapError] = useState<string | null>(null);
   const [mapReady, setMapReady] = useState(false);
+  const [requested, setRequested] = useState(false);
 
   const mode = props.mode;
   const className = props.className;
@@ -251,8 +252,8 @@ export function RouteMap(props: RouteMapProps) {
         const bounds = boundsFromLngLatCoords(allCoords);
         if (bounds) map.setLocation({ bounds, duration: 300 });
       }
-    } catch (err) {
-      setMapError(yandexMapsErrorMessage(err));
+    } catch {
+      setMapError(yandexMapsErrorMessage());
     }
   }, [
     mode,
@@ -274,11 +275,6 @@ export function RouteMap(props: RouteMapProps) {
 
     async function initMap() {
       if (!mapContainer.current || mapRef.current) return;
-
-      if (!getYandexMapsApiKey()) {
-        setMapError("Карта временно недоступна: не настроен ключ Яндекс Карт.");
-        return;
-      }
 
       try {
         const ymaps3 = await loadYandexMaps();
@@ -304,14 +300,14 @@ export function RouteMap(props: RouteMapProps) {
         mapRef.current = map;
         setMapError(null);
         setMapReady(true);
-      } catch (err) {
+      } catch {
         if (!cancelled) {
-          setMapError(yandexMapsErrorMessage(err));
+          setMapError(yandexMapsErrorMessage());
         }
       }
     }
 
-    initMap();
+    if (requested) void initMap();
 
     return () => {
       cancelled = true;
@@ -320,7 +316,7 @@ export function RouteMap(props: RouteMapProps) {
       mapRef.current = null;
       setMapReady(false);
     };
-  }, [clearLayers]);
+  }, [clearLayers, requested]);
 
   useEffect(() => {
     if (!mapReady || !mapRef.current) return;
@@ -334,35 +330,31 @@ export function RouteMap(props: RouteMapProps) {
     };
   }, [mapReady, mode, routes, activeRouteId, activePointId, detailRoute]);
 
-  if (mode === "detail" && detailRoute && (!getYandexMapsApiKey() || mapError)) {
-    return <LandmarkScheme points={detailRoute.points} osmCoordinates={detailRoute.slug === "sekrety-karla-marksa-chast-1"} />;
+  if (mode === "detail" && detailRoute && (!requested || mapError)) {
+    const pilot = detailRoute.slug === "sekrety-karla-marksa-chast-1";
+    return <div>
+      {pilot && !mapError && <button type="button" onClick={() => setRequested(true)}
+        className="mb-3 rounded-lg bg-baikal px-4 py-3 font-semibold text-white">
+        Открыть интерактивную карту
+      </button>}
+      {mapError && <p role="status" className="mb-3 text-sm text-muted-foreground">{mapError}</p>}
+      <LandmarkScheme points={detailRoute.points} osmCoordinates={pilot} />
+    </div>;
   }
-  if (mapError || !getYandexMapsApiKey()) {
-    return (
-      <div
-        className={cn(
-          "w-full h-full min-h-[280px] flex items-center justify-center bg-muted px-6 text-center",
-          className
-        )}
-        role="alert"
-      >
-        <p className="text-sm text-muted-foreground max-w-md leading-relaxed whitespace-pre-line">
-          Интерактивная карта сейчас недоступна. Остановки можно посмотреть в описании маршрута.
-        </p>
-      </div>
-    );
-  }
-
+  if (!requested || mapError) return <p role="status" className="p-4 text-sm text-muted-foreground">Интерактивная карта сейчас недоступна.</p>;
   return (
+    <div className="relative">
+    {!mapReady && <div role="status"><p className="mb-3 text-sm">Загрузка карты…</p>{detailRoute && <LandmarkScheme points={detailRoute.points} osmCoordinates />}</div>}
     <div
       ref={mapContainer}
-      className={cn("w-full h-full min-h-[280px] yandex-map", className)}
-      role="application"
+      className={cn("w-full h-full min-h-[280px] yandex-map", className, !mapReady && "absolute inset-0 invisible")}
+      role="region"
       aria-label={
         mode === "detail" && detailRoute
           ? `Карта маршрута ${detailRoute.title}`
           : "Карта маршрутов по Иркутску"
       }
     />
+    </div>
   );
 }
