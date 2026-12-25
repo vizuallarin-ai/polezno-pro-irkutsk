@@ -281,7 +281,7 @@ export function RouteDetailClient({
           <h2 className="type-section-title mb-6"><ManagedText field="walks_routedetailcli_01" /></h2>
           {route.points.length > 0 && (
             <div className="mb-6">
-              {route.geometry?.showRouteLine === false && <p className="mb-3 text-sm text-muted-foreground">На карте отмечены ориентиры. Линия пешеходного маршрута пока не проверена.</p>}
+              {route.geometry?.showRouteLine === false && <p className="mb-3 text-sm text-muted-foreground">Отмечены только ориентиры. Линия пешеходного маршрута пока не проверена.</p>}
               <RouteMap mode="detail" route={route} className="h-[360px]" />
             </div>
           )}

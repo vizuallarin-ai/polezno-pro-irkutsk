@@ -1,5 +1,6 @@
 "use client";
 
+import { LandmarkScheme } from "@/components/routes/landmark-scheme";
 import { useEffect, useRef, useCallback, useState, useMemo } from "react";
 import type { MapRoute } from "@/types/map";
 import type { Route, RoutePoint } from "@/lib/data/routes";
@@ -333,7 +334,10 @@ export function RouteMap(props: RouteMapProps) {
     };
   }, [mapReady, mode, routes, activeRouteId, activePointId, detailRoute]);
 
-  if (mapError) {
+  if (mode === "detail" && detailRoute && (!getYandexMapsApiKey() || mapError)) {
+    return <LandmarkScheme points={detailRoute.points} />;
+  }
+  if (mapError || !getYandexMapsApiKey()) {
     return (
       <div
         className={cn(
@@ -343,7 +347,7 @@ export function RouteMap(props: RouteMapProps) {
         role="alert"
       >
         <p className="text-sm text-muted-foreground max-w-md leading-relaxed whitespace-pre-line">
-          {mapError}
+          Интерактивная карта сейчас недоступна. Остановки можно посмотреть в описании маршрута.
         </p>
       </div>
     );

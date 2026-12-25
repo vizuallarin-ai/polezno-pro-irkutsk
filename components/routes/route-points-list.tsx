@@ -1,5 +1,6 @@
 "use client";
 
+import { landmarkMapHref } from "@/lib/route-geometry/landmark-scheme";
 import { CityImage } from "@/components/visual/city-image";
 import { cn } from "@/lib/utils";
 import type { RoutePoint } from "@/lib/data/routes";
@@ -23,6 +24,7 @@ export function RoutePointsList({
   return (
     <ol className={cn("flex flex-col gap-0", className)}>
       {sorted.map((point, index) => {
+        const mapHref = landmarkMapHref(point);
         const isActive = activePointId === point.id;
         return (
           <li key={point.id}>
@@ -32,7 +34,7 @@ export function RoutePointsList({
               id={`point-${point.id}`}
               onClick={onPointSelect ? () => onPointSelect(point) : undefined}
               className={cn(
-                "w-full text-left flex gap-4 p-5 lg:px-0 transition-colors duration-150",
+                "w-full scroll-mt-24 text-left flex gap-4 p-5 lg:px-0 transition-colors duration-150",
                 isActive ? "bg-muted/80" : "hover:bg-muted/40",
                 onPointSelect && "cursor-pointer",
                 !onPointSelect && "cursor-default"
@@ -85,6 +87,7 @@ export function RoutePointsList({
                 )}
               </div>
             </PointContainer>
+            {mapHref && <a href={mapHref} target="_blank" rel="noopener noreferrer" aria-label={`Открыть на карте: ${point.title} (новая вкладка)`} className="ml-16 lg:ml-12 mb-4 inline-flex min-h-[44px] items-center text-sm text-baikal underline underline-offset-4">На карте <span className="sr-only"> (новая вкладка)</span></a>}
           </li>
         );
       })}

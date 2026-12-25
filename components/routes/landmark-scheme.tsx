@@ -1,0 +1,26 @@
+import type { RoutePoint } from "@/lib/data/routes";
+import { LANDMARK_VIEW, layoutLandmarks } from "@/lib/route-geometry/landmark-scheme";
+
+export function LandmarkScheme({points}:{points:RoutePoint[]}) {
+  const landmarks=layoutLandmarks(points);
+  if (!landmarks.length) return <p className="border border-border bg-muted/20 p-5 text-sm text-muted-foreground">Координаты ориентиров уточняются. Воспользуйтесь описанием остановок ниже.</p>;
+  return (
+    <section aria-label="Схема ориентиров" className="border border-border bg-card p-4 sm:p-6">
+      <h3 className="text-base font-medium text-foreground">Схема ориентиров</h3>
+      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Относительное положение остановок по их координатам. Это не уличная карта и не пешеходный маршрут. Север вверху.</p>
+      <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-center">
+        <svg viewBox={`0 0 ${LANDMARK_VIEW.width} ${LANDMARK_VIEW.height}`} aria-hidden="true" focusable="false" className="w-full max-w-xl mx-auto border border-border bg-muted/20 text-baikal">
+          <g fill="currentColor" opacity=".7"><path d="M24 36 L28 25 L32 36 L28 33 Z"/><text x="28" y="20" textAnchor="middle" fontSize="11">С</text></g>
+          {landmarks.map(({point,x,y,label})=>label&&<line key={point.id} x1={x} y1={y} x2={label.x} y2={label.y} stroke="currentColor" strokeWidth="1" opacity=".55"/>)}
+          {landmarks.map(({point,x,y})=><circle key={point.id} cx={x} cy={y} r="3.5" fill="currentColor"/>)}
+          {landmarks.map(({point,label})=>label&&<g key={point.id}><circle cx={label.x} cy={label.y} r="10" fill="currentColor"/><text x={label.x} y={label.y} fill="white" fontSize="10" fontWeight="600" textAnchor="middle" dominantBaseline="central">{point.order}</text></g>)}
+        </svg>
+        <ol className="grid gap-1 text-sm" aria-label="Остановки на схеме">
+          {landmarks.map(({point})=><li key={point.id}><a href={`#point-${point.id}`} className="flex min-h-[44px] items-center gap-3 text-foreground hover:text-baikal hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"><span className="shrink-0 min-w-7 text-center font-medium text-baikal">{point.order}</span><span>{point.title}</span></a></li>)}
+        </ol>
+      </div>
+      <p className="mt-3 text-xs leading-relaxed text-muted-foreground">Точки могут находиться совсем рядом. Номера вынесены для читаемости; тонкие указатели не обозначают путь. Точное местоположение можно открыть в карте у каждой остановки.</p>
+    </section>
+  );
+}
+
