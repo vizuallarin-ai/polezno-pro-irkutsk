@@ -1,3 +1,4 @@
+import { generateKeyBetween } from "payload/shared";
 import { APIError, type CheckboxField, type CollectionBeforeChangeHook, type CollectionBeforeOperationHook, type RequestContext } from "payload";
 export const recommendedField: CheckboxField = {
   name: "recommended",
@@ -22,6 +23,15 @@ const editorialOnly = Symbol("catalog-editorial-only");
 export const captureCatalogEditorialWrite: CollectionBeforeOperationHook = ({args, operation, req}) => {
   const data = "data" in args && args.data && typeof args.data === "object" ? args.data : undefined;
   const keys = data ? Object.keys(data) : [];
+  if (data && Object.hasOwn(data, "_order") && (operation === "update" || operation === "create")) {
+    const key = (data as Record<string, unknown>)._order;
+    if (!(operation === "create" && key == null)) {
+      try {
+        if (typeof key !== "string" || !/^[A-Za-z][0-9a-z]+$/.test(key) || key.length > 256) throw new Error();
+        generateKeyBetween(key, null);
+      } catch { throw new APIError("Некорректный порядок карточки", 400); }
+    }
+  }
   Reflect.set(req.context, editorialOnly, operation === "update" && keys.length > 0 && keys.every(key => key === "_order" || key === "recommended"));
   return args;
 };

@@ -1,4 +1,4 @@
-import { recommendedField, preserveCatalogOrderOnRestore } from '../hooks/catalog-order';
+import { recommendedField, preserveCatalogOrderOnRestore, captureCatalogEditorialWrite } from '../hooks/catalog-order';
 import type { CollectionConfig } from "payload";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import {
@@ -55,6 +55,7 @@ export const Excursions: CollectionConfig = {
     delete: contentDeleteAccess,
   },
   hooks: {
+    beforeOperation: [captureCatalogEditorialWrite],
     beforeValidate: [
       createAutoSlugBeforeValidate({ sourceField: "title", fallback: "excursion" }),
       excursionPublishGuardBeforeValidate,
