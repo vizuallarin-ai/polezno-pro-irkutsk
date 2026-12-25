@@ -1,3 +1,4 @@
+import type { EditorialCardMedia } from "@/components/visual/editorial-card";
 import type { RouteCategory } from "@/types/map";
 import type {
   GeometrySource,
@@ -72,6 +73,7 @@ export interface Route {
   tags: string[];
   filters: RouteFilterId[];
   coverImage?: string;
+  coverMedia?: EditorialCardMedia;
   /** GeoJSON order: [lng, lat] */
   routeLine: [number, number][];
   geometry?: RouteGeometryMeta;

@@ -1,3 +1,4 @@
+import type { EditorialCardMedia } from "@/components/visual/editorial-card";
 import type { Route, RouteFilterId } from "@/lib/data/routes";
 
 export type ExperienceKind = "route" | "excursion";
@@ -22,8 +23,9 @@ export interface ExperienceItem {
   description: string;
   href: string;
   cover?: string;
+  coverMedia?: EditorialCardMedia;
   coverAlt?: string;
-  coverCredit?: { author: string; source: string; license: string; licenseUrl: string };
+  coverCredit?: { author: string; source: string; license: string; licenseUrl: string; title?: string; sourceTitle?: string; modification?: string };
   priceLabel?: string;
   additionalFee?: { amount: number; after?: number };
   groupSize?: string;

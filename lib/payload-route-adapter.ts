@@ -1,3 +1,5 @@
+import { catalogPublicMedia } from "@/lib/catalog-card-media";
+import type { EditorialCardMedia } from "@/components/visual/editorial-card";
 import type { Route, RouteDifficulty, RouteFormat, RouteFilterId } from "@/lib/data/routes";
 import type { RouteCategory } from "@/types/map";
 import {
@@ -40,6 +42,7 @@ type RouteDoc = {
   difficulty?: RouteDifficulty;
   tags?: Array<{ tag?: string } | string>;
   cover?: MediaRef;
+  coverMedia?: EditorialCardMedia;
   coverUrl?: string;
   pointsCount?: number;
   routePoints?: RoutePointDoc[];
@@ -181,6 +184,7 @@ export function payloadRouteToRoute(doc: RouteDoc): Route {
     tags: normalizeTags(doc.tags),
     filters: computeRouteFilters(doc),
     coverImage: mediaUrl(doc.cover) ?? doc.coverUrl,
+    coverMedia: doc.coverMedia,
     routeLine,
     geometry: {
       source: publicGeo.source,
@@ -322,6 +326,7 @@ export function payloadRouteToRouteDocument(input: object): RouteDoc {
     difficulty,
     tags: tags.length ? tags : undefined,
     cover: parseMedia(raw.cover),
+    coverMedia: catalogPublicMedia(raw.cover),
     coverUrl: stringValue(raw.coverUrl),
     pointsCount: numberValue(raw.pointsCount),
     routePoints,

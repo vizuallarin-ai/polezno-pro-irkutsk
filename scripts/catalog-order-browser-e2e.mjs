@@ -106,7 +106,7 @@ try {
  const expected=["catalog-route-3","catalog-route-2","catalog-route-1","catalog-excursion-2","catalog-excursion-1","catalog-excursion-3"];
  for(const width of [1440,390,320]){
   const publicPage=await anon.newPage();await publicPage.setViewportSize({width,height:1000});await publicPage.goto(new URL("map",base).href);
-  const cards=publicPage.locator("article.e5-experience");await cards.first().waitFor({timeout:30000});
+  const cards=publicPage.locator("article[data-editorial-card][data-card-kind=route],article[data-editorial-card][data-card-kind=excursion]");await cards.first().waitFor({timeout:30000});
   const slugs=await cards.locator("h2 a").evaluateAll(links=>links.map(a=>new URL(a.href).pathname.split("/").pop()));assert.deepEqual(slugs,expected);
   assert.equal(await cards.filter({hasText:"Рекомендуем"}).count(),2);
   assert.equal(await cards.filter({hasText:"Популярное"}).count(),0);

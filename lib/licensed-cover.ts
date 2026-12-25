@@ -6,6 +6,6 @@ export function licensedCover(src?: string | null) {
   const filename = src.split("?")[0].split("/").pop()?.replace(/-\d+x\d+(?=\.)/, "");
   const photo = media.photos.find(item => item.filename === filename);
   if (!photo) return undefined;
-  return {alt:photo.alt, title:photo.title, author:photo.author, source:photo.sourcePage,
+  return {alt:photo.alt, title:photo.title, sourceTitle:photo.sourceTitle, modification:photo.modification, author:photo.author, source:photo.sourcePage,
     license:photo.license ?? media.license, licenseUrl:photo.licenseUrl ?? media.licenseUrl};
 }

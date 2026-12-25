@@ -46,6 +46,7 @@ function routeBadges(route: Route): ExperienceBadge[] {
 }
 
 export function routeToExperience(route: Route): ExperienceItem {
+  const credited=licensedCover(route.coverImage);
   return {
     id: `route-${route.id}`,
     kind: "route",
@@ -55,6 +56,9 @@ export function routeToExperience(route: Route): ExperienceItem {
     description: route.description,
     href: `/map/${route.slug}`,
     cover: route.coverImage,
+    coverMedia: route.coverMedia,
+    coverAlt: route.coverMedia?.alt || credited?.alt,
+    coverCredit: credited,
     priceLabel: routePriceLabel(route),
     duration: route.duration,
     distance: route.distance,
@@ -143,7 +147,8 @@ export function excursionToExperience(excursion: ExcursionDoc): ExperienceItem {
     description: excursion.shortDescription,
     href: `/excursions/${excursion.slug}`,
     cover,
-    coverAlt: excursion.cover?.alt || credited?.alt || undefined,
+    coverMedia: excursion.coverMedia,
+    coverAlt: excursion.coverMedia?.alt || excursion.cover?.alt || credited?.alt || undefined,
     coverCredit: credited ? credited : undefined,
     priceLabel: excursionPriceLabel(excursion),
     additionalFee: singleTariff?.additionalPriceAmount != null ? {amount: singleTariff.additionalPriceAmount, after: singleTariff.additionalAfterParticipants ?? undefined} : undefined,
