@@ -20,10 +20,12 @@ export function FreshnessTrack({ children, count }: { children: ReactNode; count
     el.scrollBy({left:direction*((item?.getBoundingClientRect().width??el.clientWidth)+gap),behavior:reduce?"auto":"smooth"});
   }
   return <>
-    <ul ref={track} id="home-freshness-track" className={count<=2?styles.staticList:styles.track} aria-label="Новые материалы">{children}</ul>
-    {count>2&&controls.overflow&&<div className={styles.controls} aria-label="Навигация по новым материалам">
+    {count>2&&controls.overflow&&<div className={styles.controls} role="group" aria-label="Навигация по новым материалам">
       <button type="button" aria-label="Предыдущий материал" aria-controls="home-freshness-track" disabled={!controls.prev} onClick={()=>move(-1)}>←</button>
       <button type="button" aria-label="Следующий материал" aria-controls="home-freshness-track" disabled={!controls.next} onClick={()=>move(1)}>→</button>
     </div>}
+    <ul ref={track} id="home-freshness-track" className={count<=2?styles.staticList:styles.track}
+      aria-label="Новые материалы" tabIndex={controls.overflow?0:undefined}
+      onKeyDown={e=>{if(e.target!==e.currentTarget)return;if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();move(e.key==="ArrowLeft"?-1:1);}}}>{children}</ul>
   </>;
 }

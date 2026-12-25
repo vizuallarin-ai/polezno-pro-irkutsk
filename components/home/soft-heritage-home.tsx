@@ -140,7 +140,7 @@ export default async function SoftHeritageHomePage() {
           </figure>
         </section>
 
-        <section className={styles.about+" "+styles.aboutCompact} aria-label="О проекте">
+        <section className={styles.about+" "+styles.aboutFeature} aria-label="О проекте">
           <AuthorBlock
             name={settings.authorName}
             role={settings.authorRole}
@@ -150,7 +150,7 @@ export default async function SoftHeritageHomePage() {
             photoCredit={authorPhotoCredit}
           />
         </section>
-        {freshness&&<HomeFreshness cards={freshness.cards}/>}
+
         <section className={styles.scenarios} id="scenarios" aria-labelledby="scenario-title">
           <div className={styles.sectionHeading}>
             <h2 id="scenario-title"><ManagedText field="home_scenario_heading" /></h2>
@@ -166,6 +166,8 @@ export default async function SoftHeritageHomePage() {
             </Link>})}
           </div>
         </section>
+
+        {freshness&&<HomeFreshness cards={freshness.cards}/>}
 
         {storiesWithCredits.length > 0 && (
           <section aria-labelledby="home-stories" className={styles.stories}>

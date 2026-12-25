@@ -69,14 +69,14 @@ test("press civil publication date and HTTPS source; private image/logo stripped
     assert.equal(freshPress(press(extra),now),undefined,JSON.stringify(extra));
 });
 const source = (kind: FreshSource["kind"], cards: FreshCard[], state: FreshSource["state"]="ready"):FreshSource=>({kind,cards,state});
-test("deterministic mixing, per-kind max3, max8, no duplicates; same-title distinct event dates survive",()=>{
+test("deterministic editorial chronology, per-kind max3, max8, no duplicates; undated events survive",()=>{
   const events = Array.from({length:5},(_,i)=>freshEvent(evt({id:i+1,slug:"event-"+(i+1),startDate:"2026-12-"+(26+i)+"T04:00:00Z",endDate:null}),now)!);
   const articles = Array.from({length:5},(_,i)=>freshArticle(art({id:i+1,slug:"article-"+(i+1)}),now)!);
   const presses = Array.from({length:5},(_,i)=>freshPress(press({url:"https://news.example.com/story-"+i}),now)!);
   const run=(reversed:boolean)=>selectFreshness([source("event",reversed?[...events].reverse():[...events,events[0]]),source("article",reversed?[...articles].reverse():articles),
     source("press",reversed?[...presses].reverse():[...presses,presses[0]]),source("route",[],"deferred")]);
   const a=run(false),b=run(true);assert.deepEqual(a,b);assert.equal(a.state,"ready");assert.equal(a.cards.length,8);
-  assert.equal(a.cards[0].key,"event:1");assert(a.cards.filter(x=>x.kind==="event").length>=2);
+  assert.equal(a.cards[0].key,"article:1");assert.equal(a.cards[6].key,"event:1");assert(a.cards.filter(x=>x.kind==="event").length>=2);
   for(const kind of ["event","article","press"])assert(a.cards.filter(x=>x.kind===kind).length<=3);
   assert.equal(new Set(a.cards.map(x=>x.key)).size,8);
 });
@@ -129,4 +129,23 @@ test("integrated source mark frame follows exact public media identity, invalid/
  const privateMark=freshPress(press({sourceMark:{...image,visibility:"private"},sourceMarkFrame:frame}),now)!;
  assert.equal(privateMark.sourceMark,undefined);assert.equal(privateMark.sourceMarkFrame,undefined);
  assert.equal(freshPress(press({publishedAt:"2026-12-21T25:00:00Z"}),now),undefined);
+});
+test("home chronology never uses future event start as publication; explicit announcement and pins retain their meaning",()=>{
+ const events=[freshEvent(evt(),now)!,freshEvent(evt({id:2,slug:"announced-event"}),now,{announcementAt:"2026-12-24T04:00:00Z"})!];
+ const results=selectFreshness([source("event",events),source("article",[freshArticle(art(),now)!]),source("press",[freshPress(press(),now)!]),source("route",[],"deferred")]);
+ assert.deepEqual(results.cards.map(c=>c.key),[events[1].key,"article:2",freshPress(press(),now)!.key,events[0].key]);
+ assert.equal(events[0].announcementAt,undefined);
+ assert.equal(events[1].announcementAt,"2026-12-24T04:00:00.000Z");
+ assert.equal(events[1].dateKind,"event");assert.equal(events[1].date,evt().startDate);
+ assert.equal(freshEvent(evt(),now,{announcementAt:pub},true)?.announcementAt,undefined);
+});
+test("preserve at least one upcoming event when dated editorial would fill all slots",()=>{
+ const articles=Array.from({length:3},(_,i)=>freshArticle(art({id:i+1,slug:"story-"+i}),now)!);
+ const presses=Array.from({length:3},(_,i)=>freshPress(press({url:"https://news.example.com/story-"+i}),now)!);
+ const routes=Array.from({length:3},(_,i)=>freshRoute({...route,id:i+1,slug:"route-"+i},undefined,now,undefined,pub)!);
+ const event=freshEvent(evt(),now)!;
+ assert(routes.every(Boolean));
+ const result=selectFreshness([source("event",[event]),source("article",articles),source("press",presses),source("route",routes)]);
+ assert.equal(result.cards.length,8);assert.equal(result.cards.at(-1)?.key,event.key);
+ assert(result.cards.filter(c=>c.kind==="event").length===1);
 });

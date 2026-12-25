@@ -129,13 +129,19 @@
  .passport h2{min-width:0}
 }
 
-/* Home-only compact author intro immediately after hero; independent of feed toggle. */
-.about.aboutCompact :global(section.section-pad){padding:var(--space-4)}
-.about.aboutCompact :global(section.section-pad>div>div){grid-template-columns:minmax(120px,180px) minmax(0,1fr);gap:var(--space-4)}
-.about.aboutCompact :global(.city-card){aspect-ratio:3/4}
-.about.aboutCompact :global(section.section-pad>div>div>div:last-child){min-width:0;gap:.65rem;padding:0}
-.about.aboutCompact :global(.type-body){font-size:1rem;line-height:1.5;max-width:68ch;overflow-wrap:anywhere}
-.about.aboutCompact :global(h2){font-size:clamp(1.25rem,2.8vw,2rem);overflow-wrap:anywhere}
-@media(max-width:600px){.about.aboutCompact :global(section.section-pad>div>div){grid-template-columns:minmax(76px,105px) minmax(0,1fr);gap:var(--space-3);align-items:start}.about.aboutCompact :global(figcaption){position:static;max-width:100%;font-size:.65rem}.about.aboutCompact :global(.type-body){font-size:.9rem}.about.aboutCompact :global(.cta-primary),.about.aboutCompact :global(.cta-secondary){white-space:normal;min-height:44px}}
+/* Home-only editorial author feature: the portrait is a real, meaningful visual. */
+.about.aboutFeature :global(section.section-pad){padding:clamp(1rem,2.8vw,2.5rem)}
+.about.aboutFeature :global(section.section-pad>div>div){grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:clamp(1.5rem,4vw,4rem);align-items:center}
+.about.aboutFeature :global(.city-card){aspect-ratio:4/5;width:100%;min-width:0}
+.about.aboutFeature :global(section.section-pad>div>div>div:last-child){min-width:0;gap:clamp(.8rem,1.5vw,1.4rem)}
+.about.aboutFeature :global(.type-body){font-size:clamp(1rem,1.4vw,1.2rem);line-height:1.65;max-width:40ch;overflow-wrap:anywhere}
+.about.aboutFeature :global(h2){font-size:clamp(1.8rem,3.5vw,3rem);overflow-wrap:anywhere}
+.about.aboutFeature :global(.cta-primary),.about.aboutFeature :global(.cta-secondary){white-space:normal;min-height:44px}
+@media(max-width:700px){
+ .about.aboutFeature :global(section.section-pad>div>div){grid-template-columns:minmax(0,1fr);gap:var(--space-4)}
+ .about.aboutFeature :global(.city-card){aspect-ratio:4/3}
+ .about.aboutFeature :global(section.section-pad>div>div>div:last-child){gap:.85rem}
+ .about.aboutFeature :global(figcaption){position:absolute;inset:auto 8px 8px auto;max-width:calc(100% - 16px);font-size:.7rem}
+}
 /* Keep adjacent hero and author cards distinct while preserving their immediate order. */
 .hero + .about{margin-top:clamp(1rem,2vw,1.5rem)}

@@ -7,6 +7,8 @@ import { formatEventPrice } from "@/lib/events/editorial";
 import type { FreshCard } from "@/lib/home-freshness/policy";
 import { formatRussianText } from "@/lib/typography/russian";
 import { FreshnessTrack } from "./freshness-track";
+import { CalendarDays, BookOpen, MapPinned } from "lucide-react";
+import { homePreviewText } from "@/lib/home-freshness/home-preview";
 import styles from "./home-freshness.module.css";
 const labels={event:"Мероприятие",article:"Материал",route:"Маршрут",press:"СМИ о нас"} as const;
 const action={event:"Подробнее",article:"Читать",route:"Смотреть маршрут",press:"Читать о публикации"} as const;
@@ -47,6 +49,43 @@ export function FreshnessCard({item,schedule,headingLevel=3}:{item:FreshCard;sch
   </div>
  </article>;
 }
+/** Publication preview only on the homepage, not the /updates archive card. */
+function HomeFreshnessCard({item}:{item:FreshCard}){
+ const artwork=item.media;
+ const poster=item.kind==="event"&&Boolean(artwork?.height&&artwork?.width&&artwork.height/artwork.width>1.2);
+ const summary=homePreviewText(item.summary);
+ const editorialDate=item.kind==="event"?item.announcementAt:item.date;
+ const editorialInstant=parseEventInstant(editorialDate);
+ const eventLabel=item.kind==="event"?"Ближайшее событие":labels[item.kind];
+ const publicationLabel=item.kind==="event"||item.dateKind==="announcement"?"Анонс: ":"Опубликовано: ";
+ const Icon=item.kind==="event"?CalendarDays:item.kind==="route"?MapPinned:BookOpen;
+ const sourceMark=item.sourceMark?.url?<span data-press-source-mark="circle" className={styles.sourceLogo} aria-hidden="true"><Image src={item.sourceMark.url} alt="" width={140} height={140} className="max-w-none" style={sourceMarkImageStyle(item.sourceMarkFrame,item.sourceMark)}/></span>:<span className={styles.sourceInitials} aria-hidden="true">{item.sourceName?.trim().split(/\s+/u).slice(0,2).map(word=>word[0]).join("").toUpperCase()}</span>;
+ const schedule=<time dateTime={item.date}>{formatUpdateSchedule(item.date,item.eventEnd)}</time>;
+ return <article className={styles.homeCard} data-fresh-kind={item.kind} data-fresh-key={item.key}>
+  <figure className={styles.homeFigure}>
+    <div className={styles.homeMedia} data-home-media={poster?"poster":artwork?"image":item.kind==="press"?"source":"type"}>
+      {artwork?poster?<div className={styles.posterStrip}>
+        <Image src={artwork.url} alt={artwork.alt||""} width={artwork.width||800} height={artwork.height||600} sizes="150px" className={styles.posterThumb}/>
+        <div className={styles.posterNote}><span>Афиша</span><strong>Дата события</strong>{schedule}</div>
+      </div>:<Image src={artwork.url} alt={artwork.alt||""} width={artwork.width||800} height={artwork.height||600} sizes="(max-width:600px) 90vw, (max-width:1000px) 45vw, 30vw" className={styles.previewImage}/>
+      :item.kind==="press"?<div className={styles.outletVisual}>{sourceMark}<span>СМИ о нас</span><strong>{formatRussianText(item.sourceName||"")}</strong></div>
+      :<div className={styles.typeVisual}><Icon size={30} aria-hidden="true"/><strong>{eventLabel}</strong></div>}
+    </div>
+    {artwork?.caption&&<figcaption className={styles.homeCredit}>{formatRussianText(artwork.caption)}</figcaption>}
+  </figure>
+  <div className={styles.homeCopy}>
+    <p className={styles.homeMeta}><span>{eventLabel}</span>{item.important&&<strong>Важно</strong>}</p>
+    {editorialInstant&&<p className={styles.homeDate}><time dateTime={editorialDate}>{publicationLabel}{calendarDateLabel(irkutskDay(editorialInstant.ms),false)}</time></p>}
+    {item.kind==="event"&&!poster&&<p className={styles.homeDate}>Дата события: {schedule}</p>}
+    {item.sourceName&&artwork&&<p className={styles.homeSource}>{formatRussianText(item.sourceName)}</p>}
+    <h3 className={styles.homeTitle}>{formatRussianText(item.title)}</h3>
+    {item.subtitle&&<p className={styles.homeSource}>{formatRussianText(item.subtitle)}</p>}
+    {summary&&<p className={styles.homeSummary}>{formatRussianText(summary)}</p>}
+    {item.price&&<p className={styles.homePrice}>{formatRussianText(item.kind==="event"?formatEventPrice(item.price):item.price)}</p>}
+    <Link className={styles.action} href={item.canonicalHref} aria-label={action[item.kind]+": "+item.title}>{action[item.kind]} <span aria-hidden="true">→</span></Link>
+  </div>
+ </article>;
+}
 export function HomeFreshness({cards}:{cards:readonly FreshCard[]}) {
  if(!cards.length)return <nav className={styles.archiveLinks} aria-label="Обновления портала"><Link href="/updates">Все обновления портала <span aria-hidden="true">→</span></Link></nav>;
  const hasPress=cards.some(card=>card.kind==="press"),hasArticles=cards.some(card=>card.kind==="article");
@@ -54,6 +93,6 @@ export function HomeFreshness({cards}:{cards:readonly FreshCard[]}) {
    <div className={styles.heading}><h2 id="home-freshness-heading"><ManagedText field="home_freshness_heading"/></h2>
     <div className={styles.archiveLinks}><Link href="/updates">Все обновления портала <span aria-hidden="true">→</span></Link>{hasArticles&&<Link href="/explore">Все материалы</Link>}{hasPress&&<Link href="/press">Все публикации СМИ</Link>}</div>
    </div>
-   <FreshnessTrack count={cards.length}>{cards.map(item=><li key={item.key} className={styles.item}><FreshnessCard item={item}/></li>)}</FreshnessTrack>
+   <FreshnessTrack count={cards.length}>{cards.map(item=><li key={item.key} className={styles.item}><HomeFreshnessCard item={item}/></li>)}</FreshnessTrack>
  </section>;
 }
