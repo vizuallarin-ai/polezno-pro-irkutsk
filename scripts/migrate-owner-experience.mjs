@@ -258,7 +258,11 @@ const MIGRATIONS = [
     ],
   },
 
-  { name:"20261225_140000_portal_freshness",up:portalFreshnessUp,...FRESHNESS_MARKERS },
+  {
+    name: "20261225_140000_portal_freshness",
+    up: portalFreshnessUp,
+    ...FRESHNESS_MARKERS,
+  },
 ];
 
 function dropProductionProcessPrivileges() {

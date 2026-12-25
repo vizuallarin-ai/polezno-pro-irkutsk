@@ -101,6 +101,7 @@ export function headingLocations(d:PublicHeadingDefinition):readonly PageLocatio
     return [loc("business",section)];
   }
   if(k.startsWith("home_hero_"))return [loc("home","hero","active","hero-title")];
+  if(k==="home_freshness_heading")return [loc("home","freshness","conditional","home-freshness-heading")];
   if(k.startsWith("home_editorial_"))return [loc("home","stories","conditional","home-stories")];
   if(["home_photo_heading","home_photos_eyebrow","home_softheritageho_01"].includes(k))return [loc("home","photos","active","photos-title")];
   if(k.startsWith("home_passport_"))return [loc("home","passport")];
