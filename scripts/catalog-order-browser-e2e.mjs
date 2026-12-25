@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {chromium} from "playwright";
 import {readFile,mkdir} from "node:fs/promises";
-const base=new URL("http://127.0.0.1:3233/");
+const base=new URL("http://127.0.0.1:3234/");
 const sha=process.env.CATALOG_EXPECTED_SHA;
 assert.match(sha||"",/^[a-f0-9]{40}$/);
 assert.equal(process.env.CATALOG_ALLOW_WRITE,sha);
@@ -12,9 +12,10 @@ const password=process.env.CATALOG_USER_PASSWORD;assert.ok(password);
 const screenshotDir=process.env.CATALOG_SCREENSHOTS; if(screenshotDir)await mkdir(screenshotDir,{recursive:true});
 const browser=await chromium.launch({headless:true});
 const contexts=[];
+const temporaryPublished=[];
 try {
- async function session(role){
-  const c=await browser.newContext({viewport:{width:1440,height:1000}});contexts.push(c);
+ async function session(role,options={}){
+  const c=await browser.newContext({viewport:{width:1440,height:1000},...options});contexts.push(c);
   await c.route("**/*",route=>new URL(route.request().url()).origin===base.origin?route.continue():route.abort());
   if(role){const response=await c.request.post(new URL("api/users/login",base).href,{data:{email:"catalog-"+role+"@example.invalid",password}});assert.equal(response.status(),200);assert.equal((await response.json()).user.role,role);}
   return c;
@@ -56,6 +57,22 @@ try {
  await waitOrder(editor,"excursions",[ids.excursions[1],ids.excursions[0],ids.excursions[2]]);
  assert.deepEqual(invariant(await read(editor,"excursions",ids.excursions[1])),invariant(eBefore[1]),"tour move changed unrelated work");
  if(screenshotDir)await ep.screenshot({path:screenshotDir+"/admin-excursions-keyboard.png",fullPage:true});
+ // Real mobile touch drag via Chromium touch events, then return to expected rank.
+ const touch=await session("editor",{viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+ const touchPage=await touch.newPage();await touchPage.goto(new URL("admin/collections/excursions",base).href);
+ const touchRows=touchPage.locator("tbody tr").filter({has:touchPage.locator(".cell-_dragHandle")});await touchRows.first().waitFor({timeout:30000});
+ const touchFrom=touchRows.nth(1).locator(".cell-_dragHandle > div"),touchTo=touchRows.nth(2).locator(".cell-_dragHandle > div");
+ await touchFrom.scrollIntoViewIfNeeded();
+ const tf=await touchFrom.boundingBox(),tt=await touchTo.boundingBox();assert(tf&&tt);
+ const cdp=await touch.newCDPSession(touchPage);
+ const x=tf.x+tf.width/2,y=tf.y+tf.height/2,endY=tt.y+tt.height/2;
+ await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y}]});await touchPage.waitForTimeout(300);
+ for(let n=1;n<=10;n++){await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x,y:y+(endY-y)*n/10}]});await touchPage.waitForTimeout(30);}
+ await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+ const touched=await waitOrder(editor,"excursions",[ids.excursions[1],ids.excursions[2],ids.excursions[0]]);
+ if(screenshotDir)await touchPage.screenshot({path:screenshotDir+"/admin-excursions-touch.png",fullPage:true});
+ assert.equal((await reorder(developer,"excursions",touched[2],touched[1])).status(),200);
+ await waitOrder(developer,"excursions",[ids.excursions[1],ids.excursions[0],ids.excursions[2]]);
  // Authorized developer writes native reorder (normal API with ACL).
  const rr=await list(developer,"routes");assert.equal((await reorder(developer,"routes",rr[2],rr[0])).status(),200);await waitOrder(developer,"routes",[ids.routes[2],ids.routes[1],ids.routes[0]]);
  const invalid=await developer.request.patch(new URL("api/routes/"+ids.routes[0],base).href,{data:{_order:"bogus!"}});assert.equal(invalid.status(),400);
@@ -76,6 +93,16 @@ try {
  const restored=await read(owner,"routes",ids.routes[2]);assert.equal(restored._order,current._order);assert.equal(restored.recommended,old.version.recommended);
  // Restore visible recommendation for public screenshot after version test.
  assert.equal((await owner.request.patch(new URL("api/routes/"+ids.routes[2],base).href,{data:{recommended:true}})).status(),200);
+ // Both actual private-cover fixtures were archived before the build; publish temporarily
+ // to prove the corrected public readers reject them even if recommended.
+ for(const [collection,slug] of [["routes","catalog-private-route"],["excursions","catalog-private-tour"]]){
+  const doc=(await list(owner,collection)).find(x=>x.slug===slug);assert(doc&&doc.status==="archived");
+  const r=await owner.request.patch(new URL("api/"+collection+"/"+doc.id,base).href,{data:{status:"published",recommended:true}});assert.equal(r.status(),200);
+  temporaryPublished.push([owner,collection,doc.id]);
+ }
+ assert.equal((await anon.request.get(new URL("excursions/catalog-private-tour",base).href)).status(),404);
+ const publicMap=await anon.request.get(new URL("api/public/routes",base).href);assert.equal(publicMap.status(),200);
+ const publicMapRows=await publicMap.json();assert(!publicMapRows.some(x=>x.slug==="catalog-private-route"));
  const expected=["catalog-route-3","catalog-route-2","catalog-route-1","catalog-excursion-2","catalog-excursion-1","catalog-excursion-3"];
  for(const width of [1440,390,320]){
   const publicPage=await anon.newPage();await publicPage.setViewportSize({width,height:1000});await publicPage.goto(new URL("map",base).href);
@@ -88,5 +115,5 @@ try {
   const search=publicPage.getByRole("searchbox");await search.fill("Речной");await publicPage.waitForTimeout(200);
   assert.deepEqual(await cards.locator("h2 a").evaluateAll(links=>links.map(a=>a.href.split("/").pop())),expected.slice(0,3));await publicPage.close();
  }
- console.log("PASS native mouse, keyboard, REST roles, geometry, versions, recommendation, public order, filter and widths");
-} finally {await Promise.all(contexts.map(c=>c.close()));await browser.close();}
+ console.log("PASS native mouse, keyboard, touch, REST roles, geometry, versions, recommendation, public order, filter and widths");
+} finally {for(const [c,collection,id] of temporaryPublished) {const r=await c.request.patch(new URL("api/"+collection+"/"+id,base).href,{data:{status:"archived"}});assert.equal(r.status(),200);} await Promise.all(contexts.map(c=>c.close()));await browser.close();}
