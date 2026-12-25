@@ -136,6 +136,7 @@
 .about.aboutFeature :global(section.section-pad>div>div>div:last-child){min-width:0;gap:clamp(.8rem,1.5vw,1.4rem)}
 .about.aboutFeature :global(.type-body){font-size:clamp(1rem,1.4vw,1.2rem);line-height:1.65;max-width:40ch;overflow-wrap:anywhere}
 .about.aboutFeature :global(h2){font-size:clamp(1.8rem,3.5vw,3rem);overflow-wrap:anywhere}
+.creativeRoot .about.aboutFeature :global(.type-eyebrow),.creativeRoot .about.aboutFeature :global(.type-eyebrow span){color:#fff}
 .about.aboutFeature :global(.cta-primary),.about.aboutFeature :global(.cta-secondary){white-space:normal;min-height:44px}
 @media(max-width:700px){
  .about.aboutFeature :global(section.section-pad>div>div){grid-template-columns:minmax(0,1fr);gap:var(--space-4)}
@@ -145,3 +146,8 @@
 }
 /* Keep adjacent hero and author cards distinct while preserving their immediate order. */
 .hero + .about{margin-top:clamp(1rem,2vw,1.5rem)}
+
+/* Small, permanent source transitions replace duplicated previews. */
+.scenarioLinks{display:flex;flex-wrap:wrap;gap:.3rem 1rem;margin-top:var(--space-3)}
+.scenarioLinks a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;overflow-wrap:anywhere;color:var(--brand-primary);font-size:.88rem;text-decoration:underline;text-underline-offset:3px}
+.scenarioLinks a:focus-visible{outline:2px solid var(--brand-primary);outline-offset:3px}

@@ -24,7 +24,7 @@ export type PublicHeadingDefinition = {
 };
 /** Stable keys identify explicit public copy slots. This is not a DOM substitution table. */
 export const PUBLIC_HEADINGS = [
-  { key:"home_freshness_heading",group:"home",role:"heading",default:"Новое на портале",label:"Заголовок блока новых материалов",source:"components/home/home-freshness.tsx" },
+  { key:"home_freshness_heading",group:"home",role:"heading",default:"Актуальное",label:"Заголовок блока новых материалов",source:"components/home/home-freshness.tsx" },
   {
     "key": "about_guides_01",
     "group": "about",

@@ -14,15 +14,15 @@
 .outletVisual,.typeVisual{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;text-align:center;padding:1rem;overflow-wrap:anywhere;background:var(--brand-tint)}
 .outletVisual>span:not([aria-hidden]){font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted-foreground)}
 .outletVisual>strong,.typeVisual>strong{font-size:clamp(.9rem,1.4vw,1.05rem);font-weight:600;line-height:1.3}
-.outletVisual .sourceLogo,.outletVisual .sourceInitials{width:clamp(45px,6vw,68px);height:clamp(45px,6vw,68px);background:var(--card)}
+.outletVisual .sourceLogo,.outletVisual .sourceInitials{width:clamp(58px,8vw,90px);height:clamp(58px,8vw,90px);background:var(--card)}
 .typeVisual>svg{color:var(--brand-primary)}
 .homeCredit{font-size:.72rem;line-height:1.35;color:var(--muted-foreground);padding:.35rem .85rem 0;overflow-wrap:anywhere}
-.homeCopy{padding:clamp(.85rem,1.5vw,1.15rem);min-width:0;flex:1;display:flex;flex-direction:column;gap:.45rem}
+.homeCopy{padding:clamp(.75rem,1.2vw,1rem);min-width:0;flex:1;display:flex;flex-direction:column;gap:.35rem}
 .homeMeta{display:flex;flex-wrap:wrap;gap:.35rem .6rem;color:var(--muted-foreground);font-size:.78rem;line-height:1.3}
 .homeMeta strong{color:var(--brand-primary)}
 .homeDate,.homeSource{font-size:.8rem;line-height:1.35;color:var(--muted-foreground);overflow-wrap:anywhere}
 .homeTitle{font-size:clamp(1rem,1.4vw,1.15rem);font-weight:650;line-height:1.32;overflow-wrap:anywhere}
-.homeSummary{font-size:.88rem;line-height:1.45;color:var(--muted-foreground);overflow-wrap:anywhere}
+.homeSummary{font-size:.88rem;line-height:1.4;color:var(--muted-foreground);overflow-wrap:anywhere}
 .homePrice{font-size:.85rem;font-weight:600;overflow-wrap:anywhere}
 
 @media(max-width:600px){
@@ -50,3 +50,5 @@
 .action:focus-visible,.homeTitle a:focus-visible,.homeActions a:focus-visible{outline:2px solid var(--brand-primary);outline-offset:3px}
 
 .inlineSource{display:flex;gap:.5rem;align-items:center;min-width:0}
+
+.portraitNote .sourceLogo,.portraitNote .sourceInitials{width:clamp(44px,5vw,60px);height:clamp(44px,5vw,60px)}

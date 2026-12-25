@@ -20,7 +20,7 @@ export async function generateMetadata({searchParams}:Props):Promise<Metadata>{
  const [query,settings]=await Promise.all([searchParams,getSiteSettings()]);
  const filtered=Object.keys(query).length>0;
  const data=settings.homeFreshnessEnabled&&!filtered?await defaultPage():null;
- return sectionMetadata("/updates",{title:"Новое на портале",description:"Подтверждённые публикации, маршруты, мероприятия, анонсы и СМИ проекта.",
+ return sectionMetadata("/updates",{title:"Актуальное",description:"Подтверждённые публикации, маршруты, мероприятия, анонсы и СМИ проекта.",
   robots:{index:data?.completeness==="complete"&&data.items.length>0,follow:true}});
 }
 function Filters({filter}:{filter:UpdatesFilter}){

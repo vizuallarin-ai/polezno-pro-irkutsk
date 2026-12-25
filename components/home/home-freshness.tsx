@@ -44,7 +44,7 @@ export function FreshnessCard({item,schedule,headingLevel=3}:{item:FreshCard;sch
  />;
 }
 function HomeFreshnessCard({item}:{item:FreshCard}){
- const preview=homePreviewText(item.summary);
+ const preview=homePreviewText(item.summary,96);
  const editorialDate=item.kind==="event"?item.announcementAt:item.date;
  return <EditorialCard kind={item.kind} label={item.kind==="event"?"Ближайшее событие":labels[item.kind]} title={formatRussianText(item.title)} dataKey={item.key}
   media={item.media} sourceName={item.sourceName} sourceMark={item.sourceMark} sourceMarkFrame={item.sourceMarkFrame}
@@ -52,17 +52,16 @@ function HomeFreshnessCard({item}:{item:FreshCard}){
   editorialDate={editorialDate?<EditorialDate date={editorialDate} announcement={item.kind==="event"||item.dateKind==="announcement"}/>:undefined}
   schedule={item.kind==="event"?<EventSchedule start={item.date} end={item.eventEnd}/>:undefined}
   subtitle={item.subtitle?formatRussianText(item.subtitle):undefined} summary={preview?formatRussianText(preview):undefined}
-  facts={item.venue||item.price?<>{item.venue&&<p>{formatRussianText(item.venue)}</p>}{item.price&&<strong>{formatRussianText(item.kind==="event"?formatEventPrice(item.price):item.price)}</strong>}</>:undefined}
+  facts={item.venue||item.price?<p className={styles.previewFacts}>{item.price&&<strong>{formatRussianText(item.kind==="event"?formatEventPrice(item.price):item.price)}</strong>}{item.venue&&<span>{formatRussianText(homePreviewText(item.venue,64)||item.venue)}</span>}</p>:undefined}
   actions={<EditorialCardAction href={item.canonicalHref} ariaLabel={action[item.kind]+": "+item.title}>{action[item.kind]}</EditorialCardAction>}
  />;
 }
 export function HomeFreshness({cards}:{cards:readonly FreshCard[]}) {
- if(!cards.length)return <nav className={styles.archiveLinks} aria-label="Обновления портала"><Link href="/updates">Все обновления портала <span aria-hidden="true">→</span></Link></nav>;
+ if(!cards.length)return <nav className={styles.archiveLinks} aria-label="Актуальное"><Link href="/updates">Всё актуальное <span aria-hidden="true">→</span></Link></nav>;
  const hasPress=cards.some(card=>card.kind==="press"),hasArticles=cards.some(card=>card.kind==="article");
- return <section className={styles.section} aria-labelledby="home-freshness-heading" data-home-freshness>
-   <div className={styles.heading}><h2 id="home-freshness-heading"><ManagedText field="home_freshness_heading"/></h2>
-    <div className={styles.archiveLinks}><Link href="/updates">Все обновления портала <span aria-hidden="true">→</span></Link>{hasArticles&&<Link href="/explore">Все материалы</Link>}{hasPress&&<Link href="/press">Все публикации СМИ</Link>}</div>
-   </div>
-   <FreshnessTrack count={cards.length}>{cards.map(item=><li key={item.key} className={styles.item}><HomeFreshnessCard item={item}/></li>)}</FreshnessTrack>
+ return <section className={styles.section} aria-labelledby="home-freshness-heading" data-home-freshness data-home-section="freshness">
+   <FreshnessTrack count={cards.length} header={<><h2 id="home-freshness-heading"><ManagedText field="home_freshness_heading"/></h2>
+    <div className={styles.archiveLinks}><Link href="/updates">Всё актуальное <span aria-hidden="true">→</span></Link>{hasArticles&&<Link href="/explore">Все материалы</Link>}{hasPress&&<Link href="/press">Все публикации СМИ</Link>}</div>
+   </>}>{cards.map(item=><li key={item.key} className={styles.item}><HomeFreshnessCard item={item}/></li>)}</FreshnessTrack>
  </section>;
 }
