@@ -94,7 +94,7 @@ export default async function SoftHeritageHomePage() {
           <div className={styles.sectionHeading}>
             <h2 id="scenario-title"><ManagedText field="home_scenario_heading" /></h2>
             <div className="flex flex-wrap gap-3">
-              <Link className="sh-button sh-button--secondary" href="/discover/guest">Для гостей города</Link>
+              <Link id="home-places" className="sh-button sh-button--secondary" href="/discover/guest">Для гостей города</Link>
               <Link className="sh-button sh-button--secondary" href="/discover/local">Для иркутян</Link>
             </div>
           </div>
