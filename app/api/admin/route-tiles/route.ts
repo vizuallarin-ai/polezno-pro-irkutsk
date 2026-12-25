@@ -18,7 +18,7 @@ export async function GET(req:Request){
     const payload=await getPayloadClient();const {user}=await payload.auth({headers:req.headers});
     if(!canReadRouteTiles(user))return json({ok:false},user?403:401);
     const query=new URL(req.url).searchParams;
-    if(req.headers.get("sec-fetch-site")==="cross-site")return json({ok:false},403);
+    if(req.headers.get("sec-fetch-site")!=="same-origin")return json({ok:false},403);
     const config=readTileConfig(process.env,approvedLogo());
     if(query.size===0)return json({enabled:Boolean(config),logo:config?TILE_LOGO:null});
     const xyz=parseTileXYZ(query);if(!xyz)return json({ok:false},400);
