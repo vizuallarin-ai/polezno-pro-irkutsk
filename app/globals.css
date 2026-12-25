@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./fonts.css";
+@import "./design-system/brand-colors.css";
 @import "./design-system/soft-heritage.css";
 @import "./design-system/elevation.css";
 
@@ -23,29 +24,29 @@ img[data-editorial-crop="true"] { object-fit: cover; object-position: var(--crop
 :root {
   /* Neutrals — calm paper / ink (premium hospitality, not marketplace white) */
   --background: #faf9f5;
-  --foreground: #172824;
+  --foreground: var(--brand-ink);
   --card: #ffffff;
-  --card-foreground: #172824;
+  --card-foreground: var(--brand-ink);
   --popover: #ffffff;
-  --popover-foreground: #172824;
-  --muted: #dfe9df;
-  --muted-foreground: #586762;
+  --popover-foreground: var(--brand-ink);
+  --muted: var(--brand-tint);
+  --muted-foreground: var(--brand-muted);
   --border: #deded5;
   --input: #deded5;
-  --ring: #172824;
+  --ring: var(--brand-primary);
 
   /* Brand accents */
-  --baikal: #183e36;
-  --baikal-light: #27574a;
-  --ice: #cbdcca;
+  --baikal: var(--brand-primary);
+  --baikal-light: var(--brand-hover);
+  --ice: var(--brand-ice);
   --amber: #C47A2E;
 
   /* Semantic */
-  --primary: #172824;
+  --primary: var(--brand-primary);
   --primary-foreground: #faf9f5;
-  --secondary: #dfe9df;
-  --secondary-foreground: #172824;
-  --accent: #183e36;
+  --secondary: var(--brand-tint);
+  --secondary-foreground: var(--brand-ink);
+  --accent: var(--brand-primary);
   --accent-foreground: #faf9f5;
   --destructive: #C0392B;
   --destructive-foreground: #faf9f5;
@@ -76,11 +77,11 @@ img[data-editorial-crop="true"] { object-fit: cover; object-position: var(--crop
 
   /* City visual system */
   --color-city-paper: #faf9f5;
-  --color-city-ink: #172824;
-  --color-city-stone: #dfe9df;
+  --color-city-ink: var(--brand-ink);
+  --color-city-stone: var(--brand-tint);
   --color-city-wood: #8B6F47;
-  --color-city-muted: #586762;
-  --color-city-accent: #183e36;
+  --color-city-muted: var(--brand-muted);
+  --color-city-accent: var(--brand-primary);
   --shadow-soft: var(--elevation-card);
   --shadow-lift: var(--elevation-card-hover);
   --ease-out-premium: cubic-bezier(0.22, 1, 0.36, 1);
@@ -170,8 +171,11 @@ img[data-editorial-crop="true"] { object-fit: cover; object-position: var(--crop
   --color-ring: var(--ring);
   --color-baikal: var(--baikal);
   --color-baikal-light: var(--baikal-light);
+  --color-brand-deep: var(--brand-deep);
   --color-ice: var(--ice);
   --color-amber: var(--amber);
+  --color-success-accent: #265f43;
+  --color-success-soft: #dcebdc;
   --color-city-paper: var(--color-city-paper);
   --color-city-ink: var(--color-city-ink);
   --color-city-stone: var(--color-city-stone);

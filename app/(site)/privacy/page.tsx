@@ -67,7 +67,7 @@ export default function PrivacyPage() {
             .
           </p>
 
-          <p className="text-xs text-muted-foreground/70 pt-8 border-t border-border">
+          <p className="text-xs text-muted-foreground pt-8 border-t border-border">
             Документ носит информационный характер. При необходимости юридически
             выверенной редакции обратитесь к специалисту по персональным данным.
             Актуальная версия согласия в формах: 2026-06.

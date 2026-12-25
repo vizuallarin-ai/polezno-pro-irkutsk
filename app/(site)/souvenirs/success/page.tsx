@@ -12,8 +12,8 @@ export const metadata: Metadata = sectionMetadata("/souvenirs/success", {
 export default function SouvenirsSuccessPage() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-6 text-center sh-template" data-sh-template="submission">
-      <div className="sh-status-tile w-16 h-16 rounded-full bg-baikal/10 flex items-center justify-center mb-8">
-        <Check size={26} className="text-baikal" />
+      <div className="sh-status-tile w-16 h-16 rounded-full bg-success-soft flex items-center justify-center mb-8">
+        <Check size={26} className="text-success-accent" />
       </div>
 
       <p className="text-xs uppercase tracking-[0.4em] text-muted-foreground mb-3">

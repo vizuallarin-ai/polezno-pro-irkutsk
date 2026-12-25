@@ -6,6 +6,7 @@ import React from "react";
 import {OwnerBadgeSessionBridge} from "@/payload/components/OwnerBadgeSessionBridge";
 
 import { importMap } from "./admin/importMap.js";
+import "../design-system/brand-colors.css";
 import "./custom.scss";
 
 type Args = {

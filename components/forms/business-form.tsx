@@ -143,8 +143,8 @@ export function BusinessForm({
         className="sh-feedback-panel flex flex-col items-center justify-center py-16 text-center gap-6 bg-card/80 p-8"
         role="status"
       >
-        <div className="w-16 h-16 rounded-full bg-baikal/10 flex items-center justify-center">
-          <Check size={24} className="text-baikal" />
+        <div className="w-16 h-16 rounded-full bg-success-soft flex items-center justify-center">
+          <Check size={24} className="text-success-accent" />
         </div>
         <div>
           <h2 className="type-h2 mb-2">Заявка отправлена</h2>
