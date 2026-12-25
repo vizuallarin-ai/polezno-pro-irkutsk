@@ -128,3 +128,6 @@
  .creativeRoot .passport h2{max-width:100%;font-size:clamp(1.55rem,7.55vw,2.15rem);line-height:1.18;white-space:normal;overflow-wrap:break-word}
  .passport h2{min-width:0}
 }
+
+/* Keep adjacent hero and author cards distinct while preserving their immediate order. */
+.hero + .about{margin-top:clamp(1rem,2vw,1.5rem)}
