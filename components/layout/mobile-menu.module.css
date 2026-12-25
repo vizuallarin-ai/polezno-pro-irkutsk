@@ -88,3 +88,23 @@
 @media (forced-colors: active) {
   :global(.sh-public) .drawer:global(.sh-mobile-menu) { border: 1px solid CanvasText; box-shadow: none; }
 }
+
+/* Named utility actions remain separate from the five primary rows. */
+:global(.sh-public) .drawer .quickActions {
+  display:grid; grid-template-columns:1fr 1fr; gap:.4rem;
+  padding:.6rem .65rem; border-bottom:1px solid rgb(var(--brand-shadow-rgb) / .12);
+}
+:global(.sh-public) .drawer .quickActions .row {
+  justify-content:center; text-align:center; font-size:.9rem; padding:.45rem .35rem;
+  background:rgb(var(--brand-tint-rgb) / .45);
+}
+:global(.sh-public) .drawer .sections { padding:.15rem .35rem .4rem; }
+:global(.sh-public) .drawer .section + .section { border-top:1px solid rgb(var(--brand-shadow-rgb) / .12); }
+:global(.sh-public) .drawer .section h3 {
+  padding:.5rem .7rem .15rem; margin:0; font-size:.8rem; font-weight:600;
+  color:var(--brand-muted-strong); line-height:1.3;
+}
+:global(.sh-public) .drawer .section ul { display:grid; gap:.05rem; padding:0; margin:0; }
+:global(.sh-public) .drawer .section .child { padding-inline: .7rem; }
+:global(.sh-public) .drawer .drawerContact { border-top:1px solid rgb(var(--brand-shadow-rgb) / .12); padding:.4rem .65rem .75rem; }
+:global(.sh-public) .drawer .drawerContact .row { color:var(--sh-wave); }

@@ -49,25 +49,70 @@ export type MoreNavigationPresentation = {
   baikal?: NavItem;
 };
 
+export type CompactNavigationGroupId = "irkutsk" | "keepsakes";
+export type CompactNavigationSection = { id: string; label?: string; items: NavItem[] };
+export type CompactNavigationGroup = {
+  id: CompactNavigationGroupId;
+  label: string;
+  sections: CompactNavigationSection[];
+};
 export type TopNavigationEntry =
   | { kind: "link"; link: NavItem }
-  | { kind: "group"; group: MoreNavigationGroup };
+  | { kind: "group"; group: CompactNavigationGroup };
 
-/** Fixed product-level order; link labels, URLs, visibility and group contents remain CMS-backed. */
+export const MY_IRKUTSK_LINK: NavItem = { id: "guest-saved", href: "/my", label: "Мой Иркутск" };
+
+/** §33.6: fixed product navigation over the existing authorized CMS destination
+ * read model. We never create a new catalog or overwrite stored CMS rows/URLs.
+ * Optional hidden CMS destinations stay hidden. Existing placement values remain
+ * a legacy data contract; compact group membership is code-owned. */
 export function buildTopNavigationEntries(input: NavItem[]): TopNavigationEntry[] {
   const items = uniqueNavigationLinks(input);
-  const directIds = ["passport", "excursions", "events"];
-  const entries: TopNavigationEntry[] = directIds.flatMap((id) => {
-    const link = items.find((item) => item.id === id && item.placement === "main");
-    return link ? [{ kind: "link" as const, link }] : [];
-  });
-  const grouped = groupMoreNavigationItems(items.filter((item) => item.placement !== "main"));
-  entries.push(...grouped.groups.map((group) => ({ kind: "group" as const, group })));
-  const baikal = items.find((item) => item.id === "baikal" && item.placement === "main");
-  if (baikal) entries.push({ kind: "link", link: baikal });
-  return entries;
+  const byId = new Map(items.map(item => [item.id, item]));
+  const select = (id: string, label: string): NavItem[] => {
+    const item = byId.get(id);
+    return item ? [{ ...item, label }] : [];
+  };
+  const fullCatalog = byId.get("excursions");
+  const catalogLinks: NavItem[] = fullCatalog?.href === "/map?filter=all" ? [
+    { ...fullCatalog, id: "guided-excursions", href: "/map?filter=guided", label: "Экскурсии" },
+    { ...fullCatalog, label: "Все прогулки и маршруты" },
+  ] : [];
+  const independentRoutes: NavItem[] = fullCatalog?.href === "/map?filter=all" ? [
+    { ...fullCatalog, id: "self-guided-routes", href: "/map?filter=self-guided", label: "Маршруты" },
+  ] : [];
+  const irkutsk: CompactNavigationGroup = {
+    id: "irkutsk",
+    label: "Иркутск",
+    sections: [
+      { id: "go", label: "Куда пойти", items: [...catalogLinks, ...select("events", "События")] },
+      { id: "explore", label: "Открывать самостоятельно", items: [...independentRoutes, ...select("places","Достопримечательности").map(link=>({...link,href:"/discover/guest#places"})), ...select("articles","Истории города"), ...select("photos","Фотоархив")] },
+      { id: "for-you", label: "Для вас", items: [...select("local","Для иркутян"), ...select("guest","Для гостей города"), ...select("club","Клуб отчаянных краеведов")] },
+    ].filter(section => section.items.length > 0),
+  };
+  const keepsakes: CompactNavigationGroup = {
+    id: "keepsakes",
+    label: "На память",
+    sections: [{ id: "keepsakes-items", items: [...select("souvenirs","Иркутский мерч и сувениры"), ...select("ar-postcards","AR-открытки")] }],
+  };
+  return [
+    ...select("passport","Паспорт").map(link=>({kind:"link" as const,link})),
+    ...(irkutsk.sections.length ? [{kind:"group" as const,group:irkutsk}] : []),
+    ...select("baikal","Байкал").map(link=>({kind:"link" as const,link})),
+    ...(keepsakes.sections[0].items.length ? [{kind:"group" as const,group:keepsakes}] : []),
+    {kind:"link",link:{id:"updates",href:"/updates",label:"Актуальное",placement:"main"}},
+  ];
 }
 
+/** Distinct filter/intent destinations must not all claim the same current page. */
+export function isCompactNavLinkActive(link: NavItem, pathname: string, filter: string | null, intent: string | null): boolean {
+  if (link.external || /^https?:\/\//i.test(link.href)) return false;
+  const url = new URL(link.href,"https://irkportal.invalid");
+  if (url.pathname === "/map") return pathname === "/map" && (filter || "all") === (url.searchParams.get("filter") || "all");
+  if (url.pathname === "/contact") return pathname === "/contact" && (link.id === "baikal" ? intent === "baikal" : intent !== "baikal");
+  if (url.hash) return false;
+  return url.pathname !== "/" && (pathname === url.pathname || pathname.startsWith(url.pathname+"/"));
+}
 /**
  * Adds visual grouping to the existing Navigation CMS contract. Labels and
  * destinations always come from the supplied CMS-backed NavItems; this map

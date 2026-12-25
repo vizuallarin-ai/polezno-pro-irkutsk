@@ -26,7 +26,7 @@ export function Footer({ settings, contact: contactProp, primaryLinks, moreLinks
   const phone = primaryContactLinks(contact).find((link) => link.event === "phone_click");
   const { direct, channels } = socialContactLinks(contact, true);
   const links = [...primaryLinks, ...moreLinks];
-  const projectLinks = ["about", "business"].flatMap((id) => {
+  const projectLinks = ["about", "guides", "press", "business", "contact"].flatMap((id) => {
     const link = links.find((item) => item.id === id);
     return link ? [link] : [];
   });

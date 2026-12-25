@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, useMemo, Suspense } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence, type Variants, useReducedMotion } from "framer-motion";
-import { Menu, X, ChevronDown, Search } from "lucide-react";
+import { Menu, X, ChevronDown, Search, Bookmark, ExternalLink } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { nextHeaderScroll } from "@/lib/header-scroll";
 import glass from "./header-glass.module.css";
@@ -15,7 +15,7 @@ import {
   MORE_NAV_LINKS,
 } from "@/lib/navigation-constants";
 import { formatRussianText } from "@/lib/typography/russian";
-import { buildTopNavigationEntries, groupMoreNavigationItems, uniqueNavigationLinks, type NavigationGroupId } from "@/lib/navigation-presentation";
+import { buildTopNavigationEntries, isCompactNavLinkActive, MY_IRKUTSK_LINK, type CompactNavigationGroup } from "@/lib/navigation-presentation";
 
 function isExternalHref(href: string) {
   return href.startsWith("http://") || href.startsWith("https://");
@@ -49,25 +49,23 @@ interface HeaderProps {
 
 type NavLinkProps = { link: NavItem; className: string; onClick?: () => void };
 
-function ContactIntentNavLink(props: NavLinkProps) {
+function QueryNavLink(props: NavLinkProps) {
   const params = useSearchParams();
-  return <ResolvedNavLink {...props} contactIntent={params.get("intent")} />;
+  return <ResolvedNavLink {...props} contactIntent={params.get("intent")} filter={params.get("filter")} />;
 }
 
 function NavLink(props: NavLinkProps) {
-  if (props.link.href.split(/[?#]/, 1)[0] === "/contact") {
-    return <Suspense fallback={<ResolvedNavLink {...props} contactIntent={null} />}>
-      <ContactIntentNavLink {...props} />
+  if (["/contact", "/map"].includes(props.link.href.split(/[?#]/, 1)[0])) {
+    return <Suspense fallback={<ResolvedNavLink {...props} contactIntent={null} filter={null} />}>
+      <QueryNavLink {...props} />
     </Suspense>;
   }
   return <ResolvedNavLink {...props} />;
 }
 
-function ResolvedNavLink({ link, className, onClick, contactIntent }: NavLinkProps & { contactIntent?: string | null }) {
+function ResolvedNavLink({ link, className, onClick, contactIntent, filter }: NavLinkProps & { contactIntent?: string | null; filter?: string | null }) {
   const pathname = usePathname();
-  const route = link.href.split(/[?#]/, 1)[0];
-  const active = Boolean(route && route !== "/" && (pathname === route || pathname.startsWith(`${route}/`)) &&
-    (route !== "/contact" || (link.id === "baikal" ? contactIntent === "baikal" : contactIntent !== "baikal")));
+  const active = isCompactNavLinkActive(link, pathname, filter ?? null, contactIntent ?? null);
   const resolvedClassName = cn(className, active && "text-baikal");
   const label = <span data-nav-label>{formatRussianText(link.label)}</span>;
 
@@ -82,10 +80,10 @@ function ResolvedNavLink({ link, className, onClick, contactIntent }: NavLinkPro
         href={link.href}
         target="_blank"
         rel="noopener noreferrer"
-        className={resolvedClassName}
+        className={cn(resolvedClassName, "gap-2")}
         onClick={onClick}
       >
-        {label}
+        {label}<ExternalLink size={15} aria-hidden="true" className="shrink-0" /><span className="sr-only">, откроется в новой вкладке</span>
       </a>
     );
   }
@@ -97,12 +95,12 @@ function ResolvedNavLink({ link, className, onClick, contactIntent }: NavLinkPro
   );
 }
 
-function NavigationDropdown({ groupId, label, links }: { groupId: NavigationGroupId; label: string; links: NavItem[] }) {
+function NavigationDropdown({ group }: { group: CompactNavigationGroup }) {
+  const {id:groupId,label}=group;
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const reducedMotion = useReducedMotion();
-  const group = groupMoreNavigationItems(links).groups.find((item) => item.id === groupId);
 
   useEffect(() => {
     const handleClick = (event: MouseEvent) => {
@@ -114,10 +112,15 @@ function NavigationDropdown({ groupId, label, links }: { groupId: NavigationGrou
         triggerRef.current?.focus();
       }
     };
+    const handleFocus = (event: FocusEvent) => {
+      if (ref.current && event.target instanceof Node && !ref.current.contains(event.target)) setOpen(false);
+    };
     document.addEventListener("mousedown", handleClick);
+    document.addEventListener("focusin", handleFocus);
     document.addEventListener("keydown", handleKey);
     return () => {
       document.removeEventListener("mousedown", handleClick);
+      document.removeEventListener("focusin", handleFocus);
       document.removeEventListener("keydown", handleKey);
     };
   }, [open]);
@@ -132,7 +135,7 @@ function NavigationDropdown({ groupId, label, links }: { groupId: NavigationGrou
         aria-expanded={open}
         aria-controls={open ? `site-mega-menu-${groupId}` : undefined}
       >
-        <span data-nav-label>{label}</span>
+        <span data-nav-label>{label}</span><ChevronDown size={14} aria-hidden="true" className={glass.dropdownChevron} />
       </button>
       <AnimatePresence>
         {open && (
@@ -142,20 +145,19 @@ function NavigationDropdown({ groupId, label, links }: { groupId: NavigationGrou
             exit={{ opacity: 0, y: 8 }}
             transition={{ duration: reducedMotion ? 0.01 : 0.2, ease: [0.2, 0.7, 0.2, 1] }}
             id={`site-mega-menu-${groupId}`}
-            className={cn("sh-mega-panel sh-mega-panel--single absolute left-0 top-full z-50 mt-3 overflow-hidden", groupId === "keepsakes" && "sh-mega-panel--edge-right")}
+            className={cn("sh-mega-panel absolute left-0 top-full z-50 mt-3", groupId === "irkutsk" ? glass.compactPanel : "sh-mega-panel--single sh-mega-panel--edge-right")}
           >
-            <nav aria-label={`${label}: разделы ИркПортала`}>
-              {group ? (
-                <section className={`sh-mega-group sh-mega-group--${group.id}`} aria-label={group.label}>
+            <nav aria-label={`${label}: разделы ИркПортала`} className={groupId === "irkutsk" ? glass.compactGrid : undefined}>
+              {group.sections.map(section => (
+                <section key={section.id} className={cn("sh-mega-group", glass.compactSection)} aria-label={section.label ?? label}>
+                  {section.label && <h2>{section.label}</h2>}
                   <ul>
-                    {group.items.map((link) => (
-                      <li key={link.id}>
-                        <NavLink link={link} className="sh-mega-link" onClick={() => setOpen(false)} />
-                      </li>
+                    {section.items.map(link => (
+                      <li key={link.id}><NavLink link={link} className="sh-mega-link" onClick={() => setOpen(false)} /></li>
                     ))}
                   </ul>
                 </section>
-              ) : null}
+              ))}
             </nav>
           </motion.div>
         )}
@@ -179,14 +181,7 @@ export function Header({
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
   const reducedMotion = useReducedMotion();
-  const visibleLinks = useMemo(() => {
-    return uniqueNavigationLinks([
-      ...(allLinks ?? [...primaryLinks, ...moreLinks]),
-      { id: "guest-saved", href: "/my", label: "Мой Иркутск", placement: "opportunities" },
-    ]);
-  }, [allLinks, primaryLinks, moreLinks]);
-  const menuLinks = visibleLinks.filter((link) => link.placement !== "main");
-  const navEntries = buildTopNavigationEntries(visibleLinks);
+  const navEntries = useMemo(() => buildTopNavigationEntries(allLinks ?? [...primaryLinks,...moreLinks]), [allLinks, primaryLinks, moreLinks]);
 
   const descriptor =
     projectDescriptor?.trim() ||
@@ -262,7 +257,7 @@ export function Header({
     const containFocus = (event: FocusEvent) => {
       if (event.target instanceof Node && !panel.contains(event.target)) focusFirst();
     };
-    const desktop = window.matchMedia("(min-width: 1366px)");
+    const desktop = window.matchMedia("(min-width: 1280px)");
     const closeOnDesktop = () => { if (desktop.matches) setIsOpen(false); };
     document.addEventListener("keydown", handleKeys);
     document.addEventListener("focusin", containFocus);
@@ -296,23 +291,26 @@ export function Header({
             </div>
 
             <nav
-              className="hidden min-[1366px]:flex items-center gap-1"
+              className={cn("hidden min-[1280px]:flex items-center gap-1", glass.compactNavigation)}
               aria-label="Основная навигация"
             >
               {navEntries.map((entry) => entry.kind === "link" ? (
                 <NavLink key={entry.link.id} link={entry.link} className={navLinkClass} />
               ) : (
-                <NavigationDropdown key={entry.group.id} groupId={entry.group.id} label={entry.group.label} links={menuLinks} />
+                <NavigationDropdown key={pathname+":"+entry.group.id} group={entry.group} />
               ))}
             </nav>
 
-            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            <div className={cn("flex items-center gap-1 sm:gap-2 shrink-0", glass.utilities)}>
+              {/* Native document navigation preserves the isolated private /my root. */}
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+              <a href="/my" aria-label="Мой Иркутск" title="Мой Иркутск" data-header-action="my" className={cn(glass.tool,glass.myTool)}><Bookmark size={19} aria-hidden="true" /><span className={glass.myLabel}>Мой Иркутск</span></a>
               <Link href="/search" prefetch={false} aria-label="Поиск по сайту" title="Поиск по сайту" className={cn("inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-muted focus-visible:outline-offset-2", glass.tool)}><Search size={20} aria-hidden="true" /></Link>
-              <Link className={cn("e5-header-contact", glass.primary)} href="/contact">Связаться с Алёной</Link>
+              <Link className={cn("e5-header-contact", glass.primary, glass.contact)} href="/contact">Связаться с Алёной</Link>
               <button
                 ref={mobileMenuButtonRef}
                 onClick={() => { if (!isOpen) setMobileGroup(null); setIsOpen(!isOpen); }}
-                className={cn("min-[1366px]:hidden ml-auto flex items-center justify-center w-12 h-12 rounded-[14px_8px_14px_8px] border border-border bg-background text-foreground hover:bg-muted transition-colors", glass.tool)}
+                className={cn("min-[1280px]:hidden ml-auto flex items-center justify-center w-11 h-11 rounded-[14px_8px_14px_8px] border border-border bg-background text-foreground hover:bg-muted transition-colors", glass.tool)}
                 aria-label={isOpen ? "Закрыть меню" : "Открыть меню"}
                 aria-expanded={isOpen}
                 aria-controls={isOpen ? "site-mobile-menu" : undefined}
@@ -365,6 +363,10 @@ export function Header({
               </button>
             </div>
 
+            <nav className={mobile.quickActions} aria-label="Быстрый доступ">
+              <NavLink link={MY_IRKUTSK_LINK} className={mobile.row} onClick={() => setIsOpen(false)} />
+              <Link href="/search" className={mobile.row} onClick={() => setIsOpen(false)}>Поиск</Link>
+            </nav>
             <nav className={cn("sh-mobile-navigation", mobile.navigation)} aria-label="Основная навигация">
               {navEntries.map((entry, i) => (
                 <motion.div
@@ -391,18 +393,24 @@ export function Header({
                         <span>{entry.group.label}</span>
                         <ChevronDown size={15} className={mobile.chevron} aria-hidden="true" />
                       </summary>
-                      <ul>
-                        {entry.group.items.map((link) => (
-                          <li key={link.id}>
-                            <NavLink link={link} className={cn("sh-mobile-group-link", mobile.child)} onClick={() => setIsOpen(false)} />
-                          </li>
+                      <div className={mobile.sections}>
+                        {entry.group.sections.map(section => (
+                          <section key={section.id} className={mobile.section} aria-label={section.label ?? entry.group.label}>
+                            {section.label && <h3>{section.label}</h3>}
+                            <ul>
+                              {section.items.map(link => (
+                                <li key={link.id}><NavLink link={link} className={cn("sh-mobile-group-link", mobile.child)} onClick={() => setIsOpen(false)} /></li>
+                              ))}
+                            </ul>
+                          </section>
                         ))}
-                      </ul>
+                      </div>
                     </details>
                   )}
                 </motion.div>
               ))}
             </nav>
+            <div className={mobile.drawerContact}><Link href="/contact" className={mobile.row} onClick={() => setIsOpen(false)}>Связаться с Алёной</Link></div>
           </motion.div>
         )}
       </AnimatePresence>
