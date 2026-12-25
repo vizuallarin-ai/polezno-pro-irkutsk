@@ -16,4 +16,3 @@ test("map link uses real coordinate and excludes invalid inputs",()=>{
  const url=new URL(landmarkMapHref(p(1,52.2876492,104.3048253))!);assert.equal(url.protocol,"https:");assert.equal(url.hostname,"www.openstreetmap.org");assert.equal(url.searchParams.get("mlat"),"52.2876492");assert.equal(url.searchParams.get("mlon"),"104.3048253");
  assert.equal(landmarkMapHref(p(1,0,0)),null);assert.equal(landmarkMapHref(p(1,NaN,1)),null);assert.deepEqual(layoutLandmarks([]),[]);
 });
-

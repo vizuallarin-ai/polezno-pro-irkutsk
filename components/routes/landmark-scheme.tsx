@@ -23,4 +23,3 @@ export function LandmarkScheme({points}:{points:RoutePoint[]}) {
     </section>
   );
 }
-

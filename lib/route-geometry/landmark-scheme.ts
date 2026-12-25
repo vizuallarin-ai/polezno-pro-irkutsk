@@ -46,4 +46,3 @@ export function layoutLandmarks(points: RoutePoint[]) {
     return {...anchor,label};
   });
 }
-
