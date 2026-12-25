@@ -46,7 +46,7 @@ export const nativeFreshnessHook: CollectionBeforeChangeHook=async({data,origina
 export const pressFreshnessHook: CollectionBeforeChangeHook=({data,originalDoc,req})=>{
  if(!data||!Array.isArray(data.mediaCoverage))return data;
  const oldRows=Array.isArray(originalDoc?.mediaCoverage)?originalDoc.mediaCoverage:[];
- const oldById=new Map(oldRows.map((item:unknown)=>[row(item).id,row(item)]));
+ const oldById=new Map<unknown,Row>(oldRows.map((item:unknown)=>[row(item).id,row(item)] as const));
  data.mediaCoverage=data.mediaCoverage.map((item:unknown)=>{
   const next=row(item),old=next.id==null?undefined:oldById.get(next.id);
   if(!Object.hasOwn(next,"freshness"))return old?.freshness?{...next,freshness:old.freshness}:next;

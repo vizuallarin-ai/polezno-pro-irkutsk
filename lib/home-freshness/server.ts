@@ -91,7 +91,7 @@ export async function getHomeFreshness(now: Date = new Date()): Promise<Freshnes
     return collectFreshSource("article",async(page,limit)=>{
       // Date criteria on staff-only field is evaluated only inside this narrow ID discovery.
       const candidates=await payload.find({collection:"articles",where:{and:[publicWhere("articles"),articleWindow(now)]},page,limit,depth:0,
-        overrideAccess:true,draft:false,sort:["-freshness.announcementAt","-publishedAt","id"],select:{id:true}});
+        overrideAccess:true,draft:false,sort:["-freshness.announcementAt","-publishedAt","id"],select:{status:true}});
       const ids=candidates.docs.map(doc=>doc.id);
       const result=ids.length?await payload.find({collection:"articles",where:{and:[publicWhere("articles"),idsWhere(ids)]},limit:ids.length,depth:1,
         overrideAccess:false,draft:false,select:{status:true,_status:true,title:true,slug:true,excerpt:true,category:true,publishedAt:true,coverImage:true,coverUrl:true,seo:true}}):{docs:[]};
@@ -103,7 +103,7 @@ export async function getHomeFreshness(now: Date = new Date()): Promise<Freshnes
     const {getPayloadClient}=await import("@/lib/payload");const payload=await getPayloadClient();
     return collectFreshSource("route",async(page,limit)=>{
       const candidates=await payload.find({collection:"routes",where:{and:[publicWhere("routes"),routeWindow(now)]},page,limit,depth:0,
-        overrideAccess:true,draft:false,sort:["-freshness.announcementAt","-firstPublishedAt","id"],select:{id:true}});
+        overrideAccess:true,draft:false,sort:["-freshness.announcementAt","-firstPublishedAt","id"],select:{status:true}});
       const ids=candidates.docs.map(doc=>doc.id);
       const result=ids.length?await payload.find({collection:"routes",where:{and:[publicWhere("routes"),idsWhere(ids)]},limit:ids.length,depth:2,
         overrideAccess:false,draft:false,select:{status:true,title:true,slug:true,description:true,cover:true,coverUrl:true,seo:true}}):{docs:[]};
