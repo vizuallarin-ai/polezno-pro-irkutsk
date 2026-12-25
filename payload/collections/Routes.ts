@@ -1,5 +1,6 @@
 import { freshnessFields, routeFirstPublishedField } from "../fields/freshness";
 import { nativeFreshnessHook } from "../hooks/freshness";
+import { recommendedField, preserveCatalogOrderOnRestore, captureCatalogEditorialWrite } from '../hooks/catalog-order';
 import type { CollectionConfig } from "payload";
 import {
   adminPanelAccess,
@@ -91,6 +92,8 @@ const routePointFields = [
 
 export const Routes: CollectionConfig = {
   slug: "routes",
+  orderable: true,
+  defaultSort: "_order",
   labels: {
     singular: "Маршрут",
     plural: "Маршруты",
@@ -98,9 +101,9 @@ export const Routes: CollectionConfig = {
   admin: {
     group: ADMIN_GROUP.TOURISM,
     useAsTitle: "title",
-    defaultColumns: ["title", "category", "format", "type", "status", "updatedAt"],
+    defaultColumns: ["title", "category", "format", "type", "status", "recommended", "updatedAt"],
     description:
-      "Маршруты для карты /map. Если список пуст - добавьте первый маршрут с точками. Для публикации нужны описание и хотя бы одна точка с координатами.",
+      "Порядок карточек на /map: перетаскивайте строки в режиме сортировки «Порядок». Маршруты для карты /map. Если список пуст - добавьте первый маршрут с точками. Для публикации нужны описание и хотя бы одна точка с координатами.",
   },
   versions: CONTENT_VERSIONS,
   access: {
@@ -111,15 +114,17 @@ export const Routes: CollectionConfig = {
     delete: contentDeleteAccess,
   },
   hooks: {
+    beforeOperation: [captureCatalogEditorialWrite],
     beforeValidate: [
       createAutoSlugBeforeValidate({ sourceField: "title", fallback: "route" }),
       routePublishGuardBeforeValidate,
     ],
-    beforeChange: [syncRouteGeometryBeforeChange, nativeFreshnessHook],
+    beforeChange: [preserveCatalogOrderOnRestore, syncRouteGeometryBeforeChange, nativeFreshnessHook],
     beforeDelete: [createContentDeleteGuard()],
     afterChange: [revalidateAfterChange],
   },
   fields: [
+    recommendedField,
     freshnessFields(),
     routeFirstPublishedField,
     {

@@ -1,3 +1,4 @@
+import { isCatalogEditorialWrite } from "./catalog-order";
 import type { LineString } from "geojson";
 import type { CollectionBeforeChangeHook } from "payload";
 import {
@@ -21,9 +22,14 @@ type RouteChangeData = {
 export const syncRouteGeometryBeforeChange: CollectionBeforeChangeHook = ({
   data,
   originalDoc,
+  context,
 }) => {
+  if (isCatalogEditorialWrite(context)) return data;
   const typed = data as RouteChangeData;
-  const points = typed.routePoints ?? [];
+  // A partial record move/recommendation must not erase the existing route points.
+  const previous = originalDoc as RouteChangeData | undefined;
+  if (previous && !Object.hasOwn(typed, "routePoints") && !Object.hasOwn(typed, "routeGeometry") && !Object.hasOwn(typed, "geoLine") && !Object.hasOwn(typed, "type")) return data;
+  const points = typed.routePoints ?? previous?.routePoints ?? [];
   const published = points.filter((p) => p.published !== false);
   typed.pointsCount = published.length;
 

@@ -1,3 +1,4 @@
+import { RecommendationMark } from "@/components/visual/recommendation-mark";
 import { PhotoCredit } from "@/components/visual/photo-credit";
 import Link from "next/link";
 import Image from "next/image";
@@ -159,6 +160,7 @@ export function ExperienceCard({ experience, className }: ExperienceCardProps) {
           <p className="type-meta uppercase text-muted-foreground mb-2">
             {experience.kind === "route" ? "Маршрут" : "Экскурсия"}
           </p>
+          {experience.recommended === true && <div className="mb-2"><RecommendationMark /></div>}
           <h2 className="sh-card-title type-editorial text-balance text-foreground">
             <Link href={experience.href}>
               {formatRussianText(experience.title).replace(/ +-(?= )/g, "\u00a0-")}

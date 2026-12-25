@@ -46,9 +46,10 @@ export type ExcursionDoc = {
     description?: string | null;
   }> | null;
   showInRoutesPage?: boolean | null;
+  recommended?: boolean;
 };
 
-export async function getPublishedExcursions(options: { draft?: boolean } = {}): Promise<ExcursionDoc[]> {
+export async function getPublishedExcursions(options: { draft?: boolean; editorialOrder?: boolean } = {}): Promise<ExcursionDoc[]> {
   if (!process.env.DATABASE_URL) return [];
   try {
     const { getPayloadClient } = await import("@/lib/payload");
@@ -58,7 +59,7 @@ export async function getPublishedExcursions(options: { draft?: boolean } = {}):
       where: options.draft ? { status: { equals: "draft" } } : PUBLISHED_STATUS_WHERE,
       draft: Boolean(options.draft),
       limit: 50,
-      sort: "-updatedAt",
+      sort: options.editorialOrder ? ["_order", "-updatedAt", "id"] : ["-updatedAt", "id"],
       depth: 2,
     });
     return result.docs
@@ -165,6 +166,7 @@ function mapExcursionDoc(input: object): ExcursionDoc {
     excludes: doc.excludes as ExcursionDoc["excludes"],
     relatedRoutes,
     showInRoutesPage: doc.showInRoutesPage !== false,
+    recommended: doc.recommended === true,
   });
 }
 

@@ -1,3 +1,4 @@
+import { RecommendationMark } from "@/components/visual/recommendation-mark";
 import Link from "next/link";
 import { Clock, ArrowRight } from "lucide-react";
 import type { Route } from "@/lib/data/routes";
@@ -63,6 +64,7 @@ export function RouteVisualCard({ route, className }: RouteVisualCardProps) {
             {ROUTE_FORMAT_LABELS[route.format]}
             {route.type === "free" ? " · Бесплатно" : ""}
           </p>
+          {route.recommended === true && <div className="mb-2"><RecommendationMark /></div>}
           <h2 className="type-h3 text-foreground text-balance group-hover:text-baikal transition-colors duration-200">
             <Link href={`/map/${route.slug}`}>{route.title}</Link>
           </h2>
