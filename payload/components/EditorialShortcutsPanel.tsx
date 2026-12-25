@@ -43,6 +43,10 @@ export function EditorialShortcutsPanel({ shortcuts }: { shortcuts: EditorialSho
           <h3 style={{ fontSize: "0.9375rem", margin: 0 }}>Фото на проверке</h3>
           <p style={copy}>В очереди только снимки, ожидающие решения. Если список загрузился и в нём нет снимков, проверять нечего.</p>
           <a href={pendingPhotosHref} style={action}>Открыть очередь фото</a>
+          <Link href="/admin/passport-readiness" prefetch={false} style={action}>Готовность паспорта и точек</Link>
+          <Link href="/admin/geo-calendar-readiness" prefetch={false} style={action}>Геоданные и календарь</Link>
+          <Link href="/admin/curated-readiness" prefetch={false} style={action}>Готовность подборок</Link>
+          <Link href="/admin/related-content" prefetch={false} style={action}>Связи материалов</Link>
           <Link href="/admin/media-rights" prefetch={false} style={action}>Права на медиа · отчёт</Link>
         </div>
       </div>

@@ -57,22 +57,33 @@ export function projectSaved(refs: Ref[], catalog: CatalogItem[]) {
 export const publicHref = (item: CatalogItem) =>
   (item.kind === "place" ? "/places/" : "/map/") +
   encodeURIComponent(item.slug);
+/** Exact complete v1 wire snapshot. A malformed/partial response is an
+ * error, never a successful absence that could make saved items look removed. */
+export const MAX_CATALOG_PER_KIND = 500;
+export const MAX_CATALOG_ITEMS = MAX_CATALOG_PER_KIND * 2;
+const WIRE_KEYS = new Set(["kind", "id", "title", "slug"]);
+/** A complete native page is the prerequisite for resolving absence. */
+export function assertCompleteCatalogPage(rowCount:number,total:unknown,hasNext:unknown,limit:number){
+ if(hasNext!==false||typeof total!=="number"||!Number.isSafeInteger(total)||total!==rowCount||rowCount>limit)throw Error("incomplete directory");
+}
 export function parseCatalog(raw: unknown): CatalogItem[] {
-  if (!Array.isArray(raw)) throw Error("catalog");
-  return raw.map((r) => {
+  if (!Array.isArray(raw) || raw.length > MAX_CATALOG_ITEMS) throw Error("catalog");
+  const refs = new Set<string>(), hrefs = new Set<string>();
+  const counts: Record<Kind, number> = { place: 0, route: 0 };
+  return Array.from(raw, (r) => {
     if (
-      !isRef(r) ||
-      !("title" in r) ||
-      !("slug" in r) ||
-      typeof r.title !== "string" ||
-      !r.title.trim() ||
-      typeof r.slug !== "string" ||
-      !r.slug ||
-      /[/#?\\\u0000-\u001f]/.test(r.slug) ||
-      r.slug === "." ||
-      r.slug === ".."
-    )
-      throw Error("catalog");
+      !r || Array.isArray(r) || !isRef(r) ||
+      Object.keys(r).length !== WIRE_KEYS.size ||
+      !Object.keys(r).every(key => WIRE_KEYS.has(key)) ||
+      ![...WIRE_KEYS].every(key => Object.hasOwn(r, key)) ||
+      !("title" in r) || !("slug" in r) ||
+      typeof r.title !== "string" || !r.title.trim() ||
+      /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(r.title) ||
+      typeof r.slug !== "string" || !r.slug.trim() || /[/#?\\\u0000-\u001f\u007f]/u.test(r.slug) || r.slug === "." || r.slug === ".."
+    ) throw Error("catalog");
+    const refKey = r.kind + ":" + r.id, hrefKey = r.kind + ":" + r.slug;
+    if (refs.has(refKey) || hrefs.has(hrefKey) || ++counts[r.kind] > MAX_CATALOG_PER_KIND) throw Error("catalog");
+    refs.add(refKey);hrefs.add(hrefKey);
     return { kind: r.kind, id: r.id, title: r.title, slug: r.slug };
   });
 }

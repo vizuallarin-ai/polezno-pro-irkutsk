@@ -78,3 +78,18 @@ export async function listFactDue(c:Client,a:FactActor,page:number,now=new Date(
   return {cityId:FACT_CITY,role:a.role,total:total.rows[0].total,page,records:rows.rows.map(e=>({id:e.id,target:e.target_type,targetId:e.target_id,fieldKey:e.field_key,state:effectiveFactState(e.state,e.next_review_date,today),dueAt:e.next_review_date,targetDeleted:e.target_deleted,revision:e.revision,dedupKey:dueFactKey(e.id,e.revision)}))};
  });
 }
+
+/** DEV17 private, bounded per-field status projection for native Partner rows
+ * already resolved through the caller's Payload ACL. No claim data, source URL,
+ * notes, actor identifiers, history, or hash strings are returned. */
+export async function readPartnerFactReadiness(c:Client,a:FactActor,ids:readonly number[],now=new Date()){
+ if(ids.length>30||ids.some(id=>!Number.isSafeInteger(id)||id<=0||id>2147483647))throw new FactRejected(400);
+ const unique=[...new Set(ids)];if(!unique.length)return [];
+ const keys=Object.keys(FACT_TARGETS.partners.fields),today=irkutskDay(now);
+ return withTransaction(c,a,false,async()=>{
+  const result=await c.query<{target_id:number;field_key:string;state:FactState|null;checked_date:string|null;next_review_date:string|null;claim_current:boolean|null;target_deleted:boolean|null}>(
+   "SELECT p.id AS target_id,k.field_key,e.state,e.checked_date::text AS checked_date,e.next_review_date::text AS next_review_date,e.claim_hash=public.fact_evidence_claim_hash(public.fact_evidence_claim(to_jsonb(p),'partners',k.field_key)) AS claim_current,e.target_deleted FROM public.partners p CROSS JOIN unnest($2::text[]) AS k(field_key) LEFT JOIN public.fact_evidence e ON e.city_id=$3 AND e.target_type='partners' AND e.target_id=p.id AND e.field_key=k.field_key WHERE p.id=ANY($1::int[]) ORDER BY p.id,k.field_key",[unique,keys,FACT_CITY]);
+  return result.rows.map(e=>({targetId:e.target_id,fieldKey:e.field_key,state:e.state===null?"not-recorded" as const:e.claim_current!==true||e.target_deleted?"unverified" as const:effectiveFactState(e.state,e.next_review_date,today),checkedDate:e.checked_date,nextReviewDate:e.next_review_date,claimCurrent:e.state===null?null:e.claim_current===true&&!e.target_deleted}));
+ });
+}
+

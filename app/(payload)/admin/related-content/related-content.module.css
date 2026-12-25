@@ -1,0 +1,9 @@
+.main section{margin-top:24px}
+.main section section{margin-top:22px}
+.main h2,.main h3{margin:0 0 8px;line-height:1.35}
+.main p{margin:6px 0;line-height:1.5}
+.main li[class]{display:grid;gap:4px;}
+.main li a{justify-self:start;margin-top:8px}
+.muted{color:var(--theme-elevation-650);font-size:.875rem}
+.notice{font-size:.875rem;font-weight:600}
+@media(max-width:390px){.main section{margin-top:20px}.main section section{margin-top:18px}}
