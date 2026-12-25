@@ -5,6 +5,7 @@ import { PhotoCredit } from "@/components/visual/photo-credit";
 import { PassportGallery } from "./passport-gallery";
 import type { GalleryAsset } from "@/lib/passport-gallery";
 import { PassportMediaSection } from "./passport-media";
+import { compactPassportPlaces } from "@/lib/passport-edition-places";
 import styles from "./passport-actions.module.css";
 
 import { useMemo, useState } from "react";
@@ -51,6 +52,7 @@ export function PassportExperience({ data, initialVersion, telegram, preview = t
   const [demonstration, setDemonstration] = useState(false);
   const formattedData = useMemo(() => formatPublicTextFields(data), [data]);
   const selected = formattedData[version];
+  const editionPlaces = compactPassportPlaces(selected.places, version, preview);
   const categories = useMemo(() => demonstration ? formattedData.demoCategories || [] : formattedData.categories, [demonstration, formattedData.demoCategories, formattedData.categories]);
   const partners = useMemo(() => demonstration ? formattedData.demoPartners || [] : formattedData.partners, [demonstration, formattedData.demoPartners, formattedData.partners]);
   const filtered = useMemo(() => {
@@ -146,7 +148,27 @@ export function PassportExperience({ data, initialVersion, telegram, preview = t
           </article>;
         })}</div> : <div className="mt-6 border-t border-white/25 py-10"><h3 className="text-lg">{partners.length ? <ManagedText field="passport_passportexperi_15" /> : <ManagedText field="passport_passportexperi_16" />}</h3><p className="mt-3 max-w-xl text-white/70">{partners.length ? <ManagedText field="passport_passportexperi_17" /> : <ManagedText field="passport_passportexperi_18" />}</p>{!partners.length && !preview && <div className={styles.actions}><Link href={`/contact?intent=passport&passport=${version}&sourceBlock=passport-stamps#lead-form`} className={onDarkAction}>Уточнить, где поставить печать</Link><Link href="/business?taskType=partner_program&sourceBlock=passport-partnership&sourceTitle=Паспорт+путешественника#business-form" className={onDarkSecondaryAction}>Предложить участие организации <ArrowRight size={15} /></Link></div>}</div>}
       </div></section>
-      <section id="route" className="mx-auto grid max-w-7xl gap-5 px-6 py-14 md:grid-cols-[.62fr_1.38fr] lg:px-8 lg:py-20"><p className="type-eyebrow text-baikal">Паспорт и город</p><div><h2 className="type-section-title">Выбирайте прогулку по Иркутску</h2><p className="mt-4 max-w-2xl text-muted-foreground">Паспорт дополняет путешествие, а на карте собраны маршруты и места для самостоятельного знакомства с городом. Печати имеют отдельные условия, уточняйте их перед визитом.</p><div className="mt-6 flex flex-wrap gap-3"><Link href="/map" className={primaryAction}>К маршрутам <ArrowRight size={15}/></Link><Link href="/explore" className={secondaryAction}>К историям города <ArrowRight size={15}/></Link></div></div></section>
+      <section id="route" className="mx-auto grid max-w-7xl gap-5 px-6 py-14 md:grid-cols-[.62fr_1.38fr] lg:px-8 lg:py-20">
+        <p className="type-eyebrow text-baikal">Паспорт и город</p>
+        <div>
+          <h2 className="type-section-title">Выбирайте прогулку по Иркутску</h2>
+          <p className="mt-4 max-w-2xl text-muted-foreground">Паспорт дополняет путешествие, а на карте собраны маршруты и места для самостоятельного знакомства с городом. Печати имеют отдельные условия, уточняйте их перед визитом.</p>
+          {editionPlaces.length > 0 && (
+            <div className="mt-7 border-t border-border pt-5" data-edition-places>
+              <h3 id="passport-edition-places-title" className="type-editorial"><ManagedText field="passport_passportexperi_22" /></h3>
+              <ul aria-labelledby="passport-edition-places-title" className="mt-3 grid gap-x-6 sm:grid-cols-2">
+                {editionPlaces.map(place => (
+                  <li key={place.id} className="min-w-0 border-b border-border py-3" data-edition-place-id={place.id}>
+                    {place.href ? <Link className="inline-flex min-h-11 max-w-full items-center font-medium [overflow-wrap:anywhere] text-baikal underline underline-offset-4" href={place.href}>{place.title}</Link> : <p className="font-medium [overflow-wrap:anywhere]">{place.title}</p>}
+                    {place.address && <p className="mt-1 text-sm text-muted-foreground [overflow-wrap:anywhere]">{place.address}</p>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <div className="mt-6"><Link href="/map" className={primaryAction}>К маршрутам <ArrowRight size={15}/></Link></div>
+        </div>
+      </section>
 
       <PassportMediaSection enabled={data.project.mediaCoverageEnabled === true} items={data.project.mediaCoverage || []} />
       <section id="buy" className="bg-card"><div className="mx-auto grid max-w-7xl gap-10 px-6 py-20 md:grid-cols-2 lg:px-8 lg:py-28"><div><p className="type-eyebrow text-muted-foreground"><ManagedText field="passport_passportexperi_26" /></p><h2 className="type-section-title mt-5"><ManagedText field="passport_passportexperi_27" /></h2><p className="mt-6 max-w-lg text-muted-foreground">{version === "child" ? "Детский паспорт готовится к выпуску. Скоро покажем его подробнее." : (!containsEditorialProcessCopy(selected.purchaseText) && selected.purchaseText) || formatRussianText("Уточнить возможность приобретения паспорта и актуальные условия можно напрямую у Алёны.")}</p><div className={styles.actions}>{version === "adult" && <Link href={contact} className={primaryAction}>Узнать, как приобрести паспорт <ArrowRight size={15} /></Link>}{version === "adult" && safeContactUrl(selected.purchaseUrl) && <a href={safeContactUrl(selected.purchaseUrl)!} className={secondaryAction}>Связаться</a>}{telegram && <SocialIconLink brand="telegram" href={telegram} newTab={false} />}</div></div><div className="border-t border-border pt-8 md:border-l md:border-t-0 md:pl-12 md:pt-0"><p className="type-eyebrow text-muted-foreground"><ManagedText field="passport_passportexperi_28" /></p><h3 className="type-editorial mt-5"><ManagedText field="passport_passportexperi_29" /></h3><p className="mt-5 max-w-lg text-muted-foreground"><ManagedText field="passport_passportexperi_30" /></p><Link href="/business?taskType=partner_program&sourceBlock=passport-partnership&sourceTitle=Паспорт+путешественника#business-form" className={`mt-7 ${secondaryAction}`}>Предложить участие организации <ArrowRight size={15} /></Link></div></div></section>

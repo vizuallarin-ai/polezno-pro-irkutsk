@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import { passportGallery } from "../lib/passport-gallery";
-import { passportPress, latestPress, publishedPassportMedia, pressPublicationDate, type PassportMedia } from "../lib/passport-media";
+import { compactPassportPlaces } from "../lib/passport-edition-places";
+import { passportPress, latestPress, publishedPassportMedia, pressPublicationDate, isWidePressSourceMark, type PassportMedia } from "../lib/passport-media";
 const image={url:"/api/media/file/synthetic.png",alt:"Synthetic fixture",mimeType:"image/png",visibility:"public",filename:"secret",sourceReference:"private source"};
 test("gallery is ordered, bounded, public-only, image-only and defaults to original contain",()=>{
  const rows=[{image,caption:"Example"},{image:{...image,visibility:"private"}},{image:{...image,mimeType:"application/pdf"}},{image,fit:"cover",x:999,y:-1,zoom:4}];
@@ -38,4 +39,34 @@ test("supplied source marks match only the exact native articles",()=>{
  assert.equal(d.marks[1].filename,"yandex.jpg");assert.equal(d.marks[1].articleUrl,"https://travel.yandex.ru/journal/pasport-puteshestvennika-poyavilsya-v-irkutske-marshruty-ot-mestnyh-gidov-i-unikalnye-shtampy/");
  for(const mark of d.marks)assert.match(mark.sha256,/^[a-f0-9]{64}$/);
  assert.equal(new Set(d.marks.map((x:{ownerMediaId:string})=>x.ownerMediaId)).size,2);
+});
+
+test("compact adult edition places preserve selected public href and edition-only plain text",()=>{
+ const places=[
+  {id:"1",slug:"selected-place",title:"Selected",address:"Address 1",publicHref:"/places/selected-place"},
+  {id:"2",slug:"edition-only",title:"Edition only",address:"Address 2"},
+  {id:"3",slug:"forged",title:"Name",publicHref:"https://external.invalid/private"},
+  {id:"4",slug:"mismatch",title:"Mismatch",publicHref:"/places/other"},
+  {id:"2",slug:"edition-only",title:"Duplicate"},
+  {id:"5",slug:"../invalid",title:"Invalid"},
+  {id:"6",slug:"empty",title:" "},
+ ];
+ const projected=compactPassportPlaces(places,"adult");
+ assert.deepEqual(projected.map(p=>[p.id,p.title,p.address,p.href]),[
+  ["1","Selected","Address 1","/places/selected-place"], ["2","Edition only","Address 2",undefined],
+  ["3","Name","",undefined],["4","Mismatch","",undefined],
+ ]);
+ assert(compactPassportPlaces(places,"adult",true).every(p=>!p.href));
+ assert.deepEqual(compactPassportPlaces(places,"child"),[]);
+ assert.deepEqual(compactPassportPlaces(undefined,"adult"),[]);
+});
+
+test("source mark framing distinguishes wide supplied originals from square/emblem/unknown",()=>{
+ assert(isWidePressSourceMark({width:600,height:300}));
+ assert(isWidePressSourceMark({width:525,height:350}));
+ assert(!isWidePressSourceMark({width:48,height:48}));
+ assert(!isWidePressSourceMark({width:300,height:600}));
+ assert(!isWidePressSourceMark({width:-1,height:0}));
+ assert(!isWidePressSourceMark({width:undefined,height:null}));
+ assert(!isWidePressSourceMark(null));
 });

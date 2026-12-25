@@ -32,3 +32,10 @@ export function pressPublicationDate(value?: string|null): string | null {
   if(!value||!Number.isFinite(Date.parse(value)))return null;
   return new Date(value).toLocaleDateString("ru-RU",{timeZone:"Asia/Irkutsk",day:"numeric",month:"long",year:"numeric"});
 }
+
+/** Wide supplied wordmarks need a horizontal contain frame; unknown and emblem sizes stay square. */
+export function isWidePressSourceMark(mark: PassportMedia["sourceMark"]) {
+  return Boolean(typeof mark === "object" && mark && typeof mark.width === "number" &&
+    typeof mark.height === "number" && Number.isFinite(mark.width) && Number.isFinite(mark.height) &&
+    mark.width > 0 && mark.height > 0 && mark.width / mark.height >= 1.3);
+}

@@ -37,7 +37,7 @@ export default async function PassportPage({ searchParams }: { searchParams: Pro
     for (const edition of [data.adult, data.child]) {
       edition.places = edition.places.map(place => ({
         ...place,
-        publicHref: places.some(p => String(p.id) === place.id) ? "/places/" + place.slug : undefined,
+        publicHref: places.some(p => String(p.id) === place.id && p.slug === place.slug) ? "/places/" + place.slug : undefined,
       }));
     }
     return <PassportExperience key={version} telegram={(await getSiteSettings()).contact.telegram} data={data} initialVersion={version} preview={false} />;
