@@ -15,7 +15,7 @@ export function formatUpdateSchedule(startDate:string,endDate?:string|null){
  const first=civilTime.format(start.ms);
  if(!end||end.dateOnly||end.ms<=start.ms)return range+" · "+first;
  if(irkutskDay(start.ms)===irkutskDay(end.ms))return range+" · "+first+"–"+civilTime.format(end.ms);
- return range+" · начало "+first+", окончание "+civilTime.format(end.ms);
+ return range+" · начало "+first+", окончание "+calendarDateLabel(irkutskDay(end.ms),true)+", "+civilTime.format(end.ms);
 }
 function FreshDate({item}:{item:FreshCard}) {
  if(item.dateKind==="event")return <time dateTime={item.date}>{formatUpdateSchedule(item.date,item.eventEnd)}</time>;
