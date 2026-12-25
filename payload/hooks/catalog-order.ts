@@ -26,10 +26,7 @@ export const captureCatalogEditorialWrite: CollectionBeforeOperationHook = ({arg
   if (data && Object.hasOwn(data, "_order") && (operation === "update" || operation === "create")) {
     const key = (data as Record<string, unknown>)._order;
     if (!(operation === "create" && key == null)) {
-      try {
-        if (typeof key !== "string" || !/^[A-Za-z][0-9a-z]+$/.test(key) || key.length > 256) throw new Error();
-        generateKeyBetween(key, null);
-      } catch { throw new APIError("Некорректный порядок карточки", 400); }
+      if (!isValidCatalogOrderKey(key)) throw new APIError("Некорректный порядок карточки", 400);
     }
   }
   Reflect.set(req.context, editorialOnly, operation === "update" && keys.length > 0 && keys.every(key => key === "_order" || key === "recommended"));
@@ -37,4 +34,12 @@ export const captureCatalogEditorialWrite: CollectionBeforeOperationHook = ({arg
 };
 export function isCatalogEditorialWrite(context: RequestContext): boolean {
   return Reflect.get(context, editorialOnly) === true && context.isRestoringVersion !== true;
+}
+
+
+/** Payload 3.94.2 uses BASE_36_DIGITS, including numeric integer heads (9z before a0). */
+export function isValidCatalogOrderKey(key: unknown): key is string {
+  if (typeof key !== "string" || key.length > 256 || !/^[0-9a-z]+$/.test(key)) return false;
+  try { return generateKeyBetween(key, null) > key; }
+  catch { return false; }
 }

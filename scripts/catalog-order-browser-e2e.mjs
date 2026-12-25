@@ -42,9 +42,9 @@ try {
  const page=await owner.newPage();await page.goto(new URL("admin/collections/routes",base).href);
  const rows=page.locator("tbody tr").filter({has:page.locator(".cell-_dragHandle")});
  await rows.first().waitFor({timeout:30000});
- const drag=rows.nth(0).locator(".cell-_dragHandle > div"), target=rows.nth(1);
+ const drag=rows.nth(0).locator(".cell-_dragHandle > div"), target=rows.nth(1).locator(".cell-_dragHandle > div");
  const from=await drag.boundingBox(),to=await target.boundingBox();assert(from&&to);
- await page.mouse.move(from.x+from.width/2,from.y+from.height/2);await page.mouse.down();await page.mouse.move(from.x+from.width/2,from.y+from.height/2+10,{steps:3});await page.mouse.move(from.x+from.width/2,to.y+to.height-3,{steps:15});await page.mouse.up();
+ await page.mouse.move(from.x+from.width/2,from.y+from.height/2);await page.mouse.down();await page.mouse.move(from.x+from.width/2,from.y+from.height/2+10,{steps:3});await page.mouse.move(from.x+from.width/2,to.y+to.height/2,{steps:15});await page.mouse.up();
  await waitOrder(owner,"routes",[ids.routes[1],ids.routes[0],ids.routes[2]]);
  assert.deepEqual(invariant(await read(owner,"routes",ids.routes[0])),invariant(rBefore[0]),"route move changed unrelated work");
  await page.reload();await rows.first().waitFor();assert((await rows.first().innerText()).includes(rBefore[1].title));
@@ -52,7 +52,7 @@ try {
  // Keyboard drag in another actual native collection list.
  const ep=await editor.newPage();await ep.goto(new URL("admin/collections/excursions",base).href);
  const erows=ep.locator("tbody tr").filter({has:ep.locator(".cell-_dragHandle")});await erows.first().waitFor({timeout:30000});
- const handle=erows.nth(1).locator(".cell-_dragHandle > div");await handle.focus();await ep.keyboard.press("Space");await ep.keyboard.press("ArrowUp");await ep.keyboard.press("Space");
+ const handle=erows.nth(1).locator(".cell-_dragHandle > div");await handle.focus();await ep.keyboard.press("Space");await ep.waitForTimeout(350);await ep.keyboard.press("ArrowUp");await ep.waitForTimeout(350);await ep.keyboard.press("Space");
  await waitOrder(editor,"excursions",[ids.excursions[1],ids.excursions[0],ids.excursions[2]]);
  assert.deepEqual(invariant(await read(editor,"excursions",ids.excursions[1])),invariant(eBefore[1]),"tour move changed unrelated work");
  if(screenshotDir)await ep.screenshot({path:screenshotDir+"/admin-excursions-keyboard.png",fullPage:true});
