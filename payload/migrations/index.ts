@@ -90,6 +90,5 @@ export const migrations = [
   { name: "20261225_000100_editor_tasks", up: editorTasks.up, down: editorTasks.down },
   { name: "20261225_030000_crm_operator_receipts", up: crmOperatorReceipts.up, down: crmOperatorReceipts.down },
   { name: "20261225_120000_passport_gallery_press", up: passportGalleryPress.up, down: passportGalleryPress.down },
-  {
   { name: "20261225_130000_event_subtitle", up: eventSubtitle.up, down: eventSubtitle.down },
 ];

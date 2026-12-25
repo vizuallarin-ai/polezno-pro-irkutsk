@@ -15,6 +15,9 @@ test("release migration exact list matches official runner", () => {
   const runner = readFileSync(new URL("../scripts/migrate-owner-experience.mjs", import.meta.url), "utf8");
   assert.deepEqual([...runner.matchAll(/name: "(\d{8}_\d{6}_[a-z_]+)",/gu)].map(m => m[1]), EXPECTED_RELEASE_MIGRATIONS);
   assert.equal(EXPECTED_RELEASE_MIGRATIONS.length, 20);
+  const payloadRegistry=readFileSync(new URL("../payload/migrations/index.ts",import.meta.url),"utf8");
+  const officialNames=[...payloadRegistry.matchAll(/name:\s*["'](\d{8}_\d{6}_[a-z_]+)["']/gu)].map(m=>m[1]).filter(name=>EXPECTED_RELEASE_MIGRATIONS.includes(name));
+  assert.deepEqual(officialNames,EXPECTED_RELEASE_MIGRATIONS);
   assert.equal(releaseDatabaseName(url), database);
   assert.doesNotThrow(() => assertMigratedReleaseReport(good(), database));
 });
