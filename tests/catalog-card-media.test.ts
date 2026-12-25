@@ -13,4 +13,3 @@ test("public relation requires exact file identity, visibility and image media; 
  for(const raw of [{...doc,visibility:"private"},{...doc,visibility:undefined},{...doc,id:undefined},{...doc,filename:"other.webp"},{...doc,mimeType:"application/pdf"}])assert.equal(catalogPublicMedia(raw),undefined);
  assert.equal(catalogPublicMedia({...doc,width:undefined})?.height,undefined);assert(!JSON.stringify(catalogPublicMedia(doc)).includes("PRIVATE-TOKEN"));
 });
-

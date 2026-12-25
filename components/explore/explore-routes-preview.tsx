@@ -19,4 +19,3 @@ export function ExploreRoutesPreview({routes}:{routes:Route[]}){
    </div>}
  </section>;
 }
-

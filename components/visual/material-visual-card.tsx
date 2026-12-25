@@ -37,4 +37,3 @@ export function MaterialVisualCard({material,media,photo,headingLevel=3}:{
   actions={<EditorialCardAction href={href} ariaLabel={"Читать: "+material.title}>Читать</EditorialCardAction>}
  />;
 }
-

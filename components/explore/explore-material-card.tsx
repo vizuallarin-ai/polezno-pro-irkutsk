@@ -11,4 +11,3 @@ export async function ExploreMaterialCard({material,headingLevel=3}:{material:Ex
  const matching=photo&&catalogCardImageUrl(photo.originalImageUrl)===media?.url?photo:null;
  return <MaterialVisualCard material={material} media={media} photo={matching} headingLevel={headingLevel}/>;
 }
-

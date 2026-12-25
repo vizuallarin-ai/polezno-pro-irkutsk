@@ -1,0 +1,39 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import React from "react";
+import {registerHooks} from "node:module";
+import {renderToStaticMarkup} from "react-dom/server";
+import type {ExperienceItem} from "../lib/data/experiences";
+registerHooks({load(url,ctx,next){
+ if(url.endsWith(".module.css"))return {format:"module",shortCircuit:true,source:"export default new Proxy({}, {get:(_target,key)=>String(key)});"};
+ return next(url,ctx);
+}});
+Object.assign(globalThis,{React});
+const {ExperienceCard}=await import("../components/experiences/experience-card");
+const {EditorialCard,EditorialCardAction}=await import("../components/visual/editorial-card");
+const view=(props:unknown)=>renderToStaticMarkup(props as React.ReactNode).replace(/\u00a0/gu," ");
+const base:ExperienceItem={id:"excursion-2",kind:"excursion",slug:"actual-night",title:"Вечерняя прогулка",description:"Настоящее описание экскурсии.",href:"/excursions/actual-night?filter=guided&q=город",cover:"/api/media/file/cover.webp",coverAlt:"Фото города",durationLabel:"2 ч 30 мин",priceLabel:"4500 ₽ / группа",additionalFee:{amount:500,after:5},groupSize:"до 5 человек",badges:[{label:"Пешая",variant:"outline"}],filters:["guided"],hasGeo:false,isSelfGuided:false,isGuidedAvailable:true,isCorporateAvailable:true,excursionSlug:"actual-night",bookingCta:"Обсудить экскурсию",recommended:true,coverCredit:{author:"Автор",source:"https://commons.wikimedia.org/wiki/File:Cover.jpg",license:"CC BY 4.0",licenseUrl:"https://creativecommons.org/licenses/by/4.0/",title:"Cover",modification:"Resized and encoded as WebP."}};
+test("catalogue uses the shared renderer while preserving facts, recommendation and native CTA destinations",()=>{
+ const el=ExperienceCard({experience:base});assert.equal(el.type,EditorialCard);const p=el.props;
+ assert.equal(p.kind,"excursion");assert.equal(p.headingLevel,2);assert.equal(p.title.props.href,base.href);
+ assert.match(view(p.meta),/Рекомендуем/);
+ const summary=view(p.summary),facts=view(p.facts);
+ assert.match(summary,/Настоящее описание экскурсии/);
+ for(const value of ["2 ч 30 мин","Пешая","до 5 человек","С Алёной","Для компании","4500 ₽","Сверх группы из 5 чел","500 ₽"])assert(facts.includes(value),value);
+ assert.deepEqual(p.media,{url:"/api/media/file/cover.webp",alt:"Фото города"});
+ assert.equal(p.credit.props.author,"Автор");assert.equal(p.credit.props.sourceUrl,base.coverCredit!.source);assert.equal(p.credit.props.license,"CC BY 4.0");assert.equal(p.credit.props.modification,"Resized and encoded as WebP.");
+ const actions=React.Children.toArray(p.actions.props.children).filter(React.isValidElement) as React.ReactElement<{href:string;children:string}>[];
+ assert(actions.every(x=>x.type===EditorialCardAction));assert.equal(actions[0].props.href,base.href);
+ assert.equal(actions[1].props.children,"Обсудить экскурсию");assert.match(actions[1].props.href,/\/contact\?.*excursion=actual-night.*#lead-form/);
+});
+test("self-guided route without guide omits booking action and source placeholders do not emit a fake cover",()=>{
+ const route={...base,kind:"route",id:"route-9",slug:"unknown-route",href:"/map/unknown-route?filter=self-guided",routeSlug:"unknown-route",excursionSlug:undefined,cover:"/images/map-preview.svg",coverAlt:undefined,coverCredit:undefined,durationLabel:undefined,duration:90,distance:3,pointsCount:8,priceLabel:"Бесплатно",additionalFee:undefined,groupSize:undefined,isSelfGuided:true,isGuidedAvailable:false,isCorporateAvailable:false,recommended:false} satisfies ExperienceItem;
+ const el=ExperienceCard({experience:route,headingLevel:3});const p=el.props;
+ assert.equal(p.kind,"route");assert.equal(p.headingLevel,3);assert.equal(p.media,undefined);assert.equal(p.credit,undefined);
+ assert(!view(p.meta).includes("Рекомендуем"));const facts=view(p.facts);for(const value of ["1 ч 30 мин","3 км","8 точек","Самостоятельно","Бесплатно"])assert(facts.includes(value),value);
+ const actions=React.Children.toArray(p.actions.props.children);assert.equal(actions.length,1);
+ assert.equal((actions[0] as React.ReactElement<{href:string}>).props.href,route.href);
+});
+test("invalid external cover cannot carry credit into a type placeholder",()=>{
+ const el=ExperienceCard({experience:{...base,cover:"https://evil.example/private.jpg"}});assert.equal(el.props.media,undefined);assert.equal(el.props.credit,undefined);
+});

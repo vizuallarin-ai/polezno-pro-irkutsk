@@ -24,4 +24,3 @@ export function catalogPublicMedia(raw:unknown):EditorialCardMedia|undefined{
  const width=dimension(row.width),height=dimension(row.height);
  return {id:media.id,url:target.nativePath,alt:text(media.alt),...(width&&height?{width,height}:{}),caption:text(row.caption)};
 }
-

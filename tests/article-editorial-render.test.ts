@@ -38,4 +38,3 @@ test("legacy title with a colon is not split and no empty subtitle is rendered",
  const html=card(title);
  assert.ok(html.includes(title));assert.ok(!html.includes('class="homeSource"'));
 });
-

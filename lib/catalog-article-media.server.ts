@@ -27,4 +27,3 @@ const resolve=cache(async (coverId:string|null|undefined,coverUrl:string|null|un
 export function getCatalogArticleMedia(material:ExploreMaterialView){
  return resolve(material.coverMediaId,material.coverUrl,material.source,material.title);
 }
-
