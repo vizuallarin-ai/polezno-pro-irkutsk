@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
 import {coordinateAtPixel,viewportPoint,moveArrayIndex,parseStopCoordinate,validStopCoordinate} from "../lib/route-geometry/stop-picker";
-import {redactRoutePoints,hasSensitiveRouteQuery} from "../payload/hooks/route-point-privacy";
+import {redactRoutePoints,hasSensitiveRouteQuery,protectRoutePointQueries} from "../payload/hooks/route-point-privacy";
 test("Web Mercator projection uses exact known viewport and bounded input",()=>{
  const center={lat:52.2978,lng:104.2964}, view={center,zoom:13,width:640,height:320};
  assert.deepEqual(coordinateAtPixel(320,160,view),center);
@@ -29,4 +29,17 @@ test("nonpublic row query paths cannot act as filter/count oracles",()=>{
  assert.equal(hasSensitiveRouteQuery({and:[{or:[{"routePoints.title":{contains:"secret"}}]}]}),true);
  assert.equal(hasSensitiveRouteQuery({"routeGeometry.manualGeometry":{exists:true}}),true);
  assert.equal(hasSensitiveRouteQuery({status:{equals:"published"},title:{contains:"routePoints"}}),false);
+});
+test("Payload beforeOperation uses read/readDistinct/count hook names, staff remains authorized",()=>{
+ const check=(operation:"read"|"readDistinct"|"count",args:object,user:object|null=null,payloadAPI="REST")=>
+   protectRoutePointQueries({operation,args,req:{user,payloadAPI}} as Parameters<typeof protectRoutePointQueries>[0]);
+ for(const operation of ["read","readDistinct","count"] as const){
+   assert.throws(()=>check(operation,{where:{"routePoints.title":{contains:"secret"}}}),/Private route query/);
+   assert.throws(()=>check(operation,{field:"routePoints.description"}),/Private route query/);
+   assert.throws(()=>check(operation,{sort:"-routeGeometry.status"}),/Private route query/);
+   assert.doesNotThrow(()=>check(operation,{where:{"routePoints.title":{contains:"secret"}}},{role:"editor"}));
+   assert.doesNotThrow(()=>check(operation,{where:{status:{equals:"published"}}}));
+   assert.throws(()=>check(operation,{field:"routePoints.description"},{role:"coordinator"}),/Private route query/);
+ }
+ assert.doesNotThrow(()=>check("read",{overrideAccess:true,field:"routePoints.description"},null,"local"));
 });

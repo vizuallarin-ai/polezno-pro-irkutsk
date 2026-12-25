@@ -33,8 +33,8 @@ export function hasSensitiveRouteQuery(value:unknown):boolean {
 export const protectRoutePointQueries:CollectionBeforeOperationHook=({args,operation,req})=>{
   const scope=args as {overrideAccess?:boolean;where?:unknown;sort?:string|string[];field?:string};
   if(isEditorialRole(roleOf(req.user as UserWithRole|null))||(scope.overrideAccess===true&&req.payloadAPI==="local"))return args;
-  if(["find","count","findDistinct","findByID"].includes(operation)){
-    const sorts=typeof scope.sort==="string"?scope.sort.split(","):scope.sort??[];
+  if(["read","count","readDistinct"].includes(operation)){
+    const sorts=typeof scope.sort==="string"?scope.sort.split(","):Array.isArray(scope.sort)?scope.sort:[];
     if(hasSensitiveRouteQuery(scope.where)||sorts.some(sensitivePath)||(scope.field&&sensitivePath(scope.field)))throw new APIError("Private route query",403);
   }
   return args;
