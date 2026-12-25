@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { up as crmOperatorReceiptsUp } from "../payload/migrations/20261225_030000_crm_operator_receipts.ts";
 import { up as passportGalleryPressUp } from "../payload/migrations/20261225_120000_passport_gallery_press.ts";
+import { up as eventSubtitleUp } from "../payload/migrations/20261225_130000_event_subtitle.ts";
 import { up as editorTasksUp } from "../payload/migrations/20261225_000100_editor_tasks.ts";
 import { up as factEvidenceUp } from "../payload/migrations/20261224_210000_fact_evidence.ts";
 import {matchesTriggerMarker} from "../lib/migration-schema-markers.mjs";
@@ -257,6 +258,12 @@ const MIGRATIONS = [
     ],
   },
 
+  {
+    name: "20261225_130000_event_subtitle",
+    up: eventSubtitleUp,
+    tables: [],
+    columns: [["events","subtitle"],["events","show_full_description"]],
+  },
 ];
 
 function dropProductionProcessPrivileges() {

@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { IDEMPOTENCY_HEADER, intakeIdentity, persistIntakeOnce, IntakeError, type IntakeResult } from "@/lib/leads/public-intake-idempotency";
 import { notifySavedLead } from "@/lib/lead-notification";
+import { isEventRegistrationSource } from "@/lib/events/registration";
+import { readEventRegistration } from "@/lib/events/registration-server";
 import { businessLeadSchema } from "@/lib/leads-business";
 import {
   makerPlacementLeadSchema,
@@ -208,6 +210,8 @@ function withTracking<T extends Record<string, unknown>>(
   };
 }
 
+class EventRegistrationUnavailable extends IntakeError { constructor() { super(410); } }
+
 export async function POST(request: NextRequest) {
   try {
     const ip = getClientIp(request.headers);
@@ -248,7 +252,17 @@ export async function POST(request: NextRequest) {
     const referer = request.headers.get("referer");
     const identity = intakeIdentity(request.headers.get(IDEMPOTENCY_HEADER), body, referer);
     type CreateOptions = {collection:"leads";overrideAccess:true;data:RequiredDataFromCollectionSlug<"leads">};
-    const createLead = (opts:CreateOptions) => persistIntakeOnce(identity, fields => payload.create({...opts, data:{...opts.data,...fields}}));
+    const createLead = (opts:CreateOptions) => {
+      let data = opts.data;
+      const beforeCreate = isEventRegistrationSource(data.sourceBlock) ? async () => {
+        if (data.requestType !== "event_interest" || !data.eventSlug || data.eventSlug !== data.sourceSlug) throw new EventRegistrationUnavailable();
+        const event = await readEventRegistration(payload, data.eventSlug);
+        if (!event) throw new EventRegistrationUnavailable();
+        // Canonical title/slug, never a client-provided event identity or a confirmed booking.
+        data = { ...data, eventSlug: event.slug, sourceSlug: event.slug, sourceTitle: event.title, sourceType: "event", source: "event" };
+      } : undefined;
+      return persistIntakeOnce(identity, fields => payload.create({...opts, data:{...data,...fields}}), beforeCreate);
+    };
     const notifyIntake = async (result:IntakeResult,sourceType?:string) => {
       if (result.idempotency !== "replayed") await notifyLead(result.lead,sourceType);
     };
@@ -523,6 +537,7 @@ export async function POST(request: NextRequest) {
 
     return intakeResponse(lead);
   } catch (error) {
+    if (error instanceof EventRegistrationUnavailable) return NextResponse.json({error:"Запись на это мероприятие недоступна."},{status:410,headers:{"Cache-Control":"no-store"}});
     if (error instanceof IntakeError) {
       const message=error.status===409?"Заявка уже принята с другими данными.":error.status===410?"Заявка удалена.":error.status===400?"Некорректный идентификатор отправки.":"Не удалось сохранить заявку. Повторите отправку.";
       return NextResponse.json({error:message},{status:error.status,headers:{"Cache-Control":"no-store"}});

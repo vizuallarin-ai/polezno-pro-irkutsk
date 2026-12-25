@@ -2,6 +2,7 @@ import type { CollectionConfig } from "payload";
 import {
   adminPanelAccess,
   contentCrud,
+  staffOnlyRead,
   contentDeleteAccess,
   publishedOrStaff,
 } from "../access";
@@ -64,8 +65,14 @@ export const Events: CollectionConfig = {
     {
       name: "title",
       type: "textarea",
-      label: "Название события",
+      label: "Заголовок мероприятия",
       required: true,
+    },
+    {
+      name: "subtitle",
+      type: "textarea",
+      label: "Подзаголовок / формат встречи",
+      admin: {description:"Например, Нескучный лекторий. Не повторяйте заголовок."},
     },
     {
       name: "slug",
@@ -130,7 +137,8 @@ export const Events: CollectionConfig = {
       name: "coverImage",
       type: "upload",
       relationTo: "media",
-      label: "Обложка",
+      label: "Афиша / обложка",
+      admin: { description: "Загрузите афишу целиком. На сайте она показывается без обрезки." },
     },
     {
       name: "description",
@@ -138,12 +146,20 @@ export const Events: CollectionConfig = {
       label: "Краткое описание",
     },
     {
+      name: "showFullDescription",
+      type: "checkbox",
+      defaultValue: false,
+      label: "Показывать полную программу на сайте",
+      admin: {description:"Включайте после проверки содержания. При выключении сайт показывает краткое описание, прежний текст сохраняется закрытым."},
+    },
+    {
       name: "fullDescription",
       type: "textarea",
-      label: "Полное описание (не используется сайтом)",
+      label: "Полная программа / описание",
+      access: {read: ({req,doc,siblingData}) => staffOnlyRead({req}) === true || ((doc?.status ?? siblingData?.status) === "published" && (doc?.showFullDescription ?? siblingData?.showFullDescription) === true)},
       admin: {
-        hidden: true,
-        description: "Legacy - сайт показывает краткое description.",
+
+        description: "Полная программа на странице мероприятия. Не дублируйте краткое описание. При пустом поле показывается краткое описание.",
       },
     },
     {
@@ -154,11 +170,10 @@ export const Events: CollectionConfig = {
     {
       name: "hasApplicationForm",
       type: "checkbox",
-      label: "Форма заявки на сайте (legacy)",
+      label: "Принимать заявки через сайт",
       defaultValue: false,
       admin: {
-        hidden: true,
-        description: "Не подключено к публичному UI.",
+        description: "Показывать кнопку «Записаться» для опубликованного предстоящего мероприятия. Это заявка на участие, а не подтвержденная бронь.",
       },
     },
     {

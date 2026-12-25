@@ -1,5 +1,5 @@
 import { EventCalendar } from "@/components/events/event-calendar";
-import { calendarSelection, formatEventCivilRange, projectCalendarEvent, eventListWhere } from "@/lib/events/calendar";
+import { calendarSelection, projectCalendarEvent, eventListWhere } from "@/lib/events/calendar";
 import { getMonthCalendarEvents } from "@/lib/events/calendar-server";
 import { ManagedText } from "@/components/cms/managed-text";
 import { SocialIconLink } from "@/components/contact/social-icon-link";
@@ -9,7 +9,11 @@ import Link from "next/link";
 import { getSiteSettings } from "@/lib/site-settings";
 import { contactsForDisplay } from "@/lib/contact-display";
 import { buildContactHref } from "@/lib/cta-constants";
-import Image from "next/image";
+import type { Event } from "@/payload-types";
+import { eventEditorialTitle,eventListSummary,formatEventPrice } from "@/lib/events/editorial";
+import { EventPoster } from "@/components/events/event-poster";
+import { canRegisterForEvent, eventDateTimeLabel, eventRegistrationHref } from "@/lib/events/registration";
+import styles from "./events.module.css";
 import { Badge } from "@/components/ui/badge";
 import { ArrowRight, MapPin, Ticket } from "lucide-react";
 import { EVENT_CATEGORY_LABELS } from "@/lib/content-labels";
@@ -68,99 +72,47 @@ async function getEvents() {
   }
 }
 
-function EventRow({
-  event,
-}: {
-  event: {
-    id: string | number;
-    slug: string;
-    title: string;
-    category: string;
-    startDate: string;
-    endDate?: string | null;
-    venue: string;
-    address?: string | null;
-    description?: string | null;
-    price?: string | null;
-    ticketUrl?: string | null;
-    isFeatured?: boolean | null;
-    coverImage?: { url?: string; alt?: string } | null;
-  };
-}) {
-  const cover = event.coverImage as { url?: string; alt?: string } | undefined;
-
+function EventRow({ event, upcoming }: { event: Event; upcoming: boolean }) {
+  const calendar = projectCalendarEvent(event);
+  if (!calendar) return null;
+  const href = `/events/${encodeURIComponent(calendar.slug)}`;
+  const registration = upcoming && canRegisterForEvent(event);
+  const editorial=eventEditorialTitle(calendar.title,event.subtitle); const summary=eventListSummary(event.description);
   return (
-    <Link
-      href={`/events/${event.slug}`}
-      className="sh-card-interaction group grid items-start gap-4 border-b border-border px-3 py-5 hover:bg-card md:grid-cols-[120px_minmax(0,1fr)_auto] md:gap-6"
-    >
-      <div className="text-sm text-muted-foreground">
-        <p className="font-medium text-foreground text-base">
-          {formatEventCivilRange(
-            String(event.startDate),
-            event.endDate ? String(event.endDate) : undefined
-          )}
-        </p>
-      </div>
-
-      <div className="flex gap-5">
-        {cover?.url && (
-          <div className="relative w-20 h-20 shrink-0 overflow-hidden bg-muted hidden sm:block rounded-[var(--sh-radius-media)]">
-            <Image
-              src={cover.url}
-              alt={cover.alt || String(event.title)}
-              fill
-              className="object-cover"
-              sizes="80px"
-            />
-          </div>
+    <article className={styles.card}>
+      <EventPoster media={event.coverImage} title={calendar.title} />
+      <div className={styles.content}>
+        <p className={styles.date}>{eventDateTimeLabel(calendar)}</p>
+        <div className="flex items-center gap-2 flex-wrap">
+          {calendar.category && <Badge variant="outline" className="text-xs">
+            {EVENT_CATEGORY_LABELS[calendar.category] || calendar.category}
+          </Badge>}
+          {event.isFeatured && <Badge variant="baikal" className="text-xs">Рекомендуем</Badge>}
+        </div>
+        {editorial.series && <p className={styles.series}>{editorial.series}</p>}
+        <h3 className="sh-card-title type-editorial leading-snug text-foreground break-words">
+          <Link href={href} className="hover:text-baikal">{editorial.theme}</Link>
+        </h3>
+        {(calendar.venue || calendar.address) && (
+          <p className="text-sm text-muted-foreground flex items-start gap-1.5">
+            <MapPin size={14} aria-hidden="true" className="shrink-0 mt-0.5" />
+            {[calendar.venue, calendar.address].filter(Boolean).join(" · ")}
+          </p>
         )}
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1 flex-wrap">
-            <Badge variant="outline" className="text-xs">
-              {EVENT_CATEGORY_LABELS[String(event.category)] || String(event.category)}
-            </Badge>
-            {event.isFeatured && (
-              <Badge variant="baikal" className="text-xs">
-                Рекомендуем
-              </Badge>
-            )}
-          </div>
-          <h2 className="sh-card-title type-editorial mb-2 text-pretty leading-snug text-foreground">
-            {String(event.title)}
-          </h2>
-          {(event.venue||event.address)&&<p className="text-sm text-muted-foreground flex items-center gap-1.5">
-            <MapPin size={12} className="shrink-0" />
-            {event.venue||""}
-            {event.address && ` · ${event.address}`}
-          </p>}
-          {event.description && (
-            <p className="text-sm text-muted-foreground mt-2 line-clamp-2 leading-relaxed">
-              {String(event.description)}
-            </p>
-          )}
+        {summary && <p className="type-body text-muted-foreground leading-relaxed break-words">{summary}</p>}
+        {calendar.price ? <p className={styles.price}><span>Стоимость</span><strong>{formatEventPrice(calendar.price)}</strong></p> : registration ? <p className="text-sm text-muted-foreground">Стоимость уточняется</p> : null}
+        {!upcoming && <p className="text-sm text-muted-foreground">Мероприятие завершилось</p>}
+        <div className={styles.actions}>
+          {registration && <Link href={eventRegistrationHref(calendar.slug, "event-register-list")} className="sh-button sh-button--primary" aria-label={`Записаться: ${calendar.title}`}>Записаться</Link>}
+          <Link href={href} className="sh-button sh-button--secondary" aria-label={`Подробнее: ${calendar.title}`}>
+            Подробнее <ArrowRight size={14} aria-hidden="true" />
+          </Link>
+          {event.ticketUrl && <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground"><Ticket size={14} aria-hidden="true" /> Билеты</span>}
         </div>
       </div>
-
-      <div className="flex items-center gap-3 md:flex-col md:items-end">
-        {event.price && (
-          <p className="text-sm font-medium text-foreground">{String(event.price)}</p>
-        )}
-        {event.ticketUrl && (
-          <span className="inline-flex items-center gap-1.5 text-xs uppercase tracking-widest border border-border px-3 py-2 group-hover:border-foreground group-hover:text-foreground transition-colors duration-200">
-            <Ticket size={11} />
-            Билеты
-          </span>
-        )}
-        <ArrowRight
-          size={14}
-          aria-hidden="true" className="shrink-0 text-muted-foreground"
-        />
-      </div>
-    </Link>
+    </article>
   );
 }
-
 export default async function EventsPage({searchParams}: {searchParams:Promise<{month?:string|string[];day?:string|string[];view?:string|string[]}>}) {
   const selection=calendarSelection(await searchParams);
   const [{upcoming,past,unavailable},calendar]=await Promise.all([getEvents(),getMonthCalendarEvents(selection.month)]);
@@ -198,9 +150,9 @@ export default async function EventsPage({searchParams}: {searchParams:Promise<{
             {upcoming.length > 0 && (
               <section className="mb-7 lg:mb-12">
                 <h2 className="type-h2 mb-6"><ManagedText field="events_events_04" /></h2>
-                <div className="flex flex-col gap-0">
+                <div className={styles.cards}>
                   {upcoming.map((event) => (
-                    <EventRow key={event.id} event={event as never} />
+                    <EventRow key={event.id} event={event} upcoming={true} />
                   ))}
                 </div>
               </section>
@@ -211,9 +163,9 @@ export default async function EventsPage({searchParams}: {searchParams:Promise<{
                 <h2 className="type-h2 mb-6 text-muted-foreground">
                   <ManagedText field="events_events_05" />
                 </h2>
-                <div className="flex flex-col gap-0 opacity-80">
+                <div className={styles.cards}>
                   {past.map((event) => (
-                    <EventRow key={event.id} event={event as never} />
+                    <EventRow key={event.id} event={event} upcoming={false} />
                   ))}
                 </div>
               </section>

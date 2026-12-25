@@ -1,5 +1,6 @@
 import * as crmOperatorReceipts from "./20261225_030000_crm_operator_receipts";
 import * as passportGalleryPress from "./20261225_120000_passport_gallery_press";
+import * as eventSubtitle from "./20261225_130000_event_subtitle";
 import * as editorTasks from "./20261225_000100_editor_tasks";
 import * as factEvidence from "./20261224_210000_fact_evidence";
 import * as publicLeadIdempotency from "./20261224_200000_public_lead_idempotency";
@@ -89,4 +90,6 @@ export const migrations = [
   { name: "20261225_000100_editor_tasks", up: editorTasks.up, down: editorTasks.down },
   { name: "20261225_030000_crm_operator_receipts", up: crmOperatorReceipts.up, down: crmOperatorReceipts.down },
   { name: "20261225_120000_passport_gallery_press", up: passportGalleryPress.up, down: passportGalleryPress.down },
+  {
+  { name: "20261225_130000_event_subtitle", up: eventSubtitle.up, down: eventSubtitle.down },
 ];
