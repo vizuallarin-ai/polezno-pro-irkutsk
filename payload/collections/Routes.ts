@@ -121,7 +121,7 @@ export const Routes: CollectionConfig = {
   },
   fields: [
     freshnessFields(),
-    routeFirstPublishedField(),
+    routeFirstPublishedField,
     {
       type: "tabs",
       tabs: [

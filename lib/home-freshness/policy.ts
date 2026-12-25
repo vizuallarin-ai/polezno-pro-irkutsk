@@ -170,7 +170,7 @@ export function selectFreshness(sources: readonly FreshSource[]): FreshnessResul
   function emit(card: FreshCandidate, important=false) {
     if ((counts.get(card.kind) ?? 0) >= cap || selected.has(card.key)) return false;
     counts.set(card.kind, (counts.get(card.kind) ?? 0) + 1); selected.add(card.key);
-    const {pinOrder: _privateOrder, ...safe}=card;
+    const safe={...card}; delete safe.pinOrder;
     cards.push(important?{...safe,important:true}:safe); return true;
   }
   for(const card of usable.filter(card=>card.pinOrder!=null).sort((a,b)=>a.pinOrder!-b.pinOrder!||tie(a,b))){

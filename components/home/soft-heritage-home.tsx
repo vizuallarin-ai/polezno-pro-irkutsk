@@ -140,7 +140,7 @@ export default async function SoftHeritageHomePage() {
           </figure>
         </section>
 
-        {settings.homeFreshnessEnabled&&(<section className={styles.about+" "+styles.aboutCompact} aria-label="О проекте">
+        <section className={styles.about+" "+styles.aboutCompact} aria-label="О проекте">
           <AuthorBlock
             name={settings.authorName}
             role={settings.authorRole}
@@ -149,7 +149,7 @@ export default async function SoftHeritageHomePage() {
             editorialCrop={settings.authorEditorialCrop}
             photoCredit={authorPhotoCredit}
           />
-        </section>)}
+        </section>
         {freshness&&<HomeFreshness cards={freshness.cards}/>}
         <section className={styles.scenarios} id="scenarios" aria-labelledby="scenario-title">
           <div className={styles.sectionHeading}>
@@ -180,16 +180,7 @@ export default async function SoftHeritageHomePage() {
           </section>
         )}
 
-        {!settings.homeFreshnessEnabled&&(<section className={styles.about} aria-label="О проекте">
-          <AuthorBlock
-            name={settings.authorName}
-            role={settings.authorRole}
-            shortText={settings.authorShortText}
-            photoUrl={authorPhoto}
-            editorialCrop={settings.authorEditorialCrop}
-            photoCredit={authorPhotoCredit}
-          />
-        </section>)}
+
 
         <section className={styles.photos} aria-labelledby="photos-title">
           <div className={styles.sectionHeading}>
