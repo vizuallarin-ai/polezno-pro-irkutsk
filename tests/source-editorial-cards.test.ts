@@ -24,7 +24,7 @@ test("catalogue uses the shared renderer while preserving facts, recommendation 
  assert.equal(p.credit.props.author,"Автор");assert.equal(p.credit.props.sourceUrl,base.coverCredit!.source);assert.equal(p.credit.props.license,"CC BY 4.0");assert.equal(p.credit.props.modification,"Resized and encoded as WebP.");
  const actions=React.Children.toArray(p.actions.props.children).filter(React.isValidElement) as React.ReactElement<{href:string;children:string}>[];
  assert(actions.every(x=>x.type===EditorialCardAction));assert.equal(actions[0].props.href,base.href);
- assert.equal(actions[1].props.children,"Обсудить экскурсию");assert.match(actions[1].props.href,/\/contact\?.*excursion=actual-night.*#lead-form/);
+ assert.equal(actions[1].props.children,"Обсудить экскурсию");assert.equal(actions[1].props.href,"/contact?intent=excursion&productType=excursion&slug=actual-night&sourceBlock=experience-card#lead-form");
 });
 test("self-guided route without guide omits booking action and source placeholders do not emit a fake cover",()=>{
  const route={...base,kind:"route",id:"route-9",slug:"unknown-route",href:"/map/unknown-route?filter=self-guided",routeSlug:"unknown-route",excursionSlug:undefined,cover:"/images/map-preview.svg",coverAlt:undefined,coverCredit:undefined,durationLabel:undefined,duration:90,distance:3,pointsCount:8,priceLabel:"Бесплатно",additionalFee:undefined,groupSize:undefined,isSelfGuided:true,isGuidedAvailable:false,isCorporateAvailable:false,recommended:false} satisfies ExperienceItem;

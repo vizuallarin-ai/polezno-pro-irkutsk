@@ -29,7 +29,7 @@ function card(title:string,subtitle?:string){
 }
 test("shared card preserves distinct title, subtitle, summary and permalink",()=>{
  const html=card("Фасадный декор","Новые детали деревянного наследия города");
- assert.match(html,/data-editorial-card="" data-card-kind="article"/);
+ assert.match(html,/data-editorial-card="true" data-card-kind="article"/);
  assert.match(html,/href="\/explore\/old-public-slug"/);
  assert.match(html,/<h3[^>]*>.*Фасадный декор.*<\/h3>.*<p class="homeSource">Новые детали деревянного наследия города<\/p>.*<p class="homeSummary"><span[^>]*>Самостоятельное описание материала\.<\/span><\/p>/);
 });
