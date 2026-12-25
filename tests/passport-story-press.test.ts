@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { passportGallery } from "../lib/passport-gallery";
-import { passportPress, latestPress, publishedPassportMedia, type PassportMedia } from "../lib/passport-media";
+import { passportPress, latestPress, publishedPassportMedia, pressPublicationDate, type PassportMedia } from "../lib/passport-media";
 const image={url:"/api/media/file/synthetic.png",alt:"Synthetic fixture",mimeType:"image/png",visibility:"public",filename:"secret",sourceReference:"private source"};
 test("gallery is ordered, bounded, public-only, image-only and defaults to original contain",()=>{
  const rows=[{image,caption:"Example"},{image:{...image,visibility:"private"}},{image:{...image,mimeType:"application/pdf"}},{image,fit:"cover",x:999,y:-1,zoom:4}];
@@ -19,3 +19,5 @@ test("press projection denies draft/private, topics separate, home newest and le
  assert.deepEqual(latestPress(rows,2).map(x=>x.title),["Project","Passport"]);
  assert.equal(rows[1].sourceMark,null);assert(!JSON.stringify(rows).includes("secret"));assert.equal(publishedPassportMedia(false,rows).length,0);
 });
+
+test("local publication day stays correct for native dayOnly timezone storage",()=>{assert.match(pressPublicationDate("2026-12-20T16:00:00Z")!,/^21/);assert.match(pressPublicationDate("2026-12-23T16:00:00Z")!,/^24/);assert.equal(pressPublicationDate("bad"),null)});

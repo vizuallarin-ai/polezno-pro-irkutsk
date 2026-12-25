@@ -1,6 +1,6 @@
 import { normalizePublicHttpsUrl } from "@/lib/contact-display";
 
-type Image = { url?: string | null; alt?: string | null; visibility?: string };
+type Image = { url?: string | null; alt?: string | null; visibility?: string; width?: number | null; height?: number | null };
 export const PRESS_TOPICS = ["passport","project","excursions","events","other"] as const;
 export type PassportMedia = {
   outlet: string; title?: string | null; description?: string | null;
@@ -10,7 +10,7 @@ export type PassportMedia = {
 };
 const safeImage = (value: PassportMedia["image"]) =>
   typeof value === "object" && value?.visibility === "public" && typeof value.url === "string" && value.url
-    ? { url: value.url, alt: value.alt ?? "", visibility: "public" } : null;
+    ? { url: value.url, alt: value.alt ?? "", visibility: "public", width: typeof value.width === "number" && value.width > 0 ? value.width : null, height: typeof value.height === "number" && value.height > 0 ? value.height : null } : null;
 
 /** Legacy rows remain general press until their subject is explicitly verified. */
 export function publishedPassportMedia(enabled: boolean, items: PassportMedia[]) {
@@ -26,3 +26,9 @@ export function publishedPassportMedia(enabled: boolean, items: PassportMedia[])
 export const passportPress = <T extends PassportMedia>(items: T[]) => items.filter(item => item.topic === "passport");
 export const latestPress = <T extends PassportMedia>(items: T[], limit = 3) => [...items].sort((a,b) =>
   (Date.parse(b.publishedAt || "") || 0) - (Date.parse(a.publishedAt || "") || 0)).slice(0,limit);
+
+/** Native day-only date values can be stored at previous-day UTC midnight offset. */
+export function pressPublicationDate(value?: string|null): string | null {
+  if(!value||!Number.isFinite(Date.parse(value)))return null;
+  return new Date(value).toLocaleDateString("ru-RU",{timeZone:"Asia/Irkutsk",day:"numeric",month:"long",year:"numeric"});
+}

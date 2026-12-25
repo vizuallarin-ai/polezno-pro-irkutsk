@@ -2,7 +2,7 @@ import { formatRussianText } from "@/lib/typography/russian";
 import Image from "next/image";
 import Link from "next/link";
 import type { PassportMedia } from "@/lib/passport-media";
-import { publishedPassportMedia,latestPress,passportPress } from "@/lib/passport-media";
+import { publishedPassportMedia,latestPress,passportPress,pressPublicationDate } from "@/lib/passport-media";
 
 export function PassportMediaSection({ enabled, items, mode="passport" }: { enabled: boolean; items: PassportMedia[]; mode?:"passport"|"home"|"all" }) {
  const rows=publishedPassportMedia(enabled,items);
@@ -18,11 +18,10 @@ export function PassportMediaSection({ enabled, items, mode="passport" }: { enab
       {item.sourceMark?.url?<Image src={item.sourceMark.url} alt="" fill sizes="44px" className="object-contain"/>:<span aria-hidden="true">{item.outlet.trim().split(/\s+/u).slice(0,2).map(s=>s[0]).join("").toUpperCase()}</span>}
      </span>
      <div className="min-w-0"><p className="font-medium break-words">{formatRussianText(item.outlet)}</p>
-     {item.publishedAt&&Number.isFinite(Date.parse(item.publishedAt))&&<time className="text-xs text-muted-foreground" dateTime={item.publishedAt}>{new Date(item.publishedAt).toLocaleDateString("ru-RU",{timeZone:"UTC",day:"numeric",month:"long",year:"numeric"})}</time>}</div>
+     {pressPublicationDate(item.publishedAt)&&<time className="text-xs text-muted-foreground" dateTime={item.publishedAt ?? undefined}>{pressPublicationDate(item.publishedAt)}</time>}</div>
     </div>
-    {item.image?.url&&<div className="relative mt-4 aspect-video overflow-hidden rounded-[var(--sh-radius-media)]"><Image src={item.image.url} alt={item.image.alt||item.title||item.outlet} fill sizes="(min-width:1280px) 360px, (min-width:768px) 45vw, 90vw" className="object-contain"/></div>}
     <h3 className="mt-4 text-lg font-medium leading-snug">{formatRussianText(item.title||"")}</h3>
-    {item.description&&<p className="mt-3 text-sm leading-relaxed text-muted-foreground">{formatRussianText(item.description)}</p>}
+    <div className="mt-3 flex items-start gap-3">{item.description&&<p className="min-w-0 flex-1 text-sm leading-relaxed text-muted-foreground">{formatRussianText(item.description)}</p>}{item.image?.url&&<Image src={item.image.url} alt={item.image.alt||item.title||item.outlet} width={item.image.width||200} height={item.image.height||200} className="h-auto max-h-44 w-auto max-w-[88px] shrink-0 rounded-[var(--sh-radius-media)] object-contain sm:max-w-[112px]"/>}</div>
     <a href={item.url} target="_blank" rel="noopener noreferrer" className="sh-context-action mt-4 text-sm text-baikal">{item.type==="video"?"Смотреть сюжет":"Читать публикацию"} <span aria-label="на внешнем сайте">↗</span></a>
    </article>)}
   </div>
