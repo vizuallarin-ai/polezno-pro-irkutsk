@@ -343,7 +343,7 @@ export function payloadRouteToRouteDocument(input: object): RouteDoc {
     difficulty,
     tags: tags.length ? tags : undefined,
     cover: parseMedia(raw.cover),
-    coverMedia: catalogPublicMedia(raw.cover),
+    coverMedia: catalogPublicMedia(raw.cover, raw.cardPresentation),
     coverUrl: stringValue(raw.coverUrl),
     pointsCount: numberValue(raw.pointsCount),
     routePoints,

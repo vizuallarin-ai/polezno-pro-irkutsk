@@ -163,3 +163,12 @@ test("preserve at least one upcoming event when dated editorial would fill all s
  assert.equal(result.cards.length,8);assert.equal(result.cards.at(-1)?.key,event.key);
  assert(result.cards.filter(c=>c.kind==="event").length===1);
 });
+
+test("home route uses only a matching public cover presentation",()=>{
+ const cardPresentation={v:1,mediaId:image.id,desktop:{fit:"cover",x:20,y:80,zoom:1.75},mobile:{fit:"contain"}};
+ const item=freshRoute({...route,cardPresentation},pub,now)!;
+ assert.deepEqual(item.media?.presentation,cardPresentation);assert.equal(item.media?.id,image.id);
+ assert.equal(freshRoute({...route,cardPresentation:{...cardPresentation,mediaId:99}},pub,now)?.media?.presentation,undefined);
+ assert.equal(freshRoute({...route,cover:{...image,visibility:"private"},cardPresentation},pub,now),undefined);
+ assert.equal(freshArticle(art({cardPresentation}),now)?.media?.presentation,undefined);
+});

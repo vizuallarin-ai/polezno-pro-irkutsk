@@ -3,11 +3,12 @@ import Image from "next/image";
 import Link from "next/link";
 import {BookOpen,MapPinned,ArrowRight,ArrowUpRight} from "lucide-react";
 import {sourceMarkImageStyle,type SourceMarkFrame} from "@/lib/press-source-mark-frame";
+import {cardPresentationForMedia,cardPresentationProps,type CardPresentation} from "@/lib/card-presentation";
 import {formatRussianText} from "@/lib/typography/russian";
 import styles from "./editorial-card.module.css";
 
 export type EditorialCardKind="event"|"press"|"route"|"article"|"excursion";
-export type EditorialCardMedia={id?:number;url:string;alt?:string|null;width?:number|null;height?:number|null;caption?:string|null};
+export type EditorialCardMedia={id?:number;url:string;alt?:string|null;width?:number|null;height?:number|null;caption?:string|null;presentation?:CardPresentation};
 type EditorialCardProps={
  kind:EditorialCardKind;label:string;title:ReactNode;headingLevel?:2|3;id?:string;dataKey?:string;
  media?:EditorialCardMedia|null;sourceName?:string|null;sourceMark?:EditorialCardMedia|null;sourceMarkFrame?:SourceMarkFrame|null;
@@ -20,18 +21,19 @@ type EditorialCardProps={
 export function EditorialCard({kind,label,title,headingLevel=3,id,dataKey,media,sourceName,sourceMark,sourceMarkFrame,editorialDate,schedule,meta,subtitle,summary,facts,credit,actions,className}:EditorialCardProps){
  const Heading=headingLevel===2?"h2":"h3";
  const textLed=kind==="event"||kind==="press";
- const portrait=Boolean(media?.height&&media?.width&&media.height/media.width>.9);
+ const presentation=kind==="route"?cardPresentationForMedia(media?.presentation,media?.id):undefined;
+ const portrait=!presentation&&Boolean(media?.height&&media?.width&&media.height/media.width>.9);
  const Icon=kind==="route"||kind==="excursion"?MapPinned:BookOpen;
  const sourceVisual=sourceMark?.url?<span data-press-source-mark="circle" className={styles.sourceLogo} aria-hidden="true"><Image src={sourceMark.url} alt="" width={140} height={140} className="max-w-none" style={sourceMarkImageStyle(sourceMarkFrame??undefined,sourceMark)}/></span>:sourceName?<span data-press-source-mark="circle" className={styles.sourceInitials} aria-hidden="true">{sourceName.trim().split(/\s+/u).slice(0,2).map(word=>word[0]).join("").toUpperCase()}</span>:null;
  const artworkSize={width:media?.width||800,height:media?.height||600};
  const metadata=<div className={styles.homeMeta}><span>{label}</span>{meta}{editorialDate&&<span className={styles.homeDate}>{editorialDate}</span>}</div>;
  return <article id={id} className={[styles.homeCard,textLed?styles.textCard:undefined,className].filter(Boolean).join(" ")} data-editorial-card data-card-kind={kind} data-card-layout={textLed?"text":"visual"} data-fresh-kind={dataKey?kind:undefined} data-fresh-key={dataKey}>
   {!textLed&&<figure className={styles.homeFigure}>
-   <div className={styles.homeMedia} data-home-media={portrait?"portrait":media?"image":"type"}>
+   <div className={styles.homeMedia} data-home-media={portrait?"portrait":media?"image":"type"} {...cardPresentationProps(presentation)}>
     {media?portrait?<div className={styles.portraitStrip}>
       <Image src={media.url} alt={media.alt||""} {...artworkSize} sizes="(max-width:600px) 45vw, 220px" className={styles.portraitThumb}/>
       <div className={styles.portraitNote}><span>Фото</span><strong>{label}</strong></div>
-    </div>:<Image src={media.url} alt={media.alt||""} {...artworkSize} sizes="(max-width:600px) 90vw, (max-width:1000px) 45vw, 30vw" className={styles.previewImage}/>
+    </div>:<Image src={media.url} alt={media.alt||""} {...artworkSize} sizes="(max-width:600px) 90vw, (max-width:1000px) 45vw, 30vw" className={presentation?`${styles.previewImage} ${styles.presentedImage}`:styles.previewImage}/>
     :<div className={styles.typeVisual}><Icon size={30} aria-hidden="true"/><strong>{label}</strong></div>}
     {media&&credit&&<div className="photo-credit-overlay">{credit}</div>}
    </div>

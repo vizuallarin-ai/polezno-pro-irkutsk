@@ -144,3 +144,13 @@ test("archive preserves verified native event/press summary and public location 
   const item=projectUpdate(candidate,filter,now)?.item;assert(item);assert.equal(item.summary,"A".repeat(limit)+"…");
  }
 });
+
+test("archive preserves only the matching route cover presentation",()=>{
+ const presentation={v:1 as const,mediaId:7,desktop:{fit:"cover" as const,x:20,y:80,zoom:1.75}};
+ const media={id:7,url:"/media/approved.webp",alt:"Public",presentation};
+ const r=route(42,{publication:pub("2026-12-24T04:00:00Z")});
+ const item=projectUpdate({...r,card:{...r.card,media}},all,now)?.item;
+ assert.deepEqual(item?.media?.presentation,presentation);assert.equal(item?.media?.id,7);
+ assert.equal(projectUpdate({...r,card:{...r.card,media:{...media,id:8}}},all,now)?.item.media?.presentation,undefined);
+ const s=article(43);assert.equal(projectUpdate({...s,card:{...s.card,media}},all,now)?.item.media?.presentation,undefined);
+});

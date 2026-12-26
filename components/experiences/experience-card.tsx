@@ -70,7 +70,7 @@ export function ExperienceCard({experience,className,headingLevel=2}:ExperienceC
  const details=[facts.join(" · "),formatLine(experience)].filter(Boolean).join(" · ");
  return <EditorialCard kind={experience.kind} label={experience.kind==="route"?"Маршрут":"Экскурсия"} className={className} headingLevel={headingLevel}
   title={<Link href={experience.href}>{formatRussianText(experience.title).replace(/ +-(?= )/g,"\u00a0-")}</Link>}
-  media={cover?{...actualMedia,caption:withoutDuplicatePhotoByline(actualMedia?.caption,creditAuthor),url:cover,alt:approvedVisual?.alt??actualMedia?.alt??experience.coverAlt??"",...(approvedVisual?{width:800,height:600}:{})}:undefined}
+  media={cover?{...actualMedia,...(actualMedia?{caption:withoutDuplicatePhotoByline(actualMedia.caption,creditAuthor)}:{}),url:cover,alt:approvedVisual?.alt??actualMedia?.alt??experience.coverAlt??"",...(approvedVisual?{width:800,height:600}:{})}:undefined}
   meta={<>{experience.recommended===true&&<RecommendationMark/>}{!cover&&ROUTE_VISUAL_LABELS[experience.slug]&&<span>{ROUTE_VISUAL_LABELS[experience.slug]}</span>}</>}
   credit={cover&&(approvedVisual||credit)?<PhotoCredit className="min-h-[44px] max-w-full" author={creditAuthor}
    photoTitle={credit?.sourceTitle||credit?.title} sourceUrl={publicMediaCreditUrl(credit?.source)}

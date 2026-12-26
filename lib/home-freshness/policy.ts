@@ -1,3 +1,5 @@
+import {catalogPublicMedia} from "@/lib/catalog-card-media";
+import type {CardPresentation} from "@/lib/card-presentation";
 import { eventListSummary } from "@/lib/events/editorial";
 import { canRegisterForEvent } from "@/lib/events/registration";
 import { homePreviewText } from "./home-preview";
@@ -16,7 +18,7 @@ import { isValidSlug } from "@/lib/slug";
 const DAY = 86_400_000;
 export const FRESHNESS_POLICY = { editorialDays: 7, eventDays: 30, total: 8, perKind: 3 } as const;
 export type FreshKind = "event" | "article" | "press" | "route";
-export type FreshMedia = { id?: number; url: string; alt: string; width?: number; height?: number; caption?: string };
+export type FreshMedia = { id?: number; url: string; alt: string; width?: number; height?: number; caption?: string;presentation?:CardPresentation };
 export type FreshCard = {
   key: string;
   kind: FreshKind;
@@ -136,8 +138,10 @@ export function freshRoute(raw: unknown, verifiedAnnouncementAt: string | undefi
   const announcement=recentPublication(decision.announcementAt??verifiedAnnouncementAt,now,false,archive);
   const id = identity(r.id), slug = safeSlug(r.slug), title = text(r.title), date = announcement??recentPublication(firstPublishedAt, now, false,archive);
   if (!id || !slug || !title || !date) return;
+  const baseMedia=media(r.cover,true),cardMedia=catalogPublicMedia(r.cover,r.cardPresentation);
+  const routeMedia=baseMedia&&cardMedia?.presentation&&baseMedia.url===cardMedia.url?{...baseMedia,id:cardMedia.id,presentation:cardMedia.presentation}:baseMedia;
   return { key: "route:" + id, kind: "route", scope: "irkutsk-baikal", title, summary: summary(r.description),
-    canonicalHref: "/map/" + slug, dateKind: announcement?"announcement":"published", date, media: media(r.cover, true), pinOrder:decision.pinOrder };
+    canonicalHref: "/map/" + slug, dateKind: announcement?"announcement":"published", date, media: routeMedia, pinOrder:decision.pinOrder };
 }
 /** Input is the already narrow getPublicPress projection; strict original HTTPS and civil date still required.
  * No privileged raw row is serialized, no external URL fetch. Published status is editorial approval,

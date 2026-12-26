@@ -13,3 +13,12 @@ test("public relation requires exact file identity, visibility and image media; 
  for(const raw of [{...doc,visibility:"private"},{...doc,visibility:undefined},{...doc,id:undefined},{...doc,filename:"other.webp"},{...doc,mimeType:"application/pdf"},{...doc,url:"/api/media/file/cover.webp?secret=token",filename:"cover.webp?secret=token"}])assert.equal(catalogPublicMedia(raw),undefined);
  assert.equal(catalogPublicMedia({...doc,width:undefined})?.height,undefined);assert(!JSON.stringify(catalogPublicMedia(doc)).includes("PRIVATE-TOKEN"));
 });
+
+test("card framing is projected only for the exact public native cover",()=>{
+ const raw={id:7,url:"/api/media/file/cover.webp",filename:"cover.webp",visibility:"public",mimeType:"image/webp",width:720,height:1080};
+ const presentation={v:1,mediaId:7,desktop:{fit:"cover",x:20,y:80,zoom:1.75},mobile:{fit:"contain"}};
+ assert.deepEqual(catalogPublicMedia(raw,presentation)?.presentation,presentation);
+ assert.equal(catalogPublicMedia(raw,{...presentation,mediaId:8})?.presentation,undefined);
+ assert.equal(catalogPublicMedia({...raw,visibility:"private"},presentation),undefined);
+ assert.equal(catalogPublicMedia({...raw,mimeType:"application/pdf"},presentation),undefined);
+});

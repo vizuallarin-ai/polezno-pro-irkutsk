@@ -1,6 +1,7 @@
 /** Pure archive/feed contract only. Source adapters must first enforce native public
  * readiness and media rights. No database query, publication, or home change here.
  */
+import {cardPresentationForMedia} from "@/lib/card-presentation";
 import {addCalendarDays,irkutskDay,irkutskMidnight,parseEventInstant} from "@/lib/events/calendar";
 import {isValidSlug} from "@/lib/slug";
 import {classifyMediaPath} from "@/lib/media-file-barrier";
@@ -80,11 +81,12 @@ function validCard(card:CardBase):boolean {
 }
 const optionalText=(value:unknown)=>typeof value==="string"&&value.trim()?value.trim():undefined;
 const positive=(value:unknown)=>typeof value==="number"&&Number.isFinite(value)&&value>0?value:undefined;
-function safeMedia(value:FreshMedia|undefined):FreshMedia|undefined {
+function safeMedia(value:FreshMedia|undefined,routePresentation=false):FreshMedia|undefined {
  if(!value||typeof value.url!=="string"||!value.url.startsWith("/")||value.url.startsWith("//")||/[?#\\]/.test(value.url))return;
  const path=classifyMediaPath(value.url);
  if(path.kind!=="managed")return;
- return {url:path.nativePath,alt:optionalText(value.alt)??"",caption:optionalText(value.caption),width:positive(value.width),height:positive(value.height)};
+ const presentation=routePresentation?cardPresentationForMedia(value.presentation,value.id):undefined;
+ return {url:path.nativePath,alt:optionalText(value.alt)??"",caption:optionalText(value.caption),width:positive(value.width),height:positive(value.height),...(presentation?{id:presentation.mediaId,presentation}:{})};
 }
 /** Defense in depth: never spread caller objects into a public archive result. */
 function safeCard(card:CardBase):CardBase {
@@ -98,7 +100,7 @@ function safeCard(card:CardBase):CardBase {
  return {key:card.key,kind:card.kind,scope:"irkutsk-baikal",title:card.title.trim(),subtitle:card.kind==="event"?optionalText(card.subtitle):undefined,summary,canonicalHref:card.canonicalHref,
   ...(card.kind==="event"&&card.registrationAvailable===true?{registrationAvailable:true as const}:{}),venue:card.kind==="event"?optionalText(card.venue):undefined,address:card.kind==="event"?optionalText(card.address):undefined,price:card.kind==="event"?optionalText(card.price):undefined,
   sourceName:card.kind==="press"?optionalText(card.sourceName):undefined,originalHref:card.kind==="press"?publicMediaCreditUrl(card.originalHref):undefined,
-  media:safeMedia(card.media),sourceMark:mark?{...mark,id:markId}:undefined,sourceMarkFrame:mark&&markId?readSourceMarkFrame(card.sourceMarkFrame,markId):undefined};
+  media:safeMedia(card.media,card.kind==="route"),sourceMark:mark?{...mark,id:markId}:undefined,sourceMarkFrame:mark&&markId?readSourceMarkFrame(card.sourceMarkFrame,markId):undefined};
 }
 function validEditorial(value:Publication|undefined,now:Date):UpdateClock|undefined {
  if(!value)return;
