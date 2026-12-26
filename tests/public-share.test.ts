@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DEFAULT_SITE_URL } from "@/lib/site-url";
+import { projectCalendarEvent } from "@/lib/events/calendar";
+import { eventPublicDateLabel } from "@/lib/events/registration";
 import { publicSharePayload, sharePublicTarget, type PublicShareTarget } from "@/lib/public-share";
 
 const event: PublicShareTarget = {kind:"event",slug:"tea-ride",title:"Чайный трамвайчик",publicDate:"4 января 2027 · 19:30"};
@@ -44,4 +46,14 @@ test("same-title tram sessions retain distinct public URLs and dates", () => {
   const a=publicSharePayload(first,DEFAULT_SITE_URL), b=publicSharePayload(second,DEFAULT_SITE_URL);
   assert.ok(a && b); assert.equal(a.title,b.title); assert.notEqual(a.url,b.url); assert.notEqual(a.text,b.text);
   assert.equal(a.text,first.publicDate); assert.equal(b.text,second.publicDate);
+});
+
+test("invitation dates contain a single year on same-year dates and each year once across New Year",()=>{
+  const base={id:1,slug:"calendar-qa-event",title:"QA event",category:"culture",status:"published",venue:"QA venue",price:"350"};
+  const single=projectCalendarEvent({...base,startDate:"2027-01-04T11:30:00Z",endDate:"2027-01-04T13:30:00Z"});
+  const cross=projectCalendarEvent({...base,startDate:"2026-12-31T12:00:00Z",endDate:"2026-12-31T18:00:00Z"});
+  assert.ok(single&&cross);
+  assert.equal((eventPublicDateLabel(single).match(/2027/g)??[]).length,1);
+  assert.equal((eventPublicDateLabel(cross).match(/2026/g)??[]).length,1);
+  assert.equal((eventPublicDateLabel(cross).match(/2027/g)??[]).length,1);
 });

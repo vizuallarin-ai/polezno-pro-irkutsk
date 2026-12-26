@@ -42,6 +42,12 @@ export function eventDateTimeLabel(event: CalendarEvent): string {
   return `${range}, начало ${event.startTime}, окончание ${event.endTime}`;
 }
 
+/** Public invitations need a year, but cross-year ranges already show both years. */
+export function eventPublicDateLabel(event: CalendarEvent): string {
+  const label = eventDateTimeLabel(event);
+  return event.firstDay.slice(0,4) === event.lastDay.slice(0,4) ? `${label} · ${event.firstDay.slice(0,4)}` : label;
+}
+
 /** Public original only. Do not pass hydrated media documents or cropped derivatives. */
 export function publicEventPoster(raw: unknown, title: string) {
   const media = publicMediaSignal(raw);
