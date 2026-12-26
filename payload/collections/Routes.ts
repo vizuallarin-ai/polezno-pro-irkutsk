@@ -29,6 +29,8 @@ import {
 } from "../constants";
 import { validateRequiredSlug } from "../validators";
 import { validatePublicHttpsUrl } from "@/lib/contact-display";
+import { validateCardPresentation } from "@/lib/card-presentation";
+import { cardPresentationBeforeValidate } from "../hooks/card-presentation";
 
 const routePointFields = [
   {
@@ -140,6 +142,7 @@ export const Routes: CollectionConfig = {
     beforeValidate: [
       createAutoSlugBeforeValidate({ sourceField: "title", fallback: "route" }),
       routePublishGuardBeforeValidate,
+      cardPresentationBeforeValidate,
     ],
     beforeChange: [preserveCatalogOrderOnRestore, syncRouteGeometryBeforeChange, nativeFreshnessHook],
     beforeDelete: [createContentDeleteGuard()],
@@ -235,6 +238,13 @@ export const Routes: CollectionConfig = {
               type: "upload",
               relationTo: "media",
               label: "Обложка (загрузка)",
+            },
+            {
+              name: "cardPresentation",
+              type: "json",
+              label: "Оформление карточки",
+              validate: validateCardPresentation,
+              admin: { components: { Field: "./payload/components/CardPresentationField#default" } },
             },
             {
               name: "coverUrl",

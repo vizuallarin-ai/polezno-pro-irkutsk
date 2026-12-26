@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {withoutDuplicatePhotoByline} from "../lib/photo-credit-caption.ts";
+import {withoutDuplicatePhotoByline} from "../lib/photo-credit-caption";
 test("only exact duplicate author credits are removed",()=>{
  assert.equal(withoutDuplicatePhotoByline("Фото: Анна Самойлова","Анна Самойлова"),undefined);
  assert.equal(withoutDuplicatePhotoByline("  АННА   САМОЙЛОВА ","Фото: Анна Самойлова"),undefined);

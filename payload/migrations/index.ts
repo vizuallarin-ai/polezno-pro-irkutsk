@@ -1,3 +1,4 @@
+import * as routeCardPresentation from "./20261226_235200_route_card_presentation";
 import * as routePlaceSupplemental from "./20261226_154200_route_place_supplemental";
 import * as routePlaceSources from "./20261226_142500_route_place_sources";
 import * as routePointAuthorText from "./20261226_134400_route_point_author_text";
@@ -103,4 +104,5 @@ export const migrations = [
   { name: "20261226_134400_route_point_author_text", up: routePointAuthorText.up, down: routePointAuthorText.down },
   { name: "20261226_142500_route_place_sources", up: routePlaceSources.up, down: routePlaceSources.down },
   { name: "20261226_154200_route_place_supplemental", up: routePlaceSupplemental.up, down: routePlaceSupplemental.down },
+  { name: "20261226_235200_route_card_presentation", up: routeCardPresentation.up, down: routeCardPresentation.down },
 ];

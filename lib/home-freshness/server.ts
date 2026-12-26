@@ -105,7 +105,7 @@ export async function getHomeFreshness(now: Date = new Date()): Promise<Freshnes
         overrideAccess:true,draft:false,sort:["-freshness.announcementAt","-firstPublishedAt","id"],select:{status:true}});
       const ids=candidates.docs.map(doc=>doc.id);
       const result=ids.length?await payload.find({collection:"routes",where:{and:[publicWhere("routes"),idsWhere(ids)]},limit:ids.length,depth:2,
-        overrideAccess:false,draft:false,select:{status:true,title:true,slug:true,description:true,cover:true,coverUrl:true,seo:true}}):{docs:[]};
+        overrideAccess:false,draft:false,select:{status:true,title:true,slug:true,description:true,cover:true,coverUrl:true,cardPresentation:true,seo:true}}):{docs:[]};
       const docs=await joinPlacement("routes",result.docs,payload);
       return {docs,hasNextPage:candidates.hasNextPage,page:candidates.page};
     },row=>freshRoute(row.doc,undefined,now,row.placement.freshness,row.placement.firstPublishedAt??undefined));

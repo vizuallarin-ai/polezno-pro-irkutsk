@@ -130,7 +130,7 @@ async function nativeChunk(payload:PayloadClient,stream:Stream,now:Date,cursor?:
   const ids=discovery.docs.map(doc=>doc.id);
   if(ids.length){
    const result=await payload.find({collection:"routes",where:and(publicWhere("routes"),idsWhere(ids)),limit:ids.length,depth:2,draft:false,overrideAccess:false,
-    select:{status:true,title:true,slug:true,description:true,cover:true,coverUrl:true,seo:true,category:true,format:true}});
+    select:{status:true,title:true,slug:true,description:true,cover:true,coverUrl:true,cardPresentation:true,seo:true,category:true,format:true}});
    admitted=await joinPlacement("routes",result.docs,payload);
   }
  }else{
