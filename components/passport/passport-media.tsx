@@ -43,7 +43,7 @@ export function PassportMediaSection({ enabled, items, mode="passport" }: { enab
     </div>
     <h3 className="mt-4 text-lg font-medium leading-snug">{formatRussianText(item.title||"")}</h3>
     <div className="mt-3 flex items-start gap-3">{item.description&&<p className="min-w-0 flex-1 text-sm leading-relaxed text-muted-foreground">{formatRussianText(item.description)}</p>}{item.image?.url&&<Image src={item.image.url} alt={item.image.alt||item.title||item.outlet} width={item.image.width||200} height={item.image.height||200} className="h-auto max-h-44 w-auto max-w-[88px] shrink-0 rounded-[var(--sh-radius-media)] object-contain sm:max-w-[112px]"/>}</div>
-    <a href={item.url} target="_blank" rel="noopener noreferrer" className="sh-context-action mt-4 text-sm text-baikal">{item.type==="video"?"Смотреть сюжет":"Читать публикацию"} <span aria-label="на внешнем сайте">↗</span></a>
+    <a href={item.url} target="_blank" rel="noopener noreferrer" className="sh-button sh-button--secondary self-start mt-4 max-w-full">{item.type==="video"?"Смотреть сюжет":"Читать публикацию"} <span aria-label="на внешнем сайте">↗</span></a>
    </article>)}
   </div>
   {<Link href="/press" className="sh-button sh-button--secondary mt-6">Все публикации СМИ →</Link>}

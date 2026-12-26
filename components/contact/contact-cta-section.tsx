@@ -130,7 +130,7 @@ export async function ContactCtaSection({
             {variant === "photo" && (
               <Link
                 href="/explore/photos/submit"
-                className="inline-flex mt-6 type-body-sm underline underline-offset-4 hover:text-baikal transition-colors min-h-[44px] items-center"
+                className="sh-button sh-button--secondary mt-6 max-w-full"
               >
                 {primaryCtaLabel || copy.primaryCtaLabel}
               </Link>

@@ -155,7 +155,7 @@ export default async function EventPage({ params }: PageProps) {
             </div>}
             {upcoming && !registration && <div className={styles.detailAction}><Link className="sh-button sh-button--secondary" href={`/contact?${new URLSearchParams({intent:"event",slug:event.slug,sourceTitle:event.title,sourceBlock:"event-detail"})}#lead-form`}>Спросить о мероприятии</Link></div>}
             {!upcoming && <p className="text-sm text-muted-foreground mt-4">Мероприятие завершилось.</p>}
-            {ticketUrl && <a href={ticketUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-foreground underline underline-offset-4">Билеты / регистрация <ExternalLink size={14} aria-hidden="true"/></a>}
+            {ticketUrl && <a href={ticketUrl} target="_blank" rel="noopener noreferrer" className="sh-button sh-button--secondary mt-4 max-w-full">Билеты / регистрация <ExternalLink size={14} data-ui-icon aria-hidden="true"/></a>}
           </div>
           {coverEvent && <div className={styles.heroPoster}><EventPoster media={event.coverImage} title={calendar.title} detail /></div>}
         </section>

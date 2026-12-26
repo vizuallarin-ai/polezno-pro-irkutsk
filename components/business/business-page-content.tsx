@@ -163,12 +163,12 @@ export function BusinessPageContent({
                     </div>
                     <Link
                       href={buildBusinessFormHref(direction.taskType, `direction-${direction.slug}`)}
-                      className="sh-context-action inline-flex items-center gap-2 text-sm font-medium text-foreground group w-fit mt-2"
+                      className="sh-button sh-button--secondary group w-fit max-w-full mt-2"
                     >
                       Обсудить это направление
                       <ArrowRight
                         size={14}
-                        className="transition-transform group-hover:translate-x-1"
+                        className="transition-transform group-hover:translate-x-1" data-ui-icon aria-hidden="true"
                       />
                     </Link>
                   </div>
@@ -327,12 +327,12 @@ export function BusinessPageContent({
               </div>
               <Link
                 href="/map?filter=corporate"
-                className="sh-context-action inline-flex items-center gap-2 text-sm font-medium text-foreground group"
+                className="sh-button sh-button--secondary group w-fit max-w-full"
               >
                 Все маршруты
                 <ArrowRight
                   size={14}
-                  className="transition-transform group-hover:translate-x-1"
+                  className="transition-transform group-hover:translate-x-1" data-ui-icon aria-hidden="true"
                 />
               </Link>
             </div>
@@ -366,7 +366,7 @@ export function BusinessPageContent({
                 <p className="mb-4">
                   <Link
                     href={buildBusinessFormHref("partner_program", "business-partnership")}
-                    className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-baikal underline underline-offset-4"
+                    className="sh-button sh-button--secondary max-w-full"
                   >
                     Предложить участие в Паспорте путешественника
                   </Link>
@@ -374,7 +374,7 @@ export function BusinessPageContent({
               )}
               <Link
                 href="/contact"
-                className="text-sm text-muted-foreground hover:text-foreground transition-colors underline-offset-4 hover:underline"
+                className="sh-button sh-button--secondary max-w-full"
               >
                 Или напишите через контакты
               </Link>

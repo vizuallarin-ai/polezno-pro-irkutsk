@@ -18,7 +18,7 @@ export function EventRegistrationContext({event,eyebrow,introduction}:{event:Con
    {location&&<p data-event-registration-place>{location}</p>}
    <p className="font-medium" data-event-registration-price>{formatEventPrice(event.price)||"Стоимость уточняется"}</p>
   </div>
-  <Link href={"/events/"+encodeURIComponent(event.slug)} className="inline-flex min-h-11 items-center text-baikal underline underline-offset-4 mt-2" aria-label={"Подробнее о мероприятии: "+event.title}>Подробнее о мероприятии</Link>
+  <Link href={"/events/"+encodeURIComponent(event.slug)} className="sh-button sh-button--secondary my-2 max-w-full" aria-label={"Подробнее о мероприятии: "+event.title}>Подробнее о мероприятии</Link>
   <p className="text-sm text-muted-foreground">Заявка не является подтверждением брони или оплатой.</p>
  </section>;
 }

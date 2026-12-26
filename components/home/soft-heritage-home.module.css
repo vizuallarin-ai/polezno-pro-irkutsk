@@ -114,7 +114,7 @@
 .businessLinks{display:flex;align-items:center;justify-content:space-between;gap:var(--space-6)}
 .businessLinks>p{font:400 1.6rem/1.2 var(--sh-font-editorial);flex:none}
 .businessLinks>div{display:flex;gap:.45rem 1rem;justify-content:flex-end;flex-wrap:wrap}
-.businessLinks a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+.businessLinks a{max-width:100%;min-width:0;min-height:44px;padding:.5rem .85rem;text-align:center;overflow-wrap:anywhere;font-size:.875rem}
 .finalCta{background:var(--brand-deep);padding:var(--section-gap) var(--page-gutter);color:white;text-align:center}
 .finalCta h2{margin:auto;max-width:20ch;color:white}.finalCta .eyebrow{color:var(--brand-tint)}.finalCta>div{justify-content:center}
 @media(max-width:1023px){.about :global(section.section-pad>div>div){grid-template-columns:1fr 1fr}.story{display:block}.sideStories .story .storyCopy{padding-top:var(--space-3)}.sideStories .story figure>a{aspect-ratio:2}.scenarioGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}

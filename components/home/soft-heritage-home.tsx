@@ -122,7 +122,7 @@ export default async function SoftHeritageHomePage() {
 
         <section data-home-section="business" className={styles.businessLinks} aria-label="Другие направления">
           <p>Для особых задач</p>
-          <div><Link href="/business?taskType=corporate_event&sourceBlock=home-business#business-form">Корпоративные программы</Link><Link href="/contact?intent=walk&sourceBlock=home-birthday#lead-form">День рождения в Иркутске</Link><Link href="/business?taskType=delegation&sourceBlock=home-business#business-form">Приём делегации</Link><Link href="/business?taskType=consulting&sourceBlock=home-business#business-form">Консультация</Link><Link href="/passport">Паспорт путешественника</Link></div>
+          <div><Link className="sh-button sh-button--secondary" href="/business?taskType=corporate_event&sourceBlock=home-business#business-form">Корпоративные программы</Link><Link className="sh-button sh-button--secondary" href="/contact?intent=walk&sourceBlock=home-birthday#lead-form">День рождения в Иркутске</Link><Link className="sh-button sh-button--secondary" href="/business?taskType=delegation&sourceBlock=home-business#business-form">Приём делегации</Link><Link className="sh-button sh-button--secondary" href="/business?taskType=consulting&sourceBlock=home-business#business-form">Консультация</Link><Link className="sh-button sh-button--secondary" href="/passport">Паспорт путешественника</Link></div>
         </section>
 
 
