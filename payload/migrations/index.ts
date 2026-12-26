@@ -1,3 +1,4 @@
+import * as routePlaceSupplemental from "./20261226_154200_route_place_supplemental";
 import * as routePlaceSources from "./20261226_142500_route_place_sources";
 import * as routePointAuthorText from "./20261226_134400_route_point_author_text";
 import * as pressSourceMarkFrame from "./20261225_135000_press_source_mark_frame";
@@ -101,4 +102,5 @@ export const migrations = [
   { name: "20261225_150000_catalog_order_recommendations", up: catalogOrder.up, down: catalogOrder.down },
   { name: "20261226_134400_route_point_author_text", up: routePointAuthorText.up, down: routePointAuthorText.down },
   { name: "20261226_142500_route_place_sources", up: routePlaceSources.up, down: routePlaceSources.down },
+  { name: "20261226_154200_route_place_supplemental", up: routePlaceSupplemental.up, down: routePlaceSupplemental.down },
 ];

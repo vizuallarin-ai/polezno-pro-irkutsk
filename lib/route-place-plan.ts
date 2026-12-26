@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 
 type Point = { id: string; title: string; lat: number; lng: number; description: string; descriptionVerbatim?: boolean; published?: boolean; order?: number };
-type Place = { id: number; title: string; slug: string; coordinates: { lat: number; lng: number }; description?: string | null; sourceRouteId?: number | null; sourceRoutePointId?: string | null };
+type Place = { id: number; title: string; slug: string; coordinates: { lat: number; lng: number }; description?: string | null; sourceRouteId?: number | null; sourceRoutePointId?: string | null; sourceRouteSupplemental?: boolean | null };
 export type CatalogSnapshot = {
   route: { id: number; slug: string; status: string; type: string; routePoints: Point[] };
   places: Place[];
@@ -13,9 +13,9 @@ export type CatalogIntent = {
   routeSlug: string;
   hide: { id: number; title: string; slug: string };
   /** All nine reviewed native IDs and body hashes, no computed/guessed match. */
-  points: { id: string; bodyHash: string; title: string; lat: number; lng: number; slug: string; existingId?: number }[];
+  points: { id: string; bodyHash: string; title: string; lat: number; lng: number; slug: string; existingId?: number; preserveExisting?: { bodyHash: string; lat: number; lng: number } }[];
 };
-type Ref = { sourceRouteId: number; sourceRoutePointId: string };
+type Ref = { sourceRouteId: number; sourceRoutePointId: string; sourceRouteSupplemental?: true };
 type Create = Ref & { title: string; slug: string; coordinates: { lat: number; lng: number } };
 type SelectionRef = number | { createSlug: string };
 const canon = (v: unknown): unknown => {
@@ -58,6 +58,9 @@ export function planRoutePlaces(snapshot: CatalogSnapshot, intent: CatalogIntent
       Number.isFinite(point.lat) && Math.abs(point.lat) <= 90 && Number.isFinite(point.lng) && Math.abs(point.lng) <= 180 &&
       slug(spec.slug), "source point drift or unapproved body");
     const q = point!;
+    const preserve = spec.preserveExisting;
+    check(!preserve || (pos(spec.existingId ?? 0) && typeof preserve.bodyHash === "string" && /^[a-f0-9]{64}$/u.test(preserve.bodyHash) &&
+      Number.isFinite(preserve.lat) && Math.abs(preserve.lat) <= 90 && Number.isFinite(preserve.lng) && Math.abs(preserve.lng) <= 180), "explicit supplemental identity required");
     const matches = places.filter(p => p.sourceRouteId === route.id && p.sourceRoutePointId === q.id);
     check(matches.length <= 1, "duplicate source references");
     const existing = spec.existingId == null ? matches[0] : places.find(p => p.id === spec.existingId);
@@ -65,12 +68,20 @@ export function planRoutePlaces(snapshot: CatalogSnapshot, intent: CatalogIntent
     // A collision is not a match. A curator must explicitly select an existing native ID.
     check(!places.some(p => p.id !== existing?.id && (p.slug === spec.slug ||
       norm(p.title) === norm(q.title) || (p.coordinates?.lat === q.lat && p.coordinates?.lng === q.lng))), "ambiguous place collision");
-    const ref = { sourceRouteId: route.id, sourceRoutePointId: q.id };
+    const ref: Ref = { sourceRouteId: route.id, sourceRoutePointId: q.id, ...(preserve ? { sourceRouteSupplemental: true as const } : {}) };
     if (existing) {
-      check(existing.id !== hide!.id && !linked.has(existing.id) && sameIdentity(existing,q) && existing.slug === spec.slug, "existing identity mismatch");
+      check(existing.id !== hide!.id && !linked.has(existing.id) && existing.slug === spec.slug &&
+        (preserve ? existing.title === q.title && existing.coordinates?.lat === preserve.lat && existing.coordinates?.lng === preserve.lng : sameIdentity(existing,q)), "existing identity mismatch");
       const sameSource = existing.sourceRouteId === route.id && existing.sourceRoutePointId === q.id;
       check(sameSource || (existing.sourceRouteId == null && existing.sourceRoutePointId == null), "source conflict");
-      check(sameSource || !existing.description?.trim() || existing.description === q.description, "independent editorial body conflict");
+      if (preserve) {
+        check(selection.includes(existing.id) && typeof existing.description === "string" && existing.description.trim() &&
+          bodyHash(existing.description) === preserve.bodyHash, "approved independent body or selection drift");
+        check(sameSource ? existing.sourceRouteSupplemental === true : existing.sourceRouteSupplemental !== true, "supplemental mode conflict");
+      } else {
+        check(existing.sourceRouteSupplemental !== true, "explicit supplemental identity required");
+        check(sameSource || !existing.description?.trim() || existing.description === q.description, "independent editorial body conflict");
+      }
       check(!matches.length || matches[0].id === existing.id, "source already belongs to another place");
       if (!sameSource) updates.push({ id: existing.id, data: ref });
       linked.add(existing.id);

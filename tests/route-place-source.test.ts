@@ -96,3 +96,71 @@ test("manual same place reuse preserves independent data and ambiguity requires 
   assert.throws(()=>planRoutePlaces({...s,route:{...route,routePoints:[{...points[0],description:"changed"},...points.slice(1)]}},intent),/drift/);
   assert.throws(()=>planRoutePlaces(s,{...intent,hide:{...intent.hide,id:7}}),/embankment/);
 });
+
+test("explicit supplemental source preserves independent place and exposes separate exact story", () => {
+  const historical = {...ordinary, id:10, slug:"historical-place", title:points[0].title,
+    address:"An independent address", workingHours:"independent hours", website:"https://example.org",
+    sourceRouteId:route.id, sourceRoutePointId:points[0].id, sourceRouteSupplemental:true} as unknown as Place;
+  const [result]=project([historical]);
+  assert.equal(result.title,historical.title);
+  assert.equal(result.slug,historical.slug);
+  assert.equal(result.description,historical.description);
+  assert.deepEqual(result.coordinates,historical.coordinates);
+  assert.equal(result.address,historical.address);
+  assert.equal(result.workingHours,historical.workingHours);
+  assert.equal(result.website,historical.website);
+  assert.equal(result.descriptionVerbatim,undefined);
+  assert.equal(result.sourceStory,points[0].description);
+  assert.equal(result.editorialNote,note);
+  assert.deepEqual(result.sourceRoute,{slug:route.slug,title:route.title});
+  assert.equal(selectHomePlaces([result],[])[0].description,historical.description);
+  for (const privateKey of ["sourceRouteId","sourceRoutePointId","sourceRouteSupplemental","row-0"])
+    assert(!JSON.stringify(result).includes(privateKey));
+
+  // Withdrawal affects the route story, never the independent public record.
+  for (const sources of [
+    [], [{...route,status:"draft"}], [{...route,type:"paid"}], [route,route],
+    [{...route,routePoints:points.slice(1)}],
+    [{...route,routePoints:[{...points[0],published:false}]}],
+    [{...route,routePoints:[{...points[0],descriptionVerbatim:false}]}],
+    [{...route,routePoints:[{...points[0],title:"different"}]}],
+    [{...route,cover:{visibility:"private"}}],
+  ] as typeof route[][]) {
+    const [withdrawn]=project([historical],sources);
+    assert.equal(withdrawn.description,historical.description);
+    assert.deepEqual(withdrawn.coordinates,historical.coordinates);
+    assert.equal(withdrawn.sourceStory,undefined);
+    assert.equal(withdrawn.sourceRoute,undefined);
+    assert.equal(withdrawn.editorialNote,undefined);
+    assert.equal(withdrawn.sourceWhatToNotice,undefined);
+  }
+  const both=project([historical,{...p(),id:99}],[route]);
+  assert.equal(both.length,1);
+  assert.equal(both[0].sourceStory,undefined);
+  assert.equal(both[0].description,historical.description);
+});
+test("supplemental mapping is explicit and pins old body, slug, coordinates, source and selection",()=>{
+  const {snapshot,intent}=fixture();
+  const existing={...ordinary,id:10,slug:"historical-place",title:points[0].title};
+  const s={...snapshot,places:[...snapshot.places,existing],selection:[8,7,10]};
+  assert.throws(()=>planRoutePlaces(s,intent),/collision/);
+  const spec={...intent.points[0],existingId:10,slug:existing.slug};
+  intent.points[0]=spec;
+  assert.throws(()=>planRoutePlaces(s,intent),/identity mismatch/);
+  intent.points[0]={...spec,preserveExisting:{bodyHash:bodyHash(existing.description),...existing.coordinates}};
+  const plan=planRoutePlaces(s,intent);
+  assert.equal(plan.creates.length,8);
+  assert.deepEqual(plan.updates,[{id:10,data:{sourceRouteId:route.id,sourceRoutePointId:points[0].id,sourceRouteSupplemental:true}}]);
+  assert.deepEqual(plan.nextSelection.slice(0,2),[7,10]);
+  assert.throws(()=>planRoutePlaces({...s,selection:[8,7]},intent),/selection drift/);
+  for (const changed of [{...existing,description:"changed"},{...existing,coordinates:{lat:52,lng:104}},{...existing,slug:"changed"}])
+    assert.throws(()=>planRoutePlaces({...s,places:[...snapshot.places,changed]},intent),/drift|mismatch/);
+  assert.throws(()=>planRoutePlaces({...s,places:[...s.places,{...existing,id:99,slug:"duplicate"}]},intent),/collision/);
+  const created=plan.creates.map((item,i)=>({...item,id:20+i}));
+  const linked={...existing,...plan.updates[0].data};
+  const applied={...s,places:[...snapshot.places,linked,...created],selection:[7,10,...created.map(item=>item.id)]};
+  const replay=planRoutePlaces(applied,intent);
+  assert.deepEqual([replay.creates.length,replay.updates.length,replay.selectionChanged],[0,0,false]);
+  assert.throws(()=>planRoutePlaces({...applied,places:[...snapshot.places,{...linked,sourceRouteSupplemental:false},...created]},intent),/mode conflict/);
+  assert.throws(()=>assertRoutePlacePlanFresh(applied,plan),/stale/);
+});

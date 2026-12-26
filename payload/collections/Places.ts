@@ -37,6 +37,11 @@ export const Places: CollectionConfig = {
       if (!data) return data;
       const route = Object.prototype.hasOwnProperty.call(data, "sourceRouteId") ? data.sourceRouteId : originalDoc?.sourceRouteId;
       const point = Object.prototype.hasOwnProperty.call(data, "sourceRoutePointId") ? data.sourceRoutePointId : originalDoc?.sourceRoutePointId;
+      const supplemental = Object.prototype.hasOwnProperty.call(data, "sourceRouteSupplemental") ? data.sourceRouteSupplemental : originalDoc?.sourceRouteSupplemental;
+      const description = Object.prototype.hasOwnProperty.call(data, "description") ? data.description : originalDoc?.description;
+      if (supplemental === true && (route == null || point == null || typeof description !== "string" || !description.trim())) {
+        throw new APIError("Для дополнительной истории нужны оба ID источника и самостоятельное описание места.", 400);
+      }
       if (route == null && point == null) return data;
       if (!Number.isSafeInteger(route) || route <= 0 || typeof point !== "string" ||
           !point.length || point.length > 128 || point.trim() !== point) {
@@ -47,6 +52,13 @@ export const Places: CollectionConfig = {
     afterChange: [revalidateAfterChange],
   },
   fields: [
+    {
+      name: "sourceRouteSupplemental",
+      type: "checkbox",
+      label: "Дополнительная история маршрута",
+      defaultValue: false,
+      admin: { description: "Сохраняет самостоятельное описание и координаты места. Текст маршрута показывается отдельно." },
+    },
     {
       name: "sourceRouteId",
       type: "number",

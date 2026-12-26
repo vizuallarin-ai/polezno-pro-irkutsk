@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { up as pressSourceMarkFrameUp } from "../payload/migrations/20261225_135000_press_source_mark_frame.ts";
+import { up as routePlaceSupplementalUp, ROUTE_PLACE_SUPPLEMENTAL_MARKERS } from "../payload/migrations/20261226_154200_route_place_supplemental.ts";
 import { up as routePlaceSourcesUp, ROUTE_PLACE_SOURCE_MARKERS } from "../payload/migrations/20261226_142500_route_place_sources.ts";
 import { up as routePointAuthorTextUp, ROUTE_POINT_AUTHOR_TEXT_MARKERS } from "../payload/migrations/20261226_134400_route_point_author_text.ts";
 import { up as catalogOrderUp, CATALOG_ORDER_MARKERS } from "../payload/migrations/20261225_150000_catalog_order_recommendations.ts";
@@ -294,6 +295,11 @@ const MIGRATIONS = [
     name: "20261226_142500_route_place_sources",
     up: routePlaceSourcesUp,
     ...ROUTE_PLACE_SOURCE_MARKERS,
+  },
+  {
+    name: "20261226_154200_route_place_supplemental",
+    up: routePlaceSupplementalUp,
+    ...ROUTE_PLACE_SUPPLEMENTAL_MARKERS,
   },
 ];
 
