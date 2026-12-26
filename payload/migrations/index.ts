@@ -1,3 +1,4 @@
+import * as routePointAuthorText from "./20261226_134400_route_point_author_text";
 import * as pressSourceMarkFrame from "./20261225_135000_press_source_mark_frame";
 import * as catalogOrder from "./20261225_150000_catalog_order_recommendations";
 import * as portalFreshness from "./20261225_140000_portal_freshness";
@@ -97,4 +98,5 @@ export const migrations = [
   { name: "20261225_135000_press_source_mark_frame", up: pressSourceMarkFrame.up, down: pressSourceMarkFrame.down },
   { name: "20261225_140000_portal_freshness", up: portalFreshness.up, down: portalFreshness.down },
   { name: "20261225_150000_catalog_order_recommendations", up: catalogOrder.up, down: catalogOrder.down },
+  { name: "20261226_134400_route_point_author_text", up: routePointAuthorText.up, down: routePointAuthorText.down },
 ];

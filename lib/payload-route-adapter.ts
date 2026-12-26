@@ -9,7 +9,8 @@ import {
 import { normalizeLineString } from "@/lib/route-geometry/coordinates";
 import type { RouteGeometryFields, RoutePointInput } from "@/lib/route-geometry/types";
 import { toUnknownRecord } from "@/lib/unknown-record";
-import { formatPublicTextFields } from "@/lib/typography/russian";
+import { formatPublicTextFields, formatRussianText } from "@/lib/typography/russian";
+import { normalizePublicHttpsUrl } from "@/lib/contact-display";
 
 type MediaRef = { url?: string; alt?: string } | string | null | undefined;
 
@@ -19,6 +20,9 @@ type RoutePointDoc = {
   lat?: number;
   lng?: number;
   description?: string;
+  descriptionVerbatim?: boolean;
+  editorialNote?: string;
+  editorialNoteSource?: string;
   whatToNotice?: string;
   timeOnSite?: string;
   image?: MediaRef;
@@ -166,7 +170,7 @@ export function payloadRouteToRoute(doc: RouteDoc): Route {
       ? publicGeo.durationMinutesMax
       : (doc.duration ?? 90);
 
-  return formatPublicTextFields({
+  const formatted = formatPublicTextFields<Route>({
     id: String(doc.id),
     slug: doc.slug,
     title: doc.title,
@@ -202,6 +206,9 @@ export function payloadRouteToRoute(doc: RouteDoc): Route {
       order: p.order ?? i + 1,
       title: p.title ?? "",
       description: p.description ?? "",
+      descriptionVerbatim: p.descriptionVerbatim === true || undefined,
+      editorialNote: p.editorialNote?.trim() ? formatRussianText(p.editorialNote) : undefined,
+      editorialNoteSource: p.editorialNote?.trim() ? normalizePublicHttpsUrl(p.editorialNoteSource) : undefined,
       whatToNotice: p.whatToNotice ?? "",
       time: p.timeOnSite,
       coordinates: { lat: p.lat ?? 0, lng: p.lng ?? 0 },
@@ -218,6 +225,13 @@ export function payloadRouteToRoute(doc: RouteDoc): Route {
         ? (doc.experienceType as Route["experienceType"])
         : undefined,
   });
+  // Only the explicitly approved point body bypasses typography. The native row
+  // and other projected fields (title, whatToNotice, editorial note) remain unchanged.
+  return { ...formatted, points: formatted.points.map((point, index) =>
+    publishedPoints[index].descriptionVerbatim === true
+      ? { ...point, description: publishedPoints[index].description ?? "" }
+      : point,
+  ) };
 }
 
 export function payloadRouteToRouteDocument(input: object): RouteDoc {
@@ -288,6 +302,9 @@ export function payloadRouteToRouteDocument(input: object): RouteDoc {
       lat,
       lng,
       description: stringValue(point.description),
+      descriptionVerbatim: booleanValue(point.descriptionVerbatim),
+      editorialNote: stringValue(point.editorialNote),
+      editorialNoteSource: stringValue(point.editorialNoteSource),
       whatToNotice: stringValue(point.whatToNotice),
       timeOnSite: stringValue(point.timeOnSite),
       image: parseMedia(point.image),

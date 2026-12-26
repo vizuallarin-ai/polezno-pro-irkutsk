@@ -28,6 +28,7 @@ import {
   ROUTE_FORMAT_OPTIONS,
 } from "../constants";
 import { validateRequiredSlug } from "../validators";
+import { validatePublicHttpsUrl } from "@/lib/contact-display";
 
 const routePointFields = [
   {
@@ -58,6 +59,25 @@ const routePointFields = [
     name: "description",
     type: "textarea" as const,
     label: "Описание",
+  },
+  {
+    name: "descriptionVerbatim",
+    type: "checkbox" as const,
+    label: "Авторский текст дословно",
+    defaultValue: false,
+    admin: { description: "Включайте только для согласованного авторского описания точки. Слова, знаки, пробелы и переносы сохраняются без автоформатирования." },
+  },
+  {
+    name: "editorialNote",
+    type: "textarea" as const,
+    label: "Примечание редакции",
+    admin: { description: "Отдельно от авторского рассказа. Только проверенное уточнение или явно обозначенная неопределённость." },
+  },
+  {
+    name: "editorialNoteSource",
+    type: "text" as const,
+    label: "Источник примечания (HTTPS)",
+    validate: validatePublicHttpsUrl,
   },
   {
     name: "whatToNotice",

@@ -27,6 +27,9 @@ export interface RoutePoint {
   order: number;
   title: string;
   description: string;
+  descriptionVerbatim?: boolean;
+  editorialNote?: string;
+  editorialNoteSource?: string;
   whatToNotice: string;
   time?: string;
   coordinates: { lat: number; lng: number };

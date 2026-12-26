@@ -73,7 +73,7 @@ export function RoutePointsList({
                   />
                 </div>}
 
-                <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
+                <p data-route-author-body={point.descriptionVerbatim === true ? "" : undefined} className={cn("text-sm text-muted-foreground leading-relaxed break-words", point.descriptionVerbatim === true ? "whitespace-pre-wrap" : "whitespace-pre-line")}>
                   {point.description}
                 </p>
 
@@ -87,7 +87,16 @@ export function RoutePointsList({
                 )}
               </div>
             </PointContainer>
-            {mapHref && <a href={mapHref} target="_blank" rel="noopener noreferrer" aria-label={`Открыть на карте: ${point.title} (новая вкладка)`} className="ml-16 lg:ml-12 mb-4 inline-flex min-h-[44px] items-center text-sm text-baikal underline underline-offset-4">На карте <span className="sr-only"> (новая вкладка)</span></a>}
+            {point.editorialNote && (
+              <aside data-route-editorial-note aria-label="Примечание редакции" className="ml-16 mr-5 lg:ml-12 lg:mr-0 mb-4 border-l-2 border-border pl-3 text-sm text-muted-foreground">
+                <p className="font-medium text-foreground/90">Примечание редакции</p>
+                <p className="mt-1 whitespace-pre-line break-words">{point.editorialNote}</p>
+                {point.editorialNoteSource && (
+                  <a className="mt-1 inline-flex min-h-[44px] items-center text-baikal underline underline-offset-4" href={point.editorialNoteSource} target="_blank" rel="noopener noreferrer">Источник примечания <span className="sr-only"> (новая вкладка)</span></a>
+                )}
+              </aside>
+            )}
+            {mapHref && <a href={mapHref} target="_blank" rel="noopener noreferrer" aria-label={`╨Ю╤В╨║╤А╤Л╤В╤М ╨╜╨░ ╨║╨░╤А╤В╨╡: ${point.title} (╨╜╨╛╨▓╨░╤П ╨▓╨║╨╗╨░╨┤╨║╨░)`} className="ml-16 lg:ml-12 mb-4 inline-flex min-h-[44px] items-center text-sm text-baikal underline underline-offset-4">╨Э╨░ ╨║╨░╤А╤В╨╡ <span className="sr-only"> (╨╜╨╛╨▓╨░╤П ╨▓╨║╨╗╨░╨┤╨║╨░)</span></a>}
           </li>
         );
       })}
