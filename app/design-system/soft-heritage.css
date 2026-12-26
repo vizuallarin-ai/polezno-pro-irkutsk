@@ -637,7 +637,7 @@
 .sh-public .photo-credit-dialog{position:fixed;inset:0;margin:auto;width:min(34rem,calc(100% - 2rem));max-height:calc(100dvh - 2rem);padding:clamp(1rem,4vw,1.6rem);overflow:auto;border:1px solid var(--border);border-radius:var(--sh-radius-panel);background:var(--background);color:var(--foreground);text-align:left;box-shadow:var(--elevation-dialog);text-shadow:none;font:400 .95rem/1.5 var(--sh-font-interface)}
 .sh-public .photo-credit-dialog::backdrop{background:rgb(var(--brand-shadow-rgb) / .6);backdrop-filter:blur(4px)}
 .sh-public .photo-credit-dialog__heading{display:flex;align-items:center;justify-content:space-between;gap:.55rem;margin-bottom:.75rem}
-.sh-public .photo-credit-dialog__heading h2{margin:0;font:400 1.5rem/1.2 var(--sh-font-editorial)}
+.sh-public .photo-credit-dialog .photo-credit-dialog__heading h2{margin:0;color:var(--foreground);font:400 1.5rem/1.2 var(--sh-font-editorial)}
 .sh-public .photo-credit-dialog__close{border-radius:50%;border:1px solid var(--border);width:44px;height:44px;display:grid;place-items:center;flex:none;color:var(--foreground)}
 .sh-public .photo-credit-dialog__close:focus-visible{outline:2px solid var(--sh-wave);outline-offset:2px}
 .sh-public .photo-credit-dialog__title{font-weight:600;margin-bottom:1rem}
