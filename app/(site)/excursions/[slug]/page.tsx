@@ -1,4 +1,5 @@
 import { ManagedText } from "@/components/cms/managed-text";
+import { ShareButton } from "@/components/ui/share-button";
 import { PhotoCredit } from "@/components/visual/photo-credit";
 import { licensedCover } from "@/lib/licensed-cover";
 import { PlaceLinks } from "@/components/sections/place-links";
@@ -171,6 +172,7 @@ export default async function ExcursionDetailPage({ params }: PageProps) {
             {excursion.bookingCta || CTA.excursionRequest.label}
             <ArrowRight size={14} />
           </Link>
+          {!isEnabled && <div className="mt-3"><ShareButton kind="excursion" slug={excursion.slug} title={excursion.title} /></div>}
         </div>
 
         {cover && (<figure>

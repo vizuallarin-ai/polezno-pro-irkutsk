@@ -1,4 +1,5 @@
 import { ManagedText } from "@/components/cms/managed-text";
+import { ShareButton } from "@/components/ui/share-button";
 import { discovery, sameVenue } from "@/lib/discovery";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -68,11 +69,13 @@ export async function generateMetadata({
   const { slug } = await params;
   const event = await getEvent(slug);
   if (!event) notFound();
+  const calendar = projectCalendarEvent(event);
+  if (!calendar) notFound();
   const site = await getSiteSettings();
   return buildPageMetadata(
     {
       title: String(event.title),
-      description: String(event.description || ""),
+      description: [`${eventDateTimeLabel(calendar)} · ${calendar.firstDay.slice(0,4)}`, event.description?.trim()].filter(Boolean).join(" · "),
       coverImage: publicEventPoster(event.coverImage, event.title) ?? undefined,
     },
     String(event.title),
@@ -155,6 +158,7 @@ export default async function EventPage({ params }: PageProps) {
             </div>}
             {upcoming && !registration && <div className={styles.detailAction}><Link className="sh-button sh-button--secondary" href={`/contact?${new URLSearchParams({intent:"event",slug:event.slug,sourceTitle:event.title,sourceBlock:"event-detail"})}#lead-form`}>Спросить о мероприятии</Link></div>}
             {!upcoming && <p className="text-sm text-muted-foreground mt-4">Мероприятие завершилось.</p>}
+            <ShareButton kind="event" slug={event.slug} title={calendar.title} publicDate={`${eventDateTimeLabel(calendar)} · ${calendar.firstDay.slice(0,4)}`} />
             {ticketUrl && <a href={ticketUrl} target="_blank" rel="noopener noreferrer" className="sh-button sh-button--secondary mt-4 max-w-full">Билеты / регистрация <ExternalLink size={14} data-ui-icon aria-hidden="true"/></a>}
           </div>
           {coverEvent && <div className={styles.heroPoster}><EventPoster media={event.coverImage} title={calendar.title} detail /></div>}

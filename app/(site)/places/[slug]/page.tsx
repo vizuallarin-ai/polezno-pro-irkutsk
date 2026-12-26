@@ -1,4 +1,5 @@
 import { ManagedText } from "@/components/cms/managed-text";
+import { ShareButton } from "@/components/ui/share-button";
 import { PhotoCredit } from "@/components/visual/photo-credit";
 import {SaveControl} from "@/components/traveler/save-control";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -61,6 +62,7 @@ export default async function PlacePage({ params }: Props) {
       <Link href="/discover/guest#places" className="type-ui-label inline-flex min-h-11 items-center">← Достопримечательности</Link>
       <h1 className="type-page-title mb-4 mt-4 max-w-5xl text-balance leading-[1.13]!">{ru(place.title.replace(" - ", "\u00a0- "))}</h1>
       <SaveControl target={{kind:"place",id:String(place.id)}} />
+      <div className="mb-4"><ShareButton kind="place" slug={place.slug} title={place.title} /></div>
       {(place.address?.trim() || place.workingHours?.trim() || website || (Number.isFinite(lat) && Number.isFinite(lng))) && (
         <div className="mb-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-border pb-4">
           {place.address?.trim() && <p className="font-medium">{ru(place.address)}</p>}

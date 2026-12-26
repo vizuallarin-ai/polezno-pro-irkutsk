@@ -2,6 +2,7 @@
 import { ManagedText } from "@/components/cms/managed-text";
 
 import {SaveControl} from "@/components/traveler/save-control";
+import { ShareButton } from "@/components/ui/share-button";
 import { CatalogBackLink } from "@/components/routes/catalog-back-link";
 import Link from "next/link";
 import {
@@ -244,7 +245,10 @@ export function RouteDetailClient({
             </div>
           </dl>
 
-          {savePublicRoute && <SaveControl target={{kind:"route",id:String(route.id)}} />}
+          {savePublicRoute && <>
+            <SaveControl target={{kind:"route",id:String(route.id)}} />
+            <div className="mb-4"><ShareButton kind="route" slug={route.slug} title={route.title} /></div>
+          </>}
           <div className="flex flex-col sm:flex-row gap-3">
             {route.isGuidedAvailable !== false && (
               guideHref.startsWith("#") ? (
