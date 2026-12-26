@@ -26,7 +26,7 @@ test("canonical filter deeplinks, explicit upcoming vs announced, reject unknown
  assert.equal(announced.view,"editorial");assert.equal(updatesHref(announced),"/updates?type=events&view=announced&topic=culture");
  assert.equal(parseUpdatesFilter({type:"press",view:"upcoming"}).view,"editorial");
 });
-test("archive newest verified editorial dates across types, not home 45-day cap or future schedules",()=>{
+test("archive newest verified editorial dates across types, not home seven-day window or future schedules",()=>{
  const entries=[article(1,"2025-01-01T00:00:00Z"),article(2),event(3),route(4,{publication:pub("2026-12-24T04:00:00Z")}),press()];
  const p=pageMergedUpdates(entries,all,now);
  assert.deepEqual(p.items.map(x=>x.key),["route:4","article:2","press:one","article:1"]);

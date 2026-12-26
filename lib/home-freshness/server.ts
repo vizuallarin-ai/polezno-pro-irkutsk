@@ -1,8 +1,7 @@
 import type { Where } from "payload";
 import type { PassportMedia } from "@/lib/passport-media";
 import type { FreshnessPlacement } from "./placement";
-import { addCalendarDays, irkutskDay, irkutskMidnight } from "@/lib/events/calendar";
-import { eventWindow, FRESHNESS_POLICY, freshArticle, freshEvent, freshPress, freshRoute, selectFreshness, type FreshCandidate, type FreshKind, type FreshSource, type FreshnessResult } from "./policy";
+import { eventWindow, editorialWindowStart, freshArticle, freshEvent, freshPress, freshRoute, selectFreshness, type FreshCandidate, type FreshKind, type FreshSource, type FreshnessResult } from "./policy";
 
 const PAGE_SIZE = 50, MAX_PAGES = 4;
 type Page<T> = { docs: readonly T[]; hasNextPage: boolean; page?: number | null; };
@@ -32,7 +31,7 @@ export function freshnessEventWhere(now: Date): Where {
 }
 export function freshnessArticleWhere(now: Date): Where {
   // Date-only legacy values may be at city midnight; precise acceptance is in the projector.
-  const since = irkutskMidnight(addCalendarDays(irkutskDay(now), -FRESHNESS_POLICY.editorialDays - 1));
+  const since = editorialWindowStart(now);
   return { and: [{ status: { equals: "published" } }, { _status: { equals: "published" } },
     { publishedAt: { greater_than_equal: since } }, { publishedAt: { less_than_equal: now.toISOString() } }] };
 }
@@ -49,11 +48,11 @@ type PublicRow = { id:number };
 export const publicWhere=(kind:NativeKind):Where => kind==="articles"?{and:[{status:{equals:"published"}},{_status:{equals:"published"}}]}:{status:{equals:"published"}};
 export const idsWhere=(ids:number[]):Where=>({id:{in:ids}});
 function publicationWindow(now:Date):Where {
-  const since=irkutskMidnight(addCalendarDays(irkutskDay(now),-FRESHNESS_POLICY.editorialDays-1));
+  const since=editorialWindowStart(now);
   return {and:[{"freshness.announcementAt":{greater_than_equal:since}},{"freshness.announcementAt":{less_than_equal:now.toISOString()}}]};
 }
 function routeWindow(now:Date):Where {
- const since=irkutskMidnight(addCalendarDays(irkutskDay(now),-FRESHNESS_POLICY.editorialDays-1));
+ const since=editorialWindowStart(now);
  return {or:[{and:[{firstPublishedAt:{greater_than_equal:since}},{firstPublishedAt:{less_than_equal:now.toISOString()}}]},publicationWindow(now)]};
 }
 function articleWindow(now:Date):Where {

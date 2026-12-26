@@ -84,9 +84,9 @@ export function buildTopNavigationEntries(input: NavItem[]): TopNavigationEntry[
     id: "irkutsk",
     label: "Иркутск",
     sections: [
-      { id: "go", label: "Куда пойти", items: [...catalogLinks, ...select("events", "События")] },
+      { id: "go", label: "Куда пойти", items: [...catalogLinks, ...select("events", "Мероприятия")] },
       { id: "explore", label: "Самостоятельно", items: [...independentRoutes, ...select("places","Достопримечательности").map(link=>({...link,href:"/discover/guest#places"})), ...select("articles","Истории города"), ...select("photos","Фотоархив")] },
-      { id: "for-you", label: "Для вас", items: [...select("local","Для иркутян"), ...select("guest","Для гостей города"), ...select("club","Клуб отчаянных краеведов")] },
+      { id: "for-you", label: "Жителям и гостям", items: [...select("local","Для иркутян"), ...select("guest","Для гостей города"), ...select("club","Клуб отчаянных краеведов")] },
     ].filter(section => section.items.length > 0),
   };
   const keepsakes: CompactNavigationGroup = {
@@ -99,7 +99,6 @@ export function buildTopNavigationEntries(input: NavItem[]): TopNavigationEntry[
     ...(irkutsk.sections.length ? [{kind:"group" as const,group:irkutsk}] : []),
     ...select("baikal","Байкал").map(link=>({kind:"link" as const,link})),
     ...(keepsakes.sections[0].items.length ? [{kind:"group" as const,group:keepsakes}] : []),
-    {kind:"link",link:{id:"updates",href:"/updates",label:"Актуальное",placement:"main"}},
   ];
 }
 

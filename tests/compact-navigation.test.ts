@@ -6,18 +6,19 @@ import {resolveNavigationItems} from "../lib/navigation";
 const liveClub="https://boosty.to/polezno_irkutsk"; // owner/root read-only live CMS club row, 59fc source.
 const all=()=>resolveNavigationItems([{itemId:"club",visible:true,placement:"opportunities",externalUrl:liveClub,label:""}]);
 const flattened=(entries:ReturnType<typeof buildTopNavigationEntries>)=>entries.flatMap(e=>e.kind==="link"?[e.link]:e.group.sections.flatMap(section=>section.items));
-test("approved five top entries and three Irkutsk sections retain real distinct destinations",()=>{
+test("approved four top entries and three Irkutsk sections retain real distinct destinations",()=>{
  const entries=buildTopNavigationEntries(all());
- assert.deepEqual(entries.map(e=>e.kind==="link"?e.link.label:e.group.label),["Паспорт","Иркутск","Байкал","На память","Актуальное"]);
+ assert.deepEqual(entries.map(e=>e.kind==="link"?e.link.label:e.group.label),["Паспорт","Иркутск","Байкал","На память"]);
  const irkutsk=entries[1];assert(irkutsk.kind==="group");
- assert.deepEqual(irkutsk.group.sections.map(s=>s.label),["Куда пойти","Самостоятельно","Для вас"]);
- assert.deepEqual(irkutsk.group.sections[0].items.map(x=>[x.label,x.href]),[["Экскурсии с гидом","/map?filter=guided"],["События","/events"]]);
+ assert.deepEqual(irkutsk.group.sections.map(s=>s.label),["Куда пойти","Самостоятельно","Жителям и гостям"]);
+ assert.deepEqual(irkutsk.group.sections[0].items.map(x=>[x.label,x.href]),[["Экскурсии с гидом","/map?filter=guided"],["Мероприятия","/events"]]);
  assert.deepEqual(irkutsk.group.sections[1].items.map(x=>[x.label,x.href]),[["Готовые маршруты","/map?filter=self-guided"],["Достопримечательности","/discover/guest#places"],["Истории города","/explore"],["Фотоархив","/explore/photos"]]);
  const club=irkutsk.group.sections[2].items.find(x=>x.id==="club");assert.equal(club?.href,liveClub);assert.equal(club?.external,true);
  assert.deepEqual(irkutsk.group.sections[2].items.map(x=>x.label),["Для иркутян","Для гостей города","Клуб отчаянных краеведов"]);
  const entriesFlat=flattened(entries);
  assert.equal(entriesFlat.find(x=>x.id==="baikal")?.href,"/contact?intent=baikal&sourceBlock=baikal#lead-form");
- assert.equal(entriesFlat.find(x=>x.id==="updates")?.href,"/updates");
+ assert.equal(entriesFlat.some(x=>x.href==="/updates"),false);
+ assert.equal(all().find(x=>x.id==="press")?.href,"/press");
  assert.equal(uniqueNavigationLinks(entriesFlat).length,entriesFlat.length);
  assert.equal(entriesFlat.some(x=>x.href==="/my"),false);assert.equal(MY_IRKUTSK_LINK.href,"/my");
 });

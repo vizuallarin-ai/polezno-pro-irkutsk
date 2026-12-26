@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { freshArticle, freshEvent, freshPress, freshRoute, selectFreshness, eventWindow, type FreshCard, type FreshSource } from "@/lib/home-freshness/policy";
+import { freshArticle, freshEvent, freshPress, freshRoute, selectFreshness, eventWindow, editorialWindowStart, type FreshCard, type FreshSource } from "@/lib/home-freshness/policy";
 import { collectFreshSource, freshnessArticleWhere, freshnessEventWhere, getHomeFreshness, resolveFreshnessSources } from "@/lib/home-freshness/server";
 import type { PassportMedia } from "@/lib/passport-media";
 const now = new Date("2026-12-25T04:00:00.000Z"); // 12:00 Irkutsk
@@ -10,6 +10,20 @@ const evt = (extra: object = {}) => ({ id: 1, title: "Event", slug: "event-examp
 const art = (extra: object = {}) => ({ id: 2, title: "Story", slug: "story-example", status: "published", _status: "published", publishedAt: pub, excerpt: "Summary", coverImage: image, ...extra });
 const press = (extra: object = {}) => ({ outlet: "Press", title: "Report", description: "Summary", type: "article", status: "published", url: "https://news.example.com/story", publishedAt: "2026-12-20T16:00:00.000Z", image, sourceMark: image, ...extra }) as PassportMedia;
 const route = { id: 3, title: "Walking route", slug: "walking-route", status: "published", description: "History", cover: image, updatedAt: pub, createdAt: pub };
+test("rolling seven Irkutsk dates drop eighth day at midnight; archive and upcoming event unaffected",()=>{
+ const clock=new Date("2026-12-26T04:00:00Z");
+ const floor="2026-12-19T16:00:00.000Z",old="2026-12-19T15:59:59.999Z";
+ assert.equal(editorialWindowStart(clock),floor);
+ assert(freshArticle(art({publishedAt:floor}),clock));assert.equal(freshArticle(art({publishedAt:old}),clock),undefined);
+ assert(freshArticle(art({publishedAt:old}),clock,undefined,true));
+ assert(freshPress(press({publishedAt:"2026-12-20"}),clock));assert.equal(freshPress(press({publishedAt:"2026-12-19"}),clock),undefined);
+ assert(freshPress(press({publishedAt:"2026-12-19"}),clock,undefined,true));
+ assert(freshRoute(route,undefined,clock,undefined,floor));assert.equal(freshRoute(route,undefined,clock,undefined,old),undefined);
+ assert(freshRoute(route,undefined,clock,undefined,old,true));
+ assert(freshEvent(evt({startDate:"2027-01-04T11:30:00Z",endDate:null}),clock,{announcementAt:old}));
+ assert.equal(editorialWindowStart(new Date("2026-12-26T16:00:00Z")),"2026-12-20T16:00:00.000Z");
+ assert(JSON.stringify(freshnessArticleWhere(clock)).includes(floor));
+});
 test("event schedule, not isPast or edit timestamp; exact canonical URL and public projection", () => {
   const card = freshEvent(evt({ isPast: true }), now)!;
   assert(card); assert.equal(card.canonicalHref, "/events/event-example"); assert.equal(card.dateKind, "event");

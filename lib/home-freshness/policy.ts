@@ -14,7 +14,7 @@ import { publicMediaSignal } from "@/lib/search/media";
 import { isValidSlug } from "@/lib/slug";
 
 const DAY = 86_400_000;
-export const FRESHNESS_POLICY = { editorialDays: 45, eventDays: 30, total: 8, perKind: 3 } as const;
+export const FRESHNESS_POLICY = { editorialDays: 7, eventDays: 30, total: 8, perKind: 3 } as const;
 export type FreshKind = "event" | "article" | "press" | "route";
 export type FreshMedia = { id?: number; url: string; alt: string; width?: number; height?: number; caption?: string };
 export type FreshCard = {
@@ -78,15 +78,19 @@ function publicRelations(row: Row, cover: "cover" | "coverImage") {
   const refs = [row[cover], record(row.seo)?.image];
   return refs.every(ref => ref == null || Boolean(media(ref, true)));
 }
+/** Today and the preceding six Irkutsk calendar dates; eighth day drops at local midnight. */
+export function editorialWindowStart(now:Date):string {
+  return irkutskMidnight(addCalendarDays(irkutskDay(now),1-FRESHNESS_POLICY.editorialDays));
+}
 function recentPublication(value: unknown, now: Date, civil: boolean, archive = false): string | undefined {
   const parsed = parseEventInstant(value);
   if (!parsed || typeof value !== "string" || !Number.isFinite(now.getTime())) return;
   if (civil) {
     const day = irkutskDay(parsed.ms);
     const today = irkutskDay(now);
-    return day <= today && (archive || day >= addCalendarDays(today, -FRESHNESS_POLICY.editorialDays)) ? day : undefined;
+    return day <= today && (archive || day >= addCalendarDays(today, 1-FRESHNESS_POLICY.editorialDays)) ? day : undefined;
   }
-  return parsed.ms <= now.getTime() && (archive || parsed.ms >= now.getTime() - DAY * FRESHNESS_POLICY.editorialDays) ? value : undefined;
+  return parsed.ms <= now.getTime() && (archive || parsed.ms >= Date.parse(editorialWindowStart(now))) ? value : undefined;
 }
 export function eventWindow(now: Date) {
   const day = irkutskDay(now);
