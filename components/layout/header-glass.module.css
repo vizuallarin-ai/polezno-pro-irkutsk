@@ -141,6 +141,8 @@
 }
 :global(.sh-public) header.glass .disclosure[aria-expanded="true"] .dropdownChevron { transform: rotate(180deg); }
 :global(.sh-public) header.glass .compactPanel {
+  /* Anchor the wide menu to the full-width header, not its narrow trigger. */
+  left: max(1rem, calc((100% - 46rem) / 2));
   width: min(46rem,calc(100vw - 2rem)); padding: .75rem;
   max-height: calc(100dvh - 8rem); overflow: auto; overscroll-behavior: contain;
 }

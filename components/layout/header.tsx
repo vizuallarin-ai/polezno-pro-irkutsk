@@ -125,7 +125,7 @@ function NavigationDropdown({ group }: { group: CompactNavigationGroup }) {
   }, [open]);
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className={groupId === "irkutsk" ? undefined : "relative"}>
       <button
         ref={triggerRef}
         type="button"

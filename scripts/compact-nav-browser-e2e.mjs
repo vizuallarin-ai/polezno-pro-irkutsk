@@ -33,7 +33,7 @@ async function firstClick(page,desktop,label,href,inside=false){
  await page.waitForURL(url=>url.pathname+url.search+url.hash===new URL(href,base).pathname+new URL(href,base).search+new URL(href,base).hash,{timeout:30000});
 }
 try{
- for(const width of [1440,1300,768,390,320]){
+ for(const width of [1920,1440,1300,1280,768,390,320]){
   const desktop=width>=1280;
   const context=await browser.newContext({viewport:{width,height:900},hasTouch:!desktop,isMobile:!desktop});
   await context.route("**/*",r=>new URL(r.request().url()).origin===base.origin&&["GET","HEAD"].includes(r.request().method())?r.continue():r.abort());
@@ -78,5 +78,5 @@ try{
   }
   await context.close();
  }
- console.log("PASS compact four-label nav, all 3 groups, real club, prominent My/Search, first-click five scenarios, 1440/1300/768/390/320 and focus/overflow");
+ console.log("PASS compact four-label nav, all 3 groups, real club, prominent My/Search, first-click five scenarios, 1920/1440/1300/1280/768/390/320 and focus/overflow");
 }finally{await browser.close();}
