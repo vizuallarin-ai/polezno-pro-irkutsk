@@ -25,6 +25,7 @@ export function Footer({ settings, contact: contactProp, primaryLinks, moreLinks
   const contact = contactsForDisplay(contactProp ?? settings?.contact ?? {});
   const phone = primaryContactLinks(contact).find((link) => link.event === "phone_click");
   const { direct, channels } = socialContactLinks(contact, true);
+  const socialLinks = [...channels, ...direct];
   const links = [...primaryLinks, ...moreLinks];
   const projectLinks = ["about", "guides", "press", "business", "contact"].flatMap((id) => {
     const link = links.find((item) => item.id === id);
@@ -50,14 +51,13 @@ export function Footer({ settings, contact: contactProp, primaryLinks, moreLinks
             <div className={styles.links}>
               {phone && <a href={phone.href} className={styles.phone}>{phone.label}</a>}
               <SiteFormLink />
-              {direct.map(({ brand, href }) => <SocialIconLink key={brand} brand={brand} href={href} tone="dark" />)}
               {contact.email && <a href={`mailto:${contact.email}`}>{contact.email}</a>}
             </div>
           </section>
-          {(channels.length > 0 || contact.vk) && <section aria-labelledby="footer-channels-title" className={styles.channels}>
+          {(socialLinks.length > 0 || contact.vk) && <section aria-labelledby="footer-channels-title" className={styles.channels}>
             <h2 id="footer-channels-title"><ManagedText field="shared_footer_02" /></h2>
             <div className={styles.links}>
-              {channels.map(({ brand, href }) => <SocialIconLink key={brand} brand={brand} href={href} tone="dark" />)}
+              {socialLinks.map(({ brand, href }) => <SocialIconLink key={brand} brand={brand} href={href} tone="dark" />)}
               {contact.vk && <a href={contact.vk} target="_blank" rel="noopener noreferrer">ВКонтакте</a>}
             </div>
             {contact.instagram && <p className={styles.disclaimer}>{disclaimer}</p>}
