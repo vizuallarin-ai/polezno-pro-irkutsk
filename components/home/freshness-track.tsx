@@ -12,6 +12,7 @@ export function FreshnessTrack({children,count,header}:{children:ReactNode;count
  const gesture=useRef<Gesture|null>(null);
  const suppressUntil=useRef(0);
  const animation=useRef<Settle|null>(null);
+ const wheelTimer=useRef<number|null>(null);
  const [dragging,setDragging]=useState(false);
  const [controls,setControls]=useState(initial);
  useEffect(()=>{
@@ -26,15 +27,16 @@ export function FreshnessTrack({children,count,header}:{children:ReactNode;count
   };
   const schedule=()=>{if(!frame)frame=requestAnimationFrame(update);};
   let viewportWidth=el.clientWidth;
-  const resize=new ResizeObserver(()=>{if(el.clientWidth!==viewportWidth){viewportWidth=el.clientWidth;if(animation.current){cancelAnimationFrame(animation.current.frame);animation.current=null;delete el.dataset.settling;}}schedule();});resize.observe(el);
+  const resize=new ResizeObserver(()=>{if(el.clientWidth!==viewportWidth){viewportWidth=el.clientWidth;if(animation.current||wheelTimer.current!==null){if(animation.current)cancelAnimationFrame(animation.current.frame);if(wheelTimer.current!==null)window.clearTimeout(wheelTimer.current);animation.current=null;wheelTimer.current=null;delete el.dataset.settling;}}schedule();});resize.observe(el);
   el.addEventListener("scroll",schedule,{passive:true});schedule();
-  return()=>{resize.disconnect();el.removeEventListener("scroll",schedule);cancelAnimationFrame(frame);if(animation.current)cancelAnimationFrame(animation.current.frame);animation.current=null;delete el.dataset.settling;};
+  return()=>{resize.disconnect();el.removeEventListener("scroll",schedule);cancelAnimationFrame(frame);if(animation.current)cancelAnimationFrame(animation.current.frame);animation.current=null;if(wheelTimer.current!==null)window.clearTimeout(wheelTimer.current);wheelTimer.current=null;delete el.dataset.settling;};
  },[count]);
  /** Programmatic motion runs with native snap disabled until the exact target
   * is reached. Native touch/wheel scrolling is otherwise untouched. */
  function cancelSettle(el:HTMLUListElement,keepSnapDisabled=false){
   const active=animation.current;if(active)cancelAnimationFrame(active.frame);
   animation.current=null;
+  if(wheelTimer.current!==null)window.clearTimeout(wheelTimer.current);wheelTimer.current=null;
   if(!keepSnapDisabled)delete el.dataset.settling;
  }
  function targets(el:HTMLUListElement){
@@ -71,7 +73,7 @@ export function FreshnessTrack({children,count,header}:{children:ReactNode;count
  function pointerDown(e:ReactPointerEvent<HTMLUListElement>){
   if(e.isPrimary)suppressUntil.current=0;
   if(!e.isPrimary)return;
-  const el=e.currentTarget,mouse=e.pointerType==="mouse"&&e.button===0&&controls.overflow,interrupted=Boolean(animation.current);
+  const el=e.currentTarget,mouse=e.pointerType==="mouse"&&e.button===0&&controls.overflow,interrupted=Boolean(animation.current)||wheelTimer.current!==null;
   if(interrupted)cancelSettle(el,mouse);
   if(!mouse)return;
   gesture.current={id:e.pointerId,x:e.clientX,y:e.clientY,initialLeft:el.scrollLeft,dragging:false,interrupted};
@@ -110,7 +112,14 @@ export function FreshnessTrack({children,count,header}:{children:ReactNode;count
     aria-label="Лента материалов" tabIndex={controls.overflow?0:undefined}
     onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish}
     onPointerLeave={e=>{const g=gesture.current;if(g&&!g.dragging){gesture.current=null;if(g.interrupted)settleNearest(e.currentTarget);}}}
-    onWheel={e=>{if(animation.current)cancelSettle(e.currentTarget)}}
+    onWheel={e=>{
+     // Only a wheel which interrupts our own motion needs a quiet settle.
+     // Leave the actual wheel input native; restoring mandatory snap in the
+     // same event can strand the desktop compositor between snap slots.
+     if(!animation.current&&wheelTimer.current===null)return;
+     const el=e.currentTarget;cancelSettle(el,true);el.dataset.settling="true";
+     wheelTimer.current=window.setTimeout(()=>{wheelTimer.current=null;settleNearest(el);},140);
+    }}
     onDragStart={e=>{if(gesture.current)e.preventDefault();}}
     onClickCapture={e=>{if(e.detail!==0&&performance.now()<suppressUntil.current){suppressUntil.current=0;e.preventDefault();e.stopPropagation();}}}
     onKeyDown={e=>{if(e.target!==e.currentTarget)return;if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();move(e.key==="ArrowLeft"?-1:1);}else if(e.key==="Home"||e.key==="End"){e.preventDefault();const el=e.currentTarget;settle(el,e.key==="Home"?0:el.scrollWidth-el.clientWidth);}}}>{children}</ul>
