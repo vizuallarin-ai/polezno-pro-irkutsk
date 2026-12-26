@@ -1,0 +1,1 @@
+[out:json][timeout:20][maxsize:16777216];(way["highway"](52.2857,104.2890,52.2925,104.3075);way["leisure"~"^(park|garden|square)$"](52.2857,104.2890,52.2925,104.3075);way["building"](52.2857,104.2890,52.2925,104.3075););out geom;

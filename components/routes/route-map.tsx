@@ -338,13 +338,13 @@ export function RouteMap(props: RouteMapProps) {
         Открыть интерактивную карту
       </button>}
       {mapError && <p role="status" className="mb-3 text-sm text-muted-foreground">{mapError}</p>}
-      <LandmarkScheme points={detailRoute.points} osmCoordinates={pilot} />
+      <LandmarkScheme points={detailRoute.points} osmCoordinates={pilot} staticMap={pilot} />
     </div>;
   }
   if (!requested || mapError) return <p role="status" className="p-4 text-sm text-muted-foreground">Интерактивная карта сейчас недоступна.</p>;
   return (
     <div className="relative">
-    {!mapReady && <div role="status"><p className="mb-3 text-sm">Загрузка карты…</p>{detailRoute && <LandmarkScheme points={detailRoute.points} osmCoordinates />}</div>}
+    {!mapReady && <div role="status"><p className="mb-3 text-sm">Загрузка карты…</p>{detailRoute && <LandmarkScheme points={detailRoute.points} osmCoordinates staticMap={detailRoute.slug==="sekrety-karla-marksa-chast-1"} />}</div>}
     <div
       ref={mapContainer}
       className={cn("w-full h-full min-h-[280px] yandex-map", className, !mapReady && "absolute inset-0 invisible")}
