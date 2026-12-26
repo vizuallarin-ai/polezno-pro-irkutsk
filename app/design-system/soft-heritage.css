@@ -626,10 +626,13 @@
 
 /* Compact byline; the dialog keeps attribution legible without stretching the image grid. */
 .sh-public .photo-credit-badge{display:inline-flex;align-items:center;justify-content:center;gap:.32rem;max-width:100%;padding:.32rem .55rem;border:1px solid rgb(255 255 255 / .15);border-radius:.5rem;background:rgb(var(--brand-shadow-rgb) / .91);color:#fff;font:500 .69rem/1.35 var(--sh-font-interface);text-align:left;text-wrap:pretty;overflow-wrap:anywhere;box-shadow:var(--elevation-control-dark);text-shadow:none}
-.sh-public .photo-credit-trigger{cursor:pointer;min-height:32px}
-.sh-public .photo-credit-trigger svg{flex-shrink:0;opacity:.85}
-.sh-public .photo-credit-trigger:is(:hover,:focus-visible){background:var(--brand-dark);color:#fff}
-.sh-public .photo-credit-trigger:focus-visible{outline:2px solid white;outline-offset:2px}
+.sh-public .photo-credit-group{display:inline-flex;align-items:center;justify-content:flex-end;gap:0;max-width:100%;vertical-align:middle}
+.sh-public .photo-credit-byline{min-width:0;padding:.18rem .38rem;font:500 .69rem/1.35 var(--sh-font-interface);box-shadow:none;background:rgb(var(--brand-shadow-rgb) / .86)}
+.sh-public .photo-credit-trigger{position:relative;isolation:isolate;display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:0;border:0;border-radius:var(--sh-radius-control);color:#fff;background:transparent;cursor:pointer}
+.sh-public .photo-credit-trigger::before{content:"";position:absolute;inset:7px;z-index:-1;border:1px solid rgb(255 255 255 / .2);border-radius:var(--sh-radius-control);background:rgb(var(--brand-shadow-rgb) / .91);box-shadow:var(--elevation-control-dark)}
+.sh-public .photo-credit-trigger svg{flex-shrink:0}
+.sh-public .photo-credit-trigger:is(:hover,:focus-visible)::before{background:var(--brand-dark)}
+.sh-public .photo-credit-trigger:focus-visible{outline:2px solid white;outline-offset:-3px}
 .sh-public .photo-credit-overlay{position:absolute;z-index:3;bottom:.65rem;right:.65rem;max-width:calc(100% - 1.3rem)}
 .sh-public .photo-credit-dialog{position:fixed;inset:0;margin:auto;width:min(34rem,calc(100% - 2rem));max-height:calc(100dvh - 2rem);padding:clamp(1rem,4vw,1.6rem);overflow:auto;border:1px solid var(--border);border-radius:var(--sh-radius-panel);background:var(--background);color:var(--foreground);text-align:left;box-shadow:var(--elevation-dialog);text-shadow:none;font:400 .95rem/1.5 var(--sh-font-interface)}
 .sh-public .photo-credit-dialog::backdrop{background:rgb(var(--brand-shadow-rgb) / .6);backdrop-filter:blur(4px)}
@@ -643,7 +646,6 @@
 .sh-public .photo-credit-dialog dd{margin:.15rem 0 0;overflow-wrap:anywhere}
 .sh-public .photo-credit-dialog a{color:var(--sh-wave);text-decoration:underline;text-underline-offset:.18em}
 .sh-public .credit-photo-frame{position:relative;min-width:0}
-@media(pointer:coarse){.sh-public .photo-credit-trigger{min-height:44px}}
 .sh-public .editorial-photo-rights summary{cursor:pointer;min-height:32px}
 .sh-public .editorial-photo-rights[open]>div{margin-top:.65rem;overflow-wrap:anywhere}
 

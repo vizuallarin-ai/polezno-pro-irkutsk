@@ -32,14 +32,20 @@ export function PhotoCredit({ author, sourceLabel, sourceUrl, license, licenseUr
   const label = name ? `Фото: ${name}` : "О фотографии";
   const source = webLink(sourceUrl);
   const licenseLink = webLink(licenseUrl || getPhotoLicenseHref(license));
-  const hasDetails = Boolean(sourceLabel || source || license || modification);
+  const hasDetails = Boolean(sourceLabel || source || license || licenseLink || photoTitle || modification);
   if (!name && !hasDetails) return null;
-  if (linked || !hasDetails) return <span className={`photo-credit-badge ${className}`}>{label}</span>;
+  // No icon-only author mode until the individual photograph's rights and the
+  // visible-attribution acceptance contract expressly allow that presentation.
+  if (linked) return <span className={`photo-credit-badge photo-credit-byline ${className}`}>{label}</span>;
   return <>
-    <button className={`photo-credit-badge photo-credit-trigger ${className}`} type="button" aria-haspopup="dialog"
-      aria-label={`${label}. Авторство и лицензия`} ref={trigger} onClick={() => dialog.current?.showModal()}>
-      <span>{label}</span><Info size={12} aria-hidden="true" />
-    </button>
+    <span className={`photo-credit-group ${className}`}>
+      {name && <span className="photo-credit-badge photo-credit-byline">{label}</span>}
+      <button className="photo-credit-trigger" type="button" aria-haspopup="dialog"
+        aria-label={name ? `Информация о фотографии. ${label}` : "Информация о фотографии"}
+        ref={trigger} onClick={() => dialog.current?.showModal()}>
+        <Info size={16} aria-hidden="true" />
+      </button>
+    </span>
     <dialog className="photo-credit-dialog" ref={dialog} aria-labelledby={titleId}
       onClose={() => trigger.current?.focus()}
       onClick={event => { if (event.target === event.currentTarget) {const r=event.currentTarget.getBoundingClientRect(); if(event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) event.currentTarget.close();} }}>
@@ -51,7 +57,7 @@ export function PhotoCredit({ author, sourceLabel, sourceUrl, license, licenseUr
       <dl>
         {name && <div><dt>Автор</dt><dd>{name}</dd></div>}
         {(sourceLabel || source) && <div><dt>Источник</dt><dd>{source ? <a href={source} target="_blank" rel="noopener noreferrer">{sourceLabel || "Оригинал фотографии"}</a> : sourceLabel}</dd></div>}
-        {license && <div><dt>Лицензия</dt><dd>{licenseLink ? <a href={licenseLink} target="_blank" rel="license noopener noreferrer">{license}</a> : license}</dd></div>}
+        {(license || licenseLink) && <div><dt>Лицензия</dt><dd>{licenseLink ? <a href={licenseLink} target="_blank" rel="license noopener noreferrer">{license || "Условия использования"}</a> : license}</dd></div>}
         {modification && <div><dt>Изменения</dt><dd>{modification}</dd></div>}
       </dl>
     </dialog>

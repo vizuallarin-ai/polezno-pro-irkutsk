@@ -46,10 +46,8 @@ export function AuthorVisualBlock({
             sizes="(max-width: 1024px) 100vw, 50vw"
             className="city-card overflow-hidden"
             rounded
-            caption={name}
-            preserveCaption
             credit={photoCredit}
-            place="Иркутск"
+            creditPhotoTitle={name}
           />
 
           <div className="flex flex-col gap-6">

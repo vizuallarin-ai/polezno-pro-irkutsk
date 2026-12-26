@@ -13,12 +13,12 @@
 .gallery>a,.gallery :global(.sh-home-gallery-secondary>a),.gallery :global(.sh-gallery-static){border-radius:var(--sh-radius-panel);box-shadow:var(--elevation-media)}
 .gallery :global(figure){box-shadow:none}
 .scenarioNumber{box-shadow:var(--elevation-control,none)}
-.heroPhoto{position:absolute;inset:0;z-index:-1;margin:0;border-radius:inherit;background:var(--brand-dark)}
+.heroPhoto{position:absolute;inset:0;margin:0;border-radius:inherit;background:var(--brand-dark)}
 .heroPhoto img{border-radius:inherit;object-fit:cover}
 .heroPhoto::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,#102835e6,#1028358e 47%,#10283508 84%),linear-gradient(0deg,#10283588,transparent 58%);pointer-events:none}
-.heroPhoto figcaption{position:absolute;z-index:1;right:var(--space-6);bottom:var(--space-4);display:grid;justify-items:end;max-width:70%;gap:2px;font-size:.72rem;line-height:1.35;color:white}
+.heroPhoto figcaption{position:absolute;z-index:2;right:var(--space-6);bottom:var(--space-4);display:grid;justify-items:end;max-width:70%;gap:2px;font-size:.72rem;line-height:1.35;color:white}
 .heroPhoto figcaption a,.story figcaption a{text-decoration:underline}
-.heroCopy{max-width:49rem;padding:clamp(2rem,4vw,3.5rem)}
+.heroCopy{position:relative;z-index:1;max-width:49rem;padding:clamp(2rem,4vw,3.5rem);padding-bottom:4rem}
 .eyebrow,.heroKicker{font:600 .75rem/1.35 var(--sh-font-interface);letter-spacing:.11em;text-transform:uppercase;color:var(--sh-brick);margin-bottom:var(--space-3)}
 .heroKicker{color:var(--brand-soft);margin-bottom:var(--space-4)}
 .hero h1,.sectionHeading h2,.passport h2,.finalCta h2,.places h2{font:400 clamp(2.15rem,4.1vw,3.5rem)/1.1 var(--sh-font-editorial);letter-spacing:-.043em;overflow-wrap:break-word}

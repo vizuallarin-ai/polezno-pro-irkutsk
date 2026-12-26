@@ -59,10 +59,8 @@ export default async function AboutPage() {
                 priority
                 className="border border-border city-card"
                 rounded
-                caption={authorName}
-                preserveCaption
                 credit={settings.authorPhotoCredit || (!settings.authorPhotoUrl ? "Анна Самойлова" : undefined)}
-                place="Иркутск"
+                creditPhotoTitle={authorName}
               />
               <div className="mt-6">
                 <p className="font-medium">{authorName}</p>
