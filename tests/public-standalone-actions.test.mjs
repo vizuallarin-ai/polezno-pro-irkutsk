@@ -69,3 +69,10 @@ test("standalone action templates use the shared controls without broad link CSS
   assert.match(home, /className="sh-button sh-button--secondary" href="\/business\?taskType=corporate_event&sourceBlock=home-business#business-form"/);
   assert.doesNotMatch(source("components/home/soft-heritage-home.module.css"), /\.businessLinks a\{[^}]*text-decoration\s*:\s*underline/);
 });
+test("public SaveControl keeps its native /my navigation and scoped secondary action", () => {
+  const save = source("components/traveler/save-control.tsx");
+  assert.match(save, /<a href="\/my" className=\{\$?/u);
+  assert.match(save, /styles\.secondary\} \$\{styles\.myAction\}/u);
+  assert.match(save, /aria-pressed=\{saved\}/u);
+  assert.match(source("components/traveler/traveler.module.css"), /\.saveControl \.myAction:hover\s*\{[^}]*text-decoration:\s*none/u);
+});

@@ -43,7 +43,7 @@ export function SaveControl({ target }: { target: Ref }) {
           {saved ? "Сохранено у меня" : "Сохранить у себя"}
         </button>
         {/* A full navigation keeps previously loaded site analytics out of the private-list document. */}
-        <a href="/my" className={styles.link}>
+        <a href="/my" className={`${styles.secondary} ${styles.myAction}`}>
           Мой Иркутск
         </a>
       </div>

@@ -239,6 +239,15 @@
   letter-spacing: -0.03em;
   overflow-wrap: anywhere;
 }
+.saveControl .myAction {
+  padding: 8px 12px;
+  box-shadow: none;
+  text-decoration: none;
+}
+.saveControl .myAction:hover {
+  background: var(--brand-tint);
+  text-decoration: none;
+}
 .saveControl {
   margin: 1rem 0;
 }
