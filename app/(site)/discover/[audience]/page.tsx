@@ -91,7 +91,7 @@ export default async function DiscoverPage({ params, searchParams }: Props) {
         tours={(choices.length ? choices : tours).slice(0, 3)}
       />}
       {places.length > 0 && <section id="places" className="scroll-mt-28 py-12">
-        <h2 className="type-section-title mb-8">{local ? <ManagedText field="discover_audience_04" /> : <ManagedText field="discover_audience_05" />}</h2>
+        <h2 className="type-section-title mb-8 max-[420px]:text-[clamp(1.15rem,6.2vw,1.5rem)]!">{local ? <ManagedText field="discover_audience_04" /> : <ManagedText field="discover_audience_05" />}</h2>
         <div className="grid gap-6 md:grid-cols-3">
           {visiblePlaces.map(({ place, articles }) => {
             const image = place.photos?.[0]?.image;

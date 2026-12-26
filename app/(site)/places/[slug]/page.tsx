@@ -104,7 +104,7 @@ export default async function PlacePage({ params }: Props) {
       </div>
       {place.sourceRoute && <section data-place-source-route className="mt-12 border-t border-border pt-6">
         <h2 className="type-section-title mb-4">Входит в маршрут</h2>
-        <Link className="sh-button sh-button--secondary" href={`/map/${encodeURIComponent(place.sourceRoute.slug)}`}>{ru(place.sourceRoute.title)} →</Link>
+        <a className="sh-button sh-button--secondary" href={`/map/${encodeURIComponent(place.sourceRoute.slug)}`}>{ru(place.sourceRoute.title)} →</a>
       </section>}
       {links.length > 0 && <section className="mt-12">
         <h2 className="type-section-title mb-6"><ManagedText field="places_slug_01" /></h2>
