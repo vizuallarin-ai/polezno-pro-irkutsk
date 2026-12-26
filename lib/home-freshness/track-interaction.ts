@@ -15,3 +15,24 @@ export function partialTrackEdges(cards:readonly {left:number;right:number}[],vi
  }
  return {left:Math.round(left),right:Math.round(right)};
 }
+/** Keep the fade within the clipped peek and its nearby shadow bleed. */
+export const TRACK_FADE_CAP=96;
+export function trackFadeWidth(partial:number){
+ return Math.min(TRACK_FADE_CAP,Math.max(12,Math.round(partial)+8));
+}
+export function trackSnapPositions(positions:readonly number[],max:number){
+ const bound=(value:number)=>Math.max(0,Math.min(max,value));
+ return [...new Set([0,max,...positions.map(bound)])].sort((a,b)=>a-b);
+}
+export function adjacentTrackSnap(left:number,positions:readonly number[],max:number,direction:-1|1){
+ const stops=trackSnapPositions(positions,max);
+ return direction===1?stops.find(stop=>stop>left+2)??max:[...stops].reverse().find(stop=>stop<left-2)??0;
+}
+/** A brief distance-sensitive ease-out, continuous and monotonic. */
+export function trackSettleDuration(distance:number){
+ return Math.min(380,Math.max(200,Math.abs(distance)*.6+170));
+}
+export function trackSettlePosition(start:number,target:number,progress:number){
+ const t=Math.max(0,Math.min(1,progress));
+ return start+(target-start)*(1-(1-t)**3);
+}
