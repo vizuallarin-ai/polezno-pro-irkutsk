@@ -35,7 +35,11 @@ export async function readPublicPlaceSelection(payload:Payload,requireComplete =
   const sources = await payload.find({
     collection: "routes", depth: 1, draft: false, overrideAccess: false, limit: routeIds.length,
     where: { and: [PUBLISHED_STATUS_WHERE, { type: { equals: "free" } }, { id: { in: routeIds } }] },
-    select: { title: true, slug: true, status: true, type: true, description: true, cover: true, coverUrl: true, seo: true, routePoints: true },
+    // Payload forceSelect merges its routePoints.published whitelist over boolean
+    // true. Explicit nested fields are required for an exact public source body.
+    select: { title: true, slug: true, status: true, type: true, description: true, cover: true, coverUrl: true, seo: true,
+      routePoints: { id: true, title: true, lat: true, lng: true, published: true, description: true,
+        descriptionVerbatim: true, whatToNotice: true, editorialNote: true, editorialNoteSource: true } },
   });
   assertCompleteCatalogPage(sources.docs.length, sources.totalDocs, sources.hasNextPage, routeIds.length);
   return projectSelectedPlaces(places, sources.docs);

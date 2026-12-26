@@ -61,6 +61,9 @@ test("ordinary and strict selection use the same source query, ordering and publ
     }} as unknown as Payload;
   for (const strict of [false,true]) assert.deepEqual((await readPublicPlaceSelection(fixture,strict)).map(p=>p.id),[7,10,11]);
   assert((calls[1] as {overrideAccess:boolean}).overrideAccess===false);
+  const fields=(calls[1] as {select:{routePoints:Record<string,boolean>}}).select.routePoints;
+  assert.equal(fields.published,true);assert.equal(fields.id,true);assert.equal(fields.descriptionVerbatim,true);
+  assert.equal(fields.description,true);assert.equal(fields.image,undefined);
 });
 function fixture(): {snapshot: CatalogSnapshot; intent: CatalogIntent} {
   const snapshot = {route,places:[ordinary,hidden],selection:[8,7]};
