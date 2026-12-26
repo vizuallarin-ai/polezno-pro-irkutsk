@@ -9,6 +9,7 @@
 .filters li a:focus-visible,.back:focus-visible,.reset:focus-visible,.next:focus-visible,.sectionHead a:focus-visible,.sources a:focus-visible,.notice a:focus-visible{outline:2px solid var(--brand-primary);outline-offset:3px}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:var(--space-4);list-style:none;margin:var(--space-4) 0 0;padding:0;min-width:0}.grid li{display:flex;min-width:0}
 .notice{padding:var(--space-4);border:1px solid var(--border);background:var(--muted);border-radius:var(--sh-radius-panel);margin-top:var(--space-3);line-height:1.5}
+.notice :global(.sh-button.sh-button--secondary){color:var(--brand-deep)}
 .next{margin-top:var(--space-4)}
 .upcoming{border-top:1px solid var(--border);padding-top:var(--space-4)}
 .sectionHead{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.6rem}.sources{display:flex;flex-wrap:wrap;gap:.75rem 1.25rem;border-top:1px solid var(--border);padding-top:var(--space-3)}
