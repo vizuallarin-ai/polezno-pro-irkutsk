@@ -19,6 +19,8 @@ import { excursionPublishGuardBeforeValidate } from "../hooks/publish-guards";
 import { revalidateAfterChange } from "../hooks/revalidate";
 import { CONTENT_VERSIONS } from "../versioning";
 import { validateRequiredSlug } from "../validators";
+import { validateCardPresentation } from "@/lib/card-presentation";
+import { captureCardPresentationWrite, cardPresentationBeforeValidate, redactPrivateCardPresentation, protectCardPresentationQueries } from "../hooks/card-presentation";
 
 export const Excursions: CollectionConfig = {
   slug: "excursions",
@@ -55,14 +57,16 @@ export const Excursions: CollectionConfig = {
     delete: contentDeleteAccess,
   },
   hooks: {
-    beforeOperation: [captureCatalogEditorialWrite],
+    beforeOperation: [captureCatalogEditorialWrite, captureCardPresentationWrite, protectCardPresentationQueries],
     beforeValidate: [
       createAutoSlugBeforeValidate({ sourceField: "title", fallback: "excursion" }),
       excursionPublishGuardBeforeValidate,
+      cardPresentationBeforeValidate,
     ],
     beforeChange: [preserveCatalogOrderOnRestore],
     beforeDelete: [createContentDeleteGuard()],
     afterChange: [revalidateAfterChange],
+    afterRead: [redactPrivateCardPresentation],
   },
   fields: [
     recommendedField,
@@ -283,6 +287,13 @@ export const Excursions: CollectionConfig = {
       type: "upload",
       relationTo: "media",
       label: "Обложка",
+    },
+    {
+      name: "cardPresentation",
+      type: "json",
+      label: "Оформление карточки",
+      validate: validateCardPresentation,
+      admin: { components: { Field: "./payload/components/ExcursionCardPresentationField#default" } },
     },
     {
       name: "coverUrl",

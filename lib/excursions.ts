@@ -177,7 +177,7 @@ export function mapExcursionDoc(input: object): ExcursionDoc {
     transport: doc.transport ? String(doc.transport).replace(/ по PDF\./gi, ".") : null,
     coverUrl: doc.coverUrl ? String(doc.coverUrl) : null,
     cover: doc.cover as ExcursionDoc["cover"],
-    coverMedia: catalogPublicMedia(doc.cover),
+    coverMedia: catalogPublicMedia(doc.cover, doc.cardPresentation),
     includes: doc.includes as ExcursionDoc["includes"],
     excludes: doc.excludes as ExcursionDoc["excludes"],
     relatedRoutes,

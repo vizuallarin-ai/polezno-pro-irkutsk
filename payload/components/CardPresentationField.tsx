@@ -18,7 +18,8 @@ function safeImage(raw:unknown,id:number):Preview|undefined {
  if(url.origin!==window.location.origin||url.username||url.password)return
  return {id,url:url.pathname+url.search,visibility:typeof r.visibility==='string'?r.visibility:undefined}
 }
-export default function CardPresentationField({path,readOnly}:{path:string;readOnly?:boolean}) {
+export default function CardPresentationField({path,readOnly,kind="route"}:{path:string;readOnly?:boolean;kind?:"route"|"excursion"}) {
+ const subject=kind==="excursion"?"экскурсии":"маршрута"
  const {value,setValue,showError,errorMessage}=useField<CardPresentation|null>({path})
  const selection=useFormFields(([fields])=>fields.cover?.value)
  const mediaId=formMediaId(selection),id=useId()
@@ -50,8 +51,8 @@ export default function CardPresentationField({path,readOnly}:{path:string;readO
   setValue(device==='desktop'?{...p,desktop:frame}:{...p,mobile:frame})
  }
  return <section className={styles.panel} aria-labelledby={id+'-heading'}>
-  <h3 id={id+'-heading'}>Обложка карточки маршрута</h3>
-  <p className={styles.desc}>Настраивает только карточку этого маршрута. Исходная фотография и другие разделы не меняются.</p>
+  <h3 id={id+'-heading'}>Обложка карточки {subject}</h3>
+  <p className={styles.desc}>Настраивает только карточку {kind==="excursion"?"этой экскурсии":"этого маршрута"}. Исходная фотография и другие разделы не меняются.</p>
   {!mediaId?<p>Выберите загруженную обложку выше.</p>:!preview?<p role="status">{loaded?.id===mediaId&&loaded?.failed?'Изображение недоступно. Проверьте выбранный файл.':'Загружаем изображение…'}</p>:<>
    {preview.visibility!=='public'&&<p role="status">Изображение не публичное. Посетитель увидит резервный вариант.</p>}
    <div className={styles.actions} role="group" aria-label="Устройство">
@@ -75,7 +76,7 @@ export default function CardPresentationField({path,readOnly}:{path:string;readO
     {device==='mobile'&&custom?.mobile&&<button type="button" disabled={readOnly} onClick={()=>setValue({v:1,mediaId:custom.mediaId,desktop:custom.desktop})}>Использовать кадр компьютера</button>}
     <button type="button" disabled={readOnly||!custom} onClick={()=>setValue(null)}>Сбросить оформление</button>
    </div>
-   <small className={styles.muted}>Сохраните маршрут, чтобы применить кадр на сайте. При замене изображения прежние настройки сбрасываются.</small>
+   <small className={styles.muted}>Сохраните {kind==="excursion"?"экскурсию":"маршрут"}, чтобы применить кадр на сайте. При замене изображения прежние настройки сбрасываются.</small>
   </>}
   {showError&&<p role="alert">{errorMessage}</p>}
  </section>

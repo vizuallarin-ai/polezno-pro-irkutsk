@@ -23,7 +23,7 @@ export function EditorialCard({kind,label,title,headingLevel=3,id,dataKey,media,
  const Heading=headingLevel===2?"h2":"h3";
  const textLed=kind==="event"||kind==="press";
  const mapPreview=kind==="route"&&!media&&routeSlug==="sekrety-karla-marksa-chast-1";
- const presentation=kind==="route"?cardPresentationForMedia(media?.presentation,media?.id):undefined;
+ const presentation=(kind==="route"||kind==="excursion")?cardPresentationForMedia(media?.presentation,media?.id):undefined;
  const portrait=!presentation&&Boolean(media?.height&&media?.width&&media.height/media.width>.9);
  const Icon=kind==="route"||kind==="excursion"?MapPinned:BookOpen;
  const sourceVisual=sourceMark?.url?<span data-press-source-mark="circle" className={styles.sourceLogo} aria-hidden="true"><Image src={sourceMark.url} alt="" width={140} height={140} className="max-w-none" style={sourceMarkImageStyle(sourceMarkFrame??undefined,sourceMark)}/></span>:sourceName?<span data-press-source-mark="circle" className={styles.sourceInitials} aria-hidden="true">{sourceName.trim().split(/\s+/u).slice(0,2).map(word=>word[0]).join("").toUpperCase()}</span>:null;

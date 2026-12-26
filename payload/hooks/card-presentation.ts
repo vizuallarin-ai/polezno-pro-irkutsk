@@ -48,3 +48,21 @@ export const redactPrivateCardPresentation: CollectionAfterReadHook = ({ doc, re
   const frame = media ? cardPresentationForMedia(doc.cardPresentation, media.id) : undefined;
   return { ...doc, cardPresentation: frame ?? null };
 };
+
+/** The native crop contains the media ID; untrusted callers cannot use it as
+ * a count/filter/sort/distinct oracle, even when the frame is redacted. */
+export const protectCardPresentationQueries: CollectionBeforeOperationHook = ({ args, operation, req }) => {
+  const scope = args as { overrideAccess?: boolean; where?: unknown; sort?: string | string[]; field?: string };
+  if (isEditorialRole(roleOf(req.user as UserWithRole | null)) || (scope.overrideAccess === true && req.payloadAPI === "local")) return args;
+  const path = (value:string) => /^-?cardPresentation(?:[._]|$)/u.test(value);
+  function includes(value:unknown):boolean {
+    if(Array.isArray(value))return value.some(includes);
+    if(!value||typeof value!=="object")return false;
+    return Object.entries(value).some(([key,nested])=>path(key)||includes(nested));
+  }
+  if(["read","count","readDistinct"].includes(operation)){
+    const sorts=typeof scope.sort==="string"?scope.sort.split(","):Array.isArray(scope.sort)?scope.sort:[];
+    if(includes(scope.where)||sorts.some(path)||(scope.field&&path(scope.field)))throw new APIError("Private card query",403);
+  }
+  return args;
+};

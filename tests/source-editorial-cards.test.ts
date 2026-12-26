@@ -54,15 +54,24 @@ test("native public portrait metadata survives both actual catalog adapters and 
  assert.equal(mapExcursionDoc(restricted).coverMedia,undefined);
 });
 
-test("route-specific crop reaches the shared visual card, never other card types",async()=>{
+test("route and excursion crop reaches the shared visual card, never text-led or article types",async()=>{
  const {payloadRouteToRoute,payloadRouteToRouteDocument}=await import("../lib/payload-route-adapter");
- const {routeToExperience}=await import("../lib/experiences");
+ const {routeToExperience,excursionToExperience}=await import("../lib/experiences");
+ const {mapExcursionDoc}=await import("../lib/excursions");
  const cover={id:7,url:"/media/portrait.webp",filename:"portrait.webp",visibility:"public",mimeType:"image/webp",width:720,height:1080,alt:"Public alt",caption:"Caption"};
  const presentation={v:1 as const,mediaId:7,desktop:{fit:"cover" as const,x:20,y:80,zoom:1.75},mobile:{fit:"contain" as const}};
  const route=routeToExperience(payloadRouteToRoute(payloadRouteToRouteDocument({id:1,slug:"actual",title:"Actual",description:"Description",status:"published",cover,cardPresentation:presentation})));
  assert.deepEqual(route.coverMedia?.presentation,presentation);
- const el=ExperienceCard({experience:route}); const nativeImages=(node:React.ReactNode):React.ReactNode=>{if(Array.isArray(node))return node.map(nativeImages);if(!React.isValidElement(node))return node;const props=node.props as {src?:string;alt?:string;width?:number;height?:number;children?:React.ReactNode};if(typeof node.type==="object"&&typeof props.src==="string"&&typeof props.alt==="string")return React.createElement("img",{src:props.src,alt:props.alt,width:props.width,height:props.height});return React.cloneElement(node as React.ReactElement<{children?:React.ReactNode}>,{},nativeImages(props.children));}; const render=(kind:"route"|"article",media:typeof el.props.media)=>renderToStaticMarkup(nativeImages(EditorialCard({kind,label:"Card",title:"Card",media,actions:null})));const html=render("route",el.props.media);assert(html.includes('data-card-presentation="true"'));assert(html.includes('--card-fit-d:cover'));assert(html.includes('--card-fit-m:contain'));assert(!html.includes('data-home-media="portrait"'));
- assert(!render("article",el.props.media).includes('data-card-presentation="true"'));
+ const el=ExperienceCard({experience:route}); const nativeImages=(node:React.ReactNode):React.ReactNode=>{if(Array.isArray(node))return node.map(nativeImages);if(!React.isValidElement(node))return node;const props=node.props as {src?:string;alt?:string;width?:number;height?:number;children?:React.ReactNode};if(typeof node.type==="object"&&typeof props.src==="string"&&typeof props.alt==="string")return React.createElement("img",{src:props.src,alt:props.alt,width:props.width,height:props.height});return React.cloneElement(node as React.ReactElement<{children?:React.ReactNode}>,{},nativeImages(props.children));}; const render=(kind:"route"|"excursion"|"article"|"event"|"press",media:typeof el.props.media)=>renderToStaticMarkup(nativeImages(EditorialCard({kind,label:"Card",title:"Card",media,actions:null})));const html=render("route",el.props.media);assert(html.includes('data-card-presentation="true"'));assert(html.includes('--card-fit-d:cover'));assert(html.includes('--card-fit-m:contain'));assert(!html.includes('data-home-media="portrait"'));
+ const excursion=excursionToExperience(mapExcursionDoc({id:2,slug:"actual-excursion",title:"Actual excursion",shortDescription:"Description",status:"published",cover,cardPresentation:presentation}));
+ assert.deepEqual(excursion.coverMedia?.presentation,presentation);
+ const excursionMedia=ExperienceCard({experience:excursion}).props.media;
+ assert.deepEqual(excursionMedia?.presentation,presentation);
+ const tourHtml=render("excursion",excursionMedia);
+ assert(tourHtml.includes('data-card-presentation="true"'));assert(tourHtml.includes('--card-fit-d:cover'));assert(tourHtml.includes('--card-fit-m:contain'));assert(!tourHtml.includes('data-home-media="portrait"'));
+ for(const kind of ["article","event","press"] as const)assert(!render(kind,el.props.media).includes('data-card-presentation="true"'));
+ assert(!render("excursion",{...excursionMedia,id:8}).includes('data-card-presentation="true"'));
+ assert.equal(mapExcursionDoc({id:3,slug:"private-excursion",title:"Private",shortDescription:"Description",status:"published",cover:{...cover,visibility:"private"},cardPresentation:presentation}).coverMedia,undefined);
  assert(!render("route",{...el.props.media,id:8}).includes('data-card-presentation="true"'));
 });
 test("only the exact R1 route uses the licensed map preview when no public cover exists",()=>{
