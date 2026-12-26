@@ -18,7 +18,14 @@ export function LandmarkScheme({points,osmCoordinates=false,staticMap=false}:{po
       <h3 className="text-base font-medium text-foreground">{hasStreetMap?"Карта ориентиров":"Схема ориентиров"}</h3>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{hasStreetMap?"Улицы и остановки. Номера обозначают места, а не линию маршрута.":"Относительное положение остановок по их координатам. Это не уличная карта и не пешеходный маршрут. Север вверху."}</p>
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-center">
-        {hasStreetMap ? <div className="w-full border border-border"><R1StaticMap points={points} onError={()=>setImageFailed(true)} infoId={infoId} infoOpen={infoOpen} onToggleInfo={()=>setInfoOpen(open=>!open)}/></div> : <svg viewBox={`0 0 ${LANDMARK_VIEW.width} ${LANDMARK_VIEW.height}`} aria-hidden="true" focusable="false" className="w-full max-w-xl mx-auto border border-border bg-muted/20 text-baikal">
+        {hasStreetMap ? <div className="min-w-0">
+          <div className="w-full border border-border"><R1StaticMap points={points} onError={()=>setImageFailed(true)} infoId={infoId} infoOpen={infoOpen} onToggleInfo={()=>setInfoOpen(open=>!open)}/></div>
+          <div id={infoId} hidden={!infoOpen} data-r1-map-info className="mt-3 rounded-lg border border-border bg-muted/20 p-3 text-xs leading-relaxed text-muted-foreground">
+        <p className="font-medium text-foreground">О карте</p>
+        <p className="mt-1">Картографические данные от {R1_STATIC_DATA_DATE}. Север вверху, масштаб приблизительный. Номера вынесены для читаемости; тонкие указатели обозначают только соответствующие координаты.</p>
+        <p className="mt-2">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">OpenStreetMap contributors · ODbL 1.0</a>. <a href={R1_STATIC_SOURCE} className="underline underline-offset-2" download>Исходные открытые данные</a>.</p>
+      </div>
+        </div> : <svg viewBox={`0 0 ${LANDMARK_VIEW.width} ${LANDMARK_VIEW.height}`} aria-hidden="true" focusable="false" className="w-full max-w-xl mx-auto border border-border bg-muted/20 text-baikal">
           <g fill="currentColor" opacity=".7"><path d="M24 36 L28 25 L32 36 L28 33 Z"/><text x="28" y="20" textAnchor="middle" fontSize="11">С</text></g>
           {landmarks.map(({point,x,y,label})=>label&&<line key={point.id} x1={x} y1={y} x2={label.x} y2={label.y} stroke="currentColor" strokeWidth="1" opacity=".55"/>)}
           {landmarks.map(({point,x,y})=><circle key={point.id} cx={x} cy={y} r="3.5" fill="currentColor"/>)}
@@ -29,11 +36,6 @@ export function LandmarkScheme({points,osmCoordinates=false,staticMap=false}:{po
         </ol>
       </div>
       {!hasStreetMap && <p className="mt-3 text-xs leading-relaxed text-muted-foreground">Точки могут находиться совсем рядом. Номера вынесены для читаемости; тонкие указатели не обозначают путь. Точное местоположение можно открыть в карте у каждой остановки.</p>}
-      {hasStreetMap && <div id={infoId} hidden={!infoOpen} data-r1-map-info className="mt-3 rounded-lg border border-border bg-muted/20 p-3 text-xs leading-relaxed text-muted-foreground">
-        <p className="font-medium text-foreground">О карте</p>
-        <p className="mt-1">Картографические данные от {R1_STATIC_DATA_DATE}. Север вверху, масштаб приблизительный. Номера вынесены для читаемости; тонкие указатели обозначают только соответствующие координаты.</p>
-        <p className="mt-2">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">OpenStreetMap contributors · ODbL 1.0</a>. <a href={R1_STATIC_SOURCE} className="underline underline-offset-2" download>Исходные открытые данные</a>.</p>
-      </div>}
       {!hasStreetMap && osmCoordinates && <p className="mt-2 text-xs text-muted-foreground">Координаты: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">© OpenStreetMap contributors</a>.</p>}
     </section>
   );
