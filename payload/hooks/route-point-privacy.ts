@@ -23,7 +23,7 @@ export const redactUnpublishedRoutePoints:CollectionAfterReadHook=({doc,req,over
   if(isEditorialRole(roleOf(req.user as UserWithRole|null))|| (overrideAccess===true&&req.payloadAPI==="local"))return doc;
   return redactRoutePoints(doc);
 };
-const sensitivePath=(value:string)=>/^-?(?:routePoints|routeGeometry|geoLine)(?:[._]|$)/.test(value);
+const sensitivePath=(value:string)=>/^-?(?:routePoints|routeGeometry|geoLine|cardPresentation)(?:[._]|$)/.test(value);
 export function hasSensitiveRouteQuery(value:unknown):boolean {
   if(Array.isArray(value))return value.some(hasSensitiveRouteQuery);
   if(!value||typeof value!=="object")return false;

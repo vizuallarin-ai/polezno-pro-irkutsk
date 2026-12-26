@@ -30,7 +30,7 @@ import {
 import { validateRequiredSlug } from "../validators";
 import { validatePublicHttpsUrl } from "@/lib/contact-display";
 import { validateCardPresentation } from "@/lib/card-presentation";
-import { cardPresentationBeforeValidate } from "../hooks/card-presentation";
+import { captureCardPresentationWrite, cardPresentationBeforeValidate, redactPrivateCardPresentation } from "../hooks/card-presentation";
 
 const routePointFields = [
   {
@@ -138,7 +138,7 @@ export const Routes: CollectionConfig = {
     delete: contentDeleteAccess,
   },
   hooks: {
-    beforeOperation: [captureCatalogEditorialWrite, protectRoutePointQueries],
+    beforeOperation: [captureCatalogEditorialWrite, captureCardPresentationWrite, protectRoutePointQueries],
     beforeValidate: [
       createAutoSlugBeforeValidate({ sourceField: "title", fallback: "route" }),
       routePublishGuardBeforeValidate,
@@ -147,7 +147,7 @@ export const Routes: CollectionConfig = {
     beforeChange: [preserveCatalogOrderOnRestore, syncRouteGeometryBeforeChange, nativeFreshnessHook],
     beforeDelete: [createContentDeleteGuard()],
     afterChange: [revalidateAfterChange],
-    afterRead: [redactUnpublishedRoutePoints],
+    afterRead: [redactUnpublishedRoutePoints, redactPrivateCardPresentation],
   },
   fields: [
     recommendedField,
