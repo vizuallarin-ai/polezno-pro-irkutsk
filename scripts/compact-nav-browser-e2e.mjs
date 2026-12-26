@@ -16,7 +16,8 @@ const expectHref=async(locator,href)=>assert.equal(await locator.getAttribute("h
 async function verifyMenu(scope){
  const labels=["Куда пойти","Самостоятельно","Для вас"];
  for(const label of labels)await scope.getByRole("heading",{name:label,exact:true}).waitFor();
- for(const [label,href] of [["Экскурсии","/map?filter=guided"],["Все прогулки и маршруты","/map?filter=all"],["События","/events"],["Маршруты","/map?filter=self-guided"],["Достопримечательности","/discover/guest#places"],["Истории города","/explore"],["Фотоархив","/explore/photos"],["Для иркутян","/discover/local"],["Для гостей города","/discover/guest"]]) await expectHref(scope.getByRole("link",{name:label,exact:true}),href);
+ for(const [label,href] of [["Экскурсии с гидом","/map?filter=guided"],["События","/events"],["Готовые маршруты","/map?filter=self-guided"],["Достопримечательности","/discover/guest#places"],["Истории города","/explore"],["Фотоархив","/explore/photos"],["Для иркутян","/discover/local"],["Для гостей города","/discover/guest"]]) await expectHref(scope.getByRole("link",{name:label,exact:true}),href);
+ assert.equal(await scope.getByRole("link",{name:"Все прогулки и маршруты",exact:true}).count(),0);
  const external=scope.getByRole("link",{name:/Клуб отчаянных краеведов/});await expectHref(external,club);assert.equal(await external.getAttribute("target"),"_blank");assert.match(await external.getAttribute("rel"),/noopener/);assert.match(await external.innerText(),/Клуб/);
 }
 async function firstClick(page,desktop,label,href,inside=false){
@@ -70,7 +71,9 @@ try{
    await page.keyboard.press("Escape");await dialog.waitFor({state:"hidden"});assert(await opener.evaluate(el=>document.activeElement===el));assert(Math.abs(await page.evaluate(()=>window.scrollY)-scrollBefore)<=2,"drawer changed page scroll "+width);
   }
   if(width===1440||width===390){
-   for(const [label,href,inside] of [["Паспорт","/passport",false],["Экскурсии","/map?filter=guided",true],["События","/events",true],["Маршруты","/map?filter=self-guided",true],["Байкал","/contact?intent=baikal&sourceBlock=baikal#lead-form",false]])await firstClick(page,desktop,label,href,inside);
+   for(const [label,href,inside] of [["Паспорт","/passport",false],["Экскурсии с гидом","/map?filter=guided",true],["События","/events",true],["Готовые маршруты","/map?filter=self-guided",true],["Байкал","/contact?intent=baikal&sourceBlock=baikal#lead-form",false]])await firstClick(page,desktop,label,href,inside);
+   await firstClick(page,desktop,"Экскурсии с гидом","/map?filter=guided",true);
+   const allFilter=page.getByRole("button",{name:"Все",exact:true});await allFilter.waitFor();await allFilter.click();await page.waitForURL(url=>url.pathname==="/map"&&url.searchParams.get("filter")==="all");assert.equal(await allFilter.getAttribute("aria-pressed"),"true");
   }
   await context.close();
  }

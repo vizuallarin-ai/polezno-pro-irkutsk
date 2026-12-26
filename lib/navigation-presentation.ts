@@ -75,11 +75,10 @@ export function buildTopNavigationEntries(input: NavItem[]): TopNavigationEntry[
   };
   const fullCatalog = byId.get("excursions");
   const catalogLinks: NavItem[] = fullCatalog?.href === "/map?filter=all" ? [
-    { ...fullCatalog, id: "guided-excursions", href: "/map?filter=guided", label: "Экскурсии" },
-    { ...fullCatalog, label: "Все прогулки и маршруты" },
+    { ...fullCatalog, id: "guided-excursions", href: "/map?filter=guided", label: "Экскурсии с гидом" },
   ] : [];
   const independentRoutes: NavItem[] = fullCatalog?.href === "/map?filter=all" ? [
-    { ...fullCatalog, id: "self-guided-routes", href: "/map?filter=self-guided", label: "Маршруты" },
+    { ...fullCatalog, id: "self-guided-routes", href: "/map?filter=self-guided", label: "Готовые маршруты" },
   ] : [];
   const irkutsk: CompactNavigationGroup = {
     id: "irkutsk",

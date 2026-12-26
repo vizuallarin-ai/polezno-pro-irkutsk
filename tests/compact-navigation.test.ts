@@ -11,8 +11,8 @@ test("approved five top entries and three Irkutsk sections retain real distinct 
  assert.deepEqual(entries.map(e=>e.kind==="link"?e.link.label:e.group.label),["Паспорт","Иркутск","Байкал","На память","Актуальное"]);
  const irkutsk=entries[1];assert(irkutsk.kind==="group");
  assert.deepEqual(irkutsk.group.sections.map(s=>s.label),["Куда пойти","Самостоятельно","Для вас"]);
- assert.deepEqual(irkutsk.group.sections[0].items.map(x=>[x.label,x.href]),[["Экскурсии","/map?filter=guided"],["Все прогулки и маршруты","/map?filter=all"],["События","/events"]]);
- assert.deepEqual(irkutsk.group.sections[1].items.map(x=>[x.label,x.href]),[["Маршруты","/map?filter=self-guided"],["Достопримечательности","/discover/guest#places"],["Истории города","/explore"],["Фотоархив","/explore/photos"]]);
+ assert.deepEqual(irkutsk.group.sections[0].items.map(x=>[x.label,x.href]),[["Экскурсии с гидом","/map?filter=guided"],["События","/events"]]);
+ assert.deepEqual(irkutsk.group.sections[1].items.map(x=>[x.label,x.href]),[["Готовые маршруты","/map?filter=self-guided"],["Достопримечательности","/discover/guest#places"],["Истории города","/explore"],["Фотоархив","/explore/photos"]]);
  const club=irkutsk.group.sections[2].items.find(x=>x.id==="club");assert.equal(club?.href,liveClub);assert.equal(club?.external,true);
  assert.deepEqual(irkutsk.group.sections[2].items.map(x=>x.label),["Для иркутян","Для гостей города","Клуб отчаянных краеведов"]);
  const entriesFlat=flattened(entries);
@@ -32,7 +32,9 @@ test("CMS optional visibility, actual club override and legacy rows stay indepen
 });
 test("map filters and contact intents never all claim current page; anchor is not duplicate active state",()=>{
  const flat=flattened(buildTopNavigationEntries(all()));
- for(const filter of ["all","guided","self-guided"]) assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/map",filter,null)).map(x=>x.href),["/map?filter="+filter]);
+ assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/map","all",null)).map(x=>x.href),[]);
+ assert.equal(flat.some(x=>x.href==="/map?filter=all"),false);
+ for(const filter of ["guided","self-guided"]) assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/map",filter,null)).map(x=>x.href),["/map?filter="+filter]);
  assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/map/route",null,null)),[]);
  assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/contact",null,"baikal")).map(x=>x.id),["baikal"]);
  assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/contact",null,null)),[]);
