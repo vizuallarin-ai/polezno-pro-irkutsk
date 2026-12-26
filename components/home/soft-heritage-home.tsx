@@ -73,6 +73,7 @@ export default async function SoftHeritageHomePage() {
             <figcaption>
               <PhotoCredit author={hero.authorName} sourceLabel={hero === photo ? photo?.sourceName : undefined}
                 sourceUrl={hero === photo ? photo?.sourceUrl : undefined} license={hero === photo ? photo?.licenseText : undefined}
+                reviewedOwnerPhoto={hero === photo && photo?.reviewedOwnerPhotoId ? {assetId: photo.reviewedOwnerPhotoId, imageSrc: image} : undefined}
                 photoTitle={hero.title} modification={hero === photo && photo?.rightsType === "licensed" ? getPhotoArtifactAttribution(hero.slug)?.modificationNote || "Изображение кадрировано для отображения на сайте." : undefined} />
             </figcaption>
 
@@ -87,6 +88,7 @@ export default async function SoftHeritageHomePage() {
             photoUrl={authorPhoto}
             editorialCrop={settings.authorEditorialCrop}
             photoCredit={authorPhotoCredit}
+            photoAttribution={authorPhoto === settings.authorPhotoUrl ? settings.authorPhotoAttribution : undefined}
           />
         </section>
 

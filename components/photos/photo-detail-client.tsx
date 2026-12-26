@@ -77,7 +77,7 @@ export function PhotoDetailClient({ photo, similar, arPostcard, artifactAttribut
                 sizes="(max-width: 1200px) 100vw, 1200px"
                 priority
               />
-              <PhotoCredit className="photo-credit-overlay" author={photo.authorName} sourceLabel={photo.sourceName} sourceUrl={photo.sourceUrl}
+              <PhotoCredit className="photo-credit-overlay" reviewedOwnerPhoto={photo.reviewedOwnerPhotoId ? {assetId: photo.reviewedOwnerPhotoId, imageSrc: photo.originalImageUrl || photo.imageUrl} : undefined} author={photo.authorName} sourceLabel={photo.sourceName} sourceUrl={photo.sourceUrl}
                 license={photo.licenseText} photoTitle={artifactAttribution?.sourceTitle || photo.title} modification={artifactAttribution?.modificationNote} />
             </div>
           )}

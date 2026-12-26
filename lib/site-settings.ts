@@ -1,4 +1,5 @@
 import { mediaEditorialCrop, type EditorialCrop } from "./editorial-crop";
+import { reviewedOwnerPhotoInfoId, type OwnerPhotoAttribution } from "@/lib/reviewed-owner-photo-info";
 import { cache } from "react";
 import { getPayloadClient } from "@/lib/payload";
 import { BRAND, DEFAULT_SOCIAL_DISCLAIMER } from "@/lib/brand-constants";
@@ -73,6 +74,7 @@ export type SiteSettingsData = {
   authorPhotoUrl?: string;
   authorEditorialCrop?: EditorialCrop;
   authorPhotoCredit?: string;
+  authorPhotoAttribution?: OwnerPhotoAttribution;
   mainCta: { label: string; href: string; description?: string };
   secondaryCta?: { label: string; href: string };
   contact: SiteContacts;
@@ -207,7 +209,7 @@ export const getSiteSettings = cache(async (): Promise<SiteSettingsData> => {
       raw.authorName || raw.founderName || DEFAULTS.authorName
     );
     const authorMediaId = mediaId(raw.authorPhoto) ?? mediaId(raw.founderPhoto);
-    const authorPhotoCredit = authorMediaId
+    const authorPhotoRecord = authorMediaId
       ? (
           await payload.find({
             collection: "photos",
@@ -221,8 +223,19 @@ export const getSiteSettings = cache(async (): Promise<SiteSettingsData> => {
             limit: 1,
             overrideAccess: true,
           })
-        ).docs[0]?.authorName || undefined
+        ).docs[0]
       : undefined;
+    const selectedAuthorMedia = mediaUrl(raw.authorPhoto) ? raw.authorPhoto : raw.founderPhoto;
+    const authorPhotoCredit = authorPhotoRecord?.authorName || undefined;
+    const authorPhotoInfoId = authorPhotoRecord && mediaId(selectedAuthorMedia) === authorMediaId
+      ? reviewedOwnerPhotoInfoId({...authorPhotoRecord, image: selectedAuthorMedia}) : undefined;
+    // Keep the previous compact fallback for all other records; expose only the
+    // reviewed published source fields of the explicitly authorized icon mode.
+    const authorPhotoAttribution = authorPhotoRecord && authorPhotoInfoId ? {
+      sourceLabel: authorPhotoRecord.sourceName || undefined,
+      sourceUrl: authorPhotoRecord.sourceUrl || undefined,
+      reviewedOwnerPhotoId: authorPhotoInfoId,
+    } : undefined;
 
     return formatPublicTextFields({
       projectName: String(raw.projectName || DEFAULTS.projectName),
@@ -288,6 +301,7 @@ export const getSiteSettings = cache(async (): Promise<SiteSettingsData> => {
         mediaUrl(raw.authorPhoto) || mediaUrl(raw.founderPhoto),
       authorEditorialCrop: mediaEditorialCrop(mediaUrl(raw.authorPhoto) ? raw.authorPhoto : raw.founderPhoto),
       authorPhotoCredit,
+      authorPhotoAttribution,
       mainCta: resolvePublicMainCta({
         label: mainCtaRaw.label || DEFAULTS.mainCta.label,
         href: mainCtaRaw.href || DEFAULTS.mainCta.href,

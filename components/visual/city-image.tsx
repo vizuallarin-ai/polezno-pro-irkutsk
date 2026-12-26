@@ -36,6 +36,7 @@ export type CityImageProps = {
   creditLinked?: boolean;
   creditModification?: string;
   creditPhotoTitle?: string;
+  reviewedOwnerPhotoId?: string;
   preserveCaption?: boolean;
   year?: string | number;
   place?: string;
@@ -78,6 +79,7 @@ export function CityImage({
   creditLinked = false,
   creditModification,
   creditPhotoTitle,
+  reviewedOwnerPhotoId,
   preserveCaption = false,
   year,
   place,
@@ -103,6 +105,7 @@ export function CityImage({
   const hasCaptionBlock = Boolean(caption || metaLine || (preserveCaption && hasCredit));
   const compactCredit = !preserveCaption && hasCredit ? <div className="photo-credit-overlay"><PhotoCredit author={credit} sourceLabel={sourceLabel} sourceUrl={creditHref}
     license={licenseText} licenseUrl={licenseHref} photoTitle={creditPhotoTitle || caption}
+    reviewedOwnerPhoto={reviewedOwnerPhotoId && src ? {assetId: reviewedOwnerPhotoId, imageSrc: src} : undefined}
     modification={creditModification || (licenseText ? "Изображение кадрировано для отображения на сайте." : undefined)} linked={creditLinked} /></div> : null;
 
   const separateCaption = captionBelow && hasCaptionBlock && !overlay;

@@ -61,6 +61,10 @@ export default async function AboutPage() {
                 rounded
                 credit={settings.authorPhotoCredit || (!settings.authorPhotoUrl ? "Анна Самойлова" : undefined)}
                 creditPhotoTitle={authorName}
+                sourceLabel={settings.authorPhotoAttribution?.sourceLabel}
+                creditHref={settings.authorPhotoAttribution?.sourceUrl}
+                licenseText={settings.authorPhotoAttribution?.licenseText}
+                reviewedOwnerPhotoId={settings.authorPhotoAttribution?.reviewedOwnerPhotoId}
               />
               <div className="mt-6">
                 <p className="font-medium">{authorName}</p>

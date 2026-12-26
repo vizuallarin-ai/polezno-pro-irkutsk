@@ -1,5 +1,6 @@
 import { ManagedText } from "@/components/cms/managed-text";
 import type { EditorialCrop } from "@/lib/editorial-crop";
+import type { OwnerPhotoAttribution } from "@/lib/reviewed-owner-photo-info";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { CityImage } from "./city-image";
@@ -13,6 +14,7 @@ export type AuthorVisualBlockProps = {
   shortText?: string;
   photoUrl?: string;
   photoCredit?: string;
+  photoAttribution?: OwnerPhotoAttribution;
   editorialCrop?: EditorialCrop;
 };
 
@@ -22,6 +24,7 @@ export function AuthorVisualBlock({
   shortText = BRAND.authorShortText,
   photoUrl,
   photoCredit,
+  photoAttribution,
   editorialCrop,
 }: AuthorVisualBlockProps) {
   const visual = resolveVisualImage({
@@ -47,6 +50,10 @@ export function AuthorVisualBlock({
             className="city-card overflow-hidden"
             rounded
             credit={photoCredit}
+            sourceLabel={photoAttribution?.sourceLabel}
+            creditHref={photoAttribution?.sourceUrl}
+            licenseText={photoAttribution?.licenseText}
+            reviewedOwnerPhotoId={photoAttribution?.reviewedOwnerPhotoId}
             creditPhotoTitle={name}
           />
 

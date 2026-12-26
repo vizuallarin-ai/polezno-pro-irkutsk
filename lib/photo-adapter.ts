@@ -1,3 +1,4 @@
+import { reviewedOwnerPhotoInfoId } from "@/lib/reviewed-owner-photo-info";
 import { mediaEditorialCrop } from "./editorial-crop";
 import { isCmsDocPublicReady } from "@/lib/content-readiness";
 import type {
@@ -28,6 +29,7 @@ export type PhotoDoc = {
   sourceUrl?: string;
   isHomeHero?: boolean;
   rightsType?: PhotoRightsType;
+  permissionConfirmed?: boolean;
   licenseText?: string;
   imageAlt?: string;
   status?: string;
@@ -55,6 +57,8 @@ type MediaDoc = {
     hero?: { url?: string; width?: number; height?: number };
   };
   filename?: string;
+  ownerMediaId?: string;
+  visibility?: string;
 };
 
 function resolveMedia(ref: MediaDoc | string | number | null | undefined): {
@@ -130,6 +134,7 @@ export function photoDocToPublicPhoto(doc: PhotoDoc): PublicPhoto {
     sourceUrl: doc.sourceUrl,
     isHomeHero: doc.isHomeHero,
     rightsType: doc.rightsType ?? "own_photo",
+    reviewedOwnerPhotoId: reviewedOwnerPhotoInfoId(doc),
     licenseText: doc.licenseText,
     originalImageUrl: media.originalUrl,
     imageUrl: media.url ?? "/images/map-preview.svg",

@@ -3,6 +3,7 @@
 import { useId, useRef } from "react";
 import { Info, X } from "lucide-react";
 import { getPhotoLicenseHref } from "@/lib/photo-license";
+import { usesReviewedOwnerInfoOnly, type ReviewedOwnerPhotoBinding } from "@/lib/reviewed-owner-photo-info";
 
 type PhotoCreditProps = {
   author?: string | null;
@@ -13,6 +14,7 @@ type PhotoCreditProps = {
   photoTitle?: string | null;
   modification?: string | null;
   className?: string;
+  reviewedOwnerPhoto?: ReviewedOwnerPhotoBinding;
   /** Link wrappers already lead to the full photo/article record. */
   linked?: boolean;
 };
@@ -24,7 +26,7 @@ function webLink(value?: string | null): string | undefined {
   } catch { return undefined; }
 }
 
-export function PhotoCredit({ author, sourceLabel, sourceUrl, license, licenseUrl, photoTitle, modification, className = "", linked = false }: PhotoCreditProps) {
+export function PhotoCredit({ author, sourceLabel, sourceUrl, license, licenseUrl, photoTitle, modification, className = "", linked = false, reviewedOwnerPhoto }: PhotoCreditProps) {
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -34,12 +36,12 @@ export function PhotoCredit({ author, sourceLabel, sourceUrl, license, licenseUr
   const licenseLink = webLink(licenseUrl || getPhotoLicenseHref(license));
   const hasDetails = Boolean(sourceLabel || source || license || licenseLink || photoTitle || modification);
   if (!name && !hasDetails) return null;
-  // No icon-only author mode until the individual photograph's rights and the
-  // visible-attribution acceptance contract expressly allow that presentation.
+  // Linked contexts retain visible attribution and never nest controls.
   if (linked) return <span className={`photo-credit-badge photo-credit-byline ${className}`}>{label}</span>;
+  const infoOnly = usesReviewedOwnerInfoOnly(reviewedOwnerPhoto, {author, sourceLabel, license, licenseUrl});
   return <>
-    <span className={`photo-credit-group ${className}`}>
-      {name && <span className="photo-credit-badge photo-credit-byline">{label}</span>}
+    <span className={`photo-credit-group ${className}`} data-reviewed-owner-photo-info={infoOnly ? reviewedOwnerPhoto?.assetId : undefined}>
+      {name && !infoOnly && <span className="photo-credit-badge photo-credit-byline">{label}</span>}
       <button className="photo-credit-trigger" type="button" aria-haspopup="dialog"
         aria-label={name ? `Информация о фотографии. ${label}` : "Информация о фотографии"}
         ref={trigger} onClick={() => dialog.current?.showModal()}>

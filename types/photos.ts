@@ -51,6 +51,8 @@ export interface PublicPhoto {
   sourceUrl?: string;
   isHomeHero?: boolean;
   rightsType: PhotoRightsType;
+  /** Derived from a reviewed permission-confirmed native asset only. */
+  reviewedOwnerPhotoId?: string;
   licenseText?: string;
   imageUrl: string;
   originalImageUrl?: string;
