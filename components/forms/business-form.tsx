@@ -156,7 +156,7 @@ export function BusinessForm({
         </div>
         <Link
           href={CTA.discovery.href}
-          className="type-button text-baikal hover:underline min-h-[44px] inline-flex items-center"
+          className="sh-button sh-button--secondary min-h-[44px]"
         >
           {CTA.discovery.label}
         </Link>
@@ -393,7 +393,7 @@ export function BusinessForm({
                 setServerError(null);
                 void handleSubmit(onSubmit)();
               }}
-              className="type-ui-label text-foreground underline underline-offset-2 min-h-[44px]"
+              className="sh-button sh-button--secondary min-h-[44px]"
             >
               Повторить отправку
             </button>

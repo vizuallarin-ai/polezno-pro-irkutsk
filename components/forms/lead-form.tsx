@@ -275,7 +275,7 @@ export function LeadForm({
           </Link>
           <Link
             href={CTA.mapExplore.href}
-            className="cta-label inline-flex h-11 min-h-[44px] items-center justify-center px-5 type-button text-baikal hover:underline"
+            className="sh-button sh-button--secondary min-h-[44px]"
           >
             {CTA.mapExplore.label}
           </Link>
@@ -485,7 +485,7 @@ export function LeadForm({
                 setServerError(null);
                 void onSubmit();
               }}
-              className="type-ui-label text-foreground underline underline-offset-2 min-h-[44px]"
+              className="sh-button sh-button--secondary min-h-[44px]"
             >
               Повторить отправку
             </button>

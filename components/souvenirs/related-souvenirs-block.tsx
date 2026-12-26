@@ -26,7 +26,7 @@ export function RelatedSouvenirsBlock({
       <div className="mt-6">
         <Link
           href="/souvenirs"
-          className="text-sm text-baikal hover:underline underline-offset-2"
+          className="sh-button sh-button--secondary min-h-[44px]"
         >
           Все сувениры
         </Link>

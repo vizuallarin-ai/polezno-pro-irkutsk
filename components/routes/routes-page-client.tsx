@@ -130,7 +130,7 @@ export function RoutesPageClient({
                 <button
                   type="button"
                   onClick={() => router.push("/map",{scroll:false})}
-                  className="text-sm font-medium text-baikal hover:underline min-h-[44px]"
+                  className="sh-button sh-button--secondary min-h-[44px]"
                 >
                   Показать все
                 </button>

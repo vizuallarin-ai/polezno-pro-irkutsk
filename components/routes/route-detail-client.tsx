@@ -127,14 +127,14 @@ function RoutePassageBlock({
             variant.cta.scroll ? (
               <a
                 href={variant.cta.href}
-                className="text-sm font-medium text-baikal hover:underline"
+                className="sh-button sh-button--secondary min-h-[44px]"
               >
                 {variant.cta.label}
               </a>
             ) : (
               <Link
                 href={variant.cta.href}
-                className="text-sm font-medium text-baikal hover:underline"
+                className="sh-button sh-button--secondary min-h-[44px]"
               >
                 {variant.cta.label}
               </Link>

@@ -92,7 +92,7 @@ export function PhotoDetailClient({ photo, similar, arPostcard, artifactAttribut
             <Meta label="Права" value={PHOTO_RIGHTS_LABELS[photo.rightsType] ?? "-"} />
           </dl>
 
-          {(photo.sourceUrl || photo.licenseText || artifactAttribution?.modificationNote) && <details className="mt-5 text-sm text-muted-foreground"><summary className="cursor-pointer min-h-11 inline-flex items-center underline underline-offset-4">Источник и лицензия фотографии</summary>
+          {(photo.sourceUrl || photo.licenseText || artifactAttribution?.modificationNote) && <details className="mt-5 text-sm text-muted-foreground"><summary className="sh-button sh-button--secondary min-h-11 cursor-pointer">Источник и лицензия фотографии</summary>
             {(photo.sourceUrl || photo.licenseText) && <p className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
               {photo.sourceUrl && <a href={photo.sourceUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2">{artifactAttribution?.sourceTitle ? `Исходное изображение: ${artifactAttribution.sourceTitle}` : "Страница оригинала на Wikimedia Commons"}</a>}
               {photo.licenseText && (getPhotoLicenseHref(photo.licenseText) ? <a href={getPhotoLicenseHref(photo.licenseText)} target="_blank" rel="license noreferrer" className="underline underline-offset-2">{photo.licenseText}</a> : <span>{photo.licenseText}</span>)}
