@@ -38,3 +38,10 @@ test("unpublished preview/invalid share does not touch either capability", async
   assert.deepEqual(await sharePublicTarget(event,"http://localhost:3000",{share:fail,copy:fail}),{state:"unavailable"});
   assert.deepEqual(await sharePublicTarget({...event,slug:"../../owner-control"},DEFAULT_SITE_URL,{share:fail,copy:fail}),{state:"unavailable"});
 });
+test("same-title tram sessions retain distinct public URLs and dates", () => {
+  const first = {...event, slug:"tea-ride-january-4", publicDate:"4 января 2027 г. 19:30"};
+  const second = {...event, slug:"tea-ride-january-9", publicDate:"9 января 2027 г. 12:00"};
+  const a=publicSharePayload(first,DEFAULT_SITE_URL), b=publicSharePayload(second,DEFAULT_SITE_URL);
+  assert.ok(a && b); assert.equal(a.title,b.title); assert.notEqual(a.url,b.url); assert.notEqual(a.text,b.text);
+  assert.equal(a.text,first.publicDate); assert.equal(b.text,second.publicDate);
+});
