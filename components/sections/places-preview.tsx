@@ -30,7 +30,7 @@ export async function PlacesPreviewSection({ className = "" }: { className?: str
                 )}
                 <h3 className="sh-card-title type-editorial text-balance">{formatRussianText(place.title.replace(" - ", "\u00a0- "))}</h3>
                 {place.address && <p className="mt-3 text-sm text-muted-foreground">{formatRussianText(place.address)}</p>}
-                {place.description && <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{formatRussianText(place.description)}</p>}
+                {place.description && <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{place.descriptionVerbatim ? place.description : formatRussianText(place.description)}</p>}
                 <span className="sh-context-action mt-3 text-sm text-baikal">Узнать о месте →</span>
               </div>
             </Link>

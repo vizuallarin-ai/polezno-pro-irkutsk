@@ -40,7 +40,7 @@ export default async function PlacePage({ params }: Props) {
   const links = [
     ...articles.slice(0, 2).map(a => ["История", a.title, "/explore/" + a.slug]),
     ...events.map(e => ["Событие", e.title, "/events/" + e.slug]),
-    ...walks.slice(0, 2).map(r => ["Маршрут", r.title, "/map/" + r.slug]),
+    ...walks.filter(r => r.slug !== place.sourceRoute?.slug).slice(0, 2).map(r => ["Маршрут", r.title, "/map/" + r.slug]),
     ...excursions.slice(0, 2).map(e => ["Экскурсия с Алёной", e.title, "/excursions/" + e.slug]),
     ...nearby.slice(0, 2).map(({ place: p }) => ["Из той же истории", p.title, "/places/" + p.slug]),
     ...versions.map(v => ["Паспорт путешественника", v === "child" ? "Детский паспорт" : "Взрослый паспорт", "/passport?version=" + v + "#route"]),
@@ -74,7 +74,16 @@ export default async function PlacePage({ params }: Props) {
       )}
       <div className="grid items-start gap-6 lg:gap-10 lg:has-[figure]:grid-cols-[minmax(0,4fr)_minmax(0,5fr)]">
         <div>
-          {place.description && <p className="type-lead max-w-[48ch] whitespace-pre-line text-pretty">{ru(place.description)}</p>}
+          {place.description && <p data-place-description className={`type-lead max-w-[48ch] text-pretty ${place.descriptionVerbatim ? "whitespace-pre-wrap" : "whitespace-pre-line"}`}>{place.descriptionVerbatim ? place.description : ru(place.description)}</p>}
+          {place.sourceWhatToNotice && <section className="mt-6 border-t border-border pt-5">
+            <h2 className="type-editorial mb-2">На что обратить внимание</h2>
+            <p className="whitespace-pre-line">{ru(place.sourceWhatToNotice)}</p>
+          </section>}
+          {place.editorialNote && <aside data-place-editorial-note className="mt-6 rounded-[var(--sh-radius-card-a)] border border-border p-4 text-sm">
+            <h2 className="font-medium">Примечание редакции</h2>
+            <p className="mt-2 whitespace-pre-line">{ru(place.editorialNote)}</p>
+            {place.editorialNoteSource && <a className="sh-button sh-button--secondary mt-3" href={place.editorialNoteSource} target="_blank" rel="noopener noreferrer">Источник уточнения ↗</a>}
+          </aside>}
         </div>
         <div className="space-y-6">
           {place.photos?.slice(0, 3).map(({ image, caption }) => {
@@ -93,6 +102,10 @@ export default async function PlacePage({ params }: Props) {
           })}
         </div>
       </div>
+      {place.sourceRoute && <section data-place-source-route className="mt-12 border-t border-border pt-6">
+        <h2 className="type-section-title mb-4">Входит в маршрут</h2>
+        <Link className="sh-button sh-button--secondary" href={`/map/${encodeURIComponent(place.sourceRoute.slug)}`}>{ru(place.sourceRoute.title)} →</Link>
+      </section>}
       {links.length > 0 && <section className="mt-12">
         <h2 className="type-section-title mb-6"><ManagedText field="places_slug_01" /></h2>
         {links.map(([kind, title, href]) => <Link key={href} href={href} className="grid gap-2 border-t border-border py-5 hover:text-baikal md:grid-cols-[1fr_2fr]">

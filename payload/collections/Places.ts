@@ -1,4 +1,4 @@
-import type { CollectionConfig } from "payload";
+import { APIError, type CollectionConfig } from "payload";
 import { PLACE_CATEGORY_OPTIONS } from "@/lib/content-labels";
 import {
   canAccessSystemCollections,
@@ -33,9 +33,32 @@ export const Places: CollectionConfig = {
   },
   versions: CONTENT_VERSIONS,
   hooks: {
+    beforeValidate: [({ data, originalDoc }) => {
+      if (!data) return data;
+      const route = Object.prototype.hasOwnProperty.call(data, "sourceRouteId") ? data.sourceRouteId : originalDoc?.sourceRouteId;
+      const point = Object.prototype.hasOwnProperty.call(data, "sourceRoutePointId") ? data.sourceRoutePointId : originalDoc?.sourceRoutePointId;
+      if (route == null && point == null) return data;
+      if (!Number.isSafeInteger(route) || route <= 0 || typeof point !== "string" ||
+          !point.length || point.length > 128 || point.trim() !== point) {
+        throw new APIError("Укажите обе части ссылки на исходную точку маршрута или очистите обе.", 400);
+      }
+      return data;
+    }],
     afterChange: [revalidateAfterChange],
   },
   fields: [
+    {
+      name: "sourceRouteId",
+      type: "number",
+      label: "ID исходного маршрута",
+      admin: { description: "Только для согласованного связанного места. Авторский текст берётся из опубликованной точки бесплатного маршрута." },
+    },
+    {
+      name: "sourceRoutePointId",
+      type: "text",
+      label: "Стабильный ID исходной точки",
+      admin: { description: "Заполняется вместе с ID маршрута после проверки. Не меняйте идентификаторы без сверки каталога." },
+    },
     {
       name: "title",
       type: "textarea",

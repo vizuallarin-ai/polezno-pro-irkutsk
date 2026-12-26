@@ -5,7 +5,7 @@ import { getPayloadClient } from "@/lib/payload";
 import { upcomingEventsWhere, PUBLISHED_STATUS_WHERE, ARTICLE_PUBLISHED_WHERE, PHOTO_PUBLISHED_WHERE } from "@/lib/cms-filters";
 import { isCmsDocPublicReady } from "@/lib/content-readiness";
 import type { Place } from "@/payload-types";
-import { publicPlacePhotos } from "@/lib/public-place-media";
+import { projectSelectedPlaces, sourceKey } from "@/lib/route-place-source";
 
 const id = (v: number | { id: number } | null | undefined) => typeof v === "number" ? v : v?.id;
 
@@ -26,9 +26,19 @@ export async function readPublicPlaceSelection(payload:Payload,requireComplete =
   }
   const byId = new Map(docs.map(p => [p.id, p]));
   // Native completeness is checked before editorial filtering; never expose raw hydrated media.
-  return ids.map(n => byId.get(n)).filter((p): p is Place => !!p?.slug && !!p.title)
-    .map(p => ({ ...p, photos: publicPlacePhotos(p.photos) }))
-    .filter(p => !!(p.address || p.description || p.photos.length));
+  const places = ids.map(n => byId.get(n)).filter((p): p is Place => !!p);
+  const routeIds = [...new Set(places.flatMap(p => {
+    const source = sourceKey(p);
+    return source ? [source.routeId] : [];
+  }))];
+  if (!routeIds.length) return projectSelectedPlaces(places, []);
+  const sources = await payload.find({
+    collection: "routes", depth: 1, draft: false, overrideAccess: false, limit: routeIds.length,
+    where: { and: [PUBLISHED_STATUS_WHERE, { type: { equals: "free" } }, { id: { in: routeIds } }] },
+    select: { title: true, slug: true, status: true, type: true, description: true, cover: true, coverUrl: true, seo: true, routePoints: true },
+  });
+  assertCompleteCatalogPage(sources.docs.length, sources.totalDocs, sources.hasNextPage, routeIds.length);
+  return projectSelectedPlaces(places, sources.docs);
 }
 async function loadPublicPlaces(requireComplete=false){
   if (!process.env.DATABASE_URL) { if (requireComplete) throw Error("catalog unavailable"); return []; }
