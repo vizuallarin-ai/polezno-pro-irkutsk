@@ -1,6 +1,11 @@
 .map {
   position: relative;
   width: 100%;
+  overflow: hidden;
+}
+.canvas {
+  position: relative;
+  width: 100%;
   aspect-ratio: 48 / 29;
   overflow: hidden;
 }
@@ -52,3 +57,10 @@
 }
 .infoButton:hover, .infoButton[aria-expanded=true] { background: #e8f3f8; }
 .credit:focus-visible, .infoButton:focus-visible { outline: 2px solid #155674; outline-offset: -2px; }
+
+/* At the narrowest viewport the 32px controls can cover an actual stop.
+ * Preserve the map frame and move the compact attribution to its lower-right
+ * edge, outside the raster, rather than shrink coordinates or hit targets. */
+@media (max-width: 360px) {
+  .attribution { position: static; width: max-content; max-width: calc(100% - 8px); margin: 4px 4px 4px auto; }
+}

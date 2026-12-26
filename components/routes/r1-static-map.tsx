@@ -9,6 +9,7 @@ export function R1StaticMap({points,onError,infoId,infoOpen,onToggleInfo}:{point
   const markers=layoutR1StaticPreview(points);
   if(!markers)return null;
   return <div className={styles.map} data-r1-static-map>
+    <div className={styles.canvas}>
     <Image src={R1_STATIC_ASSET} alt="" width={1920} height={1160} className={styles.base}
       unoptimized loading="eager" onError={onError}/>
     <svg viewBox={`0 0 ${R1_STATIC_VIEW.width} ${R1_STATIC_VIEW.height}`} aria-hidden="true" focusable="false" className={styles.overlay}>
@@ -30,6 +31,7 @@ export function R1StaticMap({points,onError,infoId,infoOpen,onToggleInfo}:{point
         <text x="32.5" y="20" fontSize="10" textAnchor="middle">≈100 м</text>
       </g>
     </svg>
+    </div>
     <div className={styles.attribution}>
       <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className={styles.credit}>© OpenStreetMap contributors</a>
       <button type="button" className={styles.infoButton} aria-label="О карте" aria-controls={infoId} aria-expanded={infoOpen} onClick={onToggleInfo}>
