@@ -9,10 +9,11 @@ import { HOME_SCENARIO_DEFAULTS } from "@/lib/home-content";
 import { getNavigation } from "@/lib/navigation";
 import { getSiteSettings } from "@/lib/site-settings";
 import { formatRussianText as ru } from "@/lib/typography/russian";
+import { placeCatalogPage, placeCatalogHref } from "@/lib/place-catalog-pagination";
 
 import { DiscoverTourSection, DiscoverIdeasSection, type DiscoverIdea } from "@/components/sections/discover-sections";
 
-type Props = { params: Promise<{ audience: string }> };
+type Props = { params: Promise<{ audience: string }>; searchParams?: Promise<{ placesPage?: string | string[] }> };
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: Props) {
   const { audience } = await params;
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: Props) {
   return buildPageMetadata({ title, description, coverUrl: scenario?.photo?.url || settings.ogImageUrl }, title, settings, { path: "/discover/" + audience });
 }
 
-export default async function DiscoverPage({ params }: Props) {
+export default async function DiscoverPage({ params, searchParams }: Props) {
   const { audience } = await params;
   if (audience !== "local" && audience !== "guest") notFound();
   const local = audience === "local";
@@ -35,6 +36,8 @@ export default async function DiscoverPage({ params }: Props) {
     local ? discovery() : publicPlaces().then(rows => rows.map(place => ({ place, articles: [] }))),
     getExperienceCatalog(), getNavigation(), getSiteSettings(),
   ]);
+  const page = placeCatalogPage(places.length, (await searchParams)?.placesPage);
+  const visiblePlaces = local ? places.slice(0,3) : places.slice(page.start, page.end);
   const scenario = settings.homeScenarios?.find(item => item.id === audience);
   const preset = HOME_SCENARIO_DEFAULTS.find(item => item.id === audience);
   const title = scenario && scenario.title !== preset?.title ? scenario.title : local ? "Выходные в знакомом городе" : "Впервые в Иркутске";
@@ -90,7 +93,7 @@ export default async function DiscoverPage({ params }: Props) {
       {places.length > 0 && <section id="places" className="scroll-mt-28 py-12">
         <h2 className="type-section-title mb-8">{local ? <ManagedText field="discover_audience_04" /> : <ManagedText field="discover_audience_05" />}</h2>
         <div className="grid gap-6 md:grid-cols-3">
-          {places.slice(0, 3).map(({ place, articles }) => {
+          {visiblePlaces.map(({ place, articles }) => {
             const image = place.photos?.[0]?.image;
             const story = local ? articles[0] : undefined;
             return <Link key={place.id} href={story ? "/explore/" + story.slug : "/places/" + place.slug}
@@ -101,7 +104,12 @@ export default async function DiscoverPage({ params }: Props) {
             </Link>;
           })}
         </div>
-        {!places.length && <Link href="/explore">Открыть городские истории →</Link>}
+        {local && places.length > 3 && <Link className="sh-button sh-button--secondary mt-6" href={placeCatalogHref(1)}>Все достопримечательности</Link>}
+        {!local && page.pages > 1 && <nav aria-label="Страницы достопримечательностей" className="mt-8 flex flex-wrap items-center justify-between gap-3">
+          {page.page > 1 && <Link className="sh-button sh-button--secondary" href={placeCatalogHref(page.page - 1)}>Назад</Link>}
+          <span className="type-meta text-muted-foreground" aria-current="page">Страница {page.page} из {page.pages}</span>
+          {page.page < page.pages && <Link className="sh-button sh-button--secondary" href={placeCatalogHref(page.page + 1)}>Далее</Link>}
+        </nav>}
       </section>}
       <DiscoverIdeasSection title={local ? "Ещё идеи для выходных" : "Что ещё успеть"} titleField={local ? "discover_local_ideas" : "discover_guest_ideas"} ideas={ideas} />
     </article>
