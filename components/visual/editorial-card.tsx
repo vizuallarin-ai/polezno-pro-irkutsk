@@ -33,8 +33,9 @@ export function EditorialCard({kind,label,title,headingLevel=3,id,dataKey,media,
       <div className={styles.portraitNote}><span>Фото</span><strong>{label}</strong></div>
     </div>:<Image src={media.url} alt={media.alt||""} {...artworkSize} sizes="(max-width:600px) 90vw, (max-width:1000px) 45vw, 30vw" className={styles.previewImage}/>
     :<div className={styles.typeVisual}><Icon size={30} aria-hidden="true"/><strong>{label}</strong></div>}
+    {media&&credit&&<div className="photo-credit-overlay">{credit}</div>}
    </div>
-   {(media?.caption||credit)&&<figcaption className={styles.homeCredit}>{media?.caption&&formatRussianText(media.caption)}{credit}</figcaption>}
+   {(media?.caption||(!media&&credit))&&<figcaption className={styles.homeCredit}>{media?.caption&&formatRussianText(media.caption)}{!media&&credit}</figcaption>}
   </figure>}
   <div className={styles.homeCopy}>
    {kind==="press"?<div className={styles.pressMeta}>

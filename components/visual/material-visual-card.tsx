@@ -2,6 +2,7 @@ import Link from "next/link";
 import {Badge} from "@/components/ui/badge";
 import {EditorialCard,EditorialCardAction,type EditorialCardMedia} from "@/components/visual/editorial-card";
 import {PhotoCredit} from "@/components/visual/photo-credit";
+import {withoutDuplicatePhotoByline} from "@/lib/photo-credit-caption";
 import {exploreCategoryLabel} from "@/lib/explore-constants";
 import {formatRussianText} from "@/lib/typography/russian";
 import {calendarDateLabel,irkutskDay,parseEventInstant} from "@/lib/events/calendar";
@@ -27,10 +28,10 @@ export function MaterialVisualCard({material,media,photo,headingLevel=3}:{
    {material.readTime!=null&&material.readTime>0&&<span>{material.readTime} мин</span>}
    {material.isHiddenGem&&<Badge variant="ice">Неочевидное</Badge>}
   </>}
-  media={media?{...media,alt:media.alt||safePhoto?.imageAlt||material.title}:undefined}
+  media={media?{...media,caption:withoutDuplicatePhotoByline(media.caption,safePhoto?.authorName),alt:media.alt||safePhoto?.imageAlt||material.title}:undefined}
   credit={safePhoto?<PhotoCredit className="min-h-[44px] max-w-full" author={safePhoto.authorName} sourceLabel={safePhoto.sourceName}
    sourceUrl={publicMediaCreditUrl(safePhoto.sourceUrl)} license={license} licenseUrl={getPhotoLicenseHref(license)}
-   photoTitle={attribution?.sourceTitle||safePhoto.title} modification={attribution?.modificationNote}/>:undefined}
+   reviewedOwnerPhoto={safePhoto.reviewedOwnerPhotoId&&media?{assetId:safePhoto.reviewedOwnerPhotoId,imageSrc:media.url}:undefined} photoTitle={attribution?.sourceTitle||safePhoto.title} modification={attribution?.modificationNote}/>:undefined}
   editorialDate={instant?<time dateTime={material.publishedAt}>Опубликовано: {calendarDateLabel(irkutskDay(instant.ms),false)}</time>:undefined}
   subtitle={material.subtitle?formatRussianText(material.subtitle):undefined}
   summary={material.excerpt?<span className="line-clamp-2">{formatRussianText(material.excerpt)}</span>:undefined}

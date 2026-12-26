@@ -1,5 +1,6 @@
 import {RecommendationMark} from "@/components/visual/recommendation-mark";
 import {PhotoCredit} from "@/components/visual/photo-credit";
+import {withoutDuplicatePhotoByline} from "@/lib/photo-credit-caption";
 import {EditorialCard,EditorialCardAction} from "@/components/visual/editorial-card";
 import Link from "next/link";
 import type {ExperienceItem} from "@/lib/data/experiences";
@@ -55,6 +56,7 @@ export function ExperienceCard({experience,className,headingLevel=2}:ExperienceC
  const cover=catalogCardImageUrl((!placeholder&&experience.cover)||approvedVisual?.src);
  const actualMedia=!approvedVisual&&cover&&experience.coverMedia?.url===cover?experience.coverMedia:undefined;
  const credit=approvedVisual?undefined:experience.coverCredit;
+ const creditAuthor=approvedVisual?.credit||credit?.author;
  const facts:string[]=[];
  if(experience.durationLabel)facts.push(formatRussianText(experience.durationLabel));
  else if(experience.duration!=null)facts.push(formatRussianText(formatDuration(experience.duration)));
@@ -68,9 +70,9 @@ export function ExperienceCard({experience,className,headingLevel=2}:ExperienceC
  const details=[facts.join(" · "),formatLine(experience)].filter(Boolean).join(" · ");
  return <EditorialCard kind={experience.kind} label={experience.kind==="route"?"Маршрут":"Экскурсия"} className={className} headingLevel={headingLevel}
   title={<Link href={experience.href}>{formatRussianText(experience.title).replace(/ +-(?= )/g,"\u00a0-")}</Link>}
-  media={cover?{...actualMedia,url:cover,alt:approvedVisual?.alt??actualMedia?.alt??experience.coverAlt??"",...(approvedVisual?{width:800,height:600}:{})}:undefined}
+  media={cover?{...actualMedia,caption:withoutDuplicatePhotoByline(actualMedia?.caption,creditAuthor),url:cover,alt:approvedVisual?.alt??actualMedia?.alt??experience.coverAlt??"",...(approvedVisual?{width:800,height:600}:{})}:undefined}
   meta={<>{experience.recommended===true&&<RecommendationMark/>}{!cover&&ROUTE_VISUAL_LABELS[experience.slug]&&<span>{ROUTE_VISUAL_LABELS[experience.slug]}</span>}</>}
-  credit={cover&&(approvedVisual||credit)?<PhotoCredit className="min-h-[44px] max-w-full" author={approvedVisual?.credit||credit?.author}
+  credit={cover&&(approvedVisual||credit)?<PhotoCredit className="min-h-[44px] max-w-full" author={creditAuthor}
    photoTitle={credit?.sourceTitle||credit?.title} sourceUrl={publicMediaCreditUrl(credit?.source)}
    license={credit?.license} licenseUrl={publicMediaCreditUrl(credit?.licenseUrl)} modification={credit?.modification}/>:undefined}
   summary={experience.description?formatRussianText(experience.description):undefined}
