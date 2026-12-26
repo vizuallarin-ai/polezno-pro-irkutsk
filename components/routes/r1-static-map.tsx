@@ -5,7 +5,7 @@ import type { RoutePoint } from "@/lib/data/routes";
 import { layoutR1StaticPreview, R1_STATIC_ASSET, R1_STATIC_VIEW } from "@/lib/route-geometry/r1-static-preview";
 import styles from "./r1-static-map.module.css";
 
-export function R1StaticMap({points,onError}:{points:RoutePoint[];onError:()=>void}) {
+export function R1StaticMap({points,onError,infoId,infoOpen,onToggleInfo}:{points:RoutePoint[];onError:()=>void;infoId:string;infoOpen:boolean;onToggleInfo:()=>void}) {
   const markers=layoutR1StaticPreview(points);
   if(!markers)return null;
   return <div className={styles.map} data-r1-static-map>
@@ -30,5 +30,11 @@ export function R1StaticMap({points,onError}:{points:RoutePoint[];onError:()=>vo
         <text x="32.5" y="20" fontSize="10" textAnchor="middle">≈100 м</text>
       </g>
     </svg>
+    <div className={styles.attribution}>
+      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className={styles.credit}>© OpenStreetMap contributors</a>
+      <button type="button" className={styles.infoButton} aria-label="О карте" aria-controls={infoId} aria-expanded={infoOpen} onClick={onToggleInfo}>
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5" strokeLinecap="round"/><circle cx="12" cy="8" r="1" fill="currentColor" stroke="none"/></svg>
+      </button>
+    </div>
   </div>;
 }
