@@ -14,7 +14,7 @@ const names=["Паспорт","Иркутск","Байкал","На память
 const club="https://boosty.to/polezno_irkutsk";
 const expectHref=async(locator,href)=>assert.equal(await locator.getAttribute("href"),href);
 async function verifyMenu(scope){
- const labels=["Куда пойти","Открывать самостоятельно","Для вас"];
+ const labels=["Куда пойти","Самостоятельно","Для вас"];
  for(const label of labels)await scope.getByRole("heading",{name:label,exact:true}).waitFor();
  for(const [label,href] of [["Экскурсии","/map?filter=guided"],["Все прогулки и маршруты","/map?filter=all"],["События","/events"],["Маршруты","/map?filter=self-guided"],["Достопримечательности","/discover/guest#places"],["Истории города","/explore"],["Фотоархив","/explore/photos"],["Для иркутян","/discover/local"],["Для гостей города","/discover/guest"]]) await expectHref(scope.getByRole("link",{name:label,exact:true}),href);
  const external=scope.getByRole("link",{name:/Клуб отчаянных краеведов/});await expectHref(external,club);assert.equal(await external.getAttribute("target"),"_blank");assert.match(await external.getAttribute("rel"),/noopener/);assert.match(await external.innerText(),/Клуб/);

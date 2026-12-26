@@ -86,7 +86,7 @@ export function buildTopNavigationEntries(input: NavItem[]): TopNavigationEntry[
     label: "Иркутск",
     sections: [
       { id: "go", label: "Куда пойти", items: [...catalogLinks, ...select("events", "События")] },
-      { id: "explore", label: "Открывать самостоятельно", items: [...independentRoutes, ...select("places","Достопримечательности").map(link=>({...link,href:"/discover/guest#places"})), ...select("articles","Истории города"), ...select("photos","Фотоархив")] },
+      { id: "explore", label: "Самостоятельно", items: [...independentRoutes, ...select("places","Достопримечательности").map(link=>({...link,href:"/discover/guest#places"})), ...select("articles","Истории города"), ...select("photos","Фотоархив")] },
       { id: "for-you", label: "Для вас", items: [...select("local","Для иркутян"), ...select("guest","Для гостей города"), ...select("club","Клуб отчаянных краеведов")] },
     ].filter(section => section.items.length > 0),
   };

@@ -10,7 +10,7 @@ test("approved five top entries and three Irkutsk sections retain real distinct 
  const entries=buildTopNavigationEntries(all());
  assert.deepEqual(entries.map(e=>e.kind==="link"?e.link.label:e.group.label),["Паспорт","Иркутск","Байкал","На память","Актуальное"]);
  const irkutsk=entries[1];assert(irkutsk.kind==="group");
- assert.deepEqual(irkutsk.group.sections.map(s=>s.label),["Куда пойти","Открывать самостоятельно","Для вас"]);
+ assert.deepEqual(irkutsk.group.sections.map(s=>s.label),["Куда пойти","Самостоятельно","Для вас"]);
  assert.deepEqual(irkutsk.group.sections[0].items.map(x=>[x.label,x.href]),[["Экскурсии","/map?filter=guided"],["Все прогулки и маршруты","/map?filter=all"],["События","/events"]]);
  assert.deepEqual(irkutsk.group.sections[1].items.map(x=>[x.label,x.href]),[["Маршруты","/map?filter=self-guided"],["Достопримечательности","/discover/guest#places"],["Истории города","/explore"],["Фотоархив","/explore/photos"]]);
  const club=irkutsk.group.sections[2].items.find(x=>x.id==="club");assert.equal(club?.href,liveClub);assert.equal(club?.external,true);
