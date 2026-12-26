@@ -96,7 +96,7 @@ export function RoutePointsList({
                 )}
               </aside>
             )}
-            {mapHref && <a href={mapHref} target="_blank" rel="noopener noreferrer" aria-label={`╨Ю╤В╨║╤А╤Л╤В╤М ╨╜╨░ ╨║╨░╤А╤В╨╡: ${point.title} (╨╜╨╛╨▓╨░╤П ╨▓╨║╨╗╨░╨┤╨║╨░)`} className="ml-16 lg:ml-12 mb-4 inline-flex min-h-[44px] items-center text-sm text-baikal underline underline-offset-4">╨Э╨░ ╨║╨░╤А╤В╨╡ <span className="sr-only"> (╨╜╨╛╨▓╨░╤П ╨▓╨║╨╗╨░╨┤╨║╨░)</span></a>}
+            {mapHref && <a href={mapHref} target="_blank" rel="noopener noreferrer" aria-label={`Открыть на карте: ${point.title} (новая вкладка)`} className="ml-16 lg:ml-12 mb-4 inline-flex min-h-[44px] items-center text-sm text-baikal underline underline-offset-4">На карте <span className="sr-only"> (новая вкладка)</span></a>}
           </li>
         );
       })}
