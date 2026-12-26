@@ -74,7 +74,7 @@ export default async function PlacePage({ params }: Props) {
       )}
       <div className="grid items-start gap-6 lg:gap-10 lg:has-[figure]:grid-cols-[minmax(0,4fr)_minmax(0,5fr)]">
         <div>
-          {place.description && <p data-place-description className={`type-lead max-w-[48ch] text-pretty ${place.descriptionVerbatim ? "whitespace-pre-wrap" : "whitespace-pre-line"}`}>{place.descriptionVerbatim ? place.description : ru(place.description)}</p>}
+          {place.description && <p data-place-description className="type-lead max-w-[48ch] text-pretty whitespace-pre-line" style={place.descriptionVerbatim ? { whiteSpace: "pre-wrap" } : undefined}>{place.descriptionVerbatim ? place.description : ru(place.description)}</p>}
           {place.sourceWhatToNotice && <section className="mt-6 border-t border-border pt-5">
             <h2 className="type-editorial mb-2">На что обратить внимание</h2>
             <p className="whitespace-pre-line">{ru(place.sourceWhatToNotice)}</p>
