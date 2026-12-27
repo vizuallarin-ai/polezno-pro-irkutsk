@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { matchesApprovedMissingRestore, verifiedDerivativeNames, restoreCollisionWhere, scopedRestoreUpdateArgs } from "../payload/hooks/verified-media-restore";
+import { matchesApprovedMissingRestore, verifiedDerivativeNames, restoreCollisionWhere, selectStoredOriginal } from "../payload/hooks/verified-media-restore";
 import { APIError } from "payload";
 import { provesNeverPublished, proveFirstPhotoPublication } from "../payload/hooks/photo-first-publication";
 import { photoDocToPublicPhoto, type PhotoDoc } from "../lib/photo-adapter";
@@ -64,17 +64,18 @@ test("published image replacement rejects unchanged status and echoed confirmati
  assert.doesNotThrow(()=>assertReviewedReplacementPublication({status:"published",permissionConfirmed:true,moderationStatus:"approved",rightsType:"licensed",authorName:"Actual photographer",licenseText:"CC BY 4.0",sourceUrl:"https://commons.wikimedia.org/wiki/File:New.jpg"},changed,"update"));
 });
 
-test("upload replacement via nonprivileged update rejected before filesystem generation, existing local repair scope and metadata updates unchanged",()=>{
+test("all uploaded replacements rejected before filesystem generation; metadata updates unchanged",()=>{
  const file={name:"new.webp"};
  assert.throws(()=>assertNewMediaUploadIdentity("update",false,file));
  assert.throws(()=>assertNewMediaUploadIdentity("update",undefined,file));
  assert.throws(()=>assertNewMediaUploadIdentity("update",true,file));
- assert.doesNotThrow(()=>assertNewMediaUploadIdentity("update",true,file,true));
- assert.throws(()=>assertNewMediaUploadIdentity("update",false,file,true));
+ assert.throws(()=>Reflect.apply(assertNewMediaUploadIdentity,undefined,["update",true,file,true]));
+ assert.throws(()=>Reflect.apply(assertNewMediaUploadIdentity,undefined,["update",false,file,true]));
  assert.doesNotThrow(()=>assertNewMediaUploadIdentity("update",false,undefined));
  assert.doesNotThrow(()=>assertNewMediaUploadIdentity("create",false,file));
  const source=readFileSync(new URL("../payload/collections/Media.ts",import.meta.url),"utf8");
- assert.match(source,/beforeOperation:[\s\S]*verifyPrivilegedMissingMediaRestore\(args, req\)[\s\S]*assertNewMediaUploadIdentity\(operation, overrideAccess, req.file, Boolean\(verifiedRestore\)\)/);
+ assert.match(source,/beforeOperation:[\s\S]*assertNewMediaUploadIdentity\(operation, overrideAccess, req.file\)/);
+ assert.doesNotMatch(source,/overwriteExistingFiles|restoreApprovedMissingOriginal/);
 });
 
 
@@ -194,11 +195,16 @@ test("expected validation errors are public client errors without path or secret
  }
 });
 
-test("verified restore flag only applies to proved update and derivative conflicts cover every Media identity",()=>{
- const args={id:7,data:{alt:"approved source"},overwriteExistingFiles:false};
- assert.equal(scopedRestoreUpdateArgs(args,null),args);
- assert.deepEqual(scopedRestoreUpdateArgs(args,{focalX:50,focalY:50}),{...args,overwriteExistingFiles:true,data:{...args.data,focalX:50,focalY:50}});
- assert.equal(args.overwriteExistingFiles,false);
+test("approved recovery distinguishes raw from normalized WebP and checks every derivative identity",async()=>{
+ const known=manifest.photos.find(x=>x.sha256==="ad977fddb4579eec6bcaa62656c6be30680c02c4c26e2fc4de56d49f8d91a80e");assert(known);
+ const source=readFileSync(new URL("../docs/owner-content/licensed-city-media/"+known.filename,import.meta.url));
+ const approved={ownerMediaId:known.id,filename:known.filename,sha256:known.sha256,mimeType:"image/webp",sourceReference:known.sourcePage};
+ const original={width:1920,height:1276,filesize:source.length};
+ const raw=await selectStoredOriginal(approved,original,source);assert.equal(raw?.representation,"raw");assert(raw?.bytes.equals(source));
+ const native=await selectStoredOriginal(approved,{...original,filesize:511626},source);assert.equal(native?.representation,"native");
+ assert.equal(createHash("sha256").update(native!.bytes).digest("hex"),"7396a9d98496cf61f539bf9a7406a2fe4d3679b8f65ab3162b038dfec5ed251a");
+ for(const row of [{...original,filesize:1},{...original,width:1},{...original,height:1}])assert.equal(await selectStoredOriginal(approved,row,source),undefined);
+ assert.equal(await selectStoredOriginal({...approved,sha256:"0".repeat(64)},original,source),undefined);
  const entry={ownerMediaId:"id",filename:"original.webp",sha256:"a".repeat(64),mimeType:"image/webp"};
  const size=(name:string,width:number,height:number)=>({filename:name,width,height,filesize:50,mimeType:"image/webp"});
  const existing={width:900,height:600,sizes:{thumbnail:size("original-400x300.webp",400,300),card:size("original-800x600.webp",800,600),hero:{filename:null}}};

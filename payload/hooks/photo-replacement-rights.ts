@@ -106,11 +106,11 @@ export function stampPhotoTransitions<T extends Row>(data:T,previous:Row|undefin
 
 /** A public/admin API request must create a new media record when uploading
  * another file. This runs before Payload generates/replaces any stored files.
- * Privileged repair is not a blanket override: require separately verified
- * restoration of the exact approved missing asset. Metadata and crop changes
- * with no uploaded file remain available. */
-export function assertNewMediaUploadIdentity(operation: string, overrideAccess: boolean | undefined, file: unknown, verifiedRestore = false): void {
-  if (operation === "update" && file != null && !(overrideAccess === true && verifiedRestore)) {
+ * Even privileged uploads cannot replace a Media original. The guarded
+ * historical importer has a separate original-only recovery, never a native
+ * upload/derivative overwrite. Metadata-only changes remain available. */
+export function assertNewMediaUploadIdentity(operation: string, _overrideAccess: boolean | undefined, file: unknown): void {
+  if (operation === "update" && file != null) {
     throw new APIError("Нельзя заменять файл внутри существующей записи медиатеки. Загрузите новый файл отдельной записью, затем выберите его в нужном материале.", 409);
   }
 }

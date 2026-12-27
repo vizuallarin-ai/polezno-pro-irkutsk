@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import nextEnv from "@next/env";
 import { getPayload } from "payload";
 import { OWNER_PHOTO_MANIFEST } from "../lib/owner-photo-manifest.ts";
+import { restoreApprovedMissingOriginal } from "../payload/hooks/verified-media-restore.ts";
 import { assertProductionTarget } from "../lib/phase-a-production-safety.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -86,9 +87,12 @@ async function main() {
           caption: title,
           visibility: "public",
         };
-        media = existing
-          ? await payload.update({ collection: "media", id: existing.id, data, file: { data: bytes, mimetype: "image/jpeg", name: filename, size: bytes.length }, overrideAccess: true })
-          : await payload.create({ collection: "media", data, file: { data: bytes, mimetype: "image/jpeg", name: filename, size: bytes.length }, overrideAccess: true });
+        if (existing) {
+          if (production && (!args.has("--owner-approved") || !args.has("--exclusive-media-recovery"))) throw new Error("Missing original recovery requires separately approved exclusive maintenance.");
+          await restoreApprovedMissingOriginal({ payload, root, id: existing.id, incoming: data, file: { data: bytes, mimetype: "image/jpeg", name: filename } });
+        } else {
+          media = await payload.create({ collection: "media", data, file: { data: bytes, mimetype: "image/jpeg", name: filename, size: bytes.length }, overrideAccess: true });
+        }
       } else {
         // Payload may convert source JPEGs to WebP. Reuse the stable CMS record and
         // its file without overwriting administrator-managed metadata or content.
