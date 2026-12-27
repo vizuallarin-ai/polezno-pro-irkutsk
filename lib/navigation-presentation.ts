@@ -1,5 +1,5 @@
 import type { NavItem } from "@/types/navigation";
-import {EXPLORE_CATEGORY_BY_SLUG} from "@/lib/explore-constants";
+import { CITY_STORIES_PATH, CITY_STORIES_TITLE } from "./city-stories";
 
 /** Keep the query and hash: distinct filters and anchors can be meaningful destinations. */
 export function navigationDestinationKey(href: string): string {
@@ -86,7 +86,7 @@ export function buildTopNavigationEntries(input: NavItem[]): TopNavigationEntry[
     label: "Иркутск",
     sections: [
       { id: "go", label: "Куда пойти", items: [...catalogLinks, ...select("events", "Мероприятия")] },
-      { id: "explore", label: "Самостоятельно", items: [...independentRoutes, ...select("places","Достопримечательности").map(link=>({...link,href:"/places"})), ...select("articles",EXPLORE_CATEGORY_BY_SLUG.history.label).map(link=>({...link,href:"/explore/history"})), ...select("photos","Фотоархив")] },
+      { id: "explore", label: "Самостоятельно", items: [...independentRoutes, ...select("places","Достопримечательности").map(link=>({...link,href:"/places"})), ...select("articles",CITY_STORIES_TITLE).map(link=>({...link,href:CITY_STORIES_PATH})), ...select("photos","Фотоархив")] },
       { id: "for-you", label: "Жителям и гостям", items: [...select("local","Для иркутян"), ...select("guest","Для гостей города"), ...select("club","Клуб отчаянных краеведов")] },
     ].filter(section => section.items.length > 0),
   };
@@ -110,6 +110,10 @@ export function isCompactNavLinkActive(link: NavItem, pathname: string, filter: 
   if (url.pathname === "/map") return pathname === "/map" && (filter || "all") === (url.searchParams.get("filter") || "all");
   if (url.pathname === "/contact") return pathname === "/contact" && (link.id === "baikal" ? intent === "baikal" : intent !== "baikal");
   if (url.hash) return false;
+  if (link.id === "articles" && url.pathname === CITY_STORIES_PATH) {
+    return pathname === CITY_STORIES_PATH || (pathname.startsWith("/explore/") &&
+      pathname !== "/explore/photos" && !pathname.startsWith("/explore/photos/"));
+  }
   if (url.pathname === "/explore" && (pathname === "/explore/photos" || pathname.startsWith("/explore/photos/"))) return false;
   return url.pathname !== "/" && (pathname === url.pathname || pathname.startsWith(url.pathname+"/"));
 }

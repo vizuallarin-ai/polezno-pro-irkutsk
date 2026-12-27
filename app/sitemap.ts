@@ -3,6 +3,7 @@ import { completePublicPlaces, publicPlaces } from "@/lib/discovery";
 import type { MetadataRoute } from "next";
 import { DEMO_EXPLORE_MATERIALS } from "@/lib/data/explore-materials";
 import { EXPLORE_CATEGORIES } from "@/lib/explore-constants";
+import { CITY_STORIES_PATH, isCityStorySlug } from "@/lib/city-stories";
 import { getRoutesForMap } from "@/lib/routes";
 import { getSiteUrl } from "@/lib/site-url";
 import {
@@ -74,6 +75,7 @@ type CmsSitemapResult = {
   publishedTopics: string[];
   counts: {
     articles: number;
+    cityStories: boolean;
     events: number;
     products: number;
     makers: number;
@@ -91,6 +93,7 @@ async function getCmsSitemap(): Promise<CmsSitemapResult> {
     publishedTopics: [],
     counts: {
       articles: 0,
+      cityStories: false,
       events: 0,
       products: 0,
       makers: 0,
@@ -270,6 +273,7 @@ async function getCmsSitemap(): Promise<CmsSitemapResult> {
       publishedTopics: [...new Set(articleDocs.map(article => String(article.category || "")))],
       counts: {
         articles: articleDocs.length,
+        cityStories: articleDocs.some(a => isCityStorySlug(a.slug)),
         events: eventDocs.length,
         products: productDocs.length,
         makers: makerDocs.length,
@@ -327,6 +331,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const conditionalSections: SitemapEntry[] = press.items.length ? [entry("/press", {changeFrequency:"weekly",priority:0.65})] : [];
   if (directoryReady) {
     conditionalSections.push(entry("/places", { changeFrequency: "weekly", priority: 0.75 }));
+  }
+  if (cms.counts.cityStories) {
+    conditionalSections.push(entry(CITY_STORIES_PATH, { changeFrequency: "weekly", priority: 0.85 }));
   }
   if (cms.counts.photos > 0) {
     conditionalSections.push(

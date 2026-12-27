@@ -1,5 +1,6 @@
 import { mediaEditorialCrop, type EditorialCrop } from "./editorial-crop";
 import { cache } from "react";
+import { collectCompleteCityStories } from "@/lib/city-stories";
 import { ARTICLE_PUBLISHED_WHERE } from "@/lib/cms-filters";
 import { formatPublicTextFields } from "@/lib/typography/russian";
 import {
@@ -257,6 +258,19 @@ export const getExploreMaterialsByCategory = cache(async function getExploreMate
   }
 
   return merged;
+});
+
+/** Native public catalogue: complete, explicitly publication-filtered, never demo. */
+export const getPublishedCityStories = cache(async function getPublishedCityStories(): Promise<ExploreMaterialView[]> {
+  const payload = await getPayloadSafe();
+  if (!payload) throw Error("Story catalogue unavailable");
+  return collectCompleteCityStories<CmsArticleDoc, ExploreMaterialView>(async (page, limit) => {
+    const result = await payload.find({
+      collection: "articles", where: ARTICLE_PUBLISHED_WHERE,
+      draft: false, overrideAccess: false, limit, page, sort: "id", depth: 1,
+    });
+    return { docs: result.docs as CmsArticleDoc[], totalDocs: result.totalDocs, hasNextPage: result.hasNextPage, page: result.page };
+  }, mapCmsDoc);
 });
 
 export async function getFeaturedExploreMaterials(

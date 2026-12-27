@@ -12,7 +12,7 @@ test("approved four top entries and three Irkutsk sections retain real distinct 
  const irkutsk=entries[1];assert(irkutsk.kind==="group");
  assert.deepEqual(irkutsk.group.sections.map(s=>s.label),["Куда пойти","Самостоятельно","Жителям и гостям"]);
  assert.deepEqual(irkutsk.group.sections[0].items.map(x=>[x.label,x.href]),[["Экскурсии с гидом","/map?filter=guided"],["Мероприятия","/events"]]);
- assert.deepEqual(irkutsk.group.sections[1].items.map(x=>[x.label,x.href]),[["Готовые маршруты","/map?filter=self-guided"],["Достопримечательности","/places"],["История города","/explore/history"],["Фотоархив","/explore/photos"]]);
+ assert.deepEqual(irkutsk.group.sections[1].items.map(x=>[x.label,x.href]),[["Готовые маршруты","/map?filter=self-guided"],["Достопримечательности","/places"],["Истории города","/stories"],["Фотоархив","/explore/photos"]]);
  const club=irkutsk.group.sections[2].items.find(x=>x.id==="club");assert.equal(club?.href,liveClub);assert.equal(club?.external,true);
  assert.deepEqual(irkutsk.group.sections[2].items.map(x=>x.label),["Для иркутян","Для гостей города","Клуб отчаянных краеведов"]);
  const entriesFlat=flattened(entries);
@@ -54,16 +54,17 @@ test("map filters and contact intents never all claim current page; anchor is no
  assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/places/karl-marx-street-irkutsk",null,null)).map(x=>x.id),["places"]);
  assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/explore/photos/street",null,null)).map(x=>x.id),["photos"]);
  assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/explore/history",null,null)).map(x=>x.id),["articles"]);
- assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/explore/story",null,null)).map(x=>x.id),[]);
+ assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/explore/story",null,null)).map(x=>x.id),["articles"]);
+ assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/stories",null,null)).map(x=>x.id),["articles"]);
+ assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/explore/streets",null,null)).map(x=>x.id),["articles"]);
  assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/explore",null,null)).map(x=>x.id),[]);
  assert.equal(isCompactNavLinkActive({id:"club",href:liveClub,label:"Club",external:true},"/my",null,null),false);
 });
-test("history entry points at an existing topic with matching page label; broad explore stays a separate destination",async()=>{
- const {isExploreCategorySlug,exploreCategoryMeta}=await import("../lib/explore-constants");
+test("city stories entry points at an all-article catalogue while broad explore remains separate",async()=>{
+ const {CITY_STORIES_PATH,CITY_STORIES_TITLE}=await import("../lib/city-stories");
  const native=all().find(x=>x.id==="articles");assert.equal(native?.href,"/explore");
  const top=flattened(buildTopNavigationEntries(all())).find(x=>x.id==="articles")!;
- const slug=top.href.slice("/explore/".length);
- assert(isExploreCategorySlug(slug));assert.equal(exploreCategoryMeta(slug)?.label,top.label);
+ assert.equal(top.href,CITY_STORIES_PATH);assert.equal(top.label,CITY_STORIES_TITLE);
 });
 test("explore topic typography avoids automatic word hyphenation",async()=>{
  const {readFileSync}=await import("node:fs");
