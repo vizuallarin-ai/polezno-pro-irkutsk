@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { attachR1PassportStamps, passportStampHref } from "../lib/route-passport-stamps";
+import { attachR1PassportStamps, passportStampHref, routePassportBacklinks } from "../lib/route-passport-stamps";
 import { navigatorPointLinks } from "../lib/navigator-point-links";
 import type { Route, RoutePoint } from "../lib/data/routes";
 import { R1RouteExplorer } from "../components/routes/r1-route-explorer";
@@ -20,6 +20,8 @@ test("only the exact two source-approved native stop identities gain published c
  assert.equal(result.points[0].passportStamp?.stampConditions,partners[0].stampConditions);
  assert.equal(passportStampHref(result.points[0].passportStamp!),"/passport#stamp-11");
  assert.equal(route.points[0].passportStamp,undefined);
+ assert.deepEqual([...routePassportBacklinks(route,partners)],[["11","/map/sekrety-karla-marksa-chast-1#point-6b2e334454dca2abc31bfbd7"],["12","/map/sekrety-karla-marksa-chast-1#point-6b2e334454dca2abc31bfbd9"]]);
+ assert.equal(routePassportBacklinks({...route,id:"3"},partners).size,0);
 });
 test("missing, duplicate, draft, renamed, moved and unrelated associations all fail closed",()=>{
  for(const row of [{...partners[0],status:"draft"},{...partners[0],name:"Дом-музей Волконских"},{...partners[0],address:"Иркутск, пер. Волконского, 11"},{...partners[0],stampConditions:" "},{...partners[0],stampConditions:"Уточняется"},{...partners[0],stampConditions:"Печати нет"},{...partners[0],stampConditions:"Печать Дома Трубецких"},{...partners[0],id:"https://example.com"}])assert.equal(attachR1PassportStamps(route,[row]).points[0].passportStamp,undefined);
@@ -35,9 +37,9 @@ test("official single point links preserve coordinate ordering and omit invalid/
  assert.equal(links.gis,"https://2gis.ru/geo/104.3048253,52.2876492");
  assert.deepEqual(navigatorPointLinks({coordinates:{lat:0,lng:0}}),{yandex:null,gis:null});
  assert.deepEqual(navigatorPointLinks({}),{yandex:null,gis:null});
- const search=navigatorPointLinks({address:partners[0].address});
- assert.equal(decodeURIComponent(search.yandex!),"https://yandex.ru/maps/?text="+partners[0].address);
- assert.equal(decodeURIComponent(search.gis!),"https://2gis.ru/irkutsk/search/"+partners[0].address);
+ const search=navigatorPointLinks({address:partners[0].address,title:partners[0].name});
+ assert.equal(decodeURIComponent(search.yandex!),"https://yandex.ru/maps/?text="+partners[0].name+", "+partners[0].address);
+ assert.equal(decodeURIComponent(search.gis!),"https://2gis.ru/irkutsk/search/"+partners[0].name+", "+partners[0].address);
 });
 test("icon-only provider links carry accessible names, no visible text, local assets, no arrows",()=>{
  const html=renderToStaticMarkup(createElement(NavigatorIconLinks,{...navigatorPointLinks({coordinates:one.coordinates}),label:one.title,routeStop:true}));

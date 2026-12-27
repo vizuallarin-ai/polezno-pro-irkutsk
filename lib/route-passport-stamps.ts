@@ -31,3 +31,14 @@ export function attachR1PassportStamps(route: Route, partners: readonly PublicPa
 export function passportStampHref(stamp:RoutePassportStamp):string {
   return `/passport#stamp-${encodeURIComponent(stamp.partnerId)}`;
 }
+
+/** Backlink only if the same exact association is present on a real public route. */
+export function routePassportBacklinks(route:Route,partners:readonly PublicPartner[]):Map<string,string> {
+  const matched=attachR1PassportStamps(route,partners);
+  const backlinks=new Map<string,string>();
+  if(matched.id!==pilot.id||matched.slug!==pilot.slug)return backlinks;
+  for(const point of matched.points)if(point.passportStamp) {
+    backlinks.set(point.passportStamp.partnerId,`/map/${matched.slug}#point-${encodeURIComponent(point.id)}`);
+  }
+  return backlinks;
+}
