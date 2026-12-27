@@ -10,8 +10,10 @@ import {pressArchiveAnchor} from "@/lib/press-archive-anchor";
 import {readSourceMarkFrame,sourceMarkId} from "@/lib/press-source-mark-frame";
 import {placementDecision,type FreshnessPlacement} from "./placement";
 import type {FreshCard,FreshKind,FreshMedia} from "./policy";
+import {photoDayHref,photoDayKey,validPhotoDay} from "./photo-day";
+import {getPhotoLicenseHref} from "@/lib/photo-license";
 
-export const UPDATE_TYPES=["all","events","routes","articles","press","announcements"] as const;
+export const UPDATE_TYPES=["all","events","routes","articles","photos","press","announcements"] as const;
 export const UPDATE_TOPICS=["all","baikal","history","passport","project","culture","excursions"] as const;
 export type UpdateType=typeof UPDATE_TYPES[number];
 export type UpdateTopic=typeof UPDATE_TOPICS[number];
@@ -62,13 +64,14 @@ const prefixes={event:"/events/",route:"/map/",article:"/explore/"} as const;
 const safeKey=(key:unknown):key is string=>{
  if(typeof key!=="string")return false;
  if(/^press:[a-z0-9:-]{1,100}$/i.test(key))return true;
+ if(key.startsWith("photo-day:"))return validPhotoDay(key.slice(10));
  const native=/^(?:event|route|article):([1-9]\d{0,15})$/.exec(key);
  return Boolean(native&&Number.isSafeInteger(Number(native[1])));
 };
 export function compareUpdateKey(a:string,b:string){
  const aKind=a.slice(0,a.indexOf(":")),bKind=b.slice(0,b.indexOf(":"));
  if(aKind!==bKind)return aKind<bKind?-1:1;
- if(aKind!=="press")return Number(a.slice(a.indexOf(":")+1))-Number(b.slice(b.indexOf(":")+1));
+ if(aKind!=="press"&&aKind!=="photo-day")return Number(a.slice(a.indexOf(":")+1))-Number(b.slice(b.indexOf(":")+1));
  return a<b?-1:a>b?1:0;
 }
 function validCard(card:CardBase):boolean {
@@ -77,6 +80,7 @@ function validCard(card:CardBase):boolean {
   const original=publicMediaCreditUrl(card.originalHref),anchor=pressArchiveAnchor(original);
   return Boolean(anchor&&card.canonicalHref==="/press#"+anchor);
  }
+ if(card.kind==="photo-day")return validPhotoDay(card.key.slice(10))&&card.canonicalHref===photoDayHref(card.key.slice(10));
  const prefix=prefixes[card.kind];return card.canonicalHref.startsWith(prefix)&&isValidSlug(card.canonicalHref.slice(prefix.length));
 }
 const optionalText=(value:unknown)=>typeof value==="string"&&value.trim()?value.trim():undefined;
@@ -97,10 +101,12 @@ function safeCard(card:CardBase):CardBase {
  const nativeEllipsis=(card.kind==="event"||card.kind==="press")&&chars.length===limit+1&&chars.at(-1)==="…";
  const summary=text&&chars.length>limit&&!nativeEllipsis?chars.slice(0,limit).join("").trimEnd()+"…":text;
  const mark=card.kind==="press"?safeMedia(card.sourceMark):undefined,markId=mark?sourceMarkId(card.sourceMark?.id):undefined;
+ const credit=card.kind==="photo-day"?card.photoCredit:undefined;
+ const photoCredit=credit&&optionalText(credit.photoTitle)?{author:optionalText(credit.author),sourceLabel:optionalText(credit.sourceLabel),sourceUrl:publicMediaCreditUrl(credit.sourceUrl),license:optionalText(credit.license),licenseUrl:getPhotoLicenseHref(credit.license),photoTitle:credit.photoTitle,modification:optionalText(credit.modification),reviewedOwnerPhoto:credit.reviewedOwnerPhoto?.imageSrc===card.media?.url&&optionalText(credit.reviewedOwnerPhoto?.assetId)?{assetId:credit.reviewedOwnerPhoto!.assetId,imageSrc:card.media!.url}:undefined}:undefined;
  return {key:card.key,kind:card.kind,scope:"irkutsk-baikal",title:card.title.trim(),subtitle:card.kind==="event"?optionalText(card.subtitle):undefined,summary,canonicalHref:card.canonicalHref,
   ...(card.kind==="event"&&card.registrationAvailable===true?{registrationAvailable:true as const}:{}),venue:card.kind==="event"?optionalText(card.venue):undefined,address:card.kind==="event"?optionalText(card.address):undefined,price:card.kind==="event"?optionalText(card.price):undefined,
   sourceName:card.kind==="press"?optionalText(card.sourceName):undefined,originalHref:card.kind==="press"?publicMediaCreditUrl(card.originalHref):undefined,
-  media:safeMedia(card.media,card.kind==="route"),sourceMark:mark?{...mark,id:markId}:undefined,sourceMarkFrame:mark&&markId?readSourceMarkFrame(card.sourceMarkFrame,markId):undefined};
+  photoCredit,media:card.kind==="photo-day"&&!photoCredit?undefined:safeMedia(card.media,card.kind==="route"),sourceMark:mark?{...mark,id:markId}:undefined,sourceMarkFrame:mark&&markId?readSourceMarkFrame(card.sourceMarkFrame,markId):undefined};
 }
 function validEditorial(value:Publication|undefined,now:Date):UpdateClock|undefined {
  if(!value)return;
@@ -121,7 +127,7 @@ function activeSchedule(schedule:Schedule|undefined,now:Date):{start:string;end?
  if(endExclusive===null?start.ms<now.getTime():endExclusive<=now.getTime())return;
  return {start:schedule.start,end:schedule.end,time:start.ms};
 }
-const kindForType={events:"event",routes:"route",articles:"article",press:"press"} as const;
+const kindForType={events:"event",routes:"route",articles:"article",photos:"photo-day",press:"press"} as const;
 /** Active portal updates, not a duplicate historical event archive. Old verified editorial
  * dates are accepted here (home freshness has its separate 45/30-day windows).
  */
@@ -144,6 +150,7 @@ export function projectUpdate(candidate:UpdateCandidate,filter:UpdatesFilter,now
  }
  // A press publication must have its verified original publication date, even on re-announcement.
  if(card.kind==="press"&&!candidate.publication)return;
+ if(card.kind==="photo-day"&&(candidate.publication?.precision!=="civil"||!validPhotoDay(candidate.publication.value)||card.key!==photoDayKey(candidate.publication.value)||editorial?.kind!=="published"||candidate.placement!=null))return;
  if(filter.type==="announcements"&&editorial?.kind!=="announcement")return;
  const safeSchedule=schedule?{start:schedule.start,end:schedule.end}:undefined;
  const base={...safeCard(card),topics,editorial,schedule:safeSchedule,important:decision.pinOrder!=null||undefined};

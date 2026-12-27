@@ -12,7 +12,7 @@ import styles from "./updates.module.css";
 export const dynamic="force-dynamic";
 type Query=Record<string,string|string[]|undefined>;
 type Props={searchParams:Promise<Query>};
-const typeLabels:Record<UpdateType,string>={all:"Все",events:"Мероприятия",routes:"Маршруты",articles:"Статьи",press:"СМИ",announcements:"Анонсы"};
+const typeLabels:Record<UpdateType,string>={all:"Все",events:"Мероприятия",routes:"Маршруты",articles:"Статьи",photos:"Фотоархив",press:"СМИ",announcements:"Анонсы"};
 const requestNow=cache(()=>new Date());
 const defaultPage=cache(()=>getUpdatesPage(parseUpdatesFilter(),{now:requestNow()}));
 const topicLabels:Record<UpdateTopic,string>={all:"Все темы",baikal:"Байкал",history:"История",passport:"Паспорт",project:"Проект",culture:"Культура",excursions:"Экскурсии"};

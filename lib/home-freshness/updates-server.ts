@@ -4,6 +4,7 @@ import {irkutskDay,irkutskMidnight,parseEventInstant} from "@/lib/events/calenda
 import {freshArticle,freshEvent,freshPress,freshRoute,type FreshKind} from "./policy";
 import type {FreshnessPlacement} from "./placement";
 import {idsWhere,joinPlacement,publicWhere,type NativeKind} from "./server";
+import {getPhotoDayUpdates} from "./photo-day-server";
 import {decodeUpdatesCursor,pageMergedUpdates,projectUpdate,UPDATES_PAGE_SIZE,type UpdateCandidate,type UpdateCursor,type UpdatePage,type UpdatesFilter} from "./feed-policy";
 
 const RAW_LIMIT=40,MAX_CHUNKS=4,PRESS_LIMIT=500;
@@ -172,6 +173,7 @@ export async function getUpdatesPage(filter:UpdatesFilter,options:{cursor?:unkno
   const {getPayloadClient}=await import("@/lib/payload");const payload=await getPayloadClient();
   const loaders=updateStreams(filter).map(stream=>collectUpdatesStream(stream,filter,now,limit+1,local=>nativeChunk(payload,stream,now,cursor,local)));
   if(["all","press","announcements"].includes(filter.type))loaders.push(pressUpdates(payload,now));
+  if(["all","photos"].includes(filter.type)&&filter.topic==="all"&&filter.view==="editorial")loaders.push(getPhotoDayUpdates(payload,now,limit+1,cursor));
   const settled=await Promise.allSettled(loaders);
   const sources=settled.map(result=>result.status==="fulfilled"?result.value:noSource());
   const completeness=sources.length>0&&sources.every(source=>source.state==="unavailable")?"unavailable":

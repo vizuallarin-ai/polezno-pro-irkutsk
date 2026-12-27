@@ -29,7 +29,7 @@ function isReadyPhoto(p: PublicPhoto): boolean {
   });
 }
 
-function applyClientFilters(photos: PublicPhoto[], filters?: PhotoFilters): PublicPhoto[] {
+export function applyClientFilters(photos: PublicPhoto[], filters?: PhotoFilters): PublicPhoto[] {
   let result = photos;
   if (filters?.category && filters.category !== "all") {
     result = result.filter((p) => p.category === filters.category);
