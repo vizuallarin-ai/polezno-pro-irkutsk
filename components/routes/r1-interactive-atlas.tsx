@@ -46,7 +46,7 @@ export function R1InteractiveAtlas({points}:{points:RoutePoint[]}) {
           <button type="button" className={styles.control} data-atlas-reset aria-label="Сбросить масштаб и положение">Сброс</button>
           <output className={styles.zoom} data-atlas-zoom-status aria-live="polite">Общий вид</output>
         </div>
-        <div className={styles.map} tabIndex={0} data-atlas-map aria-label="Карта улиц и остановок" aria-describedby={hint}>
+        <div className={styles.map} tabIndex={0} data-atlas-map data-lenis-prevent-wheel="" aria-label="Карта улиц и остановок" aria-describedby={hint}>
           <svg className={styles.base} data-atlas-vector-map viewBox="0 0 960 580" aria-hidden="true">
             <defs><clipPath id={clip}><rect width="960" height="580"/></clipPath></defs>
             <rect width="960" height="580" fill="#f5f2ea"/>

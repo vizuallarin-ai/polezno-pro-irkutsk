@@ -1,4 +1,8 @@
 // Scoped runtime port of accepted R1 atlas v9 (1d624f4). No network or provider dependency.
+// Only the map consumes wheel gestures, whether or not it has keyboard focus.
+export function bindR1MapWheel(map,signal,onWheel){
+ map.addEventListener("wheel",event=>{event.preventDefault();onWheel(event)},{passive:false,signal});
+}
 export function mountR1Atlas(root,data,onSelect){const listen=(target,type,fn,opts={})=>target.addEventListener(type,fn,{...opts,signal});
 const {W,H,bounds,points,labels}=data; const controller=new AbortController();const signal=controller.signal; const timers=new Set();const later=(fn,ms)=>{const t=setTimeout(()=>{timers.delete(t);if(!signal.aborted)fn()},ms);timers.add(t);return t};
 const byId=id=>root.querySelector("[data-atlas-"+id+"]");
@@ -164,7 +168,7 @@ listen(map,"keydown",e=>{if(e.target!==map)return;const step=42;
  const keys={"+":()=>setZoom(1.5),"=":()=>setZoom(1.5),"-":()=>setZoom(1/1.5),"−":()=>setZoom(1/1.5),"0":reset,Home:reset,ArrowLeft:()=>pan(step,0),ArrowRight:()=>pan(-step,0),ArrowUp:()=>pan(0,step),ArrowDown:()=>pan(0,-step)};
  if(keys[e.key]){e.preventDefault();keys[e.key]()}});
 const relative=e=>{const r=map.getBoundingClientRect();return {x:e.clientX-r.left-map.clientLeft,y:e.clientY-r.top-map.clientTop}};
-listen(map,"wheel",e=>{if(!e.ctrlKey&&document.activeElement!==map)return;e.preventDefault();setZoom(Math.exp(clamp(-e.deltaY/330,-1,1)),relative(e))},{passive:false});
+bindR1MapWheel(map,signal,e=>setZoom(Math.exp(clamp(-e.deltaY/330,-1,1)),relative(e)));
 const pointers=new Map();
 listen(map,"pointerdown",e=>{const marker=e.target.closest("[data-marker-id]");if((marker&&e.pointerType!=="touch")||(!e.isPrimary&&e.pointerType==="mouse")||e.button!==0)return;
  cancelCamera();if(!pointers.size)pinchGesture=false;pointers.set(e.pointerId,relative(e));if(pointers.size>=2)pinchGesture=true; if(marker&&e.pointerType==="touch")return; map.focus({preventScroll:true});map.setPointerCapture(e.pointerId);map.dataset.dragging="true";e.preventDefault()});

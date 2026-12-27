@@ -1,4 +1,5 @@
 import {test} from "node:test";
+import {bindR1MapWheel} from "../components/routes/r1-atlas-engine.js";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {execFileSync} from "node:child_process";
@@ -25,4 +26,22 @@ test("scoped runtime has no unsolicited network, cleans up and supports camera c
  const engine=text("components/routes/r1-atlas-engine.js");
  assert.doesNotMatch(engine,/\bfetch\(|XMLHttpRequest|document\.getElementById|document\.querySelectorAll/);
  for(const token of ["animateTo","markerPositions","previousEdge","labelBucket","pointerdown","pointermove","pointercancel","wheel","keydown","ResizeObserver","controller.abort()","observer.disconnect()"])assert.ok(engine.includes(token),token);
+});
+test("wheel is consumed on map without focus even at zoom bounds, scoped and removed on cleanup",()=>{
+ const map=new EventTarget(),outside=new EventTarget(),controller=new AbortController();
+ let zoom=1,calls=0;
+ bindR1MapWheel(map,controller.signal,e=>{calls++;zoom=Math.max(1,Math.min(6,zoom*Math.exp(-e.deltaY/330)))});
+ const wheel=(deltaY)=>Object.assign(new Event("wheel",{cancelable:true,bubbles:true}),{deltaY,ctrlKey:false});
+ const atMin=wheel(330);assert.equal(map.dispatchEvent(atMin),false);assert.equal(zoom,1);assert.equal(atMin.defaultPrevented,true);
+ const hover=wheel(-330);assert.equal(map.dispatchEvent(hover),false);assert(zoom>1);
+ for(let i=0;i<5;i++)assert.equal(map.dispatchEvent(wheel(-330)),false);assert.equal(zoom,6);
+ const atMax=wheel(-330);assert.equal(map.dispatchEvent(atMax),false);assert.equal(zoom,6);
+ const count=calls;const ordinary=wheel(330);assert.equal(outside.dispatchEvent(ordinary),true);assert.equal(ordinary.defaultPrevented,false);assert.equal(calls,count);
+ controller.abort();const removed=wheel(330);assert.equal(map.dispatchEvent(removed),true);assert.equal(calls,count);
+ const ui=text("components/routes/r1-interactive-atlas.tsx");
+ assert.match(ui,/data-atlas-map data-lenis-prevent-wheel=""/);
+ const engine=text("components/routes/r1-atlas-engine.js");
+ assert.match(engine,/bindR1MapWheel\(map,signal,e=>setZoom/);
+ assert.match(engine,/passive:false,signal/);
+ assert.doesNotMatch(engine,/!e\.ctrlKey&&document\.activeElement!==map/);
 });
