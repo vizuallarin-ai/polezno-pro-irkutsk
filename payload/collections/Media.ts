@@ -11,7 +11,7 @@ import {
 import { validateEditorialCrop } from "../../lib/editorial-crop";
 import { mediaBeforeDeleteGuard } from "../hooks/delete-guards";
 import { assertNewMediaUploadIdentity } from "../hooks/photo-replacement-rights";
-import { verifyPrivilegedMissingMediaRestore } from "../hooks/verified-media-restore";
+import { MEDIA_IMAGE_SIZES, scopedRestoreUpdateArgs, verifyPrivilegedMissingMediaRestore } from "../hooks/verified-media-restore";
 
 export const Media: CollectionConfig = {
   slug: "media",
@@ -28,11 +28,7 @@ export const Media: CollectionConfig = {
       process.env.PAYLOAD_ROOT?.trim() || process.cwd(),
       "public/media",
     ),
-    imageSizes: [
-      { name: "thumbnail", width: 400, height: 300 },
-      { name: "card", width: 800, height: 600 },
-      { name: "hero", width: 1920, height: 1080 },
-    ],
+    imageSizes: MEDIA_IMAGE_SIZES.map(size=>({...size})),
     adminThumbnail: "thumbnail",
     mimeTypes: [
       "image/jpeg",
@@ -62,8 +58,9 @@ export const Media: CollectionConfig = {
   hooks: {
     beforeOperation: [async ({ operation, overrideAccess, req, args }) => {
       const verifiedRestore = operation === "update" && overrideAccess === true && req.file
-        ? await verifyPrivilegedMissingMediaRestore(args, req) : false;
-      assertNewMediaUploadIdentity(operation, overrideAccess, req.file, verifiedRestore);
+        ? await verifyPrivilegedMissingMediaRestore(args, req) : null;
+      assertNewMediaUploadIdentity(operation, overrideAccess, req.file, Boolean(verifiedRestore));
+      if(verifiedRestore) return scopedRestoreUpdateArgs(args,verifiedRestore);
     }],
     beforeDelete: [mediaBeforeDeleteGuard],
   },

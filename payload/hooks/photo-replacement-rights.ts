@@ -1,3 +1,4 @@
+import { APIError } from "payload";
 import { publicMediaCreditUrl } from "@/lib/public-media-credit";
 
 type Row = Record<string, unknown>;
@@ -29,23 +30,23 @@ export function preparePhotoReplacement<T extends Row>(data: T, previous: Row | 
   if (operation !== "update") return data;
   const hasImage = Object.hasOwn(data, "image") && data.image !== undefined;
   if (!previous) {
-    if (hasImage) throw new Error("Не удалось подтвердить предыдущую фотографию; повторите сохранение.");
+    if (hasImage) throw new APIError("Не удалось подтвердить предыдущую фотографию; повторите сохранение.", 400);
     return data;
   }
   const candidate = {...previous,...data};
   const submitted = hasSubmissionOrigin(previous) || hasSubmissionOrigin(candidate);
   if (hasSubmissionOrigin(previous) && !hasSubmissionOrigin(candidate)) {
-    throw new Error("Сохраните признак пользовательской фотографии. Личные контактные данные можно удалить, не меняя происхождение снимка.");
+    throw new APIError("Сохраните признак пользовательской фотографии. Личные контактные данные можно удалить, не меняя происхождение снимка.", 400);
   }
   if (!hasImage) return data;
   const oldId = mediaId(previous.image), nextId = mediaId(data.image);
   if (oldId && oldId === nextId) return data;
   // Submission consent is tied to the original uploaded image. A separate
   // submission with fresh consent is required; retain the old record unchanged.
-  if (submitted) throw new Error("Нельзя заменять файл пользовательской фотографии: согласие относится к исходному снимку. Создайте новую заявку с новым согласием.");
-  if (!nextId) throw new Error("Выберите новое изображение из медиатеки.");
+  if (submitted) throw new APIError("Нельзя заменять файл пользовательской фотографии: согласие относится к исходному снимку. Создайте новую заявку с новым согласием.", 400);
+  if (!nextId) throw new APIError("Выберите новое изображение из медиатеки.", 400);
   const nextStatus = data.status ?? previous.status;
-  if (nextStatus !== "draft") throw new Error("Замена фотографии требует проверки прав. Сохраните запись с новым фото как черновик, затем заполните авторство и права и опубликуйте отдельно.");
+  if (nextStatus !== "draft") throw new APIError("Замена фотографии требует проверки прав. Сохраните запись с новым фото как черновик, затем заполните авторство и права и опубликуйте отдельно.", 400);
   return { ...data, status:"draft", moderationStatus:"needs_review", permissionConfirmed:false,
     rightsType:"unknown", authorName:null, sourceName:null, sourceUrl:null, licenseText:null,
     imageAlt:null, reviewedAt:null, reviewedBy:null };
@@ -62,14 +63,14 @@ export function assertReviewedReplacementPublication(data: Row, previous: Row | 
   }
   if (operation !== "update") return;
   if (!previous) {
-    if (data.status === "published" || rightsFields.some(field=>Object.hasOwn(data,field))) throw new Error("Не удалось подтвердить предыдущую запись и её права; повторите сохранение.");
+    if (data.status === "published" || rightsFields.some(field=>Object.hasOwn(data,field))) throw new APIError("Не удалось подтвердить предыдущую запись и её права; повторите сохранение.", 400);
     return;
   }
   const candidate = {...previous,...data};
   if (candidate.status !== "published") return;
   if (previous.status === "published" && rightsFields.every(field => sameRightsValue(field,candidate[field],previous[field]))) return;
   if (!supportedRights.has(String(candidate.rightsType)) || candidate.permissionConfirmed !== true || candidate.moderationStatus !== "approved") {
-    throw new Error("Укажите основание использования новой фотографии, подтвердите права и одобрите модерацию.");
+    throw new APIError("Укажите основание использования новой фотографии, подтвердите права и одобрите модерацию.", 400);
   }
   if (candidate.rightsType === "licensed") assertLicensedPhotoEvidence(candidate);
 }
@@ -80,7 +81,7 @@ export function assertReviewedReplacementPublication(data: Row, previous: Row | 
  * case stays under review until a separately documented basis is supported. */
 function assertLicensedPhotoEvidence(candidate:Row):void {
   if (!text(candidate.authorName) || !text(candidate.licenseText) || !publicMediaCreditUrl(candidate.sourceUrl)) {
-    throw new Error("Для лицензированной фотографии укажите действительное имя автора или указанного правообладателя, лицензию и публичную HTTPS-ссылку на оригинальный источник. Если автор не указан, оставьте материал на проверке: не придумывайте авторство.");
+    throw new APIError("Для лицензированной фотографии укажите действительное имя автора или указанного правообладателя, лицензию и публичную HTTPS-ссылку на оригинальный источник. Если автор не указан, оставьте материал на проверке: не придумывайте авторство.", 400);
   }
 }
 
@@ -88,7 +89,7 @@ function assertLicensedPhotoEvidence(candidate:Row):void {
  * reset an existing one. Review/publication timestamps are established only
  * on genuine transitions (including a first create). */
 export function stampPhotoTransitions<T extends Row>(data:T,previous:Row|undefined,operation:string,now:Date,firstPublicationProven=false):T {
-  if (operation === "update" && !previous && Object.hasOwn(data,"publishedAt")) throw new Error("Не удалось подтвердить предыдущую дату публикации; повторите сохранение.");
+  if (operation === "update" && !previous && Object.hasOwn(data,"publishedAt")) throw new APIError("Не удалось подтвердить предыдущую дату публикации; повторите сохранение.", 400);
   if (operation!=="create" && (operation!=="update"||!previous))return data;
   const effective = operation === "update" && previous ? {...previous,...data} : data;
   const patch:Row = {};
@@ -110,6 +111,6 @@ export function stampPhotoTransitions<T extends Row>(data:T,previous:Row|undefin
  * with no uploaded file remain available. */
 export function assertNewMediaUploadIdentity(operation: string, overrideAccess: boolean | undefined, file: unknown, verifiedRestore = false): void {
   if (operation === "update" && file != null && !(overrideAccess === true && verifiedRestore)) {
-    throw new Error("Нельзя заменять файл внутри существующей записи медиатеки. Загрузите новый файл отдельной записью, затем выберите его в нужном материале.");
+    throw new APIError("Нельзя заменять файл внутри существующей записи медиатеки. Загрузите новый файл отдельной записью, затем выберите его в нужном материале.", 409);
   }
 }

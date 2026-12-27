@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { matchesApprovedMissingRestore } from "../payload/hooks/verified-media-restore";
+import { matchesApprovedMissingRestore, verifiedDerivativeNames, restoreCollisionWhere, scopedRestoreUpdateArgs } from "../payload/hooks/verified-media-restore";
+import { APIError } from "payload";
 import { provesNeverPublished, proveFirstPhotoPublication } from "../payload/hooks/photo-first-publication";
 import { photoDocToPublicPhoto, type PhotoDoc } from "../lib/photo-adapter";
 import { projectNativePhoto } from "../lib/photo-native-projection.server";
@@ -73,7 +74,7 @@ test("upload replacement via nonprivileged update rejected before filesystem gen
  assert.doesNotThrow(()=>assertNewMediaUploadIdentity("update",false,undefined));
  assert.doesNotThrow(()=>assertNewMediaUploadIdentity("create",false,file));
  const source=readFileSync(new URL("../payload/collections/Media.ts",import.meta.url),"utf8");
- assert.match(source,/beforeOperation:[\s\S]*verifyPrivilegedMissingMediaRestore\(args, req\)[\s\S]*assertNewMediaUploadIdentity\(operation, overrideAccess, req.file, verifiedRestore\)/);
+ assert.match(source,/beforeOperation:[\s\S]*verifyPrivilegedMissingMediaRestore\(args, req\)[\s\S]*assertNewMediaUploadIdentity\(operation, overrideAccess, req.file, Boolean\(verifiedRestore\)\)/);
 });
 
 
@@ -114,18 +115,19 @@ test("original user-submission consent cannot authorize a different file or be e
 
 test("trusted override alone is not proof: only missing original with exact approved bytes, identity and provenance may be restored",()=>{
  const bytes=Buffer.from("synthetic approved original"), expected={ownerMediaId:"approved-id",filename:"original.webp",sha256:createHash("sha256").update(bytes).digest("hex"),mimeType:"image/webp",sourceReference:"https://commons.wikimedia.org/wiki/File:Original.webp"};
- const existing={ownerMediaId:expected.ownerMediaId,filename:expected.filename,sourceReference:expected.sourceReference};
+ const existing={ownerMediaId:expected.ownerMediaId,filename:expected.filename,sourceReference:expected.sourceReference,mimeType:expected.mimeType,filesize:bytes.length};
  const incoming={ownerMediaId:expected.ownerMediaId,sourceReference:expected.sourceReference};
  const file={name:expected.filename,mimetype:expected.mimeType,data:bytes};
  const matched={expected,existing,incoming,file,storedFileMissing:true};
  assert(matchesApprovedMissingRestore(matched));
  for(const mismatched of [{storedFileMissing:false},{file:{...file,data:Buffer.from("new file")}}, {file:{...file,name:"else.webp"}},
   {file:{...file,mimetype:"application/pdf"}},{existing:{...existing,filename:"../../original.webp"}},{existing:{...existing,ownerMediaId:"different"}},
-  {existing:{...existing,filename:"same-stem-but-different.webp"}},{existing:{...existing,sourceReference:"other"}},{incoming:{...incoming,sourceReference:"changed"}},{incoming:{...incoming,ownerMediaId:"other"}}]){
+  {existing:{...existing,filename:"same-stem-but-different.webp"}},{existing:{...existing,sourceReference:"other"}},{incoming:{...incoming,sourceReference:"changed"}},{incoming:{...incoming,ownerMediaId:"other"}},{incoming:{...incoming,visibility:"public"}},{incoming:{...incoming,sizes:{thumbnail:{filename:"other.webp"}}}}]){
   assert.equal(matchesApprovedMissingRestore({...matched,...mismatched}),false);
  }
  const owner={...expected,filename:"008.jpg",mimeType:"image/jpeg",sourceReference:undefined};
- assert(matchesApprovedMissingRestore({...matched,expected:owner,existing:{...existing,filename:"008.webp"},file:{...file,name:"008.jpg",mimetype:"image/jpeg"}}));
+ assert.equal(matchesApprovedMissingRestore({...matched,expected:owner,existing:{...existing,filename:"008.webp",mimeType:"image/webp"},file:{...file,name:"008.jpg",mimetype:"image/jpeg"}}),false);
+ assert(matchesApprovedMissingRestore({...matched,expected:owner,existing:{...existing,filename:"008.jpg",mimeType:"image/jpeg"},file:{...file,name:"008.jpg",mimetype:"image/jpeg"}}));
 });
 
 
@@ -183,4 +185,24 @@ test("licensed first create, republish and actual rights change need actual auth
  assert.throws(()=>assertReviewedReplacementPublication({status:"published"},{...licensed,status:"draft"},"update"));
  assert.throws(()=>assertReviewedReplacementPublication({authorName:null},{...licensed,authorName:"Actual author"},"update"));
  assert.doesNotThrow(()=>assertReviewedReplacementPublication({title:"ordinary metadata"},licensed,"update"));
+});
+
+
+test("expected validation errors are public client errors without path or secret",()=>{
+ for(const action of [()=>assertNewMediaUploadIdentity("update",false,{name:"private-path-secret"}),()=>assertNewMediaUploadIdentity("update",true,{name:"private-path-secret"}),()=>preparePhotoReplacement({image:2},native,"update"),()=>assertReviewedReplacementPublication({status:"published",rightsType:"licensed"},undefined,"create")]){
+  assert.throws(action,(e:unknown)=>e instanceof APIError && [400,409].includes(e.status)&&e.isPublic===true&&!e.message.includes("private-path-secret"));
+ }
+});
+
+test("verified restore flag only applies to proved update and derivative conflicts cover every Media identity",()=>{
+ const args={id:7,data:{alt:"approved source"},overwriteExistingFiles:false};
+ assert.equal(scopedRestoreUpdateArgs(args,null),args);
+ assert.deepEqual(scopedRestoreUpdateArgs(args,{focalX:50,focalY:50}),{...args,overwriteExistingFiles:true,data:{...args.data,focalX:50,focalY:50}});
+ assert.equal(args.overwriteExistingFiles,false);
+ const entry={ownerMediaId:"id",filename:"original.webp",sha256:"a".repeat(64),mimeType:"image/webp"};
+ const size=(name:string,width:number,height:number)=>({filename:name,width,height,filesize:50,mimeType:"image/webp"});
+ const existing={width:900,height:600,sizes:{thumbnail:size("original-400x300.webp",400,300),card:size("original-800x600.webp",800,600),hero:{filename:null}}};
+ assert.deepEqual(verifiedDerivativeNames(existing,entry,900,600),[{name:"original-400x300.webp",bytes:50},{name:"original-800x600.webp",bytes:50}]);
+ for(const bad of [{...existing,width:899},{...existing,sizes:{...existing.sizes,card:size("unowned.webp",800,600)}},{...existing,sizes:{...existing.sizes,hero:size("original-1920x1080.webp",1920,1080)}},{...existing,sizes:{...existing.sizes,extra:size("extra.webp",10,10)}}])assert.equal(verifiedDerivativeNames(bad,entry,900,600),undefined);
+ const query=restoreCollisionWhere(7,["original.webp","original-400x300.webp"]);assert.deepEqual(query.and?.[0],{id:{not_equals:7}});assert.equal(query.and?.[1].or?.length,4);assert(query.and?.[1].or?.some(x=>Object.hasOwn(x,"sizes.hero.filename")));
 });

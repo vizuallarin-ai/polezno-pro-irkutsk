@@ -1,4 +1,4 @@
-import type { CollectionConfig } from "payload";
+import { APIError, type CollectionConfig } from "payload";
 import {
   adminFieldAccess,
   adminPanelAccess,
@@ -85,18 +85,21 @@ export const Photos: CollectionConfig = {
         const effective = operation === "update" && originalDoc ? {...originalDoc,...data} : data;
         if (data?.status === "published") {
           if (effective.moderationStatus !== "approved") {
-            throw new Error(
-              "Нельзя опубликовать фото без одобрения модерации."
+            throw new APIError(
+              "Нельзя опубликовать фото без одобрения модерации.",
+              400,
             );
           }
           if (effective.rightsType === "unknown") {
-            throw new Error(
-              "Нельзя опубликовать фото с неизвестными правами."
+            throw new APIError(
+              "Нельзя опубликовать фото с неизвестными правами.",
+              400,
             );
           }
           if (!effective.permissionConfirmed) {
-            throw new Error(
-              "Нельзя опубликовать фото без подтверждения прав."
+            throw new APIError(
+              "Нельзя опубликовать фото без подтверждения прав.",
+              400,
             );
           }
         }
