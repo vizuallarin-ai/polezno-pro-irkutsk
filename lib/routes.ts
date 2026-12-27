@@ -1,5 +1,5 @@
 import { DEMO_ROUTES, type Route } from "@/lib/data/routes";
-import { attachR1PassportStamps } from "@/lib/route-passport-stamps";
+import { attachR1PassportStamps, isR1PassportRoute } from "@/lib/route-passport-stamps";
 import { PUBLISHED_STATUS_WHERE } from "@/lib/cms-filters";
 import { allowDemoFallback } from "@/lib/demo-fallback";
 import {
@@ -167,11 +167,11 @@ export async function getRoutePageData(slug: string): Promise<{
 
         const published = await fetchPublishedCmsRoutes();
         let publicRoute=route;
-        if(route.id==="2"&&route.slug==="sekrety-karla-marksa-chast-1") {
+        if(isR1PassportRoute(route)) {
           try {
-            const { getPublishedPassportData }=await import("@/lib/passport-public-data");
-            const passport=await getPublishedPassportData();
-            if(passport)publicRoute=attachR1PassportStamps(route,passport.partners);
+            const { getPublishedPartners }=await import("@/lib/passport-public-data");
+            const partners=await getPublishedPartners();
+            if(partners)publicRoute=attachR1PassportStamps(route,partners);
           } catch { /* Catalogue failure never hides the public route or claims a stamp. */ }
         }
         return {

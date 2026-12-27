@@ -4,7 +4,8 @@ import type { Route, RoutePoint } from "@/lib/data/routes";
  * IDs observed on live R1 on 27.12.2026, titles and addresses from original 25.12 author document.
  * Deliberately fail closed on missing, duplicate, renamed or relocated records; no proximity inference.
  */
-const pilot={id:"2",slug:"sekrety-karla-marksa-chast-1"};
+export const R1_PASSPORT_ROUTE={id:"2",slug:"sekrety-karla-marksa-chast-1"} as const;
+export const isR1PassportRoute=(route:Pick<Route,"id"|"slug">)=>route.id===R1_PASSPORT_ROUTE.id&&route.slug===R1_PASSPORT_ROUTE.slug;
 const sourceStops=[
  {pointId:"6b2e334454dca2abc31bfbd7",pointTitle:"Дом-музей Волконских",name:"Дом Волконских",stamp:"Печать Дома Волконских",address:"Иркутск, пер. Волконского, 10",lat:52.2876492,lng:104.3048253},
  {pointId:"6b2e334454dca2abc31bfbd9",pointTitle:"Дом-музей Трубецких",name:"Дом Трубецких",stamp:"Печать Дома Трубецких",address:"Иркутск, ул. Дзержинского, 64",lat:52.2889011,lng:104.3019807},
@@ -13,8 +14,11 @@ export type RoutePassportStamp = {partnerId:string; partnerName:string; stampCon
 type PublicPartner = {id:string;name:string;status:string;address:string;stampConditions:string};
 const canonical=(s:string)=>s.trim().replace(/\s+/gu," ");
 export function attachR1PassportStamps(route: Route, partners: readonly PublicPartner[]):Route {
-  if(route.id!==pilot.id||route.slug!==pilot.slug)return route;
-  const points=route.points.map((point):RoutePoint=>{
+  if(!isR1PassportRoute(route))return route;
+  const points=route.points.map((input):RoutePoint=>{
+    // Never preserve a previous decoration after catalogue withdrawal or changed conditions.
+    const point={...input};
+    delete point.passportStamp;
     const source=sourceStops.find(s=>s.pointId===point.id&&s.pointTitle===canonical(point.title)&&s.lat===point.coordinates?.lat&&s.lng===point.coordinates?.lng);
     if(!source||route.points.filter(p=>p.id===point.id).length!==1)return point;
     const matches=partners.filter(p=>p.status==="published"&&canonical(p.name)===source.name&&canonical(p.address)===source.address);
@@ -36,7 +40,7 @@ export function passportStampHref(stamp:RoutePassportStamp):string {
 export function routePassportBacklinks(route:Route,partners:readonly PublicPartner[]):Map<string,string> {
   const matched=attachR1PassportStamps(route,partners);
   const backlinks=new Map<string,string>();
-  if(matched.id!==pilot.id||matched.slug!==pilot.slug)return backlinks;
+  if(!isR1PassportRoute(matched))return backlinks;
   for(const point of matched.points)if(point.passportStamp) {
     backlinks.set(point.passportStamp.partnerId,`/map/${matched.slug}#point-${encodeURIComponent(point.id)}`);
   }

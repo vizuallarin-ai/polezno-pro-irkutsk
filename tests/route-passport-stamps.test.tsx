@@ -22,6 +22,8 @@ test("only the exact two source-approved native stop identities gain published c
  assert.equal(route.points[0].passportStamp,undefined);
  assert.deepEqual([...routePassportBacklinks(route,partners)],[["11","/map/sekrety-karla-marksa-chast-1#point-6b2e334454dca2abc31bfbd7"],["12","/map/sekrety-karla-marksa-chast-1#point-6b2e334454dca2abc31bfbd9"]]);
  assert.equal(routePassportBacklinks({...route,id:"3"},partners).size,0);
+ assert.equal(attachR1PassportStamps(result,[]).points[0].passportStamp,undefined);
+ assert.equal(routePassportBacklinks(result,[]).size,0);
 });
 test("missing, duplicate, draft, renamed, moved and unrelated associations all fail closed",()=>{
  for(const row of [{...partners[0],status:"draft"},{...partners[0],name:"Дом-музей Волконских"},{...partners[0],address:"Иркутск, пер. Волконского, 11"},{...partners[0],stampConditions:" "},{...partners[0],stampConditions:"Уточняется"},{...partners[0],stampConditions:"Печати нет"},{...partners[0],stampConditions:"Печать Дома Трубецких"},{...partners[0],id:"https://example.com"}])assert.equal(attachR1PassportStamps(route,[row]).points[0].passportStamp,undefined);
