@@ -33,7 +33,7 @@ function EventSchedule({start,end}:{start:string;end?:string|null}){
 export function FreshnessCard({item,schedule,headingLevel=3}:{item:FreshCard;schedule?:{start:string;end?:string|null};headingLevel?:2|3}){
  const actualSchedule=item.dateKind==="event"?{start:item.date,end:item.eventEnd}:schedule;
  return <EditorialCard kind={item.kind} label={labels[item.kind]} title={formatRussianText(item.title)} headingLevel={headingLevel}
-  media={item.kind==="event"||item.kind==="press"?undefined:item.media} sourceName={item.sourceName} sourceMark={item.sourceMark} sourceMarkFrame={item.sourceMarkFrame}
+  routeSlug={item.kind==="route"&&item.canonicalHref.startsWith("/map/")?item.canonicalHref.slice(5):undefined} media={item.kind==="event"||item.kind==="press"?undefined:item.media} sourceName={item.sourceName} sourceMark={item.sourceMark} sourceMarkFrame={item.sourceMarkFrame}
   meta={item.important?<strong>Важно</strong>:undefined}
   editorialDate={item.dateKind!=="event"?<EditorialDate date={item.date} announcement={item.dateKind==="announcement"} plainPublished={item.kind==="press"}/>:undefined}
   schedule={actualSchedule?<EventSchedule {...actualSchedule}/>:undefined}
@@ -46,7 +46,7 @@ function HomeFreshnessCard({item}:{item:FreshCard}){
  const textLed=item.kind==="event"||item.kind==="press"; const preview=textLed?item.summary:homePreviewText(item.summary,96);
  const editorialDate=item.kind==="event"?item.announcementAt:item.date;
  return <EditorialCard kind={item.kind} label={item.kind==="event"?"Ближайшее событие":labels[item.kind]} title={formatRussianText(item.title)} dataKey={item.key}
-  media={item.kind==="event"||item.kind==="press"?undefined:item.media} sourceName={item.sourceName} sourceMark={item.sourceMark} sourceMarkFrame={item.sourceMarkFrame}
+  routeSlug={item.kind==="route"&&item.canonicalHref.startsWith("/map/")?item.canonicalHref.slice(5):undefined} media={item.kind==="event"||item.kind==="press"?undefined:item.media} sourceName={item.sourceName} sourceMark={item.sourceMark} sourceMarkFrame={item.sourceMarkFrame}
   meta={item.important?<strong>Важно</strong>:undefined}
   editorialDate={editorialDate?<EditorialDate date={editorialDate} announcement={item.kind==="event"||item.dateKind==="announcement"} plainPublished={item.kind==="press"}/>:undefined}
   schedule={item.kind==="event"?<EventSchedule start={item.date} end={item.eventEnd}/>:undefined}

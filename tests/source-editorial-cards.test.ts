@@ -65,3 +65,21 @@ test("route-specific crop reaches the shared visual card, never other card types
  assert(!render("article",el.props.media).includes('data-card-presentation="true"'));
  assert(!render("route",{...el.props.media,id:8}).includes('data-card-presentation="true"'));
 });
+test("only the exact R1 route uses the licensed map preview when no public cover exists",()=>{
+ const slug="sekrety-karla-marksa-chast-1";
+ const route={...base,kind:"route",slug,href:"/map/"+slug,routeSlug:slug,cover:"/images/map-preview.svg",coverCredit:undefined} satisfies ExperienceItem;
+ const element=ExperienceCard({experience:route});
+ assert.equal(element.props.routeSlug,slug);assert.equal(element.props.media,undefined);
+ const walk=(node:React.ReactNode):React.ReactElement[]=>React.Children.toArray(node).flatMap(n=>React.isValidElement(n)?[n,...walk((n.props as {children?:React.ReactNode}).children)]:[]);
+ const render=(kind:"route"|"article"="route",routeSlug=slug,media?:{url:string})=>walk(EditorialCard({kind,label:"Card",title:"Card",routeSlug,media,actions:null}));
+ const props=(x:React.ReactElement)=>x.props as {src?:string;href?:string;[key:string]:unknown};
+ const path="/map-assets/r1/street-base.webp";
+ const containsMap=(nodes:React.ReactElement[])=>nodes.some(x=>props(x).src===path);
+ const actual=render();assert(containsMap(actual));
+ assert(actual.some(x=>props(x).href==="https://www.openstreetmap.org/copyright"));
+ assert(actual.some(x=>props(x)["data-home-media"]==="route-map"));
+ assert(!containsMap(render("route","unrelated-route")));
+ assert(!containsMap(render("article")));
+ const native=render("route",slug,{url:"/api/media/file/cover.webp"});
+ assert(!containsMap(native));assert(native.some(x=>props(x).src==="/api/media/file/cover.webp"));
+});
