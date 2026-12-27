@@ -73,6 +73,18 @@ test("photo daily batch shares home/archive shell, exact public cover credit and
  }
  const noCover=FreshnessCard({item:{...item,media:undefined,photoCredit:undefined}});
  assert.match(text(EditorialCard({...noCover.props,actions:nativeAction})),/data-card-layout="text"/);
+ // Both native feed paths must suppress a stale visual if its bound credit is absent.
+ const withoutCredit={...item,photoCredit:undefined};
+ const archiveWithout=FreshnessCard({item:withoutCredit});
+ const homeWithout=HomeFreshness({cards:[withoutCredit]}).props.children.props.children[0].props.children;
+ const renderedWithout=homeWithout.type(homeWithout.props);
+ for(const fallback of [archiveWithout,renderedWithout]){
+  assert.equal(fallback.props.media,undefined);
+  assert.equal(fallback.props.credit,undefined);
+  assert.match(text(EditorialCard({...fallback.props,actions:nativeAction})),/data-card-layout="text"/);
+ }
+ // New compact cover framing is deliberately limited to article/place kinds.
+ assert.doesNotMatch(text(EditorialCard({...archive.props,actions:nativeAction})),/filledImage|compactVisual/);
 });
 const summary="Содержательный текст для опубликованной карточки, уточняющий тему и детали материала. ".repeat(3);
 const pressItem:FreshCard={kind:"press",key:"press:actual",scope:"irkutsk-baikal",title:"Нативный заголовок",dateKind:"published",date:"2026-12-24",canonicalHref:"/press#actual",sourceName:"Редакция",sourceMark:{...logo,alt:"Source"},media:cover,summary};
