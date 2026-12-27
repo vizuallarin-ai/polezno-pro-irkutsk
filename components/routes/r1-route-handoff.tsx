@@ -1,6 +1,7 @@
 "use client";
 
 import {useId,useRef,useState} from "react";
+import {MapPin,Map as MapIcon,Share2,ChevronDown} from "lucide-react";
 import type { RoutePoint } from "@/lib/data/routes";
 import {r1BuildHandoff,r1OrderedStops,r1MoveStop,r1ShareHandoff,type R1ShareOutcome} from "@/lib/route-geometry/r1-handoff";
 
@@ -71,11 +72,17 @@ function HandoffPanel({initial,embeddedOpen}:{initial:RoutePoint[];embeddedOpen?
     {!embedded&&<button type="button" className="sh-button sh-button--primary min-h-[44px]" aria-controls={panelId} aria-expanded={open}
       onClick={()=>{setOpen(v=>!v);if(!open)requestAnimationFrame(()=>heading.current?.focus({preventScroll:true}))}}>Составить маршрут</button>}
     <section id={panelId} hidden={!open} aria-labelledby={headingId} className={embedded?"space-y-3":"mt-3 rounded-xl border border-border bg-muted/20 p-3 sm:p-5 space-y-3"}>
-      <h3 id={headingId} ref={heading} tabIndex={-1} className="text-xl font-medium text-foreground">Ваша прогулка</h3>
-      <p className="text-sm text-muted-foreground">Выберите остановки и порядок. По умолчанию сохранён авторский маршрут.</p>
-      <p className="flex flex-wrap gap-2 items-center text-sm"><strong className="rounded-full bg-muted px-3 py-1 text-baikal">Пешком</strong><span>Старт: первая выбранная точка.</span></p>
-      <p className="text-sm text-muted-foreground">Изменить старт можно в навигаторе.</p>
-      <div className="flex flex-wrap gap-2">
+      <h3 id={headingId} ref={heading} tabIndex={-1} className="text-lg font-medium text-foreground">Пешком</h3>
+      <p role="status" className="text-sm text-muted-foreground" data-r1-handoff-selection>{selected.length} из {initial.length} остановок{links?(order.every((id,i)=>id===initial[i].id)&&selected.length===initial.length?" · авторский порядок":" · ваш выбор"):" · выберите хотя бы две"}</p>
+      <div data-r1-handoff-providers className="grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-2">
+        {links?<><a data-r1-handoff-yandex className="sh-button sh-button--primary min-h-[48px] min-w-0 justify-center gap-1 px-2 text-sm" href={links.yandex} target="_blank" rel="noopener noreferrer" aria-label="Открыть в Яндекс Картах (новая вкладка)"><MapPin data-ui-icon aria-hidden="true" size={18} className="shrink-0"/><span>Яндекс Карты</span></a>
+        <a data-r1-handoff-gis className="sh-button sh-button--secondary min-h-[48px] min-w-0 justify-center gap-1 px-2 text-sm" href={links.gis} target="_blank" rel="noopener noreferrer" aria-label="Открыть в 2ГИС (новая вкладка)"><MapIcon data-ui-icon aria-hidden="true" size={18} className="shrink-0"/><span>2ГИС</span></a></>:<><button className="sh-button sh-button--primary min-h-[48px] min-w-0 justify-center gap-1 px-2 text-sm" type="button" disabled><MapPin data-ui-icon aria-hidden="true" size={18} className="shrink-0"/><span>Яндекс Карты</span></button><button className="sh-button sh-button--secondary min-h-[48px] min-w-0 justify-center gap-1 px-2 text-sm" type="button" disabled><MapIcon data-ui-icon aria-hidden="true" size={18} className="shrink-0"/><span>2ГИС</span></button></>}
+      </div>
+      <button type="button" className={action+" gap-2"} disabled={!links||pending} aria-busy={pending} onClick={shareRoute}><Share2 data-ui-icon aria-hidden="true" size={16} className="shrink-0"/>Поделиться</button>
+      <details data-r1-handoff-options className="group rounded-xl border border-border">
+        <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-3 text-sm font-medium text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-baikal [&::-webkit-details-marker]:hidden">Настроить прогулку<ChevronDown aria-hidden="true" size={16} className="shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none"/></summary>
+        <div className="space-y-2 border-t border-border p-3">
+<div className="flex flex-wrap gap-2">
         <button type="button" className={action} onClick={()=>{setOrder(initial.map(p=>p.id));setChosen(new Set(initial.map(p=>p.id)));resetShare()}}>Вернуть исходный маршрут</button>
         <button type="button" className={action} onClick={()=>{setChosen(new Set());resetShare()}}>Снять выбор</button>
         <button type="button" className={action} aria-pressed={reorder} aria-controls={listId} onClick={()=>setReorder(v=>!v)}>{reorder?"Завершить настройку":"Изменить порядок"}</button>
@@ -92,20 +99,16 @@ function HandoffPanel({initial,embeddedOpen}:{initial:RoutePoint[];embeddedOpen?
           </div>}
         </li>})}
       </ol>
-      <p role="status" className="text-sm font-semibold text-baikal">Выбрано: {selected.length} из {initial.length}{links?" · старт: "+selected[0].title:". Выберите минимум две корректные остановки."}</p>
-      <div className="flex flex-wrap gap-2">
-        {links?<><a data-r1-handoff-yandex className="sh-button sh-button--primary min-h-[44px]" href={links.yandex} target="_blank" rel="noopener noreferrer">Открыть в Яндекс Картах ↗</a>
-        <a data-r1-handoff-gis className={action} href={links.gis} target="_blank" rel="noopener noreferrer">Открыть в 2ГИС ↗</a></>:<><button className="sh-button sh-button--primary min-h-[44px]" type="button" disabled>Открыть в Яндекс Картах ↗</button><button className={action} type="button" disabled>Открыть в 2ГИС ↗</button></>}
-        <button type="button" className={action} disabled={!links||pending} aria-busy={pending} onClick={shareRoute}>Поделиться</button>
-      </div>
+        </div>
+      </details>
       <p role="status" className="text-sm text-baikal">{share==="shared"?"Маршрут передан.":share==="copied"?"Маршрут скопирован.":share==="manual"?"Выделено для ручного копирования.":""}</p>
       {share==="manual"&&links&&<textarea ref={manual} aria-label="Маршрут для ручного копирования" className="w-full min-h-[75px] rounded-lg border border-border p-2 text-sm" readOnly value={links.text} onFocus={()=>manual.current?.select()}/>}
-      <p className="text-sm text-muted-foreground">Путь рассчитает навигатор. Проверьте режим «Пешком» и порядок остановок. Полный маршрут в 2ГИС пока не подтверждён.</p>
-      {links&&<details><summary className="min-h-[44px] flex items-center cursor-pointer font-medium text-baikal text-sm">Открыть маршрут по участкам</summary>
-        <p className="text-sm text-muted-foreground">Если весь маршрут не открылся, выберите один участок.</p>
-        <ol className="space-y-2 mt-2">{selected.slice(1).map((point,i)=>{const pair=r1BuildHandoff([selected[i],point])!;return <li key={point.id} className="space-y-1">
+      {links&&<details data-r1-handoff-segments className="group rounded-xl border border-border">
+        <summary className="flex min-h-[44px] list-none items-center justify-between gap-2 px-3 cursor-pointer text-sm font-medium text-baikal focus-visible:outline focus-visible:outline-2 focus-visible:outline-baikal [&::-webkit-details-marker]:hidden">Если не открылся весь маршрут<ChevronDown aria-hidden="true" size={16} className="shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none"/></summary>
+        <p className="px-3 text-sm text-muted-foreground">Выберите участок между соседними остановками. Полный маршрут в 2ГИС пока не подтверждён.</p>
+        <ol className="space-y-2 p-3">{selected.slice(1).map((point,i)=>{const pair=r1BuildHandoff([selected[i],point])!;return <li key={point.id} className="space-y-1">
           <p className="text-sm break-words">{i+1}. {selected[i].title} → {point.title}</p>
-          <div className="flex flex-wrap gap-2"><a className={action} target="_blank" rel="noopener noreferrer" href={pair.yandex}>Яндекс Карты ↗</a><a className={action} target="_blank" rel="noopener noreferrer" href={pair.gis}>2ГИС ↗</a></div>
+          <div className="flex flex-wrap gap-2"><a className={action} target="_blank" rel="noopener noreferrer" href={pair.yandex}>Яндекс Карты</a><a className={action} target="_blank" rel="noopener noreferrer" href={pair.gis}>2ГИС</a></div>
         </li>})}</ol>
       </details>}
     </section>

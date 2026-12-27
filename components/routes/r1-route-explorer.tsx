@@ -116,7 +116,7 @@ function Explorer({route,points,selfGuidedPassage}:{route:Route;points:RoutePoin
         {selfGuidedPassage==="heading"&&<h3><ManagedText field="walks_routedetailcli_02"/></h3>}
         <p><strong>{SELF_GUIDED_PASSAGE_TITLE}</strong> <span>{SELF_GUIDED_PASSAGE_TEXT}</span></p>
       </div>}
-      {route.geometry?.showRouteLine===false&&<p className={styles.routeNotice}>Отмечены только ориентиры. Линия пешеходного маршрута пока не проверена.</p>}
+      {route.geometry?.showRouteLine===false&&<p className={styles.routeNotice}>На карте отмечены остановки. Путь между ними построит навигатор.</p>}
       <RouteMap mode="detail" route={route} activePointId={active.id} onPointSelect={handleMap}/>
     </div>
     <div className={styles.panel}>

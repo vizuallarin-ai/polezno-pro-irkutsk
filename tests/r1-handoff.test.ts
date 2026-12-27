@@ -47,6 +47,18 @@ test("SSR initial panel collapsed, native links exact, no car or geo, fallback s
   assert(html.includes(links.yandex.replaceAll("&","&amp;")));assert(html.includes(links.gis));
   assert.equal((html.match(/type="checkbox"/g)||[]).length,9);
   assert.match(html,/Пешком/u);assert.match(html,/Полный маршрут в 2ГИС пока не подтверждён/u);
-  assert.match(html,/<details>/u);assert.doesNotMatch(html,/Моё местоположение|На автомобиле/u);
+  assert.match(html,/<details[^>]*data-r1-handoff-options="true"/u);assert.match(html,/<details[^>]*data-r1-handoff-segments="true"/u);assert.doesNotMatch(html,/Моё местоположение|На автомобиле/u);
   assert.equal(renderToStaticMarkup(createElement(R1RouteHandoff,{points:[point(1)]})),"");
+});
+
+test("compact chooser immediately exposes both exact providers, hides customization and segment fallback",()=>{
+  const html=renderToStaticMarkup(createElement(R1RouteHandoff,{points,embeddedOpen:true}));
+  const primary=html.indexOf("data-r1-handoff-providers"),settings=html.indexOf("data-r1-handoff-options"),fallback=html.indexOf("data-r1-handoff-segments");
+  assert(primary>=0&&primary<settings&&settings<fallback);
+  assert.match(html,/data-r1-handoff-yandex[^>]*aria-label="Открыть в Яндекс Картах \(новая вкладка\)"/u);
+  assert.match(html,/data-r1-handoff-gis[^>]*aria-label="Открыть в 2ГИС \(новая вкладка\)"/u);
+  assert.doesNotMatch(html,/<details[^>]*\sopen/u);
+  assert.doesNotMatch(html,/↗/u);
+  assert.match(html,/9 из 9 остановок · авторский порядок/u);
+  assert.match(html,/Если не открылся весь маршрут/u);
 });
