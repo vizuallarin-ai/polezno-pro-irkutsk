@@ -36,10 +36,19 @@ test("event text shell keeps actual prominent time, subtitle, description and pr
  for(const marker of ["4 января · 10:00","Встреча","Серия встреч","Подробное описание","Место · 750 ₽"])assert(body.includes(marker),marker);
  assert(!/data-home-media|<figure|NATIVE-PHOTO|NATIVE-CREDIT|hidden-native-preview|<img /u.test(body));
 });
-test("route and article preserve existing real portrait artwork, 16:9 frame and exact attribution; links are visible buttons",()=>{
- for(const kind of ["route","article","excursion"] as const){
+test("routes and excursions preserve portrait artwork; article and place images fill the common frame; credit and actions remain intact",()=>{
+ for(const kind of ["route","excursion"] as const){
   const body=text(EditorialCard({kind,label:kind,title:"Материал",media:cover,actions:nativeAction}));
   assert.match(body,/data-card-layout="visual"/u);assert.match(body,/data-home-media="portrait"/u);assert.match(body,/NATIVE-PHOTO/u);assert.match(body,/NATIVE-CREDIT/u);assert.match(body,/Фото/u);
+ }
+ for(const kind of ["article","place"] as const){
+  const body=text(EditorialCard({kind,label:kind,title:"A complete long title",media:cover,credit:"NATIVE-CREDIT-DETAIL",summary:"Native description",actions:nativeAction}));
+  assert.match(body,/data-home-media="image"/u);
+  assert.match(body,/compactVisual/u);
+  assert.match(body,/line-clamp-3/u);
+  assert.match(body,/NATIVE-CREDIT-DETAIL/u);
+  assert.match(body,/NATIVE-CREDIT/u);
+  assert.doesNotMatch(body,/portraitStrip|portraitNote/u);
  }
  const internal=EditorialCardAction({href:"/events/real",children:"Подробнее"});
  assert.equal(internal.props.href,"/events/real");assert.equal(internal.props["data-card-action"],"default");assert.match(internal.props.className,/action/u);

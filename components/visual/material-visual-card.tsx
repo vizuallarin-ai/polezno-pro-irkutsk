@@ -34,7 +34,7 @@ export function MaterialVisualCard({material,media,photo,headingLevel=3}:{
    reviewedOwnerPhoto={safePhoto.reviewedOwnerPhotoId&&media?{assetId:safePhoto.reviewedOwnerPhotoId,imageSrc:media.url}:undefined} photoTitle={attribution?.sourceTitle||safePhoto.title} modification={attribution?.modificationNote}/>:undefined}
   editorialDate={instant?<time dateTime={material.publishedAt}>Опубликовано: {calendarDateLabel(irkutskDay(instant.ms),false)}</time>:undefined}
   subtitle={material.subtitle?formatRussianText(material.subtitle):undefined}
-  summary={material.excerpt?<span className="line-clamp-2">{formatRussianText(material.excerpt)}</span>:undefined}
+  summary={material.excerpt?formatRussianText(material.excerpt):undefined}
   actions={<EditorialCardAction href={href} ariaLabel={"Читать: "+material.title}>Читать</EditorialCardAction>}
  />;
 }
