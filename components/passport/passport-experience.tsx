@@ -18,14 +18,9 @@ import Image from "next/image";
 import { ArrowRight, Search } from "lucide-react";
 import { formatPublicTextFields, formatRussianText } from "@/lib/typography/russian";
 
-import dynamic from "next/dynamic";
-import { partnerDirections } from "@/lib/passport-map";
 import { trackAnalyticsEvent } from "@/lib/analytics-events";
-
-const PassportPartnerMap = dynamic(() => import("./passport-partner-map").then(m => m.PassportPartnerMap), {
-  ssr: false, loading: () => <p role="status" className="mt-4">Загружаем карту…</p>,
-});
-
+import { PassportPartnerCard } from "./passport-partner-card";
+import { partnerCatalogFilter } from "@/lib/partner-public-projection";
 type Story = { id: string; title: string; subtitle?: string; slug: string; excerpt: string; placeIds: string[]; image: string; imageAlt: string; published: boolean };
 type Place = { publicHref?: string; id: string; title: string; slug: string; address: string; image: string; imageAlt: string };
 type Route = { title: string; slug: string; description: string; image: string; published: boolean };
@@ -48,9 +43,8 @@ function safeContactUrl(value: string): string | null {
 
 export function PassportExperience({ data, initialVersion, socials = [], socialDisclaimer, preview = true }: { socials?: SocialContactLink[]; socialDisclaimer?:string; data: PassportData; initialVersion: Version; preview?: boolean }) {
   const [version, setVersion] = useState<Version>(initialVersion);
-  const [catalogVersion, setCatalogVersion] = useState<"all" | Version>(initialVersion);
+  const [catalogVersion, setCatalogVersion] = useState<"all" | Version>("all");
   const [category, setCategory] = useState("all");
-  const [view, setView] = useState<"list" | "map">("list");
   const [query, setQuery] = useState("");
   const [demonstration, setDemonstration] = useState(false);
   const formattedData = useMemo(() => formatPublicTextFields(data), [data]);
@@ -58,16 +52,13 @@ export function PassportExperience({ data, initialVersion, socials = [], socialD
   const editionPlaces = compactPassportPlaces(selected.places, version, preview);
   const categories = useMemo(() => demonstration ? formattedData.demoCategories || [] : formattedData.categories, [demonstration, formattedData.demoCategories, formattedData.categories]);
   const partners = useMemo(() => demonstration ? formattedData.demoPartners || [] : formattedData.partners, [demonstration, formattedData.demoPartners, formattedData.partners]);
-  const filtered = useMemo(() => {
-    const term = query.trim().toLocaleLowerCase("ru");
-    return partners.filter((p) => (catalogVersion === "all" || p[catalogVersion]) && (category === "all" || p.categoryId === category) && (!term || `${p.name} ${p.address}`.toLocaleLowerCase("ru").includes(term)));
-  }, [partners, catalogVersion, category, query]);
+  const filtered = useMemo(() => partners.filter(partner => partnerCatalogFilter(partner, catalogVersion, category, query)), [partners, catalogVersion, category, query]);
   const reset = () => { setCatalogVersion("all"); setCategory("all"); setQuery(""); };
   const setDemo = (value: boolean) => { setDemonstration(value); reset(); };
   const chooseVersion = (next: Version) => {
     if (next !== version) trackAnalyticsEvent("passport_version", { filter: next });
     setVersion(next);
-    setCatalogVersion(next);
+    setCatalogVersion("all");
     setCategory("all");
     setQuery("");
     if (!preview) {
@@ -76,7 +67,7 @@ export function PassportExperience({ data, initialVersion, socials = [], socialD
       window.history.replaceState(null, "", current.pathname + current.search + current.hash);
     }
   };
-  const choosePartners = () => { setCatalogVersion(version); setCategory("all"); setQuery(""); };
+  const choosePartners = () => { setCatalogVersion("all"); setCategory("all"); setQuery(""); };
   const productHero = formattedData.adult.gallery?.[0];
   const hero = productHero?.url || formattedData.project.hero || formattedData.hero;
   const contact = `/contact?intent=passport&passport=${version}&sourceBlock=${preview ? "passport-preview" : "passport"}#lead-form`;
@@ -110,47 +101,11 @@ export function PassportExperience({ data, initialVersion, socials = [], socialD
         <div role="group" aria-label="Версия паспорта" className="passport-version-tabs mt-9 grid grid-cols-2"><button type="button" aria-pressed={version === "adult"} onClick={() => chooseVersion("adult")} className={`min-h-14 px-4 py-4 text-left text-sm sm:text-base ${version === "adult" ? "text-baikal" : "text-muted-foreground"}`}>Взрослый паспорт</button><button type="button" aria-pressed={version === "child"} onClick={() => chooseVersion("child")} className={`min-h-14 px-4 py-4 text-left text-sm sm:text-base ${version === "child" ? "text-baikal" : "text-muted-foreground"}`}>Детский паспорт</button></div>
         {version==="child"?<div className="grid min-h-[14rem] place-items-center rounded-xl border border-border bg-muted/25 p-8 text-center"><div><p className="type-eyebrow text-baikal">Скоро</p><h3 className="type-section-title mt-3">Детский паспорт готовится к выпуску.</h3><p className="mt-4 text-muted-foreground">Скоро покажем его подробнее.</p></div></div>:<div className="passport-version-story grid gap-8 py-8 md:grid-cols-[1fr_1fr] md:gap-12"><div><p className="type-eyebrow text-baikal">{version === "adult" ? <ManagedText field="passport_passportexperi_08" /> : <ManagedText field="passport_passportexperi_09" />}</p><h3 className="type-section-title mt-3">{selected.title || (version === "adult" ? "Взрослый паспорт" : "Детский паспорт")}</h3>{(!selected.summary || containsEditorialProcessCopy(selected.summary)) && (!selected.description || containsEditorialProcessCopy(selected.description)) && <p className="type-body mt-4 max-w-xl text-muted-foreground">{formatRussianText("Выберите места на маршруте и знакомьтесь с их историей в удобном темпе.")}</p>}{selected.summary && !containsEditorialProcessCopy(selected.summary) && <p className="type-body mt-4 max-w-xl whitespace-pre-line text-muted-foreground">{selected.summary}</p>}{selected.description && !containsEditorialProcessCopy(selected.description) && <p className="type-body mt-3 max-w-xl whitespace-pre-line text-muted-foreground">{selected.description}</p>}</div><div className="passport-edition-details"><PassportGallery items={selected.gallery||[]}/><p className="mt-4 type-body text-muted-foreground">В паспорте - страницы для впечатлений и печатей. Виды печатей: посвящённые городским достопримечательностям и связанные с учреждениями или брендами. Наличие и условия уточняйте у конкретной точки.</p><h4 className="font-medium"><ManagedText field="passport_passportexperi_10" /></h4><p className="mt-3 whitespace-pre-line text-muted-foreground">{containsEditorialProcessCopy(selected.rules) ? "Как получить паспорт и где поставить отметки, уточните у Алёны." : selected.rules || "Как получить паспорт и где поставить отметки, уточните у Алёны."}</p><div className={styles.guideActions}><a href="#buy" className={primaryAction}>Как получить паспорт <ArrowRight size={15} /></a><a href="#route" className={secondaryAction}>{formatRussianText("Посмотреть места и прогулку")} <ArrowRight size={15} /></a><a href="#partners" onClick={choosePartners} className={secondaryAction}>{partners.length ? "Подходящие партнёры" : "Где получить отметку"} <ArrowRight size={15} /></a></div></div></div>}
       </div></section>
-      <section id="partners" className="bg-brand-deep text-white"><div className="mx-auto max-w-7xl px-6 py-10 lg:px-8 lg:py-16"><div className="grid gap-5 md:grid-cols-[1fr_2fr]"><p className="type-eyebrow text-white"><ManagedText field="passport_passportexperi_11" /></p><div><h2 className="type-section-title"><ManagedText field="passport_passportexperi_12" /></h2><p className="mt-6 max-w-2xl leading-relaxed text-white/75">{partners.length ? <ManagedText field="passport_passportexperi_13" /> : <ManagedText field="passport_passportexperi_14" />}</p></div></div>
+      <section id="partners" className="bg-brand-deep text-white"><div className="mx-auto max-w-7xl px-6 py-10 lg:px-8 lg:py-16"><div className="grid gap-5 md:grid-cols-[1fr_2fr]"><p className="type-eyebrow text-white"><ManagedText field="passport_passportexperi_11" /></p><div><h2 className="type-section-title"><ManagedText field="passport_passportexperi_12" /></h2><p className="mt-6 max-w-2xl leading-relaxed text-white/75">{partners.length ? "Партнёры проекта, их печати и условия получения. Перед посещением уточните время работы и действующие условия." : <ManagedText field="passport_passportexperi_14" />}</p></div></div>
         {preview && (formattedData.demoPartners?.length || formattedData.demoCategories?.length) ? <><div className="mt-12 flex flex-wrap items-center gap-4 border-y border-white/25 py-4 text-sm"><span>Состояние просмотра:</span><button type="button" onClick={() => setDemo(false)} aria-pressed={!demonstration} className={`min-h-11 border-b ${!demonstration ? "border-white" : "border-transparent text-white/65"}`}>Реальный реестр</button><button type="button" onClick={() => setDemo(true)} aria-pressed={demonstration} className={`min-h-11 border-b ${demonstration ? "border-white" : "border-transparent text-white/65"}`}>Демонстрация</button></div>{demonstration && <p className="mt-5 text-sm text-white">Тестовые организации: не являются партнёрами проекта.</p>}</> : null}
         {(partners.length > 0 || preview) && <><div className="mt-8 grid gap-4 md:grid-cols-3"><label className="block text-sm">Версия паспорта<select value={catalogVersion} onChange={(e) => setCatalogVersion(e.target.value as "all" | Version)} className="mt-2 min-h-12 w-full border border-white/60 bg-brand-deep px-3 text-white"><option value="all">Все версии</option><option value="adult">Взрослый</option><option value="child">Детский</option></select></label><label className="block text-sm">Категория<select value={category} onChange={(e) => setCategory(e.target.value)} className="mt-2 min-h-12 w-full border border-white/60 bg-brand-deep px-3 text-white"><option value="all">Все категории</option>{categories.map((c) => <option value={c.id} key={c.id}>{c.name}</option>)}</select></label><label className="block text-sm">Поиск по названию или адресу<span className="relative mt-2 block"><Search size={17} className="absolute left-3 top-4" aria-hidden="true" /><input value={query} onChange={(e) => setQuery(e.target.value)} className="min-h-12 w-full border border-white/40 bg-transparent pl-10 pr-3 text-white placeholder:text-white/85" placeholder="Название или адрес" /></span></label></div><div className="mt-5 flex items-center justify-between text-sm"><span aria-live="polite">{filtered.length ? `Найдено: ${filtered.length}` : ""}</span><button onClick={reset} className={`${onDarkSecondaryAction} max-w-full px-3! py-2! focus-visible:outline-white!`}>Сбросить фильтры</button></div></>}
-        {partners.length > 0 && (
-          <div className="mt-4 flex gap-2" role="group" aria-label="Вид каталога">
-            {(["list", "map"] as const).map(mode => (
-              <button key={mode} type="button" aria-pressed={view === mode} onClick={() => { if (view !== mode) trackAnalyticsEvent("passport_catalog", { filter: mode }); setView(mode); }}
-                className={`min-h-11 rounded-lg border px-4 ${view === mode ? "border-white bg-white text-baikal" : "border-white/60"}`}>
-                {mode === "list" ? "Список" : "Карта"}
-              </button>
-            ))}
-          </div>
-        )}
-        {filtered.length > 0 && view === "map" && <PassportPartnerMap partners={filtered} />}
-        {filtered.length ? <div className="mt-5 border-t border-white/25">{filtered.map(p => {
-          const directions = partnerDirections(p);
-          return <article id={`stamp-${p.id}`} key={p.id} className="sh-partner-point grid scroll-mt-24 gap-3 border-b border-white/25 py-5 sm:grid-cols-[minmax(0,1fr)_auto]">
-            <div className="flex min-w-0 items-start gap-4">
-              {p.stampImage && <Image src={p.stampImage} alt={`Печать «${p.name}»`} width={64} height={64}
-                className="h-16 w-16 shrink-0 rounded-[var(--sh-radius-control-a)] bg-white object-contain p-1" />}
-              <div className="min-w-0">
-                <p className="text-sm text-white">{[p.categoryName, preview && (p.demo ? "Демонстрация" : p.status !== "published" ? "Черновик" : "")].filter(Boolean).join(" · ")}</p>
-                <h3 className="type-editorial mt-1 break-words">{p.name}</h3>
-                {p.address && <p className="mt-1 text-sm text-white/90">{p.address}</p>}
-                {p.openingHours && <p className="mt-1 text-sm text-white/90">Часы работы · {p.openingHours}</p>}
-                <details className="mt-1" onToggle={event => { if (event.currentTarget.open) trackAnalyticsEvent("passport_catalog", { cta: "details" }); }}>
-                  <summary className={`${onDarkSecondaryAction} cursor-pointer min-w-0 max-w-full px-3! py-2! focus-visible:outline-white!`}>Условия получения печати <span className="sh-disclosure-icon" aria-hidden="true">⌄</span></summary>
-                  <div className="max-w-2xl space-y-2 pb-2 text-sm leading-relaxed">
-                    {p.stampLocation && <p><strong>Где поставить</strong> · {p.stampLocation}</p>}
-                    <p className="whitespace-pre-line">{p.stampConditions || "Условия пока не опубликованы."}</p>
-                    <p>{p.adult && p.child ? "Обе версии паспорта" : p.adult ? "Взрослый паспорт" : p.child ? "Детский паспорт" : "Подходящая версия пока не указана"}</p>
-                    {p.description && <p>{p.description}</p>}
-                    {p.benefits && <p>{p.benefits} {p.benefitConditions}</p>}
-                    {safeContactUrl(p.url) && <a className={`${onDarkSecondaryAction} max-w-full px-3! py-2! focus-visible:outline-white!`} href={safeContactUrl(p.url)!} target="_blank" rel="noopener noreferrer">Сайт партнёра</a>}
-                  </div>
-                </details>
-              </div>
-            </div>
-            {directions && <a className={`${onDarkSecondaryAction} self-start max-w-full px-3! py-2! focus-visible:outline-white!`} href={directions} onClick={() => trackAnalyticsEvent("passport_catalog", { cta: "directions" })} target="_blank" rel="noopener noreferrer">Построить маршрут</a>}
-          </article>;
-        })}</div> : <div className="mt-6 border-t border-white/25 py-10"><h3 className="text-lg">{partners.length ? <ManagedText field="passport_passportexperi_15" /> : <ManagedText field="passport_passportexperi_16" />}</h3><p className="mt-3 max-w-xl text-white/70">{partners.length ? <ManagedText field="passport_passportexperi_17" /> : <ManagedText field="passport_passportexperi_18" />}</p>{!partners.length && !preview && <div className={styles.actions}><Link href={`/contact?intent=passport&passport=${version}&sourceBlock=passport-stamps#lead-form`} className={onDarkAction}>Уточнить, где поставить печать</Link><Link href={passportPartnerFormHref()} className={onDarkSecondaryAction}>Предложить участие организации <ArrowRight size={15} /></Link></div>}</div>}
+        {filtered.length ? <div className={styles.partnerGrid}>{filtered.map(partner => <PassportPartnerCard partner={partner} key={partner.id} preview={preview} />)}</div> : <div className="mt-6 border-t border-white/25 py-10"><h3 className="text-lg">{partners.length ? <ManagedText field="passport_passportexperi_15" /> : <ManagedText field="passport_passportexperi_16" />}</h3><p className="mt-3 max-w-xl text-white/70">{partners.length ? <ManagedText field="passport_passportexperi_17" /> : <ManagedText field="passport_passportexperi_18" />}</p>{!partners.length && !preview && <div className={styles.actions}><Link href={`/contact?intent=passport&passport=${version}&sourceBlock=passport-stamps#lead-form`} className={onDarkAction}>Уточнить, где поставить печать</Link><Link href={passportPartnerFormHref()} className={onDarkSecondaryAction}>Предложить участие организации <ArrowRight size={15} /></Link></div>}</div>}
+        {partners.length > 0 && <p className={styles.partnerNews}>Новые печати планируется выпускать каждую неделю. О новых партнёрах расскажем в соцсетях и добавим их в каталог.</p>}
       </div></section>
       <section id="route" className="mx-auto max-w-7xl px-6 py-14 lg:px-8 lg:py-20" aria-labelledby="passport-route-title">
         <p className="type-eyebrow text-baikal">Паспорт и город</p>

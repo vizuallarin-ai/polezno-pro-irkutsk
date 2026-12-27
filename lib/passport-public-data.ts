@@ -2,16 +2,13 @@ import { passportGallery } from "@/lib/passport-gallery";
 import { publishedPassportMedia, type PassportMedia } from "@/lib/passport-media";
 import { getPayloadClient } from "@/lib/payload";
 import { publicMediaCreditUrl } from "@/lib/public-media-credit";
-import type { PassportData } from "@/components/passport/passport-experience";
+import { projectPublishedPartner } from "@/lib/partner-public-projection";
+import type { PassportData, PassportPartner } from "@/components/passport/passport-experience";
 
 type Row = Record<string, unknown>;
 const rows = (value: unknown): Row[] => Array.isArray(value) ? value.filter((item): item is Row => Boolean(item) && typeof item === "object") : [];
 const text = (value: unknown): string => typeof value === "string" ? value : "";
 const object = (value: unknown): Row | null => value && typeof value === "object" ? value as Row : null;
-const id = (value: unknown): string => {
-  const row = object(value);
-  return String(row?.id ?? value ?? "");
-};
 const publicMedia = (value: unknown): Row | null => {
   const media = object(value);
   return media?.visibility === "public" && text(media.url) ? media : null;
@@ -73,23 +70,9 @@ export async function getPublishedPassportData(): Promise<PassportData | null> {
   };
 
   const categoryMap = new Map(rows(categoriesResult.docs).filter(category => category.status === "published").map((category) => [String(category.id), text(category.name)]));
-  const partners = rows(partnersResult.docs).filter((partner) => partner.status === "published").map((partner) => {
-    const category = object(partner.category);
-    const logo = publicMedia(partner.logo);
-    return {
-      id: String(partner.id), name: text(partner.name), status: "published",
-      categoryId: categoryMap.has(id(category || partner.category)) ? id(category || partner.category) : "",
-      categoryName: categoryMap.get(id(category || partner.category)) || "",
-      description: text(partner.description), address: text(partner.address), adult: partner.adult === true, child: partner.child === true,
-      stampConditions: text(partner.stampConditions), benefits: text(partner.benefits), benefitConditions: text(partner.benefitConditions),
-      url: text(partner.url), logo: mediaUrl(logo),
-      stampImage: mediaUrl(publicMedia(partner.stampImage)),
-      stampLocation: text(partner.stampLocation), openingHours: text(partner.openingHours),
-      latitude: typeof partner.latitude === "number" ? partner.latitude : undefined,
-      longitude: typeof partner.longitude === "number" ? partner.longitude : undefined,
-    };
-  });
-
+  const partners = rows(partnersResult.docs)
+    .map(partner => projectPublishedPartner(partner, categoryMap))
+    .filter((partner): partner is PassportPartner => partner !== null);
   const hero = mediaUrl(projectHeroMedia);
   return {
     project: { ...toPage(project), mediaCoverageEnabled: project.mediaCoverageEnabled === true, mediaCoverage: publishedPassportMedia(project.mediaCoverageEnabled === true, rows(project.mediaCoverage) as unknown as PassportMedia[]) }, adult: toPage(adult), child: toPage(child),
@@ -97,4 +80,16 @@ export async function getPublishedPassportData(): Promise<PassportData | null> {
     heroAuthor: captionParts[1] || "", heroSourceUrl: (publicMediaCreditUrl(projectHeroMedia?.sourceReference) || ""), heroLicenseText: captionParts.slice(2).join(" · "),
     partners, categories: rows(categoriesResult.docs).filter((category) => category.status === "published").map((category) => ({ id: String(category.id), name: text(category.name) })),
   };
+}
+
+/** Same status-filtered source as the public passport catalogue. */
+export async function getPublishedPartners(): Promise<PassportPartner[]> {
+  if (!process.env.DATABASE_URL) return [];
+  const payload = await getPayloadClient();
+  const [partnerResult, categoryResult] = await Promise.all([
+    payload.find({ collection: "partners", where: { status: { equals: "published" } }, draft: false, depth: 1, pagination: false, sort: ["order", "name", "id"], overrideAccess: true }),
+    payload.find({ collection: "passport-categories", where: { status: { equals: "published" } }, draft: false, depth: 0, limit: 100, overrideAccess: true }),
+  ]);
+  const categories = new Map(rows(categoryResult.docs).filter(row => row.status === "published").map(row => [String(row.id), text(row.name)]));
+  return rows(partnerResult.docs).map(row => projectPublishedPartner(row, categories)).filter((row): row is PassportPartner => row !== null);
 }
