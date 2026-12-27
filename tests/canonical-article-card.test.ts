@@ -70,14 +70,20 @@ test("native captions preserve both contextual description and actual media cred
 
 test("new cover requires exact raw native rights, never display DTO defaults",()=>{
  const media={id:5,url:"/api/media/file/story.webp",filename:"story.webp",visibility:"public"};
- const row={id:9,slug:"real-photo",title:"Actual photo",category:"streets",photoType:"modern",status:"published",moderationStatus:"approved",permissionConfirmed:true,rightsType:"licensed",authorName:"Actual author",sourceUrl:"https://example.com/photo",licenseText:"CC BY-SA 4.0",image:media} as unknown as import("../lib/photo-adapter").PhotoDoc;
+ const row={id:9,slug:"real-photo",title:"Actual photo",category:"streets",photoType:"modern",status:"published",moderationStatus:"approved",permissionConfirmed:true,rightsType:"licensed",authorName:"Actual author",sourceName:"Confirmed source",sourceUrl:"https://example.com/photo",licenseText:"CC BY-SA 4.0",image:media} as unknown as import("../lib/photo-adapter").PhotoDoc;
  assert(exactNativeCardPhoto(row,5,media.url));
  assert(allowsNativeCardCover(row,5,media.url));
  assert(allowsNativeCardCover({...row,rightsType:"own_photo"},5,media.url));
+ assert.equal(allowsNativeCardCover({...row,rightsType:"own_photo",authorName:undefined,sourceName:undefined},5,media.url),false);
+ assert.equal(allowsNativeCardCover({...row,rightsType:"own_photo",authorName:"Actual author",sourceName:undefined},5,media.url),false);
+ assert.equal(allowsNativeCardCover({...row,rightsType:"own_photo",authorName:undefined,sourceName:"Confirmed source"},5,media.url),false);
+ assert.equal(allowsNativeCardCover({...row,rightsType:"own_photo",authorName:"unknown",sourceName:"Confirmed source"},5,media.url),false);
+ for(const licenseText of ["CC BY 4.0","CC BY 4.0 - Creative Commons Attribution 4.0 International","CC BY-SA 4.0","CC BY-SA 4.0 - Creative Commons Attribution-Share Alike 4.0 International","CC BY 2.0","CC BY 2.0 - Creative Commons Attribution 2.0 Generic","https://creativecommons.org/licenses/by-sa/4.0/"])
+  assert(allowsNativeCardCover({...row,licenseText},5,media.url),licenseText);
  for(const patch of [
   {permissionConfirmed:false},{permissionConfirmed:undefined},{rightsType:undefined},{rightsType:"unknown"},{rightsType:"user_permission"},
   {authorName:undefined},{authorName:"  "},{sourceUrl:undefined},{sourceUrl:"http://example.com/photo"},{sourceUrl:"javascript:bad"},
-  {licenseText:undefined},{licenseText:"CC BY-ND 4.0"},{licenseText:"unknown CC BY 4.0"},
+  {licenseText:undefined},{licenseText:"CC BY-ND 4.0"},{licenseText:"unknown CC BY 4.0"},{licenseText:"CC BY 4.0 (cropping prohibited)"},{licenseText:"CC BY-SA 4.0 custom restrictions"},{licenseText:"https://creativecommons.org/licenses/by/4.0/?custom=no-crop"},
   {status:"draft"},{moderationStatus:"pending"},
   {image:{...media,id:8}},{image:{...media,filename:"other.webp"}},{image:{...media,visibility:"private"}},{image:{...media,url:"/api/media/file/other.webp"}}
  ])assert.equal(allowsNativeCardCover({...row,...patch} as import("../lib/photo-adapter").PhotoDoc,5,media.url),false,JSON.stringify(patch));
