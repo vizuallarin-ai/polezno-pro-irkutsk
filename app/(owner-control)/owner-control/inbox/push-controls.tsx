@@ -2,6 +2,7 @@
 import { useEffect,useState } from "react";
 import styles from "../owner-control.module.css";
 import {clearOwnerBadgeSession,ownerBadgeStandalone,setOwnerBadgeDeviceDisabled} from "@/lib/owner-inbox-badge";
+import {exitOwnerSession} from "@/lib/owner-session-exit";
 type Config={enabled:boolean;publicKey?:string};
 function base64UrlBytes(key:string) {
  const base64=key.replace(/-/g,"+").replace(/_/g,"/");return Uint8Array.from(atob(base64+"=".repeat((4-base64.length%4)%4)),c=>c.charCodeAt(0));
@@ -56,6 +57,6 @@ export function OwnerPushControls(){
    {active&&<button className={styles.button} type="button" disabled={busy} onClick={()=>void revoke()}>Отключить на устройстве</button>}
    {status&&<p className={styles.status} role="status">{status}</p>}
   </section>
-  <section className={styles.card} aria-label="Сеанс"><h3>Безопасность</h3><p>При выходе подписка этого устройства будет отключена.</p><button className={styles.logout} type="button" disabled={busy} onClick={async()=>{setBusy(true);await clearOwnerBadgeSession();try{await revokeDevice();}catch{};await clearOwnerBadgeSession();location.assign("/admin/logout");}}>Выйти из аккаунта</button></section>
+  <section className={styles.card} aria-label="Сеанс"><h3>Безопасность</h3><p>При выходе подписка этого устройства будет отключена.</p><button className={styles.logout} type="button" disabled={busy} onClick={async()=>{setBusy(true);try{await exitOwnerSession({clear:clearOwnerBadgeSession,revoke:revokeDevice});location.replace("/admin/login");}catch{setStatus("Не удалось подтвердить выход. Повторите попытку.");}finally{setBusy(false);}}}>Выйти из аккаунта</button></section>
  </>;
 }
