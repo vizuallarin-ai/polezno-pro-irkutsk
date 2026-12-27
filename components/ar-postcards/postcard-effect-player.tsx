@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import Image from "next/image";
-import { ExternalLink, Play, Sparkles } from "lucide-react";
+import { Play, Sparkles } from "lucide-react";
 import {
   AR_POSTCARD_EFFECT_LABELS,
   isExternalEffectType,
@@ -54,7 +54,6 @@ export function PostcardEffectPlayer({
           className="inline-flex h-11 items-center gap-2 bg-foreground text-primary-foreground px-6 text-sm font-medium hover:bg-foreground/90"
         >
           Открыть эффект
-          <ExternalLink size={14} />
         </a>
         {externalFailed && (
           <p className="mt-4 text-sm text-muted-foreground">

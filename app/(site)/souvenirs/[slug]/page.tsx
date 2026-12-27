@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { RelatedMaterialLink, RelatedMaterialLinks } from "@/components/design-system/related-material-links";
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { LexicalContent } from "@/components/cms/lexical-content";
 import { RelatedRouteBlock } from "@/components/cms/related-blocks";
@@ -191,7 +191,6 @@ export default async function SouvenirProductPage({ params }: PageProps) {
                 className="inline-flex h-12 items-center justify-center gap-2 bg-foreground text-primary-foreground px-8 text-sm font-medium hover:bg-foreground/90 mb-8"
               >
                 Подробнее у мастера
-                <ExternalLink size={13} />
               </a>
             ) : (
               <div id="product-order" className="mb-10 scroll-mt-28">

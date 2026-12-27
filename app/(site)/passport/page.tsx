@@ -5,7 +5,6 @@ import { getSiteSettings } from "@/lib/site-settings";
 import { passportSocialLinks } from "@/lib/social-contact";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import { PassportExperience } from "@/components/passport/passport-experience";
 import { getPublishedPassportData } from "@/lib/passport-public-data";
 
@@ -60,7 +59,6 @@ export default async function PassportPage({ searchParams }: { searchParams: Pro
           <div className="mt-10">
             <Link href="/explore" className="sh-button sh-button--secondary">
               Пока - читать истории Иркутска
-              <ArrowUpRight size={16} aria-hidden="true" className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </Link>
           </div>
         </div>

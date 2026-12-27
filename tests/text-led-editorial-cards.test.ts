@@ -45,6 +45,9 @@ test("route and article preserve existing real portrait artwork, 16:9 frame and 
  assert.equal(internal.props.href,"/events/real");assert.equal(internal.props["data-card-action"],"default");assert.match(internal.props.className,/action/u);
  const external=EditorialCardAction({href:"https://example.org/article",children:"Читать",external:true});
  assert.equal(external.props.target,"_blank");assert.equal(external.props.rel,"noopener noreferrer");
+ assert.equal(external.props.href,"https://example.org/article");assert.equal(typeof external.props.children,"string");
+ const explicit=EditorialCardAction({href:"https://example.org/source",children:"Source",ariaLabel:"Read source",external:true});
+ const externalHtml=text(explicit);assert.match(externalHtml,/aria-label="Read source"/u);assert.match(externalHtml,/target="_blank" rel="noopener noreferrer"/u);assert.doesNotMatch(externalHtml,/<svg|\u2197/u);
  const primary=EditorialCardAction({href:"/contact?intent=event#lead-form",children:"Записаться",primary:true});
  assert.equal(primary.props["data-card-action"],"primary");
 });

@@ -11,7 +11,7 @@ import { canRegisterForEvent, eventDateTimeLabel, eventPublicDateLabel, eventIsU
 import { projectCalendarEvent } from "@/lib/events/calendar";
 import { normalizePublicHttpsUrl } from "@/lib/contact-display";
 import Link from "next/link";
-import { ArrowLeft, MapPin, Calendar, ExternalLink } from "lucide-react";
+import { ArrowLeft, MapPin, Calendar } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { PublicPageFrame } from "@/components/layout/public-page-frame";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -159,7 +159,7 @@ export default async function EventPage({ params }: PageProps) {
             {upcoming && !registration && <div className={styles.detailAction}><Link className="sh-button sh-button--secondary" href={`/contact?${new URLSearchParams({intent:"event",slug:event.slug,sourceTitle:event.title,sourceBlock:"event-detail"})}#lead-form`}>Спросить о мероприятии</Link></div>}
             {!upcoming && <p className="text-sm text-muted-foreground mt-4">Мероприятие завершилось.</p>}
             <ShareButton kind="event" slug={event.slug} title={calendar.title} publicDate={eventPublicDateLabel(calendar)} />
-            {ticketUrl && <a href={ticketUrl} target="_blank" rel="noopener noreferrer" className="sh-button sh-button--secondary mt-4 max-w-full">Билеты / регистрация <ExternalLink size={14} data-ui-icon aria-hidden="true"/></a>}
+            {ticketUrl && <a href={ticketUrl} target="_blank" rel="noopener noreferrer" className="sh-button sh-button--secondary mt-4 max-w-full">Билеты / регистрация</a>}
           </div>
           {coverEvent && <div className={styles.heroPoster}><EventPoster media={event.coverImage} title={calendar.title} detail /></div>}
         </section>

@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, useMemo, Suspense } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence, type Variants, useReducedMotion } from "framer-motion";
-import { Menu, X, ChevronDown, Search, Bookmark, ExternalLink } from "lucide-react";
+import { Menu, X, ChevronDown, Search, Bookmark } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { nextHeaderScroll } from "@/lib/header-scroll";
 import glass from "./header-glass.module.css";
@@ -82,7 +82,7 @@ function ResolvedNavLink({ link, className, onClick, contactIntent, filter }: Na
         className={cn(resolvedClassName, "gap-2")}
         onClick={onClick}
       >
-        {label}<ExternalLink size={15} aria-hidden="true" className="shrink-0" /><span className="sr-only">, откроется в новой вкладке</span>
+        {label}<span className="sr-only">, откроется в новой вкладке</span>
       </a>
     );
   }

@@ -15,7 +15,7 @@ import type { SocialContactLink } from "@/lib/social-contact";
 import { PassportPartnershipEntry } from "./passport-partnership-entry";
 import { passportPartnerFormHref } from "@/lib/business-form-href";
 import Image from "next/image";
-import { ArrowRight, ArrowUpRight, Search } from "lucide-react";
+import { ArrowRight, Search } from "lucide-react";
 import { formatPublicTextFields, formatRussianText } from "@/lib/typography/russian";
 
 import dynamic from "next/dynamic";
@@ -148,7 +148,7 @@ export function PassportExperience({ data, initialVersion, socials = [], socialD
                 </details>
               </div>
             </div>
-            {directions && <a className={`${onDarkSecondaryAction} self-start max-w-full px-3! py-2! focus-visible:outline-white!`} href={directions} onClick={() => trackAnalyticsEvent("passport_catalog", { cta: "directions" })} target="_blank" rel="noopener noreferrer">Построить маршрут <ArrowUpRight size={15} className="ml-1" data-ui-icon aria-hidden="true" /></a>}
+            {directions && <a className={`${onDarkSecondaryAction} self-start max-w-full px-3! py-2! focus-visible:outline-white!`} href={directions} onClick={() => trackAnalyticsEvent("passport_catalog", { cta: "directions" })} target="_blank" rel="noopener noreferrer">Построить маршрут</a>}
           </article>;
         })}</div> : <div className="mt-6 border-t border-white/25 py-10"><h3 className="text-lg">{partners.length ? <ManagedText field="passport_passportexperi_15" /> : <ManagedText field="passport_passportexperi_16" />}</h3><p className="mt-3 max-w-xl text-white/70">{partners.length ? <ManagedText field="passport_passportexperi_17" /> : <ManagedText field="passport_passportexperi_18" />}</p>{!partners.length && !preview && <div className={styles.actions}><Link href={`/contact?intent=passport&passport=${version}&sourceBlock=passport-stamps#lead-form`} className={onDarkAction}>Уточнить, где поставить печать</Link><Link href={passportPartnerFormHref()} className={onDarkSecondaryAction}>Предложить участие организации <ArrowRight size={15} /></Link></div>}</div>}
       </div></section>

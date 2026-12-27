@@ -74,9 +74,9 @@ export default async function PlacePage({ params }: Props) {
         {(website || (Number.isFinite(lat) && Number.isFinite(lng))) && <div className="flex flex-wrap items-center gap-2 mt-3">
           {Number.isFinite(lat) && Number.isFinite(lng) && (
             <a className="sh-button sh-button--secondary" target="_blank" rel="noopener noreferrer"
-              href={`https://yandex.ru/maps/?pt=${lng},${lat}&z=17&l=map`}>Открыть на карте ↗</a>
+              href={`https://yandex.ru/maps/?pt=${lng},${lat}&z=17&l=map`}>Открыть на карте</a>
           )}
-          {website && <a className="sh-button sh-button--secondary" href={website} target="_blank" rel="noopener noreferrer">Сайт места ↗</a>}
+          {website && <a className="sh-button sh-button--secondary" href={website} target="_blank" rel="noopener noreferrer">Сайт места</a>}
         </div>}
         <SaveControl
           target={{kind:"place",id:String(place.id)}}
@@ -97,7 +97,7 @@ export default async function PlacePage({ params }: Props) {
           {place.editorialNote && <aside data-place-editorial-note className="mt-6 rounded-[var(--sh-radius-card-a)] border border-border p-4 text-sm">
             <h2 className="font-medium">Примечание редакции</h2>
             <p className="mt-2 whitespace-pre-line">{ru(place.editorialNote)}</p>
-            {place.editorialNoteSource && <a className="sh-button sh-button--secondary mt-3" href={place.editorialNoteSource} target="_blank" rel="noopener noreferrer">Источник уточнения ↗</a>}
+            {place.editorialNoteSource && <a className="sh-button sh-button--secondary mt-3" href={place.editorialNoteSource} target="_blank" rel="noopener noreferrer">Источник уточнения</a>}
           </aside>}
         </div>
         <div className="space-y-6">
