@@ -11,5 +11,3 @@ export const YANDEX_WEBMASTER_SITE =
   "xn--e1aediabqeeaegncqpq.xn--p1ai";
 
 export const YANDEX_WEBMASTER_INFO_URL = `https://webmaster.yandex.ru/siteinfo/?site=${YANDEX_WEBMASTER_SITE}`;
-
-export const YANDEX_IKS_COUNTER_URL = `https://yandex.ru/cycounter?${YANDEX_WEBMASTER_SITE}&theme=light&lang=ru`;

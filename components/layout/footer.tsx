@@ -4,7 +4,7 @@ import { SiteFormLink } from "@/components/contact/messenger-links";
 import { SocialIconLink } from "@/components/contact/social-icon-link";
 import { socialContactLinks } from "@/lib/social-contact";
 import { YANDEX_MAPS_TERMS_URL } from "@/lib/map-config";
-import { YANDEX_IKS_COUNTER_URL, YANDEX_WEBMASTER_INFO_URL } from "@/lib/site-links";
+import { YANDEX_WEBMASTER_INFO_URL } from "@/lib/site-links";
 import type { SiteSettingsData, SiteContacts } from "@/lib/site-settings";
 import { contactsForDisplay, primaryContactLinks } from "@/lib/contact-display";
 import type { NavItem } from "@/types/navigation";
@@ -69,13 +69,7 @@ export function Footer({ settings, contact: contactProp, primaryLinks, moreLinks
             <Link href={settings?.leadSettings.privacyPolicyUrl || "/privacy"}>Политика данных</Link>
             <YandexMetrikaHead />
             <a href={YANDEX_MAPS_TERMS_URL} target="_blank" rel="noopener noreferrer">Яндекс Карты API</a>
-            <a href={YANDEX_WEBMASTER_INFO_URL} target="_blank" rel="noopener noreferrer"
-              aria-label="ИКС Яндекса: индекс качества сайта в Яндекс Вебмастере">
-              <span className={styles.counter} aria-hidden="true">
-                ИКС Яндекса
-                <span className={styles.counterImage} style={{ backgroundImage: `url("${YANDEX_IKS_COUNTER_URL}")` }} />
-              </span>
-            </a>
+            <a href={YANDEX_WEBMASTER_INFO_URL} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className={styles.iksLink} aria-label="ИКС Яндекса: индекс качества сайта в Яндекс Вебмастере">ИКС Яндекса</a>
           </div>
         </div>
       </div>

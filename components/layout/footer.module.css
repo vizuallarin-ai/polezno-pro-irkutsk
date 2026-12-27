@@ -17,8 +17,8 @@
 .disclaimer { max-width: 40ch; margin-top: .3rem; font-size: .75rem; line-height: 1.5; }
 .legal { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; column-gap: 1.5rem; border-top: 1px solid var(--brand-muted-strong); margin-top: clamp(1.4rem,2.5vw,2.4rem); padding-top: .6rem; }
 .legal p,.footer .legalLinks a { font-size: .75rem; color: var(--brand-on-dark-muted); }
-.counter { position: relative; display: grid; place-items: center; width: 88px; height: 31px; overflow: hidden; border-radius: 6px; color: var(--brand-line); background: var(--brand-dark); font-size: .73rem; }
-.counterImage { position: absolute; inset: 0; background-position: center; background-repeat: no-repeat; background-size: contain; }
+.footer .legalLinks .iksLink { text-decoration: none; }
+.footer .legalLinks .iksLink:hover { text-decoration: none; color: var(--brand-on-dark); }
 @media (max-width: 900px) {
   .main { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.45rem 2rem; }
   .identity { grid-column: 1 / -1; }

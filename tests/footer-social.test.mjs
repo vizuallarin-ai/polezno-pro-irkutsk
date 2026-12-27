@@ -67,3 +67,19 @@ test("footer shows WhatsApp alone, omits unsafe/empty channels and retains VK-on
   assert.deepEqual(brands(vkOnly), []);
   assert.ok(vkOnly.includes(`href="${all.vk}"`));
 });
+
+test("IKS remains a direct, explicit Webmaster link without an automatic third-party counter", async () => {
+  const html = render(all);
+  const { YANDEX_WEBMASTER_INFO_URL } = await import("../lib/site-links.ts");
+  assert.ok(html.includes(`href="${YANDEX_WEBMASTER_INFO_URL}"`));
+  const iks = html.match(/<a[^>]*href="https:\/\/webmaster\.yandex\.ru\/siteinfo\/\?site=[^"<>]+"[^>]*>ИКС Яндекса<\/a>/u)?.[0];
+  assert.ok(iks);
+  assert.match(iks, /rel="noopener noreferrer"/);
+  assert.match(iks, /referrerPolicy="no-referrer"/i);
+  assert.doesNotMatch(html, /cycounter|yandex\.ru\/cycounter|background-image[^;]*yandex\.ru/u);
+  const {readFileSync} = await import("node:fs");
+  const layout = readFileSync(new URL("../app/(site)/layout.tsx", import.meta.url), "utf8");
+  assert.match(layout, /yandex:\s*process\.env\.YANDEX_WEBMASTER_VERIFICATION/);
+  assert.match(html, /href="\/privacy"/);
+  assert.match(html, /Яндекс Карты API/u);
+});
