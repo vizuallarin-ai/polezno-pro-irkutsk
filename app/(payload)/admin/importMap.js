@@ -31,6 +31,7 @@ import { RelativeSafeLinkFeatureClient as RelativeSafeLinkFeatureClient_8908521a
 import { default as default_7ce70c73580e72c7c1513dd8dad42af4 } from '../../../payload/components/ArPostcardQrPreview'
 import { default as default_7fbdfe1c852b8bd55f3602e987584e8c } from '../../../payload/components/EditorialCropField'
 import { default as default_0ddbf565c568016772dbd5074cf2cf0f } from '../../../payload/components/PressSourceMarkFrameField'
+import { default as default_ce82167cffd3fc737eff5c6fd2226429 } from '../../../payload/components/AdminTodayNav'
 import { default as default_8b099125eef26854257018bd0261e911 } from '../../../payload/components/EditorTaskView'
 import { default as default_92a8d60a0b54c25a1979c65faa59312a } from '../../../payload/components/FactEvidenceView'
 import { default as default_53db3d32df06f78ab8091c15cb646ba3 } from '../../../payload/components/PagePreviewView'
@@ -72,6 +73,7 @@ export const importMap = {
   "./payload/components/ArPostcardQrPreview#default": default_7ce70c73580e72c7c1513dd8dad42af4,
   "./payload/components/EditorialCropField#default": default_7fbdfe1c852b8bd55f3602e987584e8c,
   "./payload/components/PressSourceMarkFrameField#default": default_0ddbf565c568016772dbd5074cf2cf0f,
+  "./payload/components/AdminTodayNav#default": default_ce82167cffd3fc737eff5c6fd2226429,
   "./payload/components/EditorTaskView#default": default_8b099125eef26854257018bd0261e911,
   "./payload/components/FactEvidenceView#default": default_92a8d60a0b54c25a1979c65faa59312a,
   "./payload/components/PagePreviewView#default": default_53db3d32df06f78ab8091c15cb646ba3,
