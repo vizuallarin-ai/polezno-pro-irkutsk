@@ -12,7 +12,7 @@ test("approved four top entries and three Irkutsk sections retain real distinct 
  const irkutsk=entries[1];assert(irkutsk.kind==="group");
  assert.deepEqual(irkutsk.group.sections.map(s=>s.label),["Куда пойти","Самостоятельно","Жителям и гостям"]);
  assert.deepEqual(irkutsk.group.sections[0].items.map(x=>[x.label,x.href]),[["Экскурсии с гидом","/map?filter=guided"],["Мероприятия","/events"]]);
- assert.deepEqual(irkutsk.group.sections[1].items.map(x=>[x.label,x.href]),[["Готовые маршруты","/map?filter=self-guided"],["Достопримечательности","/discover/guest#places"],["Истории города","/explore"],["Фотоархив","/explore/photos"]]);
+ assert.deepEqual(irkutsk.group.sections[1].items.map(x=>[x.label,x.href]),[["Готовые маршруты","/map?filter=self-guided"],["Достопримечательности","/discover/guest#places"],["История города","/explore/history"],["Фотоархив","/explore/photos"]]);
  const club=irkutsk.group.sections[2].items.find(x=>x.id==="club");assert.equal(club?.href,liveClub);assert.equal(club?.external,true);
  assert.deepEqual(irkutsk.group.sections[2].items.map(x=>x.label),["Для иркутян","Для гостей города","Клуб отчаянных краеведов"]);
  const entriesFlat=flattened(entries);
@@ -28,7 +28,7 @@ test("CMS optional visibility, actual club override and legacy rows stay indepen
  const flat=flattened(buildTopNavigationEntries(source));
  assert.equal(flat.find(x=>x.id==="club")?.href,custom);assert.equal(flat.find(x=>x.id==="club")?.label,"Клуб отчаянных краеведов");
  assert.equal(source.find(x=>x.id==="club")?.label,"Редакционная подпись");
- assert(!flat.some(x=>x.id==="photos"));assert(!flattened(buildTopNavigationEntries(resolveNavigationItems([{itemId:"club",visible:false}]))).some(x=>x.id==="club"));
+ assert(!flat.some(x=>x.id==="photos"));assert(!flattened(buildTopNavigationEntries(resolveNavigationItems([{itemId:"articles",visible:false}]))).some(x=>x.id==="articles"));assert(!flattened(buildTopNavigationEntries(resolveNavigationItems([{itemId:"club",visible:false}]))).some(x=>x.id==="club"));
  for(const id of ["about","guides","press","business","contact"]) assert(source.some(x=>x.id===id)); // kept in footer/context read model.
 });
 test("map filters and contact intents never all claim current page; anchor is not duplicate active state",()=>{
@@ -41,6 +41,21 @@ test("map filters and contact intents never all claim current page; anchor is no
  assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/contact",null,null)),[]);
  assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/discover/guest",null,null)).map(x=>x.id),["guest"]);
  assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/explore/photos/street",null,null)).map(x=>x.id),["photos"]);
- assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/explore/story",null,null)).map(x=>x.id),["articles"]);
+ assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/explore/history",null,null)).map(x=>x.id),["articles"]);
+ assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/explore/story",null,null)).map(x=>x.id),[]);
+ assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/explore",null,null)).map(x=>x.id),[]);
  assert.equal(isCompactNavLinkActive({id:"club",href:liveClub,label:"Club",external:true},"/my",null,null),false);
+});
+test("history entry points at an existing topic with matching page label; broad explore stays a separate destination",async()=>{
+ const {isExploreCategorySlug,exploreCategoryMeta}=await import("../lib/explore-constants");
+ const native=all().find(x=>x.id==="articles");assert.equal(native?.href,"/explore");
+ const top=flattened(buildTopNavigationEntries(all())).find(x=>x.id==="articles")!;
+ const slug=top.href.slice("/explore/".length);
+ assert(isExploreCategorySlug(slug));assert.equal(exploreCategoryMeta(slug)?.label,top.label);
+});
+test("explore topic typography avoids automatic word hyphenation",async()=>{
+ const {readFileSync}=await import("node:fs");
+ const css=readFileSync(new URL("../app/design-system/soft-heritage.css",import.meta.url),"utf8");
+ const rule=/\.e5-topic-title,\.e5-topic-description\{([^}]+)\}/.exec(css)?.[1];
+ assert(rule);assert.match(rule,/hyphens:none/);assert.match(rule,/overflow-wrap:break-word/);
 });

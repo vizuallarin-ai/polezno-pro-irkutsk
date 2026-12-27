@@ -1,4 +1,5 @@
 import type { NavItem } from "@/types/navigation";
+import {EXPLORE_CATEGORY_BY_SLUG} from "@/lib/explore-constants";
 
 /** Keep the query and hash: distinct filters and anchors can be meaningful destinations. */
 export function navigationDestinationKey(href: string): string {
@@ -85,7 +86,7 @@ export function buildTopNavigationEntries(input: NavItem[]): TopNavigationEntry[
     label: "Иркутск",
     sections: [
       { id: "go", label: "Куда пойти", items: [...catalogLinks, ...select("events", "Мероприятия")] },
-      { id: "explore", label: "Самостоятельно", items: [...independentRoutes, ...select("places","Достопримечательности").map(link=>({...link,href:"/discover/guest#places"})), ...select("articles","Истории города"), ...select("photos","Фотоархив")] },
+      { id: "explore", label: "Самостоятельно", items: [...independentRoutes, ...select("places","Достопримечательности").map(link=>({...link,href:"/discover/guest#places"})), ...select("articles",EXPLORE_CATEGORY_BY_SLUG.history.label).map(link=>({...link,href:"/explore/history"})), ...select("photos","Фотоархив")] },
       { id: "for-you", label: "Жителям и гостям", items: [...select("local","Для иркутян"), ...select("guest","Для гостей города"), ...select("club","Клуб отчаянных краеведов")] },
     ].filter(section => section.items.length > 0),
   };
