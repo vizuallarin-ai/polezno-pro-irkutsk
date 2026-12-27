@@ -25,6 +25,7 @@ import { CONTENT_VERSIONS } from "../versioning";
 import { validateRequiredSlug } from "../validators";
 import { promotePendingMedia } from "@/lib/promote-pending-media";
 import { assertReviewedReplacementPublication, preparePhotoReplacement, stampPhotoTransitions } from "../hooks/photo-replacement-rights";
+import { proveFirstPhotoPublication } from "../hooks/photo-first-publication";
 
 const CONSENT_VERSION = "2026-06-01";
 
@@ -78,7 +79,7 @@ export const Photos: CollectionConfig = {
     ],
     beforeDelete: [createContentDeleteGuard()],
     beforeChange: [
-      ({ data, operation, originalDoc }) => {
+      async ({ data, operation, originalDoc, req }) => {
         data = preparePhotoReplacement(data, originalDoc, operation);
         assertReviewedReplacementPublication(data, originalDoc, operation);
         const effective = operation === "update" && originalDoc ? {...originalDoc,...data} : data;
@@ -109,7 +110,10 @@ export const Photos: CollectionConfig = {
           data.status = "draft";
         }
 
-        return stampPhotoTransitions(data, originalDoc, operation, new Date());
+        const proposed = operation === "update" && originalDoc ? {...originalDoc,...data} : data;
+        const firstPublicationProven = operation === "update" && originalDoc && originalDoc.status !== "published" &&
+          !originalDoc.publishedAt && proposed.status === "published" ? await proveFirstPhotoPublication(originalDoc,req) : false;
+        return stampPhotoTransitions(data, originalDoc, operation, new Date(), firstPublicationProven);
       },
     ],
     afterChange: [
@@ -176,7 +180,7 @@ export const Photos: CollectionConfig = {
       relationTo: "media",
       label: "Фото",
       required: true,
-      admin: { description: "Для замены загрузите новый файл в медиатеку и выберите его здесь. Сохраните запись как черновик: прежнее авторство и права будут сброшены при сохранении. Затем заполните сведения о новом фото, подтвердите права и опубликуйте. При лицензии обязательны её текст и публичная HTTPS-ссылка на источник. Пользовательская фотография не заменяется: нужна новая заявка с новым согласием. Не заменяйте файл внутри существующей записи медиатеки." },
+      admin: { description: "Для замены загрузите новый файл в медиатеку и выберите его здесь. Сохраните запись как черновик: прежнее авторство и права будут сброшены при сохранении. Затем заполните сведения о новом фото, подтвердите права и опубликуйте. При лицензии необходимы действительное авторство или указанный правообладатель, текст лицензии и публичная HTTPS-ссылка на источник. Неизвестное авторство не придумывайте. Пользовательская фотография не заменяется: нужна новая заявка с новым согласием. Не заменяйте файл внутри существующей записи медиатеки." },
     },
     {
       name: "isHomeHero",
@@ -272,7 +276,7 @@ export const Photos: CollectionConfig = {
           name: "authorName",
           type: "text",
           label: "Автор фото",
-          admin: { description: "Укажите автора именно выбранного изображения. Заказанная фотография не означает автоматическое отсутствие авторства." },
+          admin: { description: "Укажите действительное имя автора или указанного правообладателя именно этого изображения. Если лицензия не содержит автора, оставьте материал на проверке; не придумывайте имя. Заказанная фотография не означает автоматическое отсутствие авторства." },
         },
         {
           name: "sourceName",

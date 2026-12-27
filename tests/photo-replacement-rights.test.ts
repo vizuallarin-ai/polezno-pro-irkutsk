@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { matchesApprovedMissingRestore } from "../payload/hooks/verified-media-restore";
+import { provesNeverPublished, proveFirstPhotoPublication } from "../payload/hooks/photo-first-publication";
 import { photoDocToPublicPhoto, type PhotoDoc } from "../lib/photo-adapter";
 import { projectNativePhoto } from "../lib/photo-native-projection.server";
 import { preparePhotoReplacement, assertReviewedReplacementPublication, assertNewMediaUploadIdentity, stampPhotoTransitions } from "../payload/hooks/photo-replacement-rights";
@@ -59,7 +60,7 @@ test("published image replacement rejects unchanged status and echoed confirmati
  assert.throws(()=>assertReviewedReplacementPublication({status:"published",permissionConfirmed:true,moderationStatus:"approved"},changed,"update"));
  assert.throws(()=>assertReviewedReplacementPublication({status:"published",permissionConfirmed:true,moderationStatus:"approved",rightsType:"licensed",licenseText:"CC BY 4.0"},changed,"update"));
  assert.doesNotThrow(()=>assertReviewedReplacementPublication({status:"published",permissionConfirmed:true,moderationStatus:"approved",rightsType:"own_photo",authorName:"Our Photographer"},changed,"update"));
- assert.doesNotThrow(()=>assertReviewedReplacementPublication({status:"published",permissionConfirmed:true,moderationStatus:"approved",rightsType:"licensed",licenseText:"CC BY 4.0",sourceUrl:"https://commons.wikimedia.org/wiki/File:New.jpg"},changed,"update"));
+ assert.doesNotThrow(()=>assertReviewedReplacementPublication({status:"published",permissionConfirmed:true,moderationStatus:"approved",rightsType:"licensed",authorName:"Actual photographer",licenseText:"CC BY 4.0",sourceUrl:"https://commons.wikimedia.org/wiki/File:New.jpg"},changed,"update"));
 });
 
 test("upload replacement via nonprivileged update rejected before filesystem generation, existing local repair scope and metadata updates unchanged",()=>{
@@ -83,7 +84,7 @@ test("several draft saves cannot bypass final licensed publication validation",(
  for(const invalid of [{licenseText:null,sourceUrl:null},{licenseText:"CC BY 4.0",sourceUrl:null},{licenseText:null,sourceUrl:"https://commons.wikimedia.org/wiki/File:New.jpg"},{licenseText:"CC BY 4.0",sourceUrl:"file:///private"},{licenseText:"CC BY 4.0",sourceUrl:"https://example.test/secret?token=abc"}]){
   const saved={...draft,...invalid};assert.throws(()=>assertReviewedReplacementPublication({status:"published"},saved,"update"));
  }
- const valid={...draft,licenseText:"CC BY 4.0",sourceUrl:"https://commons.wikimedia.org/wiki/File:New.jpg"};
+ const valid={...draft,authorName:"Actual photographer",licenseText:"CC BY 4.0",sourceUrl:"https://commons.wikimedia.org/wiki/File:New.jpg"};
  assert.doesNotThrow(()=>assertReviewedReplacementPublication({status:"published"},valid,"update"));
  for(const status of ["hidden","archived"]){assert.throws(()=>assertReviewedReplacementPublication({status:"published"},{...draft,status},"update"));}
  assert.throws(()=>assertReviewedReplacementPublication({status:"published"},{...draft,rightsType:"unknown"},"update"));
@@ -132,9 +133,54 @@ test("review/publication dates assigned only on genuine transitions: no routine-
  const now=new Date("2026-12-27T13:00:00Z"), edit={status:"published",title:"edited"};
  assert.equal(stampPhotoTransitions(edit,undefined,"update",now),edit);
  for(const legacy of [{...native,publishedAt:null,reviewedAt:null},{...native,publishedAt:"2026-12-01T10:00:00Z",reviewedAt:"2026-12-01T09:00:00Z"}])assert.equal(stampPhotoTransitions(edit,legacy,"update",now),edit);
- const first=stampPhotoTransitions({status:"published",moderationStatus:"approved"},{status:"draft",moderationStatus:"needs_review",publishedAt:null,reviewedAt:null},"update",now) as Record<string,unknown>;
+ const first=stampPhotoTransitions({status:"published",moderationStatus:"approved"},{status:"draft",moderationStatus:"needs_review",publishedAt:null,reviewedAt:null},"update",now,true) as Record<string,unknown>;
  assert.equal(first.publishedAt,now.toISOString());assert.equal(first.reviewedAt,now.toISOString());
  const prior="2026-12-01T10:00:00Z";
  const replacement=stampPhotoTransitions({status:"published",moderationStatus:"approved"},{status:"draft",moderationStatus:"needs_review",publishedAt:prior,reviewedAt:null},"update",now) as Record<string,unknown>;
  assert.equal(replacement.publishedAt,undefined);assert.equal(replacement.reviewedAt,now.toISOString());
+});
+
+
+test("server owns publishedAt: no REST/Local API historical rewrite, draft predate or refresh",()=>{
+ const now=new Date("2026-12-27T13:00:00Z"), prior="2026-12-01T10:00:00Z", fake="2001-01-01T00:00:00Z";
+ const created=stampPhotoTransitions({status:"published",publishedAt:fake},undefined,"create",now);
+ assert.equal(created.publishedAt,now.toISOString());
+ assert.equal(stampPhotoTransitions({status:"draft",publishedAt:fake},undefined,"create",now).publishedAt,null);
+ for(const previous of [{status:"published",publishedAt:prior},{status:"archived",publishedAt:prior},{status:"draft",publishedAt:prior}]){
+  for(const payload of [{title:"ordinary edit",publishedAt:fake},{publishedAt:null},{status:"published",publishedAt:now.toISOString()}])assert.equal(stampPhotoTransitions(payload,previous,"update",now,true).publishedAt,prior);
+ }
+ for(const status of ["published","draft","archived"]){
+  const previous={status,publishedAt:null};
+  assert.equal(stampPhotoTransitions({title:"edit",publishedAt:fake},previous,"update",now,false).publishedAt,null);
+  assert.equal(stampPhotoTransitions({status:"published",publishedAt:fake},previous,"update",now,false).publishedAt,null);
+ }
+ const first=stampPhotoTransitions({status:"published",publishedAt:fake},{status:"draft",publishedAt:null},"update",now,true);
+ assert.equal(first.publishedAt,now.toISOString());
+ assert.throws(()=>stampPhotoTransitions({publishedAt:fake},undefined,"update",now));
+});
+
+test("only complete bounded native history starting at creation can establish first update publication",async()=>{
+ const createdAt="2026-12-25T10:00:00.000Z", previous={id:41,status:"draft",createdAt};
+ const entry=(id:number,status="draft",when="2026-12-25T10:00:00.010Z")=>({id,parent:41,createdAt:when,version:{status,createdAt,publishedAt:null}});
+ const complete={page:1,hasNextPage:false,totalDocs:2,docs:[entry(1),entry(2,"hidden","2026-12-25T12:00:00.000Z")]};
+ assert(provesNeverPublished(previous,complete));
+ for(const invalid of [{...complete,docs:[entry(1,"published"),entry(2)]},{...complete,hasNextPage:true},{...complete,totalDocs:3},{...complete,page:2},{...complete,docs:[entry(1,"draft","2026-12-26T10:00:00.000Z"),entry(2,"draft","2026-12-26T11:00:00.000Z")]},
+  {...complete,docs:[entry(1),{...entry(2),parent:42}]},{...complete,docs:[entry(1),entry(1)]},{...complete,docs:[entry(1),{...entry(2),version:{...entry(2).version,publishedAt:createdAt}}]},
+  {page:1,hasNextPage:false,totalDocs:25,docs:Array.from({length:25},(_,i)=>entry(i+1))},{page:1,hasNextPage:false,totalDocs:0,docs:[]}])assert.equal(provesNeverPublished(previous,invalid),false);
+ const calls:unknown[]=[];const fake={payload:{findVersions:async(args:unknown)=>{calls.push(args);return complete;}}} as unknown as Parameters<typeof proveFirstPhotoPublication>[1];
+ assert(await proveFirstPhotoPublication(previous,fake));
+ assert.equal(calls.length,1);const call=calls[0] as Record<string,unknown>;assert.equal(call.collection,"photos");assert.equal(call.limit,25);assert.deepEqual(call.where,{parent:{equals:41}});
+ const unavailable={payload:{findVersions:async()=>{throw Error("unavailable");}}} as unknown as Parameters<typeof proveFirstPhotoPublication>[1];assert.equal(await proveFirstPhotoPublication(previous,unavailable),false);
+});
+
+test("licensed first create, republish and actual rights change need actual author plus source and terms; unrelated legacy saves preserved",()=>{
+ const licensed={status:"published",rightsType:"licensed",licenseText:"CC BY 4.0",sourceUrl:"https://commons.wikimedia.org/wiki/File:Actual.jpg",permissionConfirmed:true,moderationStatus:"approved"};
+ assert.throws(()=>assertReviewedReplacementPublication(licensed,undefined,"create"));
+ assert.throws(()=>assertReviewedReplacementPublication({...licensed,authorName:"   "},undefined,"create"));
+ assert.throws(()=>assertReviewedReplacementPublication({...licensed,authorName:"Actual author",sourceUrl:null},undefined,"create"));
+ assert.doesNotThrow(()=>assertReviewedReplacementPublication({...licensed,authorName:"Actual author"},undefined,"create"));
+ assert.doesNotThrow(()=>assertReviewedReplacementPublication({...licensed,status:"draft"},undefined,"create"));
+ assert.throws(()=>assertReviewedReplacementPublication({status:"published"},{...licensed,status:"draft"},"update"));
+ assert.throws(()=>assertReviewedReplacementPublication({authorName:null},{...licensed,authorName:"Actual author"},"update"));
+ assert.doesNotThrow(()=>assertReviewedReplacementPublication({title:"ordinary metadata"},licensed,"update"));
 });

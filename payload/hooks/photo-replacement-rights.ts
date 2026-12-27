@@ -56,6 +56,10 @@ export function preparePhotoReplacement<T extends Row>(data: T, previous: Row | 
  * cannot depend on the immediately preceding rightsType. Unrelated published
  * metadata edits do not newly assert a right or rewrite legacy evidence. */
 export function assertReviewedReplacementPublication(data: Row, previous: Row | undefined, operation: string): void {
+  if (operation === "create") {
+    if (data.status === "published" && data.rightsType === "licensed") assertLicensedPhotoEvidence(data);
+    return;
+  }
   if (operation !== "update") return;
   if (!previous) {
     if (data.status === "published" || rightsFields.some(field=>Object.hasOwn(data,field))) throw new Error("Не удалось подтвердить предыдущую запись и её права; повторите сохранение.");
@@ -67,20 +71,35 @@ export function assertReviewedReplacementPublication(data: Row, previous: Row | 
   if (!supportedRights.has(String(candidate.rightsType)) || candidate.permissionConfirmed !== true || candidate.moderationStatus !== "approved") {
     throw new Error("Укажите основание использования новой фотографии, подтвердите права и одобрите модерацию.");
   }
-  if (candidate.rightsType === "licensed" && (!text(candidate.licenseText) || !publicMediaCreditUrl(candidate.sourceUrl))) {
-    throw new Error("Для лицензированной фотографии укажите лицензию и публичную HTTPS-ссылку на оригинальный источник.");
+  if (candidate.rightsType === "licensed") assertLicensedPhotoEvidence(candidate);
+}
+
+/** Project eligibility for licensed photographs requires named attribution and
+ * actual source/terms. CC attribution is conditional on information supplied
+ * by the licensor; do not invent an author when omitted. Such an exceptional
+ * case stays under review until a separately documented basis is supported. */
+function assertLicensedPhotoEvidence(candidate:Row):void {
+  if (!text(candidate.authorName) || !text(candidate.licenseText) || !publicMediaCreditUrl(candidate.sourceUrl)) {
+    throw new Error("Для лицензированной фотографии укажите действительное имя автора или указанного правообладателя, лицензию и публичную HTTPS-ссылку на оригинальный источник. Если автор не указан, оставьте материал на проверке: не придумывайте авторство.");
   }
 }
 
 /** A routine save must not backfill a missing historical publication date or
  * reset an existing one. Review/publication timestamps are established only
  * on genuine transitions (including a first create). */
-export function stampPhotoTransitions<T extends Row>(data:T,previous:Row|undefined,operation:string,now:Date):T {
+export function stampPhotoTransitions<T extends Row>(data:T,previous:Row|undefined,operation:string,now:Date,firstPublicationProven=false):T {
+  if (operation === "update" && !previous && Object.hasOwn(data,"publishedAt")) throw new Error("Не удалось подтвердить предыдущую дату публикации; повторите сохранение.");
   if (operation!=="create" && (operation!=="update"||!previous))return data;
   const effective = operation === "update" && previous ? {...previous,...data} : data;
   const patch:Row = {};
   if(effective.moderationStatus === "approved" && !effective.reviewedAt && (operation === "create" || previous?.moderationStatus !== "approved")) patch.reviewedAt=now.toISOString();
-  if(effective.status === "published" && !effective.publishedAt && (operation === "create" || previous?.status !== "published")) patch.publishedAt=now.toISOString();
+  // The publication date is server-owned for ALL callers, including Local API
+  // with overrideAccess. No generic historical-import exemption is needed by
+  // existing real importers. Existing stored dates (including absence) win.
+  const stored=operation === "update" ? previous?.publishedAt : undefined;
+  const first=effective.status === "published" && (operation === "create" || (previous?.status!=="published" && absentText(stored) && firstPublicationProven));
+  if(first)patch.publishedAt=now.toISOString();
+  else if(Object.hasOwn(data,"publishedAt") && data.publishedAt!==stored)patch.publishedAt=stored??null;
   return Object.keys(patch).length ? {...data,...patch} : data;
 }
 

@@ -106,10 +106,11 @@ async function main() {
       data: {
         ...photo,
         image: mediaId,
-        status: "published",
-        moderationStatus: "approved",
-        permissionConfirmed: true,
-        publishedAt: new Date().toISOString(),
+        // The licensed demo placeholder has no actual source/terms; keep it
+        // as a draft for review instead of inventing evidence or failing seed.
+        status: photo.rightsType === "licensed" ? "draft" : "published",
+        moderationStatus: photo.rightsType === "licensed" ? "pending" : "approved",
+        permissionConfirmed: photo.rightsType !== "licensed",
       },
     });
     console.log("created", photo.slug);
