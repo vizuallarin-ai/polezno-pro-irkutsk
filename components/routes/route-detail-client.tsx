@@ -22,6 +22,7 @@ import {
 import { ROUTE_CATEGORY_LABELS } from "@/types/map";
 import { Badge } from "@/components/ui/badge";
 import { RouteMap } from "@/components/routes/route-map";
+import { R1RouteHandoff } from "@/components/routes/r1-route-handoff";
 import { RoutePointsList } from "@/components/routes/route-points-list";
 import { RouteSalesBlock } from "@/components/routes/route-cta-block";
 import { RouteVisualCard } from "@/components/visual/route-visual-card";
@@ -286,6 +287,7 @@ export function RouteDetailClient({
           {route.points.length > 0 && (
             <div className="mb-6">
               {route.geometry?.showRouteLine === false && <p className="mb-3 text-sm text-muted-foreground">Отмечены только ориентиры. Линия пешеходного маршрута пока не проверена.</p>}
+              {route.slug === "sekrety-karla-marksa-chast-1" && <R1RouteHandoff points={route.points}/>}
               <RouteMap mode="detail" route={route} className="h-[360px]" />
             </div>
           )}

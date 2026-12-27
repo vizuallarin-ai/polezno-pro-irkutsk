@@ -1,0 +1,98 @@
+"use client";
+
+import {useId,useRef,useState} from "react";
+import type { RoutePoint } from "@/lib/data/routes";
+import {r1BuildHandoff,r1OrderedStops,r1MoveStop,r1ShareHandoff,type R1ShareOutcome} from "@/lib/route-geometry/r1-handoff";
+
+export function R1RouteHandoff({points}:{points:RoutePoint[]}) {
+  const ordered=r1OrderedStops(points);
+  if (!ordered) return null;
+  return <HandoffPanel key={JSON.stringify(ordered.map(p=>[p.id,p.order,p.coordinates.lat,p.coordinates.lng]))} initial={ordered}/>;
+}
+
+function HandoffPanel({initial}:{initial:RoutePoint[]}) {
+  const panelId=useId();
+  const headingId=useId();
+  const listId=useId();
+  const [open,setOpen]=useState(false);
+  const [reorder,setReorder]=useState(false);
+  const [order,setOrder]=useState(()=>initial.map(p=>p.id));
+  const [chosen,setChosen]=useState(()=>new Set(order));
+  const [share,setShare]=useState<R1ShareOutcome|null>(null);
+  const [pending,setPending]=useState(false);
+  const heading=useRef<HTMLHeadingElement>(null);
+  const manual=useRef<HTMLTextAreaElement>(null);
+  const listRef=useRef<HTMLOListElement>(null);
+  const busy=useRef(false);
+  const generation=useRef(0);
+  const byId=new Map(initial.map(p=>[p.id,p]));
+  const selected=order.filter(id=>chosen.has(id)).map(id=>byId.get(id)!);
+  const links=r1BuildHandoff(selected);
+  const resetShare=()=>{generation.current+=1;setShare(null)};
+  function move(id:string,delta:-1|1) {
+    const next=r1MoveStop(order,id,delta);
+    setOrder(next);resetShare();
+    requestAnimationFrame(()=>{
+      const row=Array.from(listRef.current?.children??[]).find(el=> (el as HTMLElement).dataset.stopId===id);
+      const button=row?.querySelector<HTMLButtonElement>(delta<0?"[data-move-up]":"[data-move-down]");
+      (button&&!button.disabled?button:row?.querySelector<HTMLInputElement>("input"))?.focus({preventScroll:true});
+    });
+  }
+  async function shareRoute() {
+    if(!links||busy.current)return;
+    const token=generation.current;
+    busy.current=true;setPending(true);setShare(null);
+    const outcome=await r1ShareHandoff(links.text,{
+      share:typeof navigator.share==="function"?payload=>navigator.share(payload):undefined,
+      copy:typeof navigator.clipboard?.writeText==="function"?text=>navigator.clipboard.writeText(text):undefined,
+    });
+    busy.current=false;setPending(false);
+    if(token!==generation.current)return;
+    setShare(outcome);
+    if(outcome==="manual") requestAnimationFrame(()=>{manual.current?.focus();manual.current?.select()});
+  }
+  const action="sh-button sh-button--secondary min-h-[44px] text-sm";
+  return <div data-r1-handoff className="mb-4">
+    <button type="button" className="sh-button sh-button--primary min-h-[44px]" aria-controls={panelId} aria-expanded={open}
+      onClick={()=>{setOpen(v=>!v);if(!open)requestAnimationFrame(()=>heading.current?.focus({preventScroll:true}))}}>Составить маршрут</button>
+    <section id={panelId} hidden={!open} aria-labelledby={headingId} className="mt-3 rounded-xl border border-border bg-muted/20 p-3 sm:p-5 space-y-3">
+      <h3 id={headingId} ref={heading} tabIndex={-1} className="text-xl font-medium text-foreground">Ваша прогулка</h3>
+      <p className="text-sm text-muted-foreground">Выберите остановки и порядок. По умолчанию сохранён авторский маршрут.</p>
+      <p className="flex flex-wrap gap-2 items-center text-sm"><strong className="rounded-full bg-muted px-3 py-1 text-baikal">Пешком</strong><span>Старт: первая выбранная точка.</span></p>
+      <p className="text-sm text-muted-foreground">Изменить старт можно в навигаторе.</p>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className={action} onClick={()=>{setOrder(initial.map(p=>p.id));setChosen(new Set(initial.map(p=>p.id)));resetShare()}}>Вернуть исходный маршрут</button>
+        <button type="button" className={action} onClick={()=>{setChosen(new Set());resetShare()}}>Снять выбор</button>
+        <button type="button" className={action} aria-pressed={reorder} aria-controls={listId} onClick={()=>setReorder(v=>!v)}>{reorder?"Завершить настройку":"Изменить порядок"}</button>
+      </div>
+      <ol ref={listRef} id={listId} aria-label="Порядок остановок" className="divide-y divide-border">
+        {order.map((id,i)=>{const point=byId.get(id)!;const checked=chosen.has(id);const index=selected.findIndex(p=>p.id===id);return <li key={id} data-stop-id={id} className="flex items-center gap-2 py-1">
+          <label className="flex flex-1 min-w-0 items-center gap-2 min-h-[44px] text-sm cursor-pointer">
+            <input type="checkbox" className="size-5 shrink-0 accent-baikal" checked={checked} onChange={()=>{setChosen(current=>{const next=new Set(current);if(next.has(id))next.delete(id);else next.add(id);return next});resetShare()}}/>
+            <span className="w-5 shrink-0 text-center text-baikal" aria-hidden="true">{checked?index+1:"–"}</span><span className="min-w-0 break-words">{point.title}</span>
+          </label>
+          {reorder&&<div className="flex shrink-0 gap-1">
+            <button type="button" data-move-up className="rounded-lg border border-border min-h-[44px] min-w-[44px] disabled:opacity-40" aria-label={"Выше: "+point.title} disabled={i===0} onClick={()=>move(id,-1)}>↑</button>
+            <button type="button" data-move-down className="rounded-lg border border-border min-h-[44px] min-w-[44px] disabled:opacity-40" aria-label={"Ниже: "+point.title} disabled={i===order.length-1} onClick={()=>move(id,1)}>↓</button>
+          </div>}
+        </li>})}
+      </ol>
+      <p role="status" className="text-sm font-semibold text-baikal">Выбрано: {selected.length} из {initial.length}{links?" · старт: "+selected[0].title:". Выберите минимум две корректные остановки."}</p>
+      <div className="flex flex-wrap gap-2">
+        {links?<><a data-r1-handoff-yandex className="sh-button sh-button--primary min-h-[44px]" href={links.yandex} target="_blank" rel="noopener noreferrer">Открыть в Яндекс Картах ↗</a>
+        <a data-r1-handoff-gis className={action} href={links.gis} target="_blank" rel="noopener noreferrer">Открыть в 2ГИС ↗</a></>:<><button className="sh-button sh-button--primary min-h-[44px]" type="button" disabled>Открыть в Яндекс Картах ↗</button><button className={action} type="button" disabled>Открыть в 2ГИС ↗</button></>}
+        <button type="button" className={action} disabled={!links||pending} aria-busy={pending} onClick={shareRoute}>Поделиться</button>
+      </div>
+      <p role="status" className="text-sm text-baikal">{share==="shared"?"Маршрут передан.":share==="copied"?"Маршрут скопирован.":share==="manual"?"Выделено для ручного копирования.":""}</p>
+      {share==="manual"&&links&&<textarea ref={manual} aria-label="Маршрут для ручного копирования" className="w-full min-h-[75px] rounded-lg border border-border p-2 text-sm" readOnly value={links.text} onFocus={()=>manual.current?.select()}/>}
+      <p className="text-sm text-muted-foreground">Путь рассчитает навигатор. Проверьте режим «Пешком» и порядок остановок. Полный маршрут в 2ГИС пока не подтверждён.</p>
+      {links&&<details><summary className="min-h-[44px] flex items-center cursor-pointer font-medium text-baikal text-sm">Открыть маршрут по участкам</summary>
+        <p className="text-sm text-muted-foreground">Если весь маршрут не открылся, выберите один участок.</p>
+        <ol className="space-y-2 mt-2">{selected.slice(1).map((point,i)=>{const pair=r1BuildHandoff([selected[i],point])!;return <li key={point.id} className="space-y-1">
+          <p className="text-sm break-words">{i+1}. {selected[i].title} → {point.title}</p>
+          <div className="flex flex-wrap gap-2"><a className={action} target="_blank" rel="noopener noreferrer" href={pair.yandex}>Яндекс Карты ↗</a><a className={action} target="_blank" rel="noopener noreferrer" href={pair.gis}>2ГИС ↗</a></div>
+        </li>})}</ol>
+      </details>}
+    </section>
+  </div>;
+}
