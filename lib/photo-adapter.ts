@@ -46,6 +46,7 @@ export type PhotoDoc = {
 };
 
 type MediaDoc = {
+  id?: number;
   url?: string;
   alt?: string;
   caption?: string;
@@ -108,11 +109,11 @@ function mapRelation(
     .filter((item, index, all) => item && all.findIndex(other => other?.slug === item.slug) === index).slice(0, 3) as PublicPhoto["relatedArticles"];
 }
 
-export function photoDocToPublicPhoto(doc: PhotoDoc): PublicPhoto {
+export function photoDocToPublicPhoto(doc: PhotoDoc, resolveArtifact?: (doc: PhotoDoc) => PublicPhoto["artifactAttribution"]): PublicPhoto {
   const media = resolveMedia(doc.image);
   const paired =
     doc.pairedPhoto && typeof doc.pairedPhoto === "object"
-      ? photoDocToPublicPhoto(doc.pairedPhoto)
+      ? photoDocToPublicPhoto(doc.pairedPhoto, resolveArtifact)
       : null;
 
   return formatPublicTextFields({
@@ -136,6 +137,7 @@ export function photoDocToPublicPhoto(doc: PhotoDoc): PublicPhoto {
     rightsType: doc.rightsType ?? "own_photo",
     reviewedOwnerPhotoId: reviewedOwnerPhotoInfoId(doc),
     licenseText: doc.licenseText,
+    artifactAttribution: resolveArtifact?.(doc),
     originalImageUrl: media.originalUrl,
     imageUrl: media.url ?? "/images/map-preview.svg",
     thumbnailUrl: media.thumbnailUrl ?? media.url ?? "/images/map-preview.svg",

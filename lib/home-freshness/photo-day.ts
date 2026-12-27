@@ -3,9 +3,9 @@ import {classifyMediaPath} from "@/lib/media-file-barrier";
 import {publicMediaSignal} from "@/lib/search/media";
 import {isCmsDocPublicReady} from "@/lib/content-readiness";
 import {isValidSlug} from "@/lib/slug";
-import {photoDocToPublicPhoto,type PhotoDoc} from "@/lib/photo-adapter";
+import type {PhotoDoc} from "@/lib/photo-adapter";
+import {projectNativePhoto} from "@/lib/photo-native-projection.server";
 import {publicMediaCreditUrl} from "@/lib/public-media-credit";
-import {getBoundPhotoArtifactAttribution} from "@/lib/photo-artifact-attribution";
 import {getPhotoLicenseHref} from "@/lib/photo-license";
 import type {PublicPhoto} from "@/types/photos";
 import type {FreshCandidate,FreshMedia} from "./policy";
@@ -42,8 +42,8 @@ export function projectPublishedPhoto(doc:PhotoDoc,day:string,now:Date):Eligible
  const license=doc.rightsType==="licensed"?text(doc.licenseText):undefined;
  if(doc.rightsType==="licensed"&&(!license||!text(doc.authorName)||!publicMediaCreditUrl(doc.sourceUrl)))return;
  // No nested relation hydration, no unvalidated derivative URL and no private source raw URL.
- const photo=photoDocToPublicPhoto({...doc,image:{...image,url:path.nativePath,sizes:undefined},sourceUrl:publicMediaCreditUrl(doc.sourceUrl),pairedPhoto:null,relatedArticles:[],relatedRoutes:[]});
- const attribution=getBoundPhotoArtifactAttribution({slug:doc.slug,filename:image.filename,ownerMediaId:image.ownerMediaId,sourceUrl:doc.sourceUrl,author:doc.authorName,license});
+ const photo=projectNativePhoto({...doc,image:{...image,url:path.nativePath,sizes:undefined},sourceUrl:publicMediaCreditUrl(doc.sourceUrl),pairedPhoto:null,relatedArticles:[],relatedRoutes:[]});
+ const attribution=photo.artifactAttribution;
  const credit={author:text(photo.authorName),sourceLabel:text(photo.sourceName),sourceUrl:publicMediaCreditUrl(photo.sourceUrl),
   license,licenseUrl:getPhotoLicenseHref(license),photoTitle:attribution?.sourceTitle||photo.title,modification:attribution?.modificationNote,reviewedOwnerPhoto:photo.reviewedOwnerPhotoId?{assetId:photo.reviewedOwnerPhotoId,imageSrc:path.nativePath}:undefined};
  return {photo,media:{url:path.nativePath,alt:photo.imageAlt,width:positive(image.width),height:positive(image.height)},credit};

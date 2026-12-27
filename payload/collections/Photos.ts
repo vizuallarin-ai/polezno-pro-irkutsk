@@ -24,6 +24,7 @@ import { revalidateAfterChange } from "../hooks/revalidate";
 import { CONTENT_VERSIONS } from "../versioning";
 import { validateRequiredSlug } from "../validators";
 import { promotePendingMedia } from "@/lib/promote-pending-media";
+import { assertReviewedReplacementPublication, preparePhotoReplacement } from "../hooks/photo-replacement-rights";
 
 const CONSENT_VERSION = "2026-06-01";
 
@@ -77,7 +78,9 @@ export const Photos: CollectionConfig = {
     ],
     beforeDelete: [createContentDeleteGuard()],
     beforeChange: [
-      ({ data, operation }) => {
+      ({ data, operation, originalDoc }) => {
+        data = preparePhotoReplacement(data, originalDoc, operation);
+        assertReviewedReplacementPublication(data, originalDoc, operation);
         if (data?.status === "published") {
           if (data.moderationStatus !== "approved") {
             throw new Error(
@@ -180,6 +183,7 @@ export const Photos: CollectionConfig = {
       relationTo: "media",
       label: "Фото",
       required: true,
+      admin: { description: "Для замены загрузите новый файл в медиатеку и выберите его здесь. Сохраните запись как черновик: прежнее авторство и права будут сброшены. Затем заполните сведения о новом фото, подтвердите права и опубликуйте. Не заменяйте файл внутри существующей записи медиатеки." },
     },
     {
       name: "isHomeHero",
@@ -268,13 +272,14 @@ export const Photos: CollectionConfig = {
     },
     {
       type: "collapsible",
-      label: "Авторство и права",
+      label: "Авторство, источник и условия использования",
       admin: { initCollapsed: false },
       fields: [
         {
           name: "authorName",
           type: "text",
           label: "Автор фото",
+          admin: { description: "Укажите автора именно выбранного изображения. Заказанная фотография не означает автоматическое отсутствие авторства." },
         },
         {
           name: "sourceName",
@@ -297,12 +302,14 @@ export const Photos: CollectionConfig = {
         {
           name: "licenseText",
           type: "textarea",
-          label: "Текст лицензии",
+          label: "Лицензия и условия показа",
+          admin: { description: "Укажите точную лицензию и условия авторства, если применимы. Не переносите сведения с прежнего изображения." },
         },
         {
           name: "permissionConfirmed",
           type: "checkbox",
           label: "Права подтверждены",
+          admin: { description: "Подтвердите разрешение или другое основание использования именно для текущего файла." },
           defaultValue: true,
         },
         {
