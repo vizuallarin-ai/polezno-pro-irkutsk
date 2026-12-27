@@ -40,6 +40,7 @@ test("dedicated catalog has no excursion/provider dependency and separates empty
   assert(!source.includes(".catch("));
   const guest = readFileSync(new URL("../app/(site)/discover/[audience]/page.tsx",import.meta.url),"utf8");
   assert.match(guest,/id="places"/);
+  assert.match(guest,/<PlaceDirectoryCard key=\{place.id\} place=\{place\} heading="h3"/);
   assert.match(guest,/href=\{placeCatalogHref\(page\.page \+ 1\)\}/);
   const sitemap = readFileSync(new URL("../app/sitemap.ts",import.meta.url),"utf8");
   assert.match(sitemap,/directoryReady: places\.length > 0/);

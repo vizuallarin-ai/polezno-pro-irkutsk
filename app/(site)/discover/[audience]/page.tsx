@@ -96,7 +96,7 @@ export default async function DiscoverPage({ params, searchParams }: Props) {
         <h2 className="type-section-title mb-8 max-[420px]:text-[clamp(1.15rem,6.2vw,1.5rem)]!">{local ? <ManagedText field="discover_audience_04" /> : <ManagedText field="discover_audience_05" />}</h2>
         <div className={`grid gap-6 ${local ? "md:grid-cols-3" : "md:grid-cols-2 lg:grid-cols-3"}`}>
           {visiblePlaces.map(({ place, articles }) => {
-            if (!local) return <PlaceDirectoryCard key={place.id} place={place} />;
+            if (!local) return <PlaceDirectoryCard key={place.id} place={place} heading="h3" />;
             const image = place.photos?.[0]?.image;
             const story = articles[0];
             return <Link key={place.id} href={story ? "/explore/" + story.slug : "/places/" + place.slug}
