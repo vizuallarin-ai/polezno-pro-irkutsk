@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import Link from "next/link";
 import { MapPin, Stamp } from "lucide-react";
 import { NavigatorIconLinks } from "@/components/visual/navigator-icon-links";
 import { navigatorPointLinks } from "@/lib/navigator-point-links";
@@ -17,11 +18,13 @@ function safeContactUrl(value: string) {
 export function PassportPartnerCard({ partner: p, preview }: { partner: PassportPartner; preview: boolean }) {
   // A published physical address is the prerequisite for external place search.
   // Never send a mobile partner, incomplete location or demonstration as a physical point.
+  const isExactAreal = p.name.trim() === "Ареал" && p.address.replace(/\s+/gu, " ").trim() === "Иркутск, Пионерский переулок, 3";
   const directions = p.status === "published" && !p.demo && p.address.trim()
-    ? navigatorPointLinks({ address: p.address, title: p.name })
+    ? (isExactAreal ? { yandex: "https://yandex.ru/maps/-/CXh6NLOt", gis: "https://2gis.ru/irkutsk/firm/70000001074553978" } : navigatorPointLinks({ address: p.address, title: p.name }))
     : null;
   const contact = safeContactUrl(p.url);
   const benefits = p.benefits.trim();
+  const pendingBenefit = /уточня|не подтверж|разрабатыва/iu.test(p.benefitConditions);
   return <article id={`stamp-${p.id}`} className={styles.partnerCard} data-partner-catalog-card>
     <div className={styles.partnerHeading}>
       {p.logo && <Image src={p.logo} alt="" width={52} height={52} className={styles.partnerLogo} />}
@@ -55,11 +58,13 @@ export function PassportPartnerCard({ partner: p, preview }: { partner: Passport
       <div className={styles.partnerFact}>
         <dt>Преимущества по паспорту</dt>
         <dd>
+          {pendingBenefit && benefits && benefits !== "–" && benefits !== "-" && <p className={styles.partnerPending}>Условия уточняются</p>}
           <p className="whitespace-pre-line">{benefits || "Уточняется"}</p>
           {p.benefitConditions && <p className={styles.partnerHint}>{p.benefitConditions}</p>}
         </dd>
       </div>
     </dl>
+    {p.routeHref && p.routeTitle && <Link className="sh-button sh-button--secondary self-start" href={p.routeHref}>В маршруте «{p.routeTitle}»</Link>}
     {contact && <a className="sh-button sh-button--secondary self-start" href={contact} target={contact.startsWith("/") ? undefined : "_blank"} rel="noopener noreferrer">Сайт партнёра</a>}
   </article>;
 }

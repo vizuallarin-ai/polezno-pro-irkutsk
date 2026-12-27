@@ -73,6 +73,21 @@ export async function getPublishedPassportData(): Promise<PassportData | null> {
   const partners = rows(partnersResult.docs)
     .map(partner => projectPublishedPartner(partner, categoryMap))
     .filter((partner): partner is PassportPartner => partner !== null);
+  // Only the exact public pilot route can produce reciprocal partner links.
+  if (partners.length) {
+    const { PUBLISHED_STATUS_WHERE } = await import("@/lib/cms-filters");
+    const { publicRouteFromRecord } = await import("@/lib/routes");
+    const { routePassportBacklinks } = await import("@/lib/route-passport-stamps");
+    const result = await payload.find({ collection: "routes", where: { and: [PUBLISHED_STATUS_WHERE, { id: { equals: 2 } }, { slug: { equals: "sekrety-karla-marksa-chast-1" } }] }, draft: false, overrideAccess: false, depth: 2, limit: 1 });
+    const route = publicRouteFromRecord(result.docs[0]);
+    if (route) {
+      const links = routePassportBacklinks(route, partners);
+      for (const partner of partners) {
+        const href = links.get(partner.id);
+        if (href) { partner.routeHref = href; partner.routeTitle = route.title; }
+      }
+    }
+  }
   const hero = mediaUrl(projectHeroMedia);
   return {
     project: { ...toPage(project), mediaCoverageEnabled: project.mediaCoverageEnabled === true, mediaCoverage: publishedPassportMedia(project.mediaCoverageEnabled === true, rows(project.mediaCoverage) as unknown as PassportMedia[]) }, adult: toPage(adult), child: toPage(child),
@@ -86,10 +101,13 @@ export async function getPublishedPassportData(): Promise<PassportData | null> {
 export async function getPublishedPartners(): Promise<PassportPartner[]> {
   if (!process.env.DATABASE_URL) return [];
   const payload = await getPayloadClient();
-  const [partnerResult, categoryResult] = await Promise.all([
+  const [partnerResult, categoryResult, pageResult] = await Promise.all([
     payload.find({ collection: "partners", where: { status: { equals: "published" } }, draft: false, depth: 1, pagination: false, sort: ["order", "name", "id"], overrideAccess: true }),
     payload.find({ collection: "passport-categories", where: { status: { equals: "published" } }, draft: false, depth: 0, limit: 100, overrideAccess: true }),
+    payload.find({ collection: "passport-pages", where: { status: { equals: "published" } }, draft: false, depth: 0, limit: 10, select: { key: true, status: true }, overrideAccess: true }),
   ]);
+  const keys = new Set(rows(pageResult.docs).filter(row => row.status === "published").map(row => row.key));
+  if (!["project", "adult", "child"].every(key => keys.has(key))) return [];
   const categories = new Map(rows(categoryResult.docs).filter(row => row.status === "published").map(row => [String(row.id), text(row.name)]));
   return rows(partnerResult.docs).map(row => projectPublishedPartner(row, categories)).filter((row): row is PassportPartner => row !== null);
 }
