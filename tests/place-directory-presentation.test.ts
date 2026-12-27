@@ -45,3 +45,11 @@ test("dedicated catalog has no excursion/provider dependency and separates empty
   assert.match(sitemap,/directoryReady: places\.length > 0/);
   assert.match(sitemap,/if \(directoryReady\) \{\s*conditionalSections\.push\(entry\("\/places"/u);
 });
+
+test("guest empty saved action opens native places, not an unrelated home anchor",()=> {
+  const guestSaved = readFileSync(new URL("../components/traveler/guest-saved.tsx",import.meta.url),"utf8");
+  assert.match(guestSaved,/href="\/places">\s*Найти места/u);
+  assert(!guestSaved.includes('/#home-places'));
+  const home = readFileSync(new URL("../components/home/soft-heritage-home.tsx",import.meta.url),"utf8");
+  assert.match(home,/id="home-places"/);
+});

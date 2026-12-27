@@ -140,7 +140,7 @@ export function GuestSaved() {
                   Здесь появится ваша первая запись.
                 </p>
                 <div className={styles.actions}>
-                  <Link className={styles.primary} href="/#home-places">
+                  <Link className={styles.primary} href="/places">
                     Найти место
                   </Link>
                   <Link className={styles.secondary} href="/map">
