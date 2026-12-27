@@ -1,5 +1,6 @@
 "use client";
 
+import { R1InteractiveAtlas } from "./r1-interactive-atlas";
 import { LandmarkScheme } from "@/components/routes/landmark-scheme";
 import { useEffect, useRef, useCallback, useState, useMemo } from "react";
 import type { MapRoute } from "@/types/map";
@@ -330,6 +331,7 @@ export function RouteMap(props: RouteMapProps) {
     };
   }, [mapReady, mode, routes, activeRouteId, activePointId, detailRoute]);
 
+  if (mode === "detail" && detailRoute?.slug === "sekrety-karla-marksa-chast-1") return <R1InteractiveAtlas points={detailRoute.points}/>;
   if (mode === "detail" && detailRoute && (!requested || mapError)) {
     const pilot = detailRoute.slug === "sekrety-karla-marksa-chast-1";
     return <div>
