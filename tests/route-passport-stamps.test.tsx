@@ -1,0 +1,60 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { attachR1PassportStamps, passportStampHref } from "../lib/route-passport-stamps";
+import { navigatorPointLinks } from "../lib/navigator-point-links";
+import type { Route, RoutePoint } from "../lib/data/routes";
+import { R1RouteExplorer } from "../components/routes/r1-route-explorer";
+import { NavigatorIconLinks } from "../components/visual/navigator-icon-links";
+const one:RoutePoint={id:"6b2e334454dca2abc31bfbd7",order:1,title:"Дом-музей Волконских",description:"Точный текст автора.\nБез изменений.",descriptionVerbatim:true,whatToNotice:"",coordinates:{lat:52.2876492,lng:104.3048253}};
+const three:RoutePoint={...one,id:"6b2e334454dca2abc31bfbd9",order:3,title:"Дом-музей Трубецких",coordinates:{lat:52.2889011,lng:104.3019807}};
+const other:RoutePoint={...one,id:"another",order:2,title:"Ареал"};
+const route={id:"2",slug:"sekrety-karla-marksa-chast-1",points:[one,other,three]} as Route;
+const partners=[{id:"11",name:"Дом Волконских",address:"Иркутск, пер. Волконского, 10",status:"published",stampConditions:"Печать Дома Волконских.\nУсловия уточняются."},{id:"12",name:"Дом Трубецких",address:"Иркутск, ул. Дзержинского, 64",status:"published",stampConditions:"Печать Дома Трубецких.\nУсловия уточняются."},{id:"13",name:"Ареал",address:"Иркутск, пер. Волконского, 10",status:"published",stampConditions:"Печать Ареал"}];
+test("only the exact two source-approved native stop identities gain published catalogue stamps",()=>{
+ const result=attachR1PassportStamps(route,partners);
+ assert.deepEqual(result.points.map(p=>p.passportStamp?.partnerId),["11",undefined,"12"]);
+ assert.equal(result.points[0].description,one.description);
+ assert.equal(result.points[2].description,three.description);
+ assert.equal(result.points[0].passportStamp?.stampConditions,partners[0].stampConditions);
+ assert.equal(passportStampHref(result.points[0].passportStamp!),"/passport#stamp-11");
+ assert.equal(route.points[0].passportStamp,undefined);
+});
+test("missing, duplicate, draft, renamed, moved and unrelated associations all fail closed",()=>{
+ for(const row of [{...partners[0],status:"draft"},{...partners[0],name:"Дом-музей Волконских"},{...partners[0],address:"Иркутск, пер. Волконского, 11"},{...partners[0],stampConditions:" "},{...partners[0],id:"https://example.com"}])assert.equal(attachR1PassportStamps(route,[row]).points[0].passportStamp,undefined);
+ assert.equal(attachR1PassportStamps(route,[partners[0],{...partners[0],id:"99"}]).points[0].passportStamp,undefined);
+ assert.equal(attachR1PassportStamps({...route,points:[{...one,title:"Переименовано"}]},partners).points[0].passportStamp,undefined);
+ assert.equal(attachR1PassportStamps({...route,points:[{...one,coordinates:{lat:52,lng:104}}]},partners).points[0].passportStamp,undefined);
+ assert.equal(attachR1PassportStamps({...route,id:"3"},partners).points[0].passportStamp,undefined);
+ assert.equal(attachR1PassportStamps({...route,points:[one,one]},partners).points[0].passportStamp,undefined);
+});
+test("official single point links preserve coordinate ordering and omit invalid/missing destinations",()=>{
+ const links=navigatorPointLinks({coordinates:one.coordinates});
+ assert.equal(links.yandex,"https://yandex.ru/maps/?pt=104.3048253,52.2876492&z=18&l=map");
+ assert.equal(links.gis,"https://2gis.ru/geo/104.3048253,52.2876492");
+ assert.deepEqual(navigatorPointLinks({coordinates:{lat:0,lng:0}}),{yandex:null,gis:null});
+ assert.deepEqual(navigatorPointLinks({}),{yandex:null,gis:null});
+ const search=navigatorPointLinks({address:partners[0].address});
+ assert.equal(decodeURIComponent(search.yandex!),"https://yandex.ru/maps/?text="+partners[0].address);
+ assert.equal(decodeURIComponent(search.gis!),"https://2gis.ru/irkutsk/search/"+partners[0].address);
+});
+test("icon-only provider links carry accessible names, no visible text, local assets, no arrows",()=>{
+ const html=renderToStaticMarkup(createElement(NavigatorIconLinks,{...navigatorPointLinks({coordinates:one.coordinates}),label:one.title,routeStop:true}));
+ assert.match(html,/aria-label="Яндекс.Карты:/u);assert.match(html,/aria-label="2ГИС:/u);
+ assert.match(html,/src="\/provider-assets\/yandex-maps-icon.svg"/u);assert.match(html,/src="\/provider-assets\/2gis-icon.png"/u);
+ assert.equal((html.match(/<a\b/gu)||[]).length,2);
+ assert.doesNotMatch(html,/<a[^>]*>[^<]+/u);
+ assert.equal(renderToStaticMarkup(createElement(NavigatorIconLinks,{yandex:null,gis:null,label:"unknown"})),"");
+});
+test("SSR two stamp badges and two linked logistics panels; author body untouched and no nested marker link",()=>{
+ const html=renderToStaticMarkup(createElement(R1RouteExplorer,{route:attachR1PassportStamps(route,partners)}));
+ assert.equal((html.match(/data-atlas-stamp="true"/gu)||[]).length,2);
+ assert.equal((html.match(/data-route-passport-stamp="true"/gu)||[]).length,2);
+ assert.equal((html.match(/href="\/passport#stamp-/gu)||[]).length,2);
+ assert.equal((html.match(/data-route-author-body=""/gu)||[]).length,3);
+ assert.equal((html.match(/data-navigator-yandex="true"/gu)||[]).length,3);
+ assert.equal((html.match(/data-navigator-gis="true"/gu)||[]).length,3);
+ assert.match(html,/Точный текст автора.\nБез изменений./u);
+ for(const marker of html.matchAll(/<button[^>]*data-marker-id[^>]*>[\s\S]*?<\/button>/gu))assert.doesNotMatch(marker[0],/<a\b/u);
+});

@@ -108,7 +108,7 @@ function render(){
   leaderNodes.push(svgEl("line",{x1:anchor.x,y1:anchor.y,x2:t.x,y2:t.y,stroke:"#1c7299","stroke-width":1.2,"vector-effect":"non-scaling-stroke",opacity:.9}));}}
  group.anchors.replaceChildren(...anchorNodes);group.leaders.replaceChildren(...leaderNodes);
  for(const marker of markers){const p=placed.find(x=>x.p.id===marker.dataset.markerId);marker.hidden=!p;
-  if(p){marker.style.left=p.x+"px";marker.style.top=p.y+"px";marker.dataset.edge=String(p.edge);marker.setAttribute("aria-label",(p.edge?"За пределами карты: ":"Остановка ")+p.p.order+": "+p.p.title);if(p.edge){marker.style.setProperty("--bearing",p.bearing+"rad");marker.style.setProperty("--arrow-x",(Math.cos(p.bearing)*19)+"px");marker.style.setProperty("--arrow-y",(Math.sin(p.bearing)*19)+"px")}}marker.setAttribute("aria-pressed",String(marker.dataset.markerId===selected));}
+  if(p){marker.style.left=p.x+"px";marker.style.top=p.y+"px";marker.dataset.edge=String(p.edge);marker.setAttribute("aria-label",(p.edge?"За пределами карты: ":"Остановка ")+p.p.order+": "+p.p.title+(p.p.hasStamp?", печать в паспорт":""));if(p.edge){marker.style.setProperty("--bearing",p.bearing+"rad");marker.style.setProperty("--arrow-x",(Math.cos(p.bearing)*19)+"px");marker.style.setProperty("--arrow-y",(Math.sin(p.bearing)*19)+"px")}}marker.setAttribute("aria-pressed",String(marker.dataset.markerId===selected));}
  if(!labelBucket)refreshLabels();else settleLabels();
  const font=view.w<400?11:13;
  for(const n of labelNodes){n.setAttribute("font-size",font/view.scale);n.setAttribute("stroke-width",2.8/view.scale)}

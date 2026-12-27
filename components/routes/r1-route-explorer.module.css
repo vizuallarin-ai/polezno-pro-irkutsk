@@ -88,3 +88,8 @@
   .panelHead,.panelContent{padding:10px}
   .selectedLabel{display:none}
 }
+
+.stampNotice{display:grid;gap:8px;padding:12px;border:1px solid var(--brand-line-strong,#83adbd);border-radius:var(--sh-radius-control,12px);background:var(--brand-tint,#e6f1f5);font-size:.875rem;line-height:1.5;color:var(--foreground)}
+.stampHeading{display:flex;align-items:center;gap:7px;color:var(--brand-primary,#124962)}
+.stampHeading svg{flex:none}
+.stampNotice a{justify-self:start;max-width:100%;white-space:normal;text-align:center}

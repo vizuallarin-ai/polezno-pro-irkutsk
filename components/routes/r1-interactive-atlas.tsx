@@ -7,6 +7,7 @@ import atlasData from "@/lib/route-geometry/r1-atlas-data.json";
 import {mountR1Atlas,type R1AtlasHandle} from "./r1-atlas-engine";
 import {LandmarkScheme} from "./landmark-scheme";
 import { PublicInfoIcon } from "@/components/visual/public-info-icon";
+import { Stamp } from "lucide-react";
 import styles from "./r1-atlas.module.css";
 
 /** Geometry is the accepted, bounded OSM extract. Point text/coordinates come from
@@ -28,7 +29,7 @@ export function R1InteractiveAtlas({points,activePointId,onPointSelect}:{points:
     if(!ordered.length||ordered.length>12||new Set(ordered.map(p=>p.id)).size!==ordered.length||new Set(ordered.map(p=>p.order)).size!==ordered.length)return null;
     const projected=ordered.map(p=>{
       const xy=projectR1Point(p);
-      return xy?{id:p.id,order:p.order,title:p.title,x:xy.x*2,y:xy.y*2}:null;
+      return xy?{id:p.id,order:p.order,title:p.title,hasStamp:Boolean(p.passportStamp),x:xy.x*2,y:xy.y*2}:null;
     });
     if(projected.some(p=>!p))return null;
     return {...atlasData,points:projected.filter(p=>p!==null)};
@@ -76,7 +77,7 @@ export function R1InteractiveAtlas({points,activePointId,onPointSelect}:{points:
             <g data-atlas-leaders/><g data-atlas-anchors/>
             <rect x=".6" y=".6" width="958.8" height="578.8" fill="none" stroke="#54869c" strokeDasharray="3 4" strokeWidth="1.5" vectorEffect="non-scaling-stroke"/>
           </svg>
-          <div className={styles.markerLayer}>{data.points.map(p=><button type="button" key={p.id} data-marker-id={p.id} data-order={p.order} aria-label={`Остановка ${p.order}: ${p.title}`} aria-pressed={p.id===selected} className={styles.marker} style={{left:`${p.x/960*100}%`,top:`${p.y/580*100}%`}}><span aria-hidden="true">{p.order}</span></button>)}</div>
+          <div className={styles.markerLayer}>{data.points.map(p=><button type="button" key={p.id} data-marker-id={p.id} data-order={p.order} aria-label={`Остановка ${p.order}: ${p.title}${p.hasStamp?", печать в паспорт":""}`} aria-pressed={p.id===selected} className={styles.marker} style={{left:`${p.x/960*100}%`,top:`${p.y/580*100}%`}}><span aria-hidden="true">{p.order}</span>{p.hasStamp&&<i className={styles.stampBadge} aria-hidden="true" data-atlas-stamp><Stamp size={11} strokeWidth={2.2}/></i>}</button>)}</div>
         </div>
         <div className={styles.footer}><span className={styles.scale} aria-hidden="true"><i data-atlas-scale-line/><span data-atlas-scale-label>≈200 м</span></span><div className={styles.attribution}><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a><button type="button" className="public-info-trigger" aria-label="О карте" aria-controls={info} aria-expanded={infoOpen} onClick={()=>setInfoOpen(v=>!v)}><PublicInfoIcon /></button></div></div>
         <div id={info} hidden={!infoOpen} className={styles.info}><p>Данные от {R1_STATIC_DATA_DATE}. Пунктирная линия обозначает границу данных. Масштаб приблизительный, пешеходная траектория не рассчитана.</p><p><a href={R1_STATIC_SOURCE} download>Исходные данные OSM</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">ODbL 1.0</a></p></div>

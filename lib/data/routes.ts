@@ -28,6 +28,7 @@ export interface RoutePoint {
   title: string;
   description: string;
   descriptionVerbatim?: boolean;
+  passportStamp?: import("@/lib/route-passport-stamps").RoutePassportStamp;
   editorialNote?: string;
   editorialNoteSource?: string;
   whatToNotice: string;

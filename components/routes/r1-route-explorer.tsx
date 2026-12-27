@@ -2,7 +2,10 @@
 
 import {useEffect,useId,useMemo,useRef,useState,useSyncExternalStore} from "react";
 import type {Route,RoutePoint} from "@/lib/data/routes";
-import {landmarkMapHref} from "@/lib/route-geometry/landmark-scheme";
+import {navigatorPointLinks} from "@/lib/navigator-point-links";
+import {NavigatorIconLinks} from "@/components/visual/navigator-icon-links";
+import {passportStampHref} from "@/lib/route-passport-stamps";
+import {Stamp} from "lucide-react";
 import {r1BuildHandoff,r1OrderedStops} from "@/lib/route-geometry/r1-handoff";
 import {RouteMap} from "./route-map";
 import {ManagedText} from "@/components/cms/managed-text";
@@ -43,7 +46,7 @@ function Explorer({route,points,selfGuidedPassage}:{route:Route;points:RoutePoin
   const panelId=useId();
   const composerId=useId();
   const selectId=useId();
-  const mapHref=landmarkMapHref(active);
+  const navigation=navigatorPointLinks({coordinates:active.coordinates});
   const handoffAvailable=Boolean(r1OrderedStops(points));
 
   function select(id:string) {
@@ -136,7 +139,7 @@ function Explorer({route,points,selfGuidedPassage}:{route:Route;points:RoutePoin
           </select>
         </div>}
         <div className={styles.actions}>
-          {!composing&&(mapHref?<a data-route-stop-map data-r1-active-stop-map className="sh-button sh-button--secondary min-h-[44px] no-underline" href={mapHref} target="_blank" rel="noopener noreferrer" aria-label={"Открыть в Яндекс.Картах: "+active.title+" (новая вкладка)"}>К остановке в Яндекс.Картах <span className="sr-only">(новая вкладка)</span></a>:<button type="button" className="sh-button sh-button--secondary min-h-[44px]" disabled>Координаты не указаны</button>)}
+          {!composing&&(navigation.yandex?<NavigatorIconLinks {...navigation} label={active.title} routeStop activeStop/>:<button type="button" className="sh-button sh-button--secondary min-h-[44px]" disabled>Координаты не указаны</button>)}
           {handoffAvailable&&<button ref={action} type="button" className="sh-button sh-button--primary min-h-[44px]" onClick={toggleComposer} aria-controls={composerId} aria-expanded={composing}>{composing?"Назад к остановкам":"Составить маршрут"}</button>}
         </div>
       </div>}
@@ -152,7 +155,12 @@ function Explorer({route,points,selfGuidedPassage}:{route:Route;points:RoutePoin
             <div className={styles.stopBody}>
               <RoutePointBody point={point}/>
               <RoutePointEditorialNote point={point}/>
-              {!enhanced&&landmarkMapHref(point)&&<a data-route-stop-map href={landmarkMapHref(point)!} className="sh-button sh-button--secondary min-h-[44px] no-underline" target="_blank" rel="noopener noreferrer" aria-label={"Открыть в Яндекс.Картах: "+point.title+" (новая вкладка)"}>Яндекс.Карты <span className="sr-only">(новая вкладка)</span></a>}
+              {point.passportStamp&&<aside data-route-passport-stamp className={styles.stampNotice}>
+                <div className={styles.stampHeading}><Stamp size={18} aria-hidden="true"/><strong>Печать в Паспорт путешественника</strong></div>
+                <p className="whitespace-pre-line">{point.passportStamp.stampConditions}</p>
+                <a className="sh-button sh-button--secondary min-h-[44px] no-underline" href={passportStampHref(point.passportStamp)}>Условия получения печати</a>
+              </aside>}
+              {!enhanced&&<NavigatorIconLinks {...navigatorPointLinks({coordinates:point.coordinates})} label={point.title} routeStop/>}
             </div>
           </details>)}
         </div>

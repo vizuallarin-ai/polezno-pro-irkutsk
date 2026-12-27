@@ -1,0 +1,30 @@
+import type { Route, RoutePoint } from "@/lib/data/routes";
+
+/** Only exact source-approved stop associations for the initial route pilot.
+ * IDs observed on live R1 on 27.12.2026, titles and addresses from original 25.12 author document.
+ * Deliberately fail closed on missing, duplicate, renamed or relocated records; no proximity inference.
+ */
+const pilot={id:"2",slug:"sekrety-karla-marksa-chast-1"};
+const sourceStops=[
+ {pointId:"6b2e334454dca2abc31bfbd7",pointTitle:"Дом-музей Волконских",name:"Дом Волконских",address:"Иркутск, пер. Волконского, 10",lat:52.2876492,lng:104.3048253},
+ {pointId:"6b2e334454dca2abc31bfbd9",pointTitle:"Дом-музей Трубецких",name:"Дом Трубецких",address:"Иркутск, ул. Дзержинского, 64",lat:52.2889011,lng:104.3019807},
+] as const;
+export type RoutePassportStamp = {partnerId:string; partnerName:string; stampConditions:string};
+type PublicPartner = {id:string;name:string;status:string;address:string;stampConditions:string};
+const canonical=(s:string)=>s.trim().replace(/\s+/gu," ");
+export function attachR1PassportStamps(route: Route, partners: readonly PublicPartner[]):Route {
+  if(route.id!==pilot.id||route.slug!==pilot.slug)return route;
+  const points=route.points.map((point):RoutePoint=>{
+    const source=sourceStops.find(s=>s.pointId===point.id&&s.pointTitle===canonical(point.title)&&s.lat===point.coordinates?.lat&&s.lng===point.coordinates?.lng);
+    if(!source||route.points.filter(p=>p.id===point.id).length!==1)return point;
+    const matches=partners.filter(p=>p.status==="published"&&canonical(p.name)===source.name&&canonical(p.address)===source.address);
+    if(matches.length!==1)return point;
+    const partner=matches[0];
+    if(!/^\d+$/.test(partner.id)||!partner.stampConditions.trim())return point;
+    return {...point,passportStamp:{partnerId:partner.id,partnerName:partner.name,stampConditions:partner.stampConditions}};
+  });
+  return {...route,points};
+}
+export function passportStampHref(stamp:RoutePassportStamp):string {
+  return `/passport#stamp-${encodeURIComponent(stamp.partnerId)}`;
+}
