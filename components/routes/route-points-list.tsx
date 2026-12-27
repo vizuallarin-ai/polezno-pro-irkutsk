@@ -63,43 +63,56 @@ export function RoutePointsList({
                   )}
                 </div>
 
-                {point.image && <div className="relative aspect-[16/9] max-w-sm overflow-hidden border border-border rounded-[var(--sh-radius-media)]">
-                  <CityImage
-                      src={point.image}
-                      alt={point.title}
-                      aspectRatio="16/9"
-                      sizes="(max-width: 640px) 100vw, 320px"
-                      place={point.title}
-                  />
-                </div>}
-
-                <p data-route-author-body={point.descriptionVerbatim === true ? "" : undefined} className={cn("text-sm text-muted-foreground leading-relaxed break-words", point.descriptionVerbatim === true ? "whitespace-pre-wrap" : "whitespace-pre-line")}>
-                  {point.description}
-                </p>
-
-                {point.whatToNotice && (
-                  <p className="text-sm text-foreground/90 leading-relaxed whitespace-pre-line border-l-2 border-baikal pl-3">
-                    <span className="text-xs uppercase tracking-widest text-muted-foreground block mb-1">
-                      Что заметить
-                    </span>
-                    {point.whatToNotice}
-                  </p>
-                )}
+                <RoutePointBody point={point} />
               </div>
             </PointContainer>
-            {point.editorialNote && (
-              <aside data-route-editorial-note aria-label="Примечание редакции" className="ml-16 mr-5 lg:ml-12 lg:mr-0 mb-4 border-l-2 border-border pl-3 text-sm text-muted-foreground">
-                <p className="font-medium text-foreground/90">Примечание редакции</p>
-                <p className="mt-1 whitespace-pre-line break-words">{point.editorialNote}</p>
-                {point.editorialNoteSource && (
-                  <a className="mt-1 inline-flex min-h-[44px] items-center text-baikal underline underline-offset-4" href={point.editorialNoteSource} target="_blank" rel="noopener noreferrer">Источник примечания <span className="sr-only"> (новая вкладка)</span></a>
-                )}
-              </aside>
-            )}
+            <RoutePointEditorialNote point={point} className="ml-16 mr-5 lg:ml-12 lg:mr-0 mb-4" />
             {mapHref && <a href={mapHref} target="_blank" rel="noopener noreferrer" aria-label={`Открыть в Яндекс.Картах: ${point.title} (новая вкладка)`} data-route-stop-map className="sh-button sh-button--secondary ml-16 lg:ml-12 mb-4 min-h-[44px] no-underline">Яндекс.Карты <span className="sr-only"> (новая вкладка)</span></a>}
           </li>
         );
       })}
     </ol>
   );
+}
+
+/** The same public fields are rendered once, whether in a list or explorer. */
+export function RoutePointBody({point}:{point:RoutePoint}) {
+  return <>
+    {point.image && <div className="relative aspect-[16/9] max-w-sm overflow-hidden border border-border rounded-[var(--sh-radius-media)]">
+      <CityImage
+          src={point.image}
+          alt={point.title}
+          aspectRatio="16/9"
+          sizes="(max-width: 640px) 100vw, 320px"
+          place={point.title}
+      />
+    </div>}
+
+    <p data-route-stop-description data-route-author-body={point.descriptionVerbatim === true ? "" : undefined} className={cn("text-sm text-muted-foreground leading-relaxed break-words", point.descriptionVerbatim === true ? "whitespace-pre-wrap" : "whitespace-pre-line")}>
+      {point.description}
+    </p>
+
+    {point.whatToNotice && (
+      <p className="text-sm text-foreground/90 leading-relaxed whitespace-pre-line border-l-2 border-baikal pl-3">
+        <span className="text-xs uppercase tracking-widest text-muted-foreground block mb-1">
+          Что заметить
+        </span>
+        {point.whatToNotice}
+      </p>
+    )}
+  </>;
+}
+
+export function RoutePointEditorialNote({point,className}:{point:RoutePoint;className?:string}) {
+  return <>
+    {point.editorialNote && (
+      <aside data-route-editorial-note aria-label="Примечание редакции" className={cn("border-l-2 border-border pl-3 text-sm text-muted-foreground", className)}>
+        <p className="font-medium text-foreground/90">Примечание редакции</p>
+        <p className="mt-1 whitespace-pre-line break-words">{point.editorialNote}</p>
+        {point.editorialNoteSource && (
+          <a className="mt-1 inline-flex min-h-[44px] items-center text-baikal underline underline-offset-4" href={point.editorialNoteSource} target="_blank" rel="noopener noreferrer">Источник примечания <span className="sr-only"> (новая вкладка)</span></a>
+        )}
+      </aside>
+    )}
+  </>;
 }

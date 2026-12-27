@@ -4,6 +4,7 @@ import type { RoutePoint } from "@/lib/data/routes";
 export const LANDMARK_VIEW = {width: 480, height: 300, padding: 40} as const;
 
 export function hasLandmarkCoordinates(point: Pick<RoutePoint, "coordinates">): boolean {
+  if (!point?.coordinates) return false;
   const {lat,lng}=point.coordinates;
   return isValidLat(lat) && isValidLng(lng) && (lat !== 0 || lng !== 0);
 }

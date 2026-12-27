@@ -4,17 +4,19 @@ import {useId,useRef,useState} from "react";
 import type { RoutePoint } from "@/lib/data/routes";
 import {r1BuildHandoff,r1OrderedStops,r1MoveStop,r1ShareHandoff,type R1ShareOutcome} from "@/lib/route-geometry/r1-handoff";
 
-export function R1RouteHandoff({points}:{points:RoutePoint[]}) {
+export function R1RouteHandoff({points,embeddedOpen}:{points:RoutePoint[];embeddedOpen?:boolean}) {
   const ordered=r1OrderedStops(points);
   if (!ordered) return null;
-  return <HandoffPanel key={JSON.stringify(ordered.map(p=>[p.id,p.order,p.coordinates.lat,p.coordinates.lng]))} initial={ordered}/>;
+  return <HandoffPanel key={JSON.stringify(ordered.map(p=>[p.id,p.order,p.coordinates.lat,p.coordinates.lng]))} initial={ordered} embeddedOpen={embeddedOpen}/>;
 }
 
-function HandoffPanel({initial}:{initial:RoutePoint[]}) {
+function HandoffPanel({initial,embeddedOpen}:{initial:RoutePoint[];embeddedOpen?:boolean}) {
   const panelId=useId();
   const headingId=useId();
   const listId=useId();
-  const [open,setOpen]=useState(false);
+  const [localOpen,setOpen]=useState(false);
+  const open=embeddedOpen ?? localOpen;
+  const embedded=embeddedOpen!==undefined;
   const [reorder,setReorder]=useState(false);
   const [order,setOrder]=useState(()=>initial.map(p=>p.id));
   const [chosen,setChosen]=useState(()=>new Set(order));
@@ -29,13 +31,26 @@ function HandoffPanel({initial}:{initial:RoutePoint[]}) {
   const selected=order.filter(id=>chosen.has(id)).map(id=>byId.get(id)!);
   const links=r1BuildHandoff(selected);
   const resetShare=()=>{generation.current+=1;setShare(null)};
+  function focusInPanel(control:HTMLElement|null|undefined) {
+    if(!control)return;
+    control.focus({preventScroll:true});
+    const panel=embedded?control.closest<HTMLElement>("[data-r1-explorer-panel]"):null;
+    if(panel&&matchMedia("(min-width:841px)").matches){
+      const target=control.getBoundingClientRect(),viewport=panel.getBoundingClientRect();
+      if(target.top<viewport.top)panel.scrollTop+=target.top-viewport.top;
+      else if(target.bottom>viewport.bottom)panel.scrollTop+=target.bottom-viewport.bottom;
+    }else if(embedded){
+      const rect=control.getBoundingClientRect();
+      if(rect.top<0||rect.bottom>window.innerHeight)control.scrollIntoView({block:"nearest"});
+    }
+  }
   function move(id:string,delta:-1|1) {
     const next=r1MoveStop(order,id,delta);
     setOrder(next);resetShare();
     requestAnimationFrame(()=>{
       const row=Array.from(listRef.current?.children??[]).find(el=> (el as HTMLElement).dataset.stopId===id);
       const button=row?.querySelector<HTMLButtonElement>(delta<0?"[data-move-up]":"[data-move-down]");
-      (button&&!button.disabled?button:row?.querySelector<HTMLInputElement>("input"))?.focus({preventScroll:true});
+      focusInPanel(button&&!button.disabled?button:row?.querySelector<HTMLInputElement>("input"));
     });
   }
   async function shareRoute() {
@@ -49,13 +64,13 @@ function HandoffPanel({initial}:{initial:RoutePoint[]}) {
     busy.current=false;setPending(false);
     if(token!==generation.current)return;
     setShare(outcome);
-    if(outcome==="manual") requestAnimationFrame(()=>{manual.current?.focus();manual.current?.select()});
+    if(outcome==="manual") requestAnimationFrame(()=>{if(embedded)focusInPanel(manual.current);else manual.current?.focus();manual.current?.select()});
   }
   const action="sh-button sh-button--secondary min-h-[44px] text-sm";
-  return <div data-r1-handoff className="mb-4">
-    <button type="button" className="sh-button sh-button--primary min-h-[44px]" aria-controls={panelId} aria-expanded={open}
-      onClick={()=>{setOpen(v=>!v);if(!open)requestAnimationFrame(()=>heading.current?.focus({preventScroll:true}))}}>Составить маршрут</button>
-    <section id={panelId} hidden={!open} aria-labelledby={headingId} className="mt-3 rounded-xl border border-border bg-muted/20 p-3 sm:p-5 space-y-3">
+  return <div data-r1-handoff hidden={embedded&&!open} className={embedded?undefined:"mb-4"}>
+    {!embedded&&<button type="button" className="sh-button sh-button--primary min-h-[44px]" aria-controls={panelId} aria-expanded={open}
+      onClick={()=>{setOpen(v=>!v);if(!open)requestAnimationFrame(()=>heading.current?.focus({preventScroll:true}))}}>Составить маршрут</button>}
+    <section id={panelId} hidden={!open} aria-labelledby={headingId} className={embedded?"space-y-3":"mt-3 rounded-xl border border-border bg-muted/20 p-3 sm:p-5 space-y-3"}>
       <h3 id={headingId} ref={heading} tabIndex={-1} className="text-xl font-medium text-foreground">Ваша прогулка</h3>
       <p className="text-sm text-muted-foreground">Выберите остановки и порядок. По умолчанию сохранён авторский маршрут.</p>
       <p className="flex flex-wrap gap-2 items-center text-sm"><strong className="rounded-full bg-muted px-3 py-1 text-baikal">Пешком</strong><span>Старт: первая выбранная точка.</span></p>

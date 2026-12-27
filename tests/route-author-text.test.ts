@@ -62,7 +62,7 @@ test("real route-point component renders author body separately from its editori
     point("a",1,{descriptionVerbatim:true,editorialNote:note,editorialNoteSource:"https://example.invalid/note"})
   ])));
   const html=renderToStaticMarkup(createElement(RoutePointsList,{points:view.points,onPointSelect:()=>{}}));
-  const body=html.match(/<p data-route-author-body=""[^>]*>([\s\S]*?)<\/p>/u);
+  const body=html.match(/<p[^>]*data-route-author-body=""[^>]*>([\s\S]*?)<\/p>/u);
   assert.ok(body);
   assert.equal(body[1],source);
   assert.match(body[0],/whitespace-pre-wrap/u);

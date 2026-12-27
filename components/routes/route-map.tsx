@@ -57,6 +57,7 @@ export function RouteMap(props: RouteMapProps) {
   const className = props.className;
   const mapRoutes = mode === "overview" ? props.mapRoutes : undefined;
   const detailRoute = mode === "detail" ? props.route : undefined;
+  const localAtlas=detailRoute?.slug==="sekrety-karla-marksa-chast-1";
   const activeRouteId =
     mode === "overview" ? (props.activeRouteId ?? null) : detailRoute?.id ?? null;
   const activePointId = mode === "detail" ? (props.activePointId ?? null) : null;
@@ -67,10 +68,10 @@ export function RouteMap(props: RouteMapProps) {
     () =>
       mode === "overview"
         ? (mapRoutes ?? [])
-        : detailRoute
+        : detailRoute&&!localAtlas
           ? [routeToMapRoute(detailRoute)]
           : [],
-    [mode, mapRoutes, detailRoute]
+    [mode, mapRoutes, detailRoute, localAtlas]
   );
 
   const drawRoutesRef = useRef<() => Promise<void>>(async () => {});
@@ -331,7 +332,7 @@ export function RouteMap(props: RouteMapProps) {
     };
   }, [mapReady, mode, routes, activeRouteId, activePointId, detailRoute]);
 
-  if (mode === "detail" && detailRoute?.slug === "sekrety-karla-marksa-chast-1") return <R1InteractiveAtlas points={detailRoute.points}/>;
+  if (mode === "detail" && detailRoute?.slug === "sekrety-karla-marksa-chast-1") return <R1InteractiveAtlas points={detailRoute.points} activePointId={activePointId} onPointSelect={onPointSelect}/>;
   if (mode === "detail" && detailRoute && (!requested || mapError)) {
     const pilot = detailRoute.slug === "sekrety-karla-marksa-chast-1";
     return <div>

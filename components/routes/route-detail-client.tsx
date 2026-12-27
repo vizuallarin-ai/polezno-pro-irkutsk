@@ -22,7 +22,7 @@ import {
 import { ROUTE_CATEGORY_LABELS } from "@/types/map";
 import { Badge } from "@/components/ui/badge";
 import { RouteMap } from "@/components/routes/route-map";
-import { R1RouteHandoff } from "@/components/routes/r1-route-handoff";
+import { R1RouteExplorer } from "@/components/routes/r1-route-explorer";
 import { RoutePointsList } from "@/components/routes/route-points-list";
 import { RouteSalesBlock } from "@/components/routes/route-cta-block";
 import { RouteVisualCard } from "@/components/visual/route-visual-card";
@@ -69,9 +69,11 @@ function programHref(
 function RoutePassageBlock({
   route,
   guidedHref,
+  explorerPilot=false,
 }: {
   route: Route;
   guidedHref: string;
+  explorerPilot?:boolean;
 }) {
   const guidedIsLocal = guidedHref.startsWith("#");
   const variants = [
@@ -125,7 +127,7 @@ function RoutePassageBlock({
           <p className="text-sm text-muted-foreground leading-relaxed mb-4">
             {variant.text}
           </p>
-          {variant.available ? (
+          {variant.key==="self-guided"&&explorerPilot?null:variant.available ? (
             variant.cta.scroll ? (
               <a
                 href={variant.cta.href}
@@ -160,6 +162,7 @@ export function RouteDetailClient({
   const guideHref = relatedExcursionSlug
     ? `/excursions/${relatedExcursionSlug}`
     : "#lead-form";
+  const explorerPilot=route.slug==="sekrety-karla-marksa-chast-1";
   const scrollToPoints = () => {
     document.getElementById("route-points")?.scrollIntoView({ behavior: "smooth" });
   };
@@ -246,29 +249,32 @@ export function RouteDetailClient({
             </div>
           </dl>
 
-          {savePublicRoute && <>
-            <SaveControl target={{kind:"route",id:String(route.id)}} />
-            <div className="mb-4"><ShareButton kind="route" slug={route.slug} title={route.title} /></div>
-          </>}
+          {explorerPilot&&<div className="flex flex-wrap gap-3 mb-4">
+            <a href="#route-points" className="sh-button sh-button--primary min-h-[44px]">К карте и остановкам</a>
+          </div>}
+          {savePublicRoute && (explorerPilot
+            ? <div className="mb-4"><SaveControl target={{kind:"route",id:String(route.id)}} myLabel="Мои сохранённые" extraAction={<ShareButton kind="route" slug={route.slug} title={route.title} />}/></div>
+            : <><SaveControl target={{kind:"route",id:String(route.id)}} />
+              <div className="mb-4"><ShareButton kind="route" slug={route.slug} title={route.title} /></div></>)}
           <div className="flex flex-col sm:flex-row gap-3">
             {route.isGuidedAvailable !== false && (
               guideHref.startsWith("#") ? (
                 <a
                   href={guideHref}
-                  className="sh-button sh-button--primary text-sm font-medium transition-colors duration-200"
+                  className={"sh-button "+(explorerPilot?"sh-button--secondary":"sh-button--primary")+" text-sm font-medium transition-colors duration-200"}
                 >
                   {route.bookingCta || "Пройти с Алёной"}
                 </a>
               ) : (
                 <Link
                   href={guideHref}
-                  className="sh-button sh-button--primary text-sm font-medium transition-colors duration-200"
+                  className={"sh-button "+(explorerPilot?"sh-button--secondary":"sh-button--primary")+" text-sm font-medium transition-colors duration-200"}
                 >
                   {route.bookingCta || "Пройти с Алёной"}
                 </Link>
               )
             )}
-            {route.isSelfGuided !== false && (
+            {!explorerPilot&&route.isSelfGuided !== false && (
               <button
                 type="button"
                 onClick={scrollToPoints}
@@ -281,17 +287,18 @@ export function RouteDetailClient({
         </div>
       </section>
 
-      <section id="route-points" className="border-b border-border">
+      <section id="route-points" className={"border-b border-border"+(explorerPilot?" scroll-mt-24":"")}>
         <div className="mx-auto max-w-7xl px-6 lg:px-8 py-8 lg:py-12">
           <h2 className="type-section-title mb-6"><ManagedText field="walks_routedetailcli_01" /></h2>
-          {route.points.length > 0 && (
-            <div className="mb-6">
-              {route.geometry?.showRouteLine === false && <p className="mb-3 text-sm text-muted-foreground">Отмечены только ориентиры. Линия пешеходного маршрута пока не проверена.</p>}
-              {route.slug === "sekrety-karla-marksa-chast-1" && <R1RouteHandoff points={route.points}/>}
-              <RouteMap mode="detail" route={route} className="h-[360px]" />
-            </div>
-          )}
-          <RoutePointsList points={route.points} />
+          {explorerPilot?<R1RouteExplorer route={route}/>:<>
+            {route.points.length > 0 && (
+              <div className="mb-6">
+                {route.geometry?.showRouteLine === false && <p className="mb-3 text-sm text-muted-foreground">Отмечены только ориентиры. Линия пешеходного маршрута пока не проверена.</p>}
+                <RouteMap mode="detail" route={route} className="h-[360px]" />
+              </div>
+            )}
+            <RoutePointsList points={route.points} />
+          </>}
         </div>
       </section>
 
@@ -301,6 +308,7 @@ export function RouteDetailClient({
           <RoutePassageBlock
             route={route}
             guidedHref={guideHref}
+            explorerPilot={explorerPilot}
           />
         </div>
       </section>

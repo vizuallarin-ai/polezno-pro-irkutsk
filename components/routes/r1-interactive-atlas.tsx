@@ -4,18 +4,22 @@ import {useEffect,useId,useMemo,useRef,useState} from "react";
 import type {RoutePoint} from "@/lib/data/routes";
 import {projectR1Point,R1_STATIC_SOURCE,R1_STATIC_DATA_DATE} from "@/lib/route-geometry/r1-static-preview";
 import atlasData from "@/lib/route-geometry/r1-atlas-data.json";
-import {mountR1Atlas} from "./r1-atlas-engine";
+import {mountR1Atlas,type R1AtlasHandle} from "./r1-atlas-engine";
 import {LandmarkScheme} from "./landmark-scheme";
 import styles from "./r1-atlas.module.css";
 
 /** Geometry is the accepted, bounded OSM extract. Point text/coordinates come from
  * the current public route, never the proof snapshot or a parallel store. */
-export function R1InteractiveAtlas({points}:{points:RoutePoint[]}) {
+export function R1InteractiveAtlas({points,activePointId,onPointSelect}:{points:RoutePoint[];activePointId?:string|null;onPointSelect?:(point:RoutePoint|null)=>void}) {
   const root=useRef<HTMLDivElement>(null);
   const clip=useId();
   const hint=useId();
   const info=useId();
-  const [selected,setSelected]=useState(points[0]?.id);
+  const [localSelected,setLocalSelected]=useState(points[0]?.id);
+  const selected=activePointId ?? localSelected;
+  const engine=useRef<R1AtlasHandle|null>(null);
+  const latestSelection=useRef(onPointSelect);
+  useEffect(()=>{latestSelection.current=onPointSelect},[onPointSelect]);
   const [failed,setFailed]=useState(false);
   const [infoOpen,setInfoOpen]=useState(false);
   const data=useMemo(()=>{
@@ -30,11 +34,19 @@ export function R1InteractiveAtlas({points}:{points:RoutePoint[]}) {
   },[points]);
   useEffect(()=>{
     if(!data||!root.current)return;
-    try{return mountR1Atlas(root.current,data,setSelected);}
+    try{
+      const handle=mountR1Atlas(root.current,data,id=>{
+        setLocalSelected(id);
+        latestSelection.current?.(points.find(p=>p.id===id)??null);
+      });
+      engine.current=handle;
+      return ()=>{engine.current=null;handle.dispose()};
+    }
     catch{queueMicrotask(()=>setFailed(true));}
-  },[data]);
-  if(!data||failed)return <LandmarkScheme points={points} osmCoordinates staticMap/>;
-  const point=points.find(p=>p.id===selected)??points[0];
+  },[data,points]);
+  useEffect(()=>{if(selected)engine.current?.select(selected)},[data,selected]);
+  if(!data||failed)return <LandmarkScheme points={points} osmCoordinates staticMap onPointSelect={onPointSelect}/>;
+  const point=points.find(p=>p.id===selected)??[...points].sort((a,b)=>a.order-b.order)[0];
   const g=atlasData.geometry;
   return <section className={styles.card} aria-label="Интерактивная карта маршрута" data-r1-atlas>
     <div className={styles.layout} ref={root}>
@@ -69,13 +81,8 @@ export function R1InteractiveAtlas({points}:{points:RoutePoint[]}) {
         <div id={info} hidden={!infoOpen} className={styles.info}><p>Данные от {R1_STATIC_DATA_DATE}. Пунктирная линия обозначает границу данных. Масштаб приблизительный, пешеходная траектория не рассчитана.</p><p><a href={R1_STATIC_SOURCE} download>Исходные данные OSM</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">ODbL 1.0</a></p></div>
         <span className="sr-only" role="status"><span data-atlas-active-title>{point.title}</span></span>
       </div>
-      <aside className={styles.selection} aria-label="Выбранная остановка">
-        <p className={styles.eyebrow}>Остановка {point.order} из {points.length}</p>
-        <h3>{point.title}</h3>
-        {point.whatToNotice&&<p>{point.whatToNotice}</p>}
-        <a className={styles.details} href={`#point-${point.id}`}>Подробнее об остановке</a>
-      </aside>
+
     </div>
-    <noscript><p>Интерактивные элементы недоступны без JavaScript. Описание и порядок остановок доступны ниже.</p></noscript>
+    <noscript><p>Интерактивные элементы недоступны без JavaScript. Описание и порядок доступны в списке остановок.</p></noscript>
   </section>;
 }

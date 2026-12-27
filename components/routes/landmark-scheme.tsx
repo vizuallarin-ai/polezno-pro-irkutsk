@@ -6,13 +6,13 @@ import { layoutR1StaticPreview, R1_STATIC_SOURCE, R1_STATIC_DATA_DATE } from "@/
 import type { RoutePoint } from "@/lib/data/routes";
 import { LANDMARK_VIEW, layoutLandmarks } from "@/lib/route-geometry/landmark-scheme";
 
-export function LandmarkScheme({points,osmCoordinates=false,staticMap=false}:{points:RoutePoint[];osmCoordinates?:boolean;staticMap?:boolean}) {
+export function LandmarkScheme({points,osmCoordinates=false,staticMap=false,onPointSelect}:{points:RoutePoint[];osmCoordinates?:boolean;staticMap?:boolean;onPointSelect?:(point:RoutePoint|null)=>void}) {
   const [imageFailed,setImageFailed]=useState(false);
   const [infoOpen,setInfoOpen]=useState(false);
   const infoId=useId();
   const hasStreetMap=staticMap&&!imageFailed&&!!layoutR1StaticPreview(points);
   const landmarks=layoutLandmarks(points);
-  if (!landmarks.length) return <p className="border border-border bg-muted/20 p-5 text-sm text-muted-foreground">Координаты ориентиров уточняются. Воспользуйтесь описанием остановок ниже.</p>;
+  if (!landmarks.length) return <p className="border border-border bg-muted/20 p-5 text-sm text-muted-foreground">Координаты ориентиров уточняются. Воспользуйтесь описанием остановок в списке.</p>;
   return (
     <section aria-label={hasStreetMap?"Карта ориентиров":"Схема ориентиров"} className="border border-border bg-card p-4 sm:p-6">
       <h3 className="text-base font-medium text-foreground">{hasStreetMap?"Карта ориентиров":"Схема ориентиров"}</h3>
@@ -32,7 +32,7 @@ export function LandmarkScheme({points,osmCoordinates=false,staticMap=false}:{po
           {landmarks.map(({point,label})=>label&&<g key={point.id}><circle cx={label.x} cy={label.y} r="10" fill="currentColor"/><text x={label.x} y={label.y} fill="white" fontSize="10" fontWeight="600" textAnchor="middle" dominantBaseline="central">{point.order}</text></g>)}
         </svg>}
         <ol className="grid gap-1 text-sm" aria-label="Остановки на схеме">
-          {landmarks.map(({point})=><li key={point.id}><a href={`#point-${point.id}`} className="flex min-h-[44px] items-center gap-3 rounded-lg px-1 text-foreground hover:bg-muted/30 hover:text-baikal focus-visible:outline-2 focus-visible:outline-offset-2"><span className="shrink-0 min-w-7 text-center font-medium text-baikal">{point.order}</span><span>{point.title}</span></a></li>)}
+          {landmarks.map(({point})=><li key={point.id}><a href={`#point-${point.id}`} onClick={onPointSelect?event=>{event.preventDefault();onPointSelect(point)}:undefined} className="flex min-h-[44px] items-center gap-3 rounded-lg px-1 text-foreground hover:bg-muted/30 hover:text-baikal focus-visible:outline-2 focus-visible:outline-offset-2"><span className="shrink-0 min-w-7 text-center font-medium text-baikal">{point.order}</span><span>{point.title}</span></a></li>)}
         </ol>
       </div>
       {!hasStreetMap && <p className="mt-3 text-xs leading-relaxed text-muted-foreground">Точки могут находиться совсем рядом. Номера вынесены для читаемости; тонкие указатели не обозначают путь. Точное местоположение можно открыть в карте у каждой остановки.</p>}

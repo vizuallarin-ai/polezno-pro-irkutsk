@@ -133,10 +133,10 @@ let animation=0;
 function cancelCamera(){if(animation){cancelAnimationFrame(animation);map.dataset.cameraAnimation="cancelled"}animation=0}
 function animateTo(p){cancelCamera();const x0=cx,y0=cy,start=performance.now();const immediate=matchMedia("(prefers-reduced-motion: reduce)").matches;const tick=now=>{const t=immediate?1:Math.min(1,(now-start)/420),e=t*t*(3-2*t);cx=x0+(p.x-x0)*e;cy=y0+(p.y-y0)*e;render();if(t<1)animation=requestAnimationFrame(tick);else{animation=0;map.dataset.cameraAnimation="done"}};map.dataset.cameraAnimation="active";if(immediate)tick(start);else animation=requestAnimationFrame(tick)}
 function reset(){cancelCamera();zoom=1;cx=W/2;cy=H/2;schedule()}
-function selectPoint(id,expand,center){
+function selectPoint(id,{center=false,notify=false}={}){
  const p=pointById.get(id);if(!p)return;selected=id;
  byId("active-title").textContent=p.title;
- onSelect(p.id);
+ if(notify)onSelect(p.id);
  if(center&&updateView()&&!visible(screen(p.x,p.y)))animateTo(p);
  schedule();
 }
@@ -161,7 +161,7 @@ function bindAction(button,action){
   if(!button.disabled)action();
  });
 }
-for(const m of markers)bindAction(m,()=>selectPoint(m.dataset.markerId,true,true));
+for(const m of markers)bindAction(m,()=>selectPoint(m.dataset.markerId,{center:true,notify:true}));
 
 bindAction(byId("zoom-in"),()=>setZoom(1.5));bindAction(byId("zoom-out"),()=>setZoom(1/1.5));bindAction(byId("reset"),reset);
 listen(map,"keydown",e=>{if(e.target!==map)return;const step=42;
@@ -181,6 +181,6 @@ listen(map,"pointermove",e=>{
 });
 function end(e){pointers.delete(e.pointerId);if(!pointers.size)map.dataset.dragging="false"}
 for(const name of ["pointerup","pointercancel","lostpointercapture"])listen(map,name,end);
-const observer=new ResizeObserver(schedule);observer.observe(map);selectPoint(selected,false,false);render();document.fonts.ready.then(()=>{if(signal.aborted)return;labelWidth=0;refreshLabels();schedule()});return ()=>{controller.abort();observer.disconnect();cancelAnimationFrame(frame);cancelCamera();timers.forEach(clearTimeout);group.labels.replaceChildren();group.anchors.replaceChildren();group.leaders.replaceChildren()};
+const observer=new ResizeObserver(schedule);observer.observe(map);selectPoint(selected);render();document.fonts.ready.then(()=>{if(signal.aborted)return;labelWidth=0;refreshLabels();schedule()});return {select(id){if(id!==selected)selectPoint(id,{center:true})},dispose(){controller.abort();observer.disconnect();cancelAnimationFrame(frame);cancelCamera();timers.forEach(clearTimeout);group.labels.replaceChildren();group.anchors.replaceChildren();group.leaders.replaceChildren()}};
 
 }
