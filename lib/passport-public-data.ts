@@ -77,8 +77,8 @@ export async function getPublishedPassportData(): Promise<PassportData | null> {
   if (partners.length) {
     const { PUBLISHED_STATUS_WHERE } = await import("@/lib/cms-filters");
     const { publicRouteFromRecord } = await import("@/lib/routes");
-    const { routePassportBacklinks } = await import("@/lib/route-passport-stamps");
-    const result = await payload.find({ collection: "routes", where: { and: [PUBLISHED_STATUS_WHERE, { id: { equals: 2 } }, { slug: { equals: "sekrety-karla-marksa-chast-1" } }] }, draft: false, overrideAccess: false, depth: 2, limit: 1 });
+    const { routePassportBacklinks, R1_PASSPORT_ROUTE } = await import("@/lib/route-passport-stamps");
+    const result = await payload.find({ collection: "routes", where: { and: [PUBLISHED_STATUS_WHERE, { id: { equals: Number(R1_PASSPORT_ROUTE.id) } }, { slug: { equals: R1_PASSPORT_ROUTE.slug } }] }, draft: false, overrideAccess: false, depth: 2, limit: 1 });
     const route = publicRouteFromRecord(result.docs[0]);
     if (route) {
       const links = routePassportBacklinks(route, partners);
