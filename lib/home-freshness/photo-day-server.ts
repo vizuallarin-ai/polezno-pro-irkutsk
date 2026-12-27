@@ -17,7 +17,8 @@ async function readDay(payload:Client,day:string,now:Date):Promise<PhotoDayResul
   const result=await payload.find({collection:"photos",where:and(eligibleWhere,{publishedAt:{greater_than_equal:start,less_than:end,less_than_equal:now.toISOString()}}),
    depth:1,draft:false,overrideAccess:false,limit:PHOTO_DAY_LIMIT,page:1,sort:["slug","id"],
    select:{status:true,moderationStatus:true,permissionConfirmed:true,rightsType:true,publishedAt:true,title:true,slug:true,description:true,category:true,photoType:true,year:true,period:true,street:true,place:true,district:true,authorName:true,sourceName:true,sourceUrl:true,licenseText:true,imageAlt:true,image:true}});
-  return projectPhotoDay(day,result.docs as PhotoDoc[],result.hasNextPage===false&&result.totalDocs===result.docs.length,now);
+  const complete=Array.isArray(result.docs)&&(result.page==null||result.page===1)&&result.hasNextPage===false&&Number.isSafeInteger(result.totalDocs)&&result.totalDocs===result.docs.length;
+  return projectPhotoDay(day,Array.isArray(result.docs)?result.docs as PhotoDoc[]:[],complete,now);
  }catch{return unavailable();}
 }
 export const readPublishedPhotoDay=cache(async(day:string,now:Date):Promise<PhotoDayResult>=>{
@@ -44,6 +45,7 @@ export function photoArchiveUpperBound(cursor:UpdateCursor|undefined,now:Date):s
 }
 export async function getPhotoDayUpdates(payload:Client,now:Date,target:number,cursor?:UpdateCursor,minDay?:string):Promise<{state:"ready"|"limited"|"unavailable";candidates:UpdateCandidate[]}>{
  const candidates:UpdateCandidate[]=[];let partial=false;
+ if(!Number.isInteger(target)||target<1||target>25)return {state:"unavailable",candidates};
  try{
   let before=photoArchiveUpperBound(cursor,now);
   const floor=minDay?photoDayBounds(minDay).start:undefined;
@@ -52,7 +54,9 @@ export async function getPhotoDayUpdates(payload:Client,now:Date,target:number,c
    if(floor&&before<=floor)return {state:partial?"limited":"ready",candidates};
    const latest=await payload.find({collection:"photos",where:and(eligibleWhere,{publishedAt:{less_than:before,less_than_equal:now.toISOString(),...(floor?{greater_than_equal:floor}:{})}}),
     depth:0,draft:false,overrideAccess:false,limit:1,page:1,sort:["-publishedAt","id"],select:{publishedAt:true}});
+   if(!Array.isArray(latest.docs)||latest.docs.length>1||(latest.page!=null&&latest.page!==1)||!Number.isSafeInteger(latest.totalDocs)||latest.totalDocs<latest.docs.length||(!latest.docs.length&&latest.totalDocs!==0)||latest.hasNextPage!==(latest.totalDocs>latest.docs.length))return {state:candidates.length?"limited":"unavailable",candidates};
    if(!latest.docs.length)return {state:partial?"limited":"ready",candidates};
+   if(!Number.isSafeInteger(latest.docs[0].id)||latest.docs[0].id<=0)return {state:candidates.length?"limited":"unavailable",candidates};
    const day=photoDayFor(latest.docs[0].publishedAt,now);
    if(!day||photoDayBounds(day).start>=before||floor&&photoDayBounds(day).start<floor)return {state:candidates.length?"limited":"unavailable",candidates};
    before=photoDayBounds(day).start;

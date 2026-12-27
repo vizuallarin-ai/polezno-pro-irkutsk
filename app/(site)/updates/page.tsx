@@ -33,10 +33,10 @@ function Filters({filter}:{filter:UpdatesFilter}){
    <li><Link href={updatesHref(parseUpdatesFilter({type:"events",topic:filter.topic}))} aria-current={filter.view==="upcoming"?"page":undefined}>Предстоящие</Link></li>
    <li><Link href={updatesHref(parseUpdatesFilter({type:"events",topic:filter.topic,view:"announced"}))} aria-current={filter.view==="editorial"?"page":undefined}>Анонсы мероприятий</Link></li>
   </ul></nav>}
-  <nav aria-label="Тема материала"><ul>{UPDATE_TOPICS.map(topic=>{
+  {filter.type==="photos"?<p className="type-body-sm">В фотоархиве подборки сгруппированы по датам публикации, а не темам.</p>:<nav aria-label="Тема материала"><ul>{UPDATE_TOPICS.map(topic=>{
    const next={...filter,topic};
    return <li key={topic}><Link href={updatesHref(next)} aria-current={topic===filter.topic?"page":undefined}>{topicLabels[topic]}</Link></li>;
-  })}</ul></nav>
+  })}</ul></nav>}
   {(filter.type!=="all"||filter.topic!=="all")&&<Link className={`sh-button sh-button--secondary ${styles.reset}`} href="/updates">Сбросить фильтры</Link>}
  </div>;
 }

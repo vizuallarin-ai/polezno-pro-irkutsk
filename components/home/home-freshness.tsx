@@ -12,6 +12,7 @@ import { homePreviewText } from "@/lib/home-freshness/home-preview";
 import styles from "./home-freshness.module.css";
 const labels={event:"Мероприятие",article:"Материал",route:"Маршрут",press:"СМИ о нас","photo-day":"Фотоархив"} as const;
 const action={event:"Подробнее",article:"Читать",route:"Смотреть маршрут",press:"Читать о публикации","photo-day":"Смотреть фотографии"} as const;
+const actionLabel=(item:FreshCard)=>item.kind==="photo-day"?`${action[item.kind]} за ${calendarDateLabel(item.date)}`:action[item.kind]+": "+item.title;
 const civilTime=new Intl.DateTimeFormat("ru-RU",{timeZone:"Asia/Irkutsk",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
 export function formatUpdateSchedule(startDate:string,endDate?:string|null){
  const range=formatEventCivilRange(startDate,endDate),start=parseEventInstant(startDate),end=parseEventInstant(endDate);
@@ -40,7 +41,7 @@ export function FreshnessCard({item,schedule,headingLevel=3}:{item:FreshCard;sch
   schedule={actualSchedule?<EventSchedule {...actualSchedule}/>:undefined}
   subtitle={item.subtitle?formatRussianText(item.subtitle):undefined} summary={item.summary?formatRussianText(item.summary):undefined}
   facts={item.venue||item.address||item.price?<>{(item.venue||item.address)&&<p>{formatRussianText([item.venue,item.address].filter(Boolean).join(" · "))}</p>}{item.price&&<strong>{formatRussianText(item.kind==="event"?formatEventPrice(item.price):item.price)}</strong>}</>:undefined}
-  actions={item.kind==="event"?<EventCardActions href={item.canonicalHref} title={item.title} registrationAvailable={item.registrationAvailable}/>:<EditorialCardAction href={item.canonicalHref} ariaLabel={action[item.kind]+": "+item.title}>{action[item.kind]}</EditorialCardAction>}
+  actions={item.kind==="event"?<EventCardActions href={item.canonicalHref} title={item.title} registrationAvailable={item.registrationAvailable}/>:<EditorialCardAction href={item.canonicalHref} ariaLabel={actionLabel(item)}>{action[item.kind]}</EditorialCardAction>}
  />;
 }
 function HomeFreshnessCard({item}:{item:FreshCard}){
@@ -53,7 +54,7 @@ function HomeFreshnessCard({item}:{item:FreshCard}){
   schedule={item.kind==="event"?<EventSchedule start={item.date} end={item.eventEnd}/>:undefined}
   subtitle={item.subtitle?formatRussianText(item.subtitle):undefined} summary={preview?formatRussianText(preview):undefined}
   facts={item.venue||item.address||item.price?<div className={styles.previewFacts}>{item.price&&<strong>{formatRussianText(item.kind==="event"?formatEventPrice(item.price):item.price)}</strong>}{(item.venue||item.address)&&<span>{formatRussianText([item.venue,item.address].filter(Boolean).join(" · "))}</span>}</div>:undefined}
-  actions={item.kind==="event"?<EventCardActions href={item.canonicalHref} title={item.title} registrationAvailable={item.registrationAvailable}/>:<EditorialCardAction href={item.canonicalHref} ariaLabel={action[item.kind]+": "+item.title}>{action[item.kind]}</EditorialCardAction>}
+  actions={item.kind==="event"?<EventCardActions href={item.canonicalHref} title={item.title} registrationAvailable={item.registrationAvailable}/>:<EditorialCardAction href={item.canonicalHref} ariaLabel={actionLabel(item)}>{action[item.kind]}</EditorialCardAction>}
  />;
 }
 export function HomeFreshness({cards}:{cards:readonly FreshCard[]}) {

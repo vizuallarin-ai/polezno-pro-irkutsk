@@ -7,7 +7,7 @@ import {
 } from "@/lib/photo-constants";
 import { applyClientFilters,getPublishedPhotos } from "@/lib/photos";
 import {readPublishedPhotoDay} from "@/lib/home-freshness/photo-day-server";
-import {validPhotoDay} from "@/lib/home-freshness/photo-day";
+import {photoDayArchiveStatus,photoDayRetryHref,validPhotoDay} from "@/lib/home-freshness/photo-day";
 import {calendarDateLabel,irkutskDay} from "@/lib/events/calendar";
 import {PhotoGallery} from "@/components/photos/photo-gallery";
 import {PhotoFiltersBar} from "@/components/photos/photo-filters";
@@ -56,11 +56,16 @@ export default async function PhotosPage({ searchParams }: PageProps) {
     const now=new Date(),day=validPhotoDay(params.publishedDay)&&params.publishedDay<=irkutskDay(now)?params.publishedDay:null;
     const result=day?await readPublishedPhotoDay(day,now):null;
     const photos=result?.state==="ready"?applyClientFilters(result.photos,filters):[];
+    const filtered=Boolean(filters.category!=="all"||filters.photoType!=="all"||filters.year||filters.street?.trim()||filters.author?.trim());
+    const status=photoDayArchiveStatus(result,photos.length,filtered);
     return <PublicPageFrame kind="photo-archive"><section className="mx-auto max-w-7xl px-6 pb-20 pt-32 lg:px-8" data-photo-publication-day>
       <h1 className="type-page-title mb-5">Фотоархив Иркутска</h1>
-      <div className="mb-6 flex flex-wrap items-center gap-3"><span className="type-meta">{day?`Опубликовано: ${calendarDateLabel(day,true)}`:"Неверная дата публикации"}</span><Link className="sh-button sh-button--secondary" href="/explore/photos">Показать все фотографии</Link></div>
+      <div className="mb-6 flex flex-wrap items-center gap-3"><span className="type-meta">{day?`Опубликовано: ${calendarDateLabel(day)}`:"Неверная дата публикации"}</span><Link className="sh-button sh-button--secondary" href="/explore/photos">Показать все фотографии</Link></div>
       {result?.state==="ready"&&<Suspense><PhotoFiltersBar/></Suspense>}
-      {!result?<p role="status">Выберите действительную дату публикации или откройте весь фотоархив.</p>:result.state!=="ready"?<p role="status">Подборка за эту дату временно недоступна. Попробуйте позже.</p>:!photos.length?<p role="status" className="mt-8">За эту дату и по выбранным фильтрам нет опубликованных фотографий.</p>:<div className="mt-8"><PhotoGallery photos={photos}/></div>}
+      {status.count&&<p className="type-meta mt-5" data-photo-day-count>{status.count}</p>}
+      {status.message&&<p role="status" className="mt-5" data-photo-day-state={result?.state??"invalid"}>{status.message}</p>}
+      {day&&status.retry&&<a className="sh-button sh-button--secondary mt-4" href={photoDayRetryHref(day,params)}>Обновить подборку</a>}
+      {photos.length>0&&<div className="mt-8"><PhotoGallery photos={photos}/></div>}
     </section></PublicPageFrame>;
   }
   const photos = await getPublishedPhotos(filters);

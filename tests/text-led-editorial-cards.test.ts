@@ -58,6 +58,7 @@ test("photo daily batch shares home/archive shell, exact public cover credit and
   assert.equal(x.type,EditorialCard);assert.equal(x.props.media.url,cover.url);
   assert.equal(x.props.credit.props.author,"Photographer");
   assert.equal(x.props.actions.props.href,item.canonicalHref);
+  assert.match(x.props.actions.props.ariaLabel,/24 \u0434\u0435\u043a\u0430\u0431\u0440\u044f 2026/u);
   const body=text(EditorialCard({...x.props,actions:nativeAction}));
   assert.match(body,/data-card-kind="photo-day"/);assert.match(body,/data-card-layout="visual"/);assert.match(body,/CC BY 4.0/);assert.match(body,/Photographer/);
  }

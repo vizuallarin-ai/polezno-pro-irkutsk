@@ -23,7 +23,7 @@ type Query={type?:unknown;view?:unknown;topic?:unknown};
 const allowed=<T extends readonly string[]>(list:T,value:unknown):value is T[number]=>typeof value==="string"&&list.includes(value);
 export function parseUpdatesFilter(query:Query={}):UpdatesFilter {
  const type=allowed(UPDATE_TYPES,query.type)?query.type:"all";
- const topic=allowed(UPDATE_TOPICS,query.topic)?query.topic:"all";
+ const topic=type!=="photos"&&allowed(UPDATE_TOPICS,query.topic)?query.topic:"all";
  // Events defaults to calendar schedule; separate editorial announcement view.
  return {type,view:type==="events"&&query.view!=="announced"?"upcoming":"editorial",topic};
 }
@@ -31,7 +31,7 @@ export function updatesHref(filter:UpdatesFilter,cursor?:string):string {
  const q=new URLSearchParams();
  if(filter.type!=="all")q.set("type",filter.type);
  if(filter.type==="events"&&filter.view==="editorial")q.set("view","announced");
- if(filter.topic!=="all")q.set("topic",filter.topic);
+ if(filter.type!=="photos"&&filter.topic!=="all")q.set("topic",filter.topic);
  if(cursor)q.set("cursor",cursor);
  return "/updates"+(q.size?"?"+q.toString():"");
 }
