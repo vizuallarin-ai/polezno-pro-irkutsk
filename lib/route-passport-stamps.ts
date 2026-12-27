@@ -6,8 +6,8 @@ import type { Route, RoutePoint } from "@/lib/data/routes";
  */
 const pilot={id:"2",slug:"sekrety-karla-marksa-chast-1"};
 const sourceStops=[
- {pointId:"6b2e334454dca2abc31bfbd7",pointTitle:"Дом-музей Волконских",name:"Дом Волконских",address:"Иркутск, пер. Волконского, 10",lat:52.2876492,lng:104.3048253},
- {pointId:"6b2e334454dca2abc31bfbd9",pointTitle:"Дом-музей Трубецких",name:"Дом Трубецких",address:"Иркутск, ул. Дзержинского, 64",lat:52.2889011,lng:104.3019807},
+ {pointId:"6b2e334454dca2abc31bfbd7",pointTitle:"Дом-музей Волконских",name:"Дом Волконских",stamp:"Печать Дома Волконских",address:"Иркутск, пер. Волконского, 10",lat:52.2876492,lng:104.3048253},
+ {pointId:"6b2e334454dca2abc31bfbd9",pointTitle:"Дом-музей Трубецких",name:"Дом Трубецких",stamp:"Печать Дома Трубецких",address:"Иркутск, ул. Дзержинского, 64",lat:52.2889011,lng:104.3019807},
 ] as const;
 export type RoutePassportStamp = {partnerId:string; partnerName:string; stampConditions:string};
 type PublicPartner = {id:string;name:string;status:string;address:string;stampConditions:string};
@@ -20,7 +20,10 @@ export function attachR1PassportStamps(route: Route, partners: readonly PublicPa
     const matches=partners.filter(p=>p.status==="published"&&canonical(p.name)===source.name&&canonical(p.address)===source.address);
     if(matches.length!==1)return point;
     const partner=matches[0];
-    if(!/^\d+$/.test(partner.id)||!partner.stampConditions.trim())return point;
+    // The first line is the named, published seal (not an availability claim).
+    // Remaining lines may explain hours or restrictions; unknown/removed seals do not get a marker.
+    const stampName=canonical(partner.stampConditions.split(/\r?\n/u)[0]??"").replace(/\.$/u,"");
+    if(!/^\d+$/.test(partner.id)||stampName!==source.stamp)return point;
     return {...point,passportStamp:{partnerId:partner.id,partnerName:partner.name,stampConditions:partner.stampConditions}};
   });
   return {...route,points};

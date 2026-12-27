@@ -22,7 +22,7 @@ test("only the exact two source-approved native stop identities gain published c
  assert.equal(route.points[0].passportStamp,undefined);
 });
 test("missing, duplicate, draft, renamed, moved and unrelated associations all fail closed",()=>{
- for(const row of [{...partners[0],status:"draft"},{...partners[0],name:"Дом-музей Волконских"},{...partners[0],address:"Иркутск, пер. Волконского, 11"},{...partners[0],stampConditions:" "},{...partners[0],id:"https://example.com"}])assert.equal(attachR1PassportStamps(route,[row]).points[0].passportStamp,undefined);
+ for(const row of [{...partners[0],status:"draft"},{...partners[0],name:"Дом-музей Волконских"},{...partners[0],address:"Иркутск, пер. Волконского, 11"},{...partners[0],stampConditions:" "},{...partners[0],stampConditions:"Уточняется"},{...partners[0],stampConditions:"Печати нет"},{...partners[0],stampConditions:"Печать Дома Трубецких"},{...partners[0],id:"https://example.com"}])assert.equal(attachR1PassportStamps(route,[row]).points[0].passportStamp,undefined);
  assert.equal(attachR1PassportStamps(route,[partners[0],{...partners[0],id:"99"}]).points[0].passportStamp,undefined);
  assert.equal(attachR1PassportStamps({...route,points:[{...one,title:"Переименовано"}]},partners).points[0].passportStamp,undefined);
  assert.equal(attachR1PassportStamps({...route,points:[{...one,coordinates:{lat:52,lng:104}}]},partners).points[0].passportStamp,undefined);
