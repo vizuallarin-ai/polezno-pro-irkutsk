@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { attachR1PassportStamps, passportStampHref, routePassportBacklinks, routePointLogistics } from "../lib/route-passport-stamps";
+import { formatRussianText } from "../lib/typography/russian";
 import { navigatorPointLinks } from "../lib/navigator-point-links";
 import type { Route, RoutePoint } from "../lib/data/routes";
 import { RoutePointBody } from "../components/routes/route-points-list";
@@ -70,6 +71,10 @@ test("confirmed seal suppresses only the exact stale logistics sentence; withdra
  const original={...one,whatToNotice:logistics+" "+stale};
  const marked=attachR1PassportStamps({...route,points:[original,other,three]},partners).points[0];
  assert.equal(routePointLogistics(marked),logistics);
+ const formatted={...marked,whatToNotice:formatRussianText(original.whatToNotice)};
+ assert.notEqual(formatted.whatToNotice,original.whatToNotice);
+ assert.equal(routePointLogistics(formatted),formatRussianText(logistics));
+ assert.equal(routePointLogistics({...formatted,passportStamp:undefined}),formatted.whatToNotice);
  assert.equal(marked.whatToNotice,original.whatToNotice);
  assert.equal(marked.description,original.description);
  assert.equal(routePointLogistics(attachR1PassportStamps({...route,points:[marked]},[]).points[0]),original.whatToNotice);

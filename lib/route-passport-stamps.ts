@@ -1,4 +1,5 @@
 import type { Route, RoutePoint } from "@/lib/data/routes";
+import { formatRussianText } from "@/lib/typography/russian";
 
 /** Only exact source-approved stop associations for the initial route pilot.
  * IDs observed on live R1 on 27.12.2026, titles and addresses from original 25.12 author document.
@@ -53,14 +54,17 @@ export function routePassportBacklinks(route:Route,partners:readonly PublicPartn
 export function routePointLogistics(point:Pick<RoutePoint,"whatToNotice"|"passportStamp">):string {
   const notice=point.whatToNotice;
   if(!point.passportStamp)return notice;
-  const stale="Печать планируется; наличие и условия уточняйте отдельно.";
+  const sourceSentence="Печать планируется; наличие и условия уточняйте отдельно.";
+  // The actual public route DTO already applies Russian typography (including NBSP).
+  // Only the exact source sentence or its deterministic display variant may be omitted.
+  const stale=[sourceSentence,formatRussianText(sourceSentence)].find(sentence=>notice.includes(sentence));
+  if(!stale)return notice;
   const index=notice.indexOf(stale);
-  if(index<0)return notice;
   const before=notice.slice(0,index),after=notice.slice(index+stale.length);
   // Only a standalone exact sentence, not a quoted phrase or a fragment of other advice.
-  if(before&&!/(?:[.!?][ \t]+|\r?\n[ \t]*)$/u.test(before))return notice;
+  if(before&&!/(?:[.!?][ \t\u00a0\u202f]+|\r?\n[ \t\u00a0\u202f]*)$/u.test(before))return notice;
   if(after&&!/^\s/u.test(after))return notice;
   if(!after.trim())return before.trimEnd();
   if(!before.trim())return after.trimStart();
-  return before+after.replace(/^[ \t]+/u,"");
+  return before+after.replace(/^[ \t\u00a0\u202f]+/u,"");
 }
