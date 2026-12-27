@@ -80,9 +80,9 @@ test("archive adapter scans complete day and skips partial day without inventing
 
 test("whole-day mixed malformed identity/date is limited, manifest only enriches exact media/source/rights",()=>{
  for(const extra of [{id:0},{id:-1},{id:1.5},{id:"bad"},{publishedAt:"2026-12-25T18:01:00Z"},{publishedAt:"not-a-date"},{publishedAt:undefined}])assert.deepEqual(group(day,[row(1),row(2,extra)]),{state:"limited",photos:[]});
- const entry=manifest.photos.find(x=>x.modification&&x.sourceTitle&&getPhotoLicenseHref(x.licenseText??x.license??manifest.license));assert(entry);
+ const entry=manifest.photos.find(x=>x.modification&&x.sourceTitle&&getPhotoLicenseHref(x.licenseText??manifest.license));assert(entry);
  const img={...image,filename:entry.filename,url:"/api/media/file/"+entry.filename,ownerMediaId:entry.id};
- const native={slug:entry.id,authorName:entry.author,sourceUrl:entry.sourcePage,licenseText:entry.licenseText??entry.license??manifest.license,image:img};
+ const native={slug:entry.id,authorName:entry.author,sourceUrl:entry.sourcePage,licenseText:entry.licenseText??manifest.license,image:img};
  const matched=group(day,[row(1,native)]).card;assert(matched);assert.equal(matched.photoCredit?.photoTitle,entry.sourceTitle);assert.equal(matched.photoCredit?.modification,entry.modification);
  for(const replacement of [{image:{...img,filename:"replacement.webp",url:"/api/media/file/replacement.webp"}},{image:{...img,ownerMediaId:"different"}},{sourceUrl:"https://commons.wikimedia.org/wiki/File:Another.jpg"},{authorName:"Different Photographer"},{licenseText:"CC BY 2.0"}]){
   const replaced=group(day,[row(1,{...native,...replacement})]).card;assert(replaced);assert.equal(replaced.photoCredit?.modification,undefined);assert.equal(replaced.photoCredit?.photoTitle,"City 1");

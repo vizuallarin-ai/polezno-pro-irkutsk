@@ -60,7 +60,11 @@ export const Media: CollectionConfig = {
       const verifiedRestore = operation === "update" && overrideAccess === true && req.file
         ? await verifyPrivilegedMissingMediaRestore(args, req) : null;
       assertNewMediaUploadIdentity(operation, overrideAccess, req.file, Boolean(verifiedRestore));
-      if(verifiedRestore) return scopedRestoreUpdateArgs(args,verifiedRestore);
+      if(operation === "update" && verifiedRestore) {
+        // Payload passes newArgs by reference and retains it on void return.
+        // Mutate only this already verified single update, never collection config.
+        Object.assign(args,scopedRestoreUpdateArgs(args,verifiedRestore));
+      }
     }],
     beforeDelete: [mediaBeforeDeleteGuard],
   },

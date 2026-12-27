@@ -11,11 +11,11 @@ import { preparePhotoReplacement, assertReviewedReplacementPublication, assertNe
 import manifest from "../docs/owner-content/licensed-city-media/manifest.json";
 import { getPhotoLicenseHref } from "../lib/photo-license";
 
-const entry = manifest.photos.find(x=>x.modification&&x.sourceTitle&&getPhotoLicenseHref(x.licenseText??x.license??manifest.license));
+const entry = manifest.photos.find(x=>x.modification&&x.sourceTitle&&getPhotoLicenseHref(x.licenseText??manifest.license));
 assert(entry);
 const media={id:1,ownerMediaId:entry.id,filename:entry.filename,url:"/api/media/file/"+entry.filename,visibility:"public"};
 const native={id:1,slug:entry.id,title:"City photo",category:"streets",photoType:"modern",status:"published",moderationStatus:"approved",permissionConfirmed:true,
- rightsType:"licensed",authorName:entry.author,sourceName:"Wikimedia Commons",sourceUrl:entry.sourcePage,licenseText:entry.licenseText??entry.license??manifest.license,image:media} satisfies PhotoDoc;
+ rightsType:"licensed",authorName:entry.author,sourceName:"Wikimedia Commons",sourceUrl:entry.sourcePage,licenseText:entry.licenseText??manifest.license,image:media} satisfies PhotoDoc;
 
 test("manifest enrichment requires exact reviewed native file and rights, never slug alone",()=>{
  const p=projectNativePhoto(native);
@@ -107,7 +107,7 @@ test("original user-submission consent cannot authorize a different file or be e
  const privacyEdit={submittedByName:null,submittedByContact:null,submittedByEmail:null,consentText:null,submittedAt:null};
  assert.equal(preparePhotoReplacement(privacyEdit,submitted,"update"),privacyEdit);
  const ordinary={...native,consentVersion:"2026-06-01"};
- assert.equal(preparePhotoReplacement({image:2,status:"draft"},ordinary,"update").rightsType,"unknown");
+ assert.equal(preparePhotoReplacement<Record<string,unknown>>({image:2,status:"draft"},ordinary,"update").rightsType,"unknown");
  const same={image:1,title:"Edited title"};assert.equal(preparePhotoReplacement(same,submitted,"update"),same);
  assert.equal(submitted.consentText,"Old file only");
 });

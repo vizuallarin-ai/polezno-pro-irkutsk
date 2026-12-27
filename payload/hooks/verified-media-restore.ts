@@ -108,7 +108,7 @@ export async function verifyPrivilegedMissingMediaRestore(args:unknown,req:Paylo
     const derivatives=verifiedDerivativeNames(existing,expected,dimensions.width,dimensions.height);if(!derivatives)return null;
     if(derivatives.some(size=>!derivativeOwnedOrMissing(size.name,size.bytes,mediaRoot)))return null;
     const names=[expected.filename,...derivatives.map(size=>size.name)];
-    const conflicts=await req.payload.find({collection:"media",where:restoreCollisionWhere(id,names),depth:0,limit:1,overrideAccess:true,req,select:{id:true}});
+    const conflicts=await req.payload.find({collection:"media",where:restoreCollisionWhere(id,names),depth:0,limit:1,overrideAccess:true,req,select:{filename:true}});
     if(conflicts.totalDocs!==0||conflicts.docs.length!==0)return null;
     const fx=existing.focalX,fy=existing.focalY;
     if(fx==null&&fy==null)return {};
