@@ -12,6 +12,10 @@ async function registration(){
  const reg=await navigator.serviceWorker.getRegistration("/owner-control/inbox");
  return reg&&new URL(reg.scope).pathname==="/owner-control/"?reg:null;
 }
+async function confirmDevice(sub:PushSubscription):Promise<boolean>{
+ const res=await fetch("/api/admin/owner-push",{method:"POST",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"status",endpoint:sub.endpoint})});
+ return res.ok&&(await res.json()).active===true;
+}
 async function revokeDevice(){
  const reg=await registration();const sub=await reg?.pushManager.getSubscription();
  if(!sub)return;
@@ -21,12 +25,12 @@ async function revokeDevice(){
  }finally{await sub.unsubscribe();}
 }
 export function OwnerPushControls(){
- const [cfg,setCfg]=useState<Config|null>(null),[status,setStatus]=useState(""),[busy,setBusy]=useState(false),[active,setActive]=useState(false),[logoutFailed,setLogoutFailed]=useState(false);
+ const [cfg,setCfg]=useState<Config|null>(null),[status,setStatus]=useState(""),[busy,setBusy]=useState(false),[active,setActive]=useState(false),[hasLocal,setHasLocal]=useState(false),[logoutFailed,setLogoutFailed]=useState(false);
  useEffect(()=>{
   let cancelled=false;
   void fetch("/api/admin/owner-push",{cache:"no-store"}).then(async r=>{if(!r.ok)throw Error();return r.json();}).then(async c=>{
-   if(cancelled)return;setCfg(c);const reg=await registration();if(!cancelled)setActive(Boolean(await reg?.pushManager.getSubscription()));
-  }).catch(()=>{if(!cancelled)setCfg({enabled:false});});
+   if(cancelled)return;setCfg(c);const reg=await registration();const sub=await reg?.pushManager.getSubscription();if(!cancelled)setHasLocal(Boolean(sub));const confirmed=Boolean(c.enabled&&sub&&await confirmDevice(sub).catch(()=>false));if(!cancelled)setActive(confirmed);
+  }).catch(()=>{if(!cancelled){setCfg({enabled:false});setActive(false);}});
   return()=>{cancelled=true;};
  },[]);
  const subscribe=async()=>{
@@ -44,19 +48,19 @@ export function OwnerPushControls(){
     const response=await fetch("/api/admin/owner-push",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(sub.toJSON())});
     if(!response.ok)throw Error();
    }catch(e){if(!existing)await sub.unsubscribe();throw e;}
-   setOwnerBadgeDeviceDisabled(false);setActive(true);setStatus("Устройство подписано. Доставка зависит от конфигурации сервера.");
+   setOwnerBadgeDeviceDisabled(false);setHasLocal(true);setActive(true);setStatus("Устройство подписано. Доставка зависит от конфигурации сервера.");
   }catch{setStatus("Не удалось подключить устройство. Заявки остаются в центре.");}finally{setBusy(false);}
  };
- const revoke=async()=>{setOwnerBadgeDeviceDisabled(true);setBusy(true);try{await revokeDevice();setActive(false);setStatus("Push на этом устройстве отключён.");}catch{setActive(false);setStatus("Подписка устройства отключена или недоступна; проверьте настройки браузера.");}finally{setBusy(false);}};
- const badgeLabel=cfg===null?"Проверяем":active?"Подписано":cfg.enabled?"Не подключено":"Недоступны";
+ const revoke=async()=>{setOwnerBadgeDeviceDisabled(true);setBusy(true);try{await revokeDevice();setActive(false);setHasLocal(false);setStatus("Push на этом устройстве отключён.");}catch{setActive(false);setHasLocal(false);setStatus("Подписка устройства отключена или недоступна; проверьте настройки браузера.");}finally{setBusy(false);}};
+ const badgeLabel=cfg===null?"Проверяем":!cfg.enabled?"Недоступны":active?"Подписано":"Не подключено";
  return <>
   <section className={styles.card} aria-label="Push уведомления">
-   <div className={styles.cardTop}><h3>Push-уведомления</h3><span className={`${styles.statusBadge} ${active?styles.statusActive:cfg?.enabled?"":styles.statusDisabled}`}>{badgeLabel}</span></div>
+   <div className={styles.cardTop}><h3>Push-уведомления</h3><span className={`${styles.statusBadge} ${cfg?.enabled&&active?styles.statusActive:cfg?.enabled?"":styles.statusDisabled}`}>{badgeLabel}</span></div>
    {cfg===null?<p role="status">Проверяем настройки доставки…</p>:!cfg.enabled?<p>Push пока недоступен. Все заявки сохраняются в центре, даже без уведомлений на устройстве.</p>:<p>Разрешите уведомления на своём устройстве. Имена, телефоны и текст заявки на экране блокировки не отображаются.</p>}
    {cfg?.enabled&&!active&&<button className={styles.button} type="button" disabled={busy} onClick={()=>void subscribe()}>Разрешить уведомления</button>}
-   {active&&<button className={styles.button} type="button" disabled={busy} onClick={()=>void revoke()}>Отключить на устройстве</button>}
+   {hasLocal&&<button className={styles.button} type="button" disabled={busy} onClick={()=>void revoke()}>Отключить на устройстве</button>}
    {status&&<p className={styles.status} role="status">{status}</p>}
   </section>
-  <section className={styles.card} aria-label="Сеанс"><h3>Безопасность</h3><p>При выходе подписка этого устройства будет отключена.</p><button className={styles.logout} type="button" disabled={busy} onClick={async()=>{setLogoutFailed(false);setBusy(true);try{await exitOwnerSession({clear:clearOwnerBadgeSession,revoke:revokeDevice});location.replace("/admin/login");}catch{setLogoutFailed(true);}finally{setBusy(false);}}}>Выйти из аккаунта</button>{logoutFailed&&<p role="alert" className={styles.status}>Не удалось подтвердить выход. Повторите попытку.</p>}</section>
+  <section className={styles.card} aria-label="Сеанс"><h3>Безопасность</h3><p>В пилотном режиме при выходе отключаются push-подписки владельца.</p><button className={styles.logout} type="button" disabled={busy} onClick={async()=>{setLogoutFailed(false);setBusy(true);try{await exitOwnerSession({clear:clearOwnerBadgeSession,revoke:revokeDevice});location.replace("/admin/login");}catch{setLogoutFailed(true);}finally{setBusy(false);}}}>Выйти из аккаунта</button>{logoutFailed&&<p role="alert" className={styles.status}>Не удалось подтвердить выход. Повторите попытку.</p>}</section>
  </>;
 }

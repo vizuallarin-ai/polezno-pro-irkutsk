@@ -17,7 +17,7 @@ try{
   actors[id]=await p.create({collection:"users",data:{email,password,role,name:"Synthetic "+id},overrideAccess:true,context:{bypassDeleteGuards:true}});
   sessions[id]=(await p.login({collection:"users",data:{email,password}})).token;
  }
- const origin="http://127.0.0.1:3175";
+ const origin="http://127.0.0.1:3175";process.env.NEXT_PUBLIC_SERVER_URL=origin;
  const req=(method,token,body,customOrigin=origin)=>new NextRequest(origin+"/api/admin/owner-push",{method,headers:{...(token?{Authorization:"JWT "+token}:{}),...(body?{"Content-Type":"application/json",Origin:customOrigin}:{})},...(body?{body:JSON.stringify(body)}:{})});
  const pub=Buffer.concat([Buffer.from([4]),Buffer.alloc(64,5)]).toString("base64url"),auth=Buffer.alloc(16,6).toString("base64url");
  const fake={endpoint:"https://fcm.googleapis.com/fake-owner-fixture",keys:{auth,p256dh:pub}};
@@ -26,6 +26,8 @@ try{
  assert.equal((await POST(req("POST",sessions.owner,fake))).status,503);
  process.env.OWNER_PUSH_ENABLED="true";process.env.OWNER_PUSH_VAPID_PUBLIC_KEY=pub;process.env.OWNER_PUSH_VAPID_PRIVATE_KEY=Buffer.alloc(32,7).toString("base64url");process.env.OWNER_PUSH_VAPID_SUBJECT="mailto:synthetic@example.invalid";
  process.env.OWNER_PUSH_OWNER_ID=String(actors.owner.id);
+ const check={action:"status",endpoint:fake.endpoint};
+ assert.deepEqual(await (await POST(req("POST",sessions.owner,check))).json(),{active:false});
  const status=await GET(req("GET",sessions.owner));assert.deepEqual(await status.json(),{enabled:true,publicKey:pub});assert.match(status.headers.get("cache-control"),/no-store/);
  for(const token of [undefined,sessions.editor,sessions.developer]){
   assert.equal((await GET(req("GET",token))).status,403);
@@ -36,6 +38,9 @@ try{
  assert.equal((await POST(req("POST",sessions.owner,{...fake,endpoint:"https://127.0.0.1/private"}))).status,400);
  for(let i=0;i<2;i++)assert.equal((await POST(req("POST",sessions.owner,fake))).status,200);
  assert.equal((await db.query("SELECT count(*)::int count FROM owner_push_subscriptions")).rows[0].count,1);
+ assert.deepEqual(await (await POST(req("POST",sessions.owner,check))).json(),{active:true});
+ assert.equal((await POST(req("POST",sessions.owner,{...fake,endpoint:"https://fcm.googleapis.com/second-device-fixture"}))).status,409);
+ assert.equal((await POST(req("POST",sessions.owner2,check))).status,403);
  assert.deepEqual(await (await GET(req("GET",sessions.owner2))).json(),{enabled:false});
  assert.equal((await POST(req("POST",sessions.owner2,fake))).status,403);
  assert.equal((await POST(req("POST",sessions.owner2,{...fake,endpoint:"https://fcm.googleapis.com/other-owner-fixture"}))).status,403);
@@ -46,6 +51,7 @@ try{
  for(let i=0;i<2;i++)assert.equal((await DELETE(req("DELETE",sessions.owner,{endpoint:fake.endpoint}))).status,200);
  assert.equal((await db.query("SELECT count(*)::int count FROM owner_push_subscriptions WHERE endpoint IS NULL AND p256dh IS NULL AND auth IS NULL AND revoked_at IS NOT NULL")).rows[0].count,1);
  assert.equal((await db.query("SELECT count(*)::int count FROM owner_push_deliveries WHERE state='cancelled'")).rows[0].count,1);
+ assert.deepEqual(await (await POST(req("POST",sessions.owner,check))).json(),{active:false});
  console.log("OWNER_PUSH_HANDLER_PASS: disabled default; owner-only opt-in/revoke, no SSRF/cross-origin, cross-owner denied, idempotent subscribe/revoke, secrets removed, queued delivery cancelled");
 }finally{await db.end();}
 process.exit();

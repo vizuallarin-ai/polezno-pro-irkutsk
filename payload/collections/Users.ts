@@ -14,6 +14,7 @@ import {
 } from "../hooks/delete-guards";
 import { ROLE_OPTIONS, isPrivilegedRole, roleOf, type UserWithRole } from "../roles";
 import { forgotPassword, guardRecovery, takeRecoveryUpdate } from "../recovery";
+import {revokePilotOwnerPush} from "../hooks/owner-push-revoke";
 
 export const Users: CollectionConfig = {
   slug: "users",
@@ -52,6 +53,11 @@ export const Users: CollectionConfig = {
       return usersBeforeChangeGuard(args);
     }],
     beforeDelete: [usersBeforeDeleteGuard],
+    afterLogout: [async ({req})=>{if(req.user?.collection==="users")await revokePilotOwnerPush(req,req.user.id);}],
+    afterChange: [async ({doc,previousDoc,operation,req})=>{
+      if(operation==="update"&&previousDoc?.role==="admin"&&doc.role!=="admin")await revokePilotOwnerPush(req,doc.id);
+      return doc;
+    }],
   },
   fields: [
     {

@@ -1,7 +1,7 @@
 // Private owner app only. No fetch interception or CacheStorage.
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", event => event.waitUntil(self.clients.claim()));
-let badgeSequence=Promise.resolve();
+let badgeSequence=Promise.resolve(),badgeEpoch=0;
 const queueBadge=operation=>{
   badgeSequence=badgeSequence.catch(()=>undefined).then(operation);
   return badgeSequence;
@@ -29,27 +29,41 @@ function trustedClient(source){
 // The client cannot provide a badge value or other data; count comes from current authenticated server session.
 self.addEventListener("message", event=>{
   if(!trustedClient(event.source))return;
-  if(event.data?.kind==="owner-badge-clear")event.waitUntil(queueBadge(clearBadge));
+  if(event.data?.kind==="owner-badge-clear"){badgeEpoch++;event.waitUntil(queueBadge(clearBadge));}
   else if(event.data?.kind==="owner-badge-reconcile")event.waitUntil(queueBadge(reconcileBadge));
 });
+/** Authenticate and confirm this exact scoped device before showing a generic
+ * notification. A queued provider message after logout/demotion/revoke or while
+ * offline must not display. The check is read-only and never enrolls a device. */
+async function authorizedUnread(epoch){
+ try{
+  if(typeof Notification!=="undefined"&&Notification.permission==="denied")return null;
+  const sub=await self.registration.pushManager.getSubscription();
+  if(!sub?.endpoint||epoch!==badgeEpoch)return null;
+  const status=await fetch("/api/admin/owner-push",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"status",endpoint:sub.endpoint})});
+  if(!status.ok||(await status.json()).active!==true||epoch!==badgeEpoch)return null;
+  const response=await fetch("/api/admin/owner-inbox?countOnly=1",{credentials:"same-origin",cache:"no-store"});
+  if(!response.ok||epoch!==badgeEpoch)return null;
+  const {unread}=await response.json();
+  return epoch===badgeEpoch&&Number.isSafeInteger(unread)&&unread>0?unread:null;
+ }catch{return null;}
+}
 self.addEventListener("push", event => {
-  event.waitUntil((async () => {
-    // No lead data is trusted or displayed from push payload.
-    try {
-      await self.registration.showNotification("ИркПортал • Центр управления",{
-        body:"В центре управления новая заявка.",
-        icon:"/owner-control/icon-192.png",
-        tag:"owner-inbox",
-        data:{path:"/owner-control/inbox"}
-      });
-    }catch{await queueBadge(clearBadge);return;}
-    await queueBadge(async()=>{
-      // A provider message already in flight after local unsubscribe must not restore badge.
-      try{if(!await self.registration.pushManager.getSubscription()){await clearBadge();return;}}
-      catch{await clearBadge();return;}
-      await reconcileBadge();
-    });
-  })());
+ const epoch=badgeEpoch;
+ event.waitUntil(queueBadge(async()=>{
+  const unread=await authorizedUnread(epoch);
+  if(!unread||epoch!==badgeEpoch){await clearBadge();return;}
+  try{
+   await self.registration.showNotification("ИркПортал · Центр управления",{
+     body:"В центре управления новая заявка.",
+     icon:"/owner-control/icon-192.png",
+     tag:"owner-inbox",
+     data:{path:"/owner-control/inbox"}
+   });
+   if(epoch===badgeEpoch&&typeof navigator.setAppBadge==="function")await navigator.setAppBadge(unread);
+   else await clearBadge();
+  }catch{await clearBadge();}
+ }));
 });
 self.addEventListener("notificationclick", event => {
   event.notification.close();

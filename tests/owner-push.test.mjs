@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {normalizePushEndpoint, validatePushSubscription, ownerPushAuthorized, ownerPushConfig, ownerPushPilotId} from "../lib/owner-push-config.mjs";
+import {normalizePushEndpoint, validatePushSubscription, ownerPushAuthorized, ownerPushConfig, ownerPushOrigin, ownerPushPilotId} from "../lib/owner-push-config.mjs";
 import {classifyDeliveryError, deliveryTopic, drainOwnerPush, GENERIC_PUSH_PAYLOAD} from "../lib/owner-push-delivery.mjs";
 const pub=Buffer.concat([Buffer.from([4]),Buffer.alloc(64,5)]).toString("base64url");
 const auth=Buffer.alloc(16,6).toString("base64url");
@@ -43,9 +43,15 @@ test("dispatch filters cancel/claim/revalidate by the same explicit owner and se
   if(sql.includes("NOT(d.owner_id=ANY")){assert.deepEqual(args,[scope]);return {rows:[]};}
   if(sql.includes("attempts >= 4"))return {rows:[]};
   if(sql.includes("SKIP LOCKED")){assert.match(sql,/d\.owner_id=ANY\(\$2::int\[\]\)/);assert.deepEqual(args[1],scope);return {rows:claim++===0?[row]:[]};}
-  if(sql.includes("s.endpoint,s.p256dh,s.auth")){assert.match(sql,/d\.owner_id=ANY\(\$5::int\[\]\)/);assert.deepEqual(args[4],scope);return {rows:[{endpoint:"https://fcm.googleapis.com/fixture",p256dh:pub,auth}]};}
-  assert(sql.includes("SET state=$5"));assert.equal(args[1],123);assert.equal(args[4],"sent");return {rows:[]};
+  if(sql.includes("s.endpoint,s.p256dh,s.auth")){assert.match(sql,/d\.owner_id=ANY\(\$5::int\[\]\)/);assert.match(sql,/d\.lease_until>now\(\)/);assert.deepEqual(args[4],scope);return {rows:[{endpoint:"https://fcm.googleapis.com/fixture",p256dh:pub,auth}]};}
+  assert(sql.includes("SET state=$5"));assert.match(sql,/lease_until>now\(\)/);assert.equal(args[1],123);assert.equal(args[4],"sent");return {rows:[]};
  }};
  const provider=async(sub,payload)=>{assert.equal(sub.endpoint,"https://fcm.googleapis.com/fixture");assert.equal(payload,GENERIC_PUSH_PAYLOAD);sends++};
  assert.deepEqual(await drainOwnerPush(db,provider,{allowedOwnerIds:scope}),{processed:1});assert.equal(sends,1);
+});
+
+test("explicit canonical origin required; request-derived fallback is forbidden",()=>{
+ for(const bad of [undefined,"","http://example.invalid","https://user:pw@example.invalid","https://example.invalid/private","https://example.invalid/?q=x","https://example.invalid/#fragment"])assert.equal(ownerPushOrigin(bad),null);
+ assert.equal(ownerPushOrigin("https://example.invalid/"),"https://example.invalid");
+ assert.equal(ownerPushOrigin("http://127.0.0.1:3175"),"http://127.0.0.1:3175");
 });

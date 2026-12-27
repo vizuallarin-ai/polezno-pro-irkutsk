@@ -1,6 +1,6 @@
 # Owner PWA native push activation runbook (proposal only)
 
-Existing owner inbox, subscription/delivery migrations, Push controls, service worker and official
+Single-device pilot intentionally revokes all push devices of the configured owner on any successful CMS logout or native role demotion while enabled, in the native Payload transaction. Other staff and disabled/unconfigured push are unaffected. Multi-device semantics require a separate session/device binding design and approval. Existing owner inbox, subscription/delivery migrations, Push controls, service worker and official
 web-push transport are already in release lineage. No second queue. Before activation, publish
 the packaging-only fix including scripts/drain-owner-push.mjs via the normal verified artifact.
 Never manually copy a script into live. Nothing here authorizes configuration or delivery.
@@ -38,7 +38,7 @@ on authorized host, store persistently in protected secret store, never output v
 source, shell arguments/history, screenshot or public file. Rotation requires device resubscription.
 App needs server-only OWNER_PUSH_OWNER_ID set to the one explicitly approved owner account (strict positive decimal PostgreSQL integer, never a list), OWNER_PUSH_ENABLED=true and OWNER_PUSH_VAPID_PUBLIC_KEY, OWNER_PUSH_VAPID_PRIVATE_KEY,
 OWNER_PUSH_VAPID_SUBJECT; keep OWNER_PUSH_DELIVERY_ENABLED=false until authorized test.
-The same exact OWNER_PUSH_OWNER_ID must be configured for app and worker. GET for any other admin returns disabled; POST is forbidden; owner-scoped DELETE remains available to revoke historical devices. The existing trigger needs no schema change: new subscriptions can only belong to the approved owner; any historical out-of-scope queue rows are cancelled and never sent by the allowlisted worker. Before activation verify only the intended owner has an active subscription (aggregate metadata, no endpoints), revoke historical other-device subscriptions only under explicit approved plan. Pause/drain worker before changing owner ID or revoking device, because already sent provider messages cannot be recalled. The generic inbox remains available for every authorized owner.
+The same exact OWNER_PUSH_OWNER_ID must be configured for app and worker. GET for any other admin returns disabled; POST is forbidden; owner-scoped DELETE remains available to revoke historical devices. Enrollment locks the owner row, rechecks authenticated session and denies a second active endpoint. Replace a device only after explicit revoke. Server confirmation of exact endpoint is read-only and never automatically enrolls. The existing trigger needs no schema change: new subscriptions can only belong to the approved owner; any historical out-of-scope queue rows are cancelled and never sent by the allowlisted worker. Before activation verify only the intended owner has an active subscription (aggregate metadata, no endpoints), revoke historical other-device subscriptions only under explicit approved plan. Pause/drain worker before changing owner ID or revoking device, because already sent provider messages cannot be recalled. The generic inbox remains available for every authorized owner.
 Use a dedicated protected worker environment containing only required DATABASE_URL and push vars.
 Use approved existing scoped DB principal, or provision a narrower one only after separate DB
 authorization; never superuser unnecessarily. No customer data needed for setup.
@@ -100,7 +100,7 @@ Test on isolated preview + test device provider first, with permission. For prod
 record and associated cleanup obtain separate exact approval: after subscription send labeled
 synthetic lead, verify OS notification while app closed, generic text, tap opens authenticated
 inbox, unread badge increments where supported, acknowledgement/refresh clears.
-Verify ordinary logout/device revoke/role demotion and no stale account badge; do not generate
+Verify ordinary CMS logout/device revoke/role demotion (all pilot devices revoked in same transaction; service worker verifies owner and exact subscription server-side before showing any generic notification, fails closed offline). Before re-enabling disabled configuration or changing owner ID, explicitly revoke historical subscriptions under approved scope and require fresh opt-in; after a provider has already displayed a notification it cannot be recalled. Verify and no stale account badge; do not generate
 customer request. If denied/unsupported/provider unavailable, inbox remains working.
 Do not promise native delivery until physically observed. Schedule worker after physical proof
 and explicit approval. Rollback stop/disable timer, wait active run, turn delivery flag off then
