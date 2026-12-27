@@ -503,6 +503,7 @@
 .e5-filter-panel{border:1px solid var(--border);background:white;padding:1rem;border-radius:var(--sh-radius-panel);display:grid;gap:.85rem}
 .e5-filter-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.75rem}
 .e5-filter-top label{min-width:0}
+.e5-filter-search-only{grid-template-columns:minmax(0,1fr)}
 .e5-filter-top :is(input,select){width:100%;min-height:3.1rem;border:1px solid var(--border);border-radius:var(--sh-radius-control);padding:.65rem .95rem;font-size:1rem;background:var(--brand-soft)}
 .e5-filter-panel button[aria-pressed]{border-radius:var(--sh-radius-pill)}
 .e5-filter-panel button[aria-pressed=true]{background:var(--sh-wave);border-color:var(--sh-wave);color:white}

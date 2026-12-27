@@ -1,6 +1,5 @@
 "use client";
 import { ManagedText } from "@/components/cms/managed-text";
-import { formatRussianText } from "@/lib/typography/russian";
 
 
 import { catalogMatch, durationBucket } from "@/lib/catalog-search";
@@ -18,6 +17,7 @@ import { ExperienceCard } from "@/components/experiences/experience-card";
 import { RouteIndexCtaBlock } from "@/components/routes/route-cta-block";
 import { PrelaunchState } from "@/components/prelaunch/prelaunch-state";
 import { trackAnalyticsEvent } from "@/lib/analytics-events";
+import { routeCatalogContext, shouldShowGuidedCrossLink } from "@/lib/route-catalog-presentation";
 
 interface RoutesPageClientProps {
   experiences: ExperienceItem[];
@@ -47,6 +47,7 @@ export function RoutesPageClient({
   const activeFilter: ExperienceFilterId =
     filterParam && isExperienceFilterId(filterParam) ? filterParam : "all";
 
+  const context = routeCatalogContext(activeFilter);
   const isCatalogEmpty = experiences.length === 0;
 
   const filteredExperiences = useMemo(
@@ -66,10 +67,10 @@ export function RoutesPageClient({
           <div className="mx-auto max-w-7xl px-6 lg:px-8 py-12 lg:py-20">
             <p className="type-eyebrow text-muted-foreground mb-4"><ManagedText field="walks_routespageclie_01" /></p>
             <h1 className="type-page-title text-foreground mb-4">
-              <ManagedText field="walks_catalog_title" />
+              {context?.title ?? <ManagedText field="walks_catalog_title" />}
             </h1>
             <p className="type-lead text-muted-foreground max-w-2xl">
-              <ManagedText field="walks_routespageclie_02" />
+              {context?.intro ?? <ManagedText field="walks_routespageclie_02" />}
             </p>
           </div>
         </section>
@@ -89,19 +90,20 @@ export function RoutesPageClient({
         <div className="mx-auto max-w-7xl px-6 pb-5 pt-4 lg:px-8 lg:pb-7 lg:pt-10">
           {isDraftPreview && <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"><span>Предпросмотр чернового каталога. Коммерческие условия ожидают подтверждения владельца.</span><Link href="/api/exit-preview" className="underline underline-offset-4">Выйти</Link></div>}
           <div className="e5-catalog-intro"><div><p className="type-eyebrow"><ManagedText field="walks_routespageclie_03" /></p><h1 className="type-page-title text-foreground">
-            <ManagedText field="walks_catalog_title" />
+            {context?.title ?? <ManagedText field="walks_catalog_title" />}
           </h1></div>
           <p className="type-lead text-muted-foreground max-w-2xl">
-            <ManagedText field="walks_routespageclie_04" />
+            {context?.intro ?? <ManagedText field="walks_routespageclie_04" />}
           </p></div>
           <div className="e5-filter-panel">
-            <div className="e5-filter-top">
+            <div className="e5-filter-top e5-filter-search-only">
               <label><span className="sr-only">Поиск маршрута или экскурсии</span><input type="search" value={query} onChange={event => setOption("q",event.target.value)} placeholder="Найти маршрут или экскурсию" /></label>
-              <label><span className="sr-only">Продолжительность прогулки</span><select value={time} onChange={event => setOption("time",event.target.value)}><option value="">Любая продолжительность</option><option value="short">До 2 часов</option><option value="long">Больше 2 часов</option></select></label>
             </div>
-            {time && experiences.some(item=>!durationBucket(item)) && <p className="text-sm text-muted-foreground">Программы с переменной длительностью можно найти без фильтра по времени.</p>}
             <ExperienceFilters
               activeFilter={activeFilter}
+              time={time}
+              onTimeChange={(value) => setOption("time", value)}
+              hasUncertainDuration={experiences.some(item => !durationBucket(item))}
               onFilterChange={(id) => {
                 setUserFilter(id);
                 trackAnalyticsEvent("map_interaction", {
@@ -150,7 +152,7 @@ export function RoutesPageClient({
         </div>
       </section>
 
-      {activeFilter !== "guided" && guidedExcursions.length > 0 && (
+      {shouldShowGuidedCrossLink(activeFilter, query, time, guidedExcursions.length > 0) && (
         <section className="border-t border-border bg-muted/20">
           <div className="mx-auto max-w-7xl px-6 lg:px-8 py-12 lg:py-16">
             <p className="type-eyebrow text-muted-foreground mb-3">
