@@ -13,6 +13,6 @@ test("coincident coordinates preserve exact dots and move labels only",()=>{
  assert.equal(a.length,9);assert(a.every(x=>x.x===a[0].x&&x.y===a[0].y));const labels=a.flatMap(x=>x.label?[x.label]:[]);assert.equal(labels.length,9);assert(labels.every((l,i)=>labels.every((m,j)=>i===j||Math.hypot(l.x-m.x,l.y-m.y)>=26)));
 });
 test("map link uses real coordinate and excludes invalid inputs",()=>{
- const url=new URL(landmarkMapHref(p(1,52.2876492,104.3048253))!);assert.equal(url.protocol,"https:");assert.equal(url.hostname,"www.openstreetmap.org");assert.equal(url.searchParams.get("mlat"),"52.2876492");assert.equal(url.searchParams.get("mlon"),"104.3048253");
+ const url=new URL(landmarkMapHref(p(1,52.2876492,104.3048253))!);assert.equal(url.protocol,"https:");assert.equal(url.hostname,"yandex.ru");assert.equal(url.pathname,"/maps/");assert.equal(url.searchParams.get("pt"),"104.3048253,52.2876492");assert.equal(url.searchParams.get("z"),"18");assert.equal(url.searchParams.get("l"),"map");
  assert.equal(landmarkMapHref(p(1,0,0)),null);assert.equal(landmarkMapHref(p(1,NaN,1)),null);assert.deepEqual(layoutLandmarks([]),[]);
 });

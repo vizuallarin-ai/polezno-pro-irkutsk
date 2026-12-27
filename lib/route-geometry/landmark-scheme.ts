@@ -12,7 +12,7 @@ export function landmarkMapHref(point: Pick<RoutePoint, "coordinates">): string 
   if (!hasLandmarkCoordinates(point)) return null;
   const {lat,lng}=point.coordinates;
   const coords = [lat,lng].map(String);
-  return `https://www.openstreetmap.org/?mlat=${coords[0]}&mlon=${coords[1]}#map=18/${coords[0]}/${coords[1]}`;
+  return `https://yandex.ru/maps/?pt=${coords[1]},${coords[0]}&z=18&l=map`;
 }
 
 export function layoutLandmarks(points: RoutePoint[]) {

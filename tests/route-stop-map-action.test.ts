@@ -17,9 +17,9 @@ test("valid route stop retains exact external href/new-tab announcement as a sha
   const link=html.match(/<a\s[^>]*data-route-stop-map[^>]*>[\s\S]*?<\/a>/u)?.[0]??"";
   assert.match(link,/target="_blank"/u);
   assert.match(link,/rel="noopener noreferrer"/u);
-  assert.match(link,/aria-label="Открыть на карте: Stop 1 \(новая вкладка\)"/u);
+  assert.match(link,/aria-label="Открыть в Яндекс.Картах: Stop 1 \(новая вкладка\)"/u);
   assert.match(link,/class="[^"]*sh-button sh-button--secondary[^"]*min-h-\[44px\][^"]*no-underline"/u);
-  assert.match(link,/>На карте <span class="sr-only"> \(новая вкладка\)<\/span>/u);
+  assert.match(link,/>Яндекс.Карты <span class="sr-only"> \(новая вкладка\)<\/span>/u);
   assert.equal((html.match(/data-route-stop-map/g)||[]).length,1);
 });
 test("selectable route stop keeps map link outside its point-selection button",()=>{
