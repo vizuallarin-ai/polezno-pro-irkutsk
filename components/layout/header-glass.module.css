@@ -177,3 +177,14 @@
   :global(.sh-public) header.glass .myTool { width:44px; padding:0; }
   :global(.sh-public) header.glass .myLabel { display:none; }
 }
+/* The complete managed descriptor must fit above and below the three 44px tools. */
+@media(max-width:360px) {
+  :global(.sh-public) header.glass:global(.sh-site-header)[data-scrolled] :global(.sh-header-panel) {
+    height:auto;
+    min-height:var(--sh-header-panel-height);
+    gap:.375rem;
+    padding:.25rem;
+  }
+  :global(.sh-public) header.glass :global(.sh-header-panel) .utilities { gap:.25rem; }
+  :global(.sh-public) header.glass :global(.sh-header-brand) { gap:3px; }
+}

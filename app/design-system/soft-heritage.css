@@ -495,6 +495,9 @@
   .sh-public { --sh-header-panel-height: 4.2rem; }
   .sh-public .sh-site-header .sh-header-panel,.sh-public .sh-site-header[data-scrolled="true"] .sh-header-panel {gap:.65rem}
 }
+@media(max-width:360px) {
+  .sh-public { --sh-header-panel-height: 4.875rem; }
+}
 
 /* Catalog: photo, information, commercial terms, action in that order. */
 .e5-catalog-intro{display:grid;grid-template-columns:1.4fr 1fr;align-items:end;gap:2rem;margin-bottom:1.5rem}

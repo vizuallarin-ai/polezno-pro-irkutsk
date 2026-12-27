@@ -43,7 +43,7 @@
 /* On larger screens the index keeps its original sticky behavior, moving
    flush to the top when the main navigation is out of the way. */
 @media (min-width: 768px) {
-  :global(.sh-public) .atlas .sectionNav {
+  :global(.sh-public) .atlas .sectionNav:global(.passport-section-nav) {
     top: calc(var(--sh-header-panel-height, 5.5rem) + 1px + env(safe-area-inset-top, 0px));
     transition: top .28s cubic-bezier(.22,.68,.2,1);
   }
