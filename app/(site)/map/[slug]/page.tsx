@@ -17,7 +17,8 @@ interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
-/** Published routes are editor-managed runtime data and must not require a rebuild. */
+/** Editor-managed route details and their partner stamps must reflect each request. */
+export const dynamic = "force-dynamic";
 export const dynamicParams = true;
 
 export async function generateStaticParams() {

@@ -11,6 +11,7 @@ import {
   Footprints,
 } from "lucide-react";
 import type { Route } from "@/lib/data/routes";
+import { routePassportIntro } from "@/lib/route-passport-stamps";
 import {
   ROUTE_DIFFICULTY_LABELS,
   ROUTE_FORMAT_LABELS,
@@ -218,7 +219,7 @@ export function RouteDetailClient({
             {route.title}
           </h1>
           <p className="text-muted-foreground text-sm lg:text-base max-w-2xl leading-relaxed whitespace-pre-line mb-8">
-            {route.fullDescription}
+            {routePassportIntro(route)}
           </p>
 
           <dl className="flex flex-wrap gap-x-8 gap-y-3 text-sm text-muted-foreground mb-8">

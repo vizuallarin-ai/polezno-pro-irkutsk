@@ -68,3 +68,21 @@ export function routePointLogistics(point:Pick<RoutePoint,"whatToNotice"|"passpo
   if(!before.trim())return after.trimStart();
   return before+after.replace(/^[ \t\u00a0\u202f]+/u,"");
 }
+/** Presentation only: reconcile the exact former planning notice with proven catalogue marks. */
+export function routePassportIntro(route: Pick<Route,"id"|"slug"|"points"|"fullDescription">): string {
+  const intro=route.fullDescription;
+  if(!isR1PassportRoute(route))return intro;
+  const marks=sourceStops.filter(source=>route.points.some(point=>point.id===source.pointId&&point.passportStamp));
+  if(!marks.length)return intro;
+  const sourceSentence="Две музейные печати планируются, получение ещё не подтверждено.";
+  const stale=[sourceSentence,formatRussianText(sourceSentence)].find(sentence=>intro.includes(sentence));
+  if(!stale)return intro;
+  const index=intro.indexOf(stale), before=intro.slice(0,index), after=intro.slice(index+stale.length);
+  if(after.includes(stale))return intro;
+  if(before&&!/(?:[.!?][ \t\u00a0\u202f]+|\r?\n[ \t\u00a0\u202f]*)$/u.test(before))return intro;
+  if(after&&!/^\s/u.test(after))return intro;
+  const current=marks.length===2
+    ?"Две музейные печати отмечены в каталоге; условия получения уточняйте перед посещением."
+    :"Печать на музейной остановке отмечена в каталоге; условия получения уточняйте перед посещением.";
+  return before+(stale===sourceSentence?current:formatRussianText(current))+after;
+}
