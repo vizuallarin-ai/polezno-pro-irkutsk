@@ -5,6 +5,8 @@ import {
   type CommercialKind,
 } from "@/lib/content-readiness";
 import { hasCompletePublishedPassportSet } from "@/lib/sitemap-contract";
+import { ALL_NAV_LINKS } from "@/lib/navigation-constants";
+import { buildTopNavigationEntries, MY_IRKUTSK_LINK } from "@/lib/navigation-presentation";
 
 export const kinds = {
   place: "Места",
@@ -114,6 +116,24 @@ const sec = (id: string, href: string, title: string, tags: string): Entry => ({
   description: "",
   related: [],
 });
+// Static, public shell destinations only. Reuse the compact navigation's
+// code-owned destination presentation so catalog migrations cannot leave
+// stale search links to places or city stories. Never load visitor state here.
+const compactSectionLinks = new Map(
+  buildTopNavigationEntries(ALL_NAV_LINKS)
+    .flatMap((entry) =>
+      entry.kind === "link"
+        ? [entry.link]
+        : entry.group.sections.flatMap((section) => section.items),
+    )
+    .map((link) => [link.id, link] as const),
+);
+function compactSection(id: string, navId: string, tags: string): Entry[] {
+  const link = compactSectionLinks.get(navId);
+  return link && !link.external && link.href.startsWith("/") && !link.href.startsWith("//")
+    ? [sec(id, link.href, link.label, tags)]
+    : [];
+}
 export const sections = [
   sec("about", "/about", "О проекте", "об авторе Алёна Ямщикова"),
   sec("contact", "/contact", "Написать Алёне", "связаться контакты"),
@@ -123,11 +143,24 @@ export const sections = [
     "Для бизнеса",
     "программы для компаний обучение персонала делегации",
   ),
-  sec("guest", "/discover/guest", "Для гостей Иркутска", "турист гость"),
-  sec("local", "/discover/local", "Для иркутян", "для местных"),
+  ...compactSection("guest", "guest", "турист гость программа для гостей Иркутска"),
+  ...compactSection("local", "local", "для местных для жителей Иркутска"),
   sec("catalog", "/map", "Маршруты и экскурсии", "каталог прогулки"),
-  sec("explore", "/explore", "Исследовать Иркутск", "истории статьи"),
-  sec("photos", "/explore/photos", "Фото Иркутска", "фотоархив фотографии"),
+  sec("explore", "/explore", "Исследовать Иркутск", "истории статьи о городе"),
+  ...compactSection("photos", "photos", "фото Иркутска фотоархив фотографии"),
+  ...compactSection("passport", "passport", "паспорт путешественника"),
+  ...compactSection("guided", "guided-excursions", "экскурсии прогулки гид Алёна"),
+  ...compactSection("self-guided", "self-guided-routes", "самостоятельные маршруты прогулки"),
+  ...compactSection("events", "events", "события афиша календарь расписание"),
+  ...compactSection("places", "places", "места Иркутска что посмотреть"),
+  ...compactSection("stories", "articles", "истории города история статьи"),
+  ...compactSection("baikal", "baikal", "поездка на Байкал обсудить поездку"),
+  ...compactSection("souvenirs", "souvenirs", "мерч сувениры подарки"),
+  ...compactSection("ar-postcards", "ar-postcards", "открытки на память дополненная реальность"),
+  sec("my", MY_IRKUTSK_LINK.href, MY_IRKUTSK_LINK.label, "сохранённое список сохранений"),
+  sec("updates", "/updates", "Актуальное", "новое на портале новости публикации"),
+  sec("guides", "/about/guides", "Гиды", "кто показывает Иркутск"),
+  sec("press", "/press", "СМИ о нас", "пресса публикации о проекте"),
 ];
 const tagsOf = (r: Row) =>
   [
@@ -266,12 +299,17 @@ export function buildCatalog(feeds: Source[]): Entry[] {
     }
   }
   const byId = new Map<string, Entry>(),
-    used = new Set<string>();
-  for (const e of all)
-    if (!used.has(e.href) && !byId.has(e.id)) {
+    used = new Set<string>(),
+    sectionHrefs = new Set<string>();
+  for (const e of all) {
+    // A public shell (e.g. /passport) and its published native record
+    // are independently discoverable by type. Preserve the native graph.
+    const hrefs = e.kind === "section" ? sectionHrefs : used;
+    if (!hrefs.has(e.href) && !byId.has(e.id)) {
       byId.set(e.id, e);
-      used.add(e.href);
+      hrefs.add(e.href);
     }
+  }
   const graph = new Map<string, Set<string>>();
   const edge = (a: string, b: string) => {
     if (!graph.has(a)) graph.set(a, new Set());
@@ -408,7 +446,7 @@ export function rankCatalog(
         : undefined,
     lex = intent ? tokens.slice(1) : tokens;
   if (!lex.length && q) return [];
-  return entries
+  const ranked = entries
     .filter((e) => !type || e.kind === type)
     .map((e) => {
       const f = [words(e.title), words(e.tags), words(e.description)],
@@ -449,4 +487,12 @@ export function rankCatalog(
         a.e.id.localeCompare(b.e.id),
     )
     .map((x) => x.e);
+  // Keep the best-ranked representation of each destination in actual
+  // result lists while retaining type-specific native entries.
+  const seen = new Set<string>();
+  return ranked.filter((e) => {
+    if (seen.has(e.href)) return false;
+    seen.add(e.href);
+    return true;
+  });
 }

@@ -3,6 +3,8 @@ import { searchExcerpt } from "../lib/search/catalog";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { analyticsPageUrl } from "../lib/analytics-events";
+import { ALL_NAV_LINKS } from "../lib/navigation-constants";
+import { buildTopNavigationEntries, MY_IRKUTSK_LINK } from "../lib/navigation-presentation";
 import {
   buildCatalog,
   rankCatalog,
@@ -348,4 +350,64 @@ test("reader-facing excerpts end at a sentence or a whole word", () => {
   assert.equal(searchExcerpt("Старый город и набережная реки", 22), "Старый город и…");
   assert.equal(searchExcerpt("Старый город. Новый маршрут", 18), "Старый город.");
   assert.equal(searchExcerpt("Город\n  на Ангаре", 20), "Город на Ангаре");
+});
+
+test("public section discovery follows the approved navigation destinations without private inventory", () => {
+  const catalog = buildCatalog([]);
+  const findSection = (query: string) => rankCatalog(catalog, query, "section")[0];
+  const links = buildTopNavigationEntries(ALL_NAV_LINKS).flatMap((entry) =>
+    entry.kind === "link" ? [entry.link] : entry.group.sections.flatMap((section) => section.items),
+  );
+  for (const [query, navId] of [
+    ["Достопримечательности", "places"],
+    ["Истории города", "articles"],
+    ["Мероприятия", "events"],
+    ["Экскурсии с гидом", "guided-excursions"],
+    ["Готовые маршруты", "self-guided-routes"],
+    ["Байкал", "baikal"],
+    ["Паспорт", "passport"],
+    ["Фотоархив", "photos"],
+    ["Иркутский мерч и сувениры", "souvenirs"],
+    ["AR-открытки", "ar-postcards"],
+  ] as const) {
+    const expected = links.find((link) => link.id === navId);
+    assert(expected, navId);
+    assert.equal(findSection(query)?.href, expected.href, query);
+  }
+  assert.equal(findSection("Мой Иркутск")?.href, MY_IRKUTSK_LINK.href);
+  assert.equal(findSection("Актуальное")?.href, "/updates");
+  assert.equal(findSection("Новое на портале")?.href, "/updates");
+  assert.equal(findSection("афиша")?.href, "/events");
+  assert.equal(findSection("паспорт путешественника")?.href, "/passport");
+  assert.equal(findSection("СМИ о нас")?.href, "/press");
+  assert(catalog.every((entry) =>
+    entry.kind === "section" &&
+    entry.href.startsWith("/") &&
+    !entry.href.startsWith("//") &&
+    entry.related.length === 0 &&
+    !entry.href.startsWith("/api/") &&
+    !entry.href.startsWith("/admin") &&
+    !entry.href.startsWith("/owner-control"),
+  ));
+  assert.equal(new Set(catalog.map((entry) => entry.href)).size, catalog.length);
+});
+
+test("passport section shell does not replace the published passport record or duplicate search destinations", () => {
+  const catalog = buildCatalog([
+    {
+      kind: "passport",
+      rows: [
+        { id: 1, key: "project", title: "Паспорт путешественника", status: "published" },
+        { id: 2, key: "adult", title: "Взрослый паспорт", status: "published" },
+        { id: 3, key: "child", title: "Детский паспорт", status: "published" },
+      ],
+    },
+  ]);
+  assert.equal(rankCatalog(catalog, "паспорт путешественника", "section")[0]?.href, "/passport");
+  const project = rankCatalog(catalog, "паспорт путешественника", "passport")[0];
+  assert.equal(project?.id, "passport:1");
+  assert(project.related.includes("passport:stamps"));
+  const ranked = rankCatalog(catalog, "паспорт путешественника");
+  assert.equal(ranked.filter((entry) => entry.href === "/passport").length, 1);
+  assert.equal(rankCatalog(catalog, "", "").filter((entry) => entry.href === "/passport").length, 1);
 });
