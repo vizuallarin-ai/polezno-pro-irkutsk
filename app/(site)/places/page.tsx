@@ -7,7 +7,8 @@ import { sectionMetadata } from "@/lib/seo-metadata";
 
 type Props = { searchParams?: Promise<{ placesPage?: string | string[] }> };
 export const dynamic = "force-dynamic";
-const title = "Достопримечательности Иркутска";
+const titleWords = ["Достопримечательности", "Иркутска"] as const;
+const title = titleWords.join(" ");
 const description = "Места Иркутска с описаниями, адресами и фотографиями, которые опубликованы в городском путеводителе.";
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
@@ -29,7 +30,9 @@ export default async function PlacesPage({ searchParams }: Props) {
   return (
     <article data-sh-template="places-index" className="mx-auto max-w-7xl px-6 pb-20 pt-32 lg:px-8">
       <header className="mb-9 max-w-3xl">
-        <h1 className="type-page-title text-balance leading-[1.13]!">{title}</h1>
+        <h1 className="type-page-title text-balance leading-[1.13]! max-[640px]:text-[clamp(1.35rem,6.2vw,2.4rem)]!">
+          <span className="whitespace-nowrap">{titleWords[0]}</span>{" "}<span className="whitespace-nowrap">{titleWords[1]}</span>
+        </h1>
       </header>
       {visiblePlaces.length > 0 ? (
         <section aria-label="Каталог достопримечательностей">

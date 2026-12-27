@@ -34,6 +34,8 @@ test("dedicated catalog has no excursion/provider dependency and separates empty
   assert.match(source,/await completePublicPlaces\(\)/);
   assert(!source.includes("getExperienceCatalog"));
   assert(!source.includes("DiscoverTourSection"));
+  assert.match(source,/max-\[640px\]:text-\[clamp\(/);
+  assert.equal((source.match(/<span className="whitespace-nowrap">\{titleWords\[[01]\]\}/g)||[]).length,2);
   assert.match(source,/places\.slice\(page\.start, page\.end\)/);
   assert.match(source,/robots: \{ index: false, follow: true \}/);
   assert.match(source,/sectionMetadata\(placeDirectoryHref\(page\.page\)/);
