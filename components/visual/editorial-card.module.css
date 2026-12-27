@@ -9,6 +9,7 @@
 .homeFigure{margin:0;min-width:0}
 .homeMedia{aspect-ratio:16/9;width:100%;position:relative;overflow:hidden;background:var(--brand-tint);color:var(--foreground)}
 .previewImage{display:block;width:100%;height:100%;object-fit:contain;object-position:center}
+.filledImage{object-fit:cover}
 .presentedImage{object-fit:var(--card-fit-d,contain);object-position:var(--card-pos-d,center);transform-origin:var(--card-pos-d,center);transform:var(--card-transform-d,none)}
 @media(max-width:767px){.presentedImage{object-fit:var(--card-fit-m,var(--card-fit-d,contain));object-position:var(--card-pos-m,var(--card-pos-d,center));transform-origin:var(--card-pos-m,var(--card-pos-d,center));transform:var(--card-transform-m,var(--card-transform-d,none))}}
 .typeVisual{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;text-align:center;padding:1rem;overflow-wrap:anywhere;background:var(--brand-tint)}
@@ -69,3 +70,11 @@
 @media(prefers-reduced-motion:reduce){.action{transition:none}}
 
 .mapCredit{position:absolute;right:.3rem;bottom:.3rem;max-width:calc(100% - .6rem);padding:.15rem .3rem;background:#fff;color:#314d60;border-radius:.2rem;font-size:.65rem;line-height:1.2;text-decoration:underline;overflow-wrap:anywhere}
+
+/* One compact photographic card contract for city stories (catalogue and
+   Actual) and places. A CSS cover is framing only; native media and credit
+   stay unchanged. Explicit media-specific presentation wins. */
+.compactVisual .homeTitle{font:600 clamp(1.125rem,1.5vw,1.375rem)/1.3 var(--sh-font-interface);letter-spacing:normal;overflow-wrap:anywhere}
+.compactVisual .homeTitle a:hover{color:var(--brand-primary);text-decoration:none}
+.compactVisual .homeCopy{gap:.5rem}
+.compactVisual .homeFacts{color:var(--muted-foreground)}

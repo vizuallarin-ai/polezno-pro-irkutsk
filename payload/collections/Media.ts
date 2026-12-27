@@ -10,6 +10,8 @@ import {
 } from "../access";
 import { validateEditorialCrop } from "../../lib/editorial-crop";
 import { mediaBeforeDeleteGuard } from "../hooks/delete-guards";
+import { assertNewMediaUploadIdentity } from "../hooks/photo-replacement-rights";
+import { MEDIA_IMAGE_SIZES, scopedRestoreUpdateArgs, verifyPrivilegedMissingMediaRestore } from "../hooks/verified-media-restore";
 
 export const Media: CollectionConfig = {
   slug: "media",
@@ -26,11 +28,7 @@ export const Media: CollectionConfig = {
       process.env.PAYLOAD_ROOT?.trim() || process.cwd(),
       "public/media",
     ),
-    imageSizes: [
-      { name: "thumbnail", width: 400, height: 300 },
-      { name: "card", width: 800, height: 600 },
-      { name: "hero", width: 1920, height: 1080 },
-    ],
+    imageSizes: MEDIA_IMAGE_SIZES.map(size=>({...size})),
     adminThumbnail: "thumbnail",
     mimeTypes: [
       "image/jpeg",
@@ -58,6 +56,16 @@ export const Media: CollectionConfig = {
     delete: mediaDeleteAccess,
   },
   hooks: {
+    beforeOperation: [async ({ operation, overrideAccess, req, args }) => {
+      const verifiedRestore = operation === "update" && overrideAccess === true && req.file
+        ? await verifyPrivilegedMissingMediaRestore(args, req) : null;
+      assertNewMediaUploadIdentity(operation, overrideAccess, req.file, Boolean(verifiedRestore));
+      if(operation === "update" && verifiedRestore) {
+        // Payload passes newArgs by reference and retains it on void return.
+        // Mutate only this already verified single update, never collection config.
+        Object.assign(args,scopedRestoreUpdateArgs(args,verifiedRestore));
+      }
+    }],
     beforeDelete: [mediaBeforeDeleteGuard],
   },
   fields: [
@@ -94,6 +102,7 @@ export const Media: CollectionConfig = {
       name: "caption",
       type: "text",
       label: "Подпись",
+      admin: { description: "Описание именно этого файла. Для публикации фотографии создайте или выберите запись в разделе «Фото» и заполните авторство, источник и условия использования. Для замены загрузите новую запись медиатеки, не перезаписывайте старый файл." },
     },
     {
       name: "visibility",

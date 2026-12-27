@@ -15,7 +15,6 @@ import { BookOpen, Compass, MapPinned, NotebookTabs, CalendarDays, GraduationCap
 
 import { getPhotoArtPosition, imagePositionStyle } from "@/lib/image-art-direction";
 import { PhotoCredit } from "@/components/visual/photo-credit";
-import { getPhotoArtifactAttribution } from "@/lib/photo-artifact-attribution";
 import { AuthorBlock } from "@/components/sections/author-block";
 import { HomeTopicSection } from "@/components/sections/home-topic-section";
 
@@ -74,7 +73,7 @@ export default async function SoftHeritageHomePage() {
               <PhotoCredit author={hero.authorName} sourceLabel={hero === photo ? photo?.sourceName : undefined}
                 sourceUrl={hero === photo ? photo?.sourceUrl : undefined} license={hero === photo ? photo?.licenseText : undefined}
                 reviewedOwnerPhoto={hero === photo && photo?.reviewedOwnerPhotoId ? {assetId: photo.reviewedOwnerPhotoId, imageSrc: image} : undefined}
-                photoTitle={hero.title} modification={hero === photo && photo?.rightsType === "licensed" ? getPhotoArtifactAttribution(hero.slug)?.modificationNote || "Изображение кадрировано для отображения на сайте." : undefined} />
+                photoTitle={hero.title} modification={hero === photo && photo?.rightsType === "licensed" ? photo?.artifactAttribution?.modificationNote || "Изображение кадрировано для отображения на сайте." : undefined} />
             </figcaption>
 
           </figure>

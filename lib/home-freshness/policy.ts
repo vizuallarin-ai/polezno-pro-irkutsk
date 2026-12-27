@@ -1,3 +1,4 @@
+import {projectNativeArticleCard,type ArticleCardMaterial} from "@/lib/article-card-presentation";
 import {catalogPublicMedia} from "@/lib/catalog-card-media";
 import type {CardPresentation} from "@/lib/card-presentation";
 import { eventListSummary } from "@/lib/events/editorial";
@@ -14,10 +15,11 @@ import { publicMediaCreditUrl } from "@/lib/public-media-credit";
 import { isReadyRouteDoc } from "@/lib/routes";
 import { publicMediaSignal } from "@/lib/search/media";
 import { isValidSlug } from "@/lib/slug";
+import type {PhotoDayCredit} from "./photo-day";
 
 const DAY = 86_400_000;
 export const FRESHNESS_POLICY = { editorialDays: 7, eventDays: 30, total: 8, perKind: 3 } as const;
-export type FreshKind = "event" | "article" | "press" | "route";
+export type FreshKind = "event" | "article" | "press" | "route" | "photo-day";
 export type FreshMedia = { id?: number; url: string; alt: string; width?: number; height?: number; caption?: string;presentation?:CardPresentation };
 export type FreshCard = {
   key: string;
@@ -40,9 +42,11 @@ export type FreshCard = {
   sourceName?: string;
   originalHref?: string;
   media?: FreshMedia;
+  articlePresentation?: ArticleCardMaterial;
   sourceMark?: FreshMedia;
   sourceMarkFrame?: SourceMarkFrame;
   important?: boolean;
+  photoCredit?: PhotoDayCredit;
 };
 export type SourceState = "ready" | "limited" | "unavailable" | "deferred";
 export type FreshCandidate = FreshCard & { pinOrder?: number };
@@ -125,7 +129,8 @@ export function freshArticle(raw: unknown, now: Date, placement?: FreshnessPlace
   const announcement=recentPublication(decision.announcementAt,now,false,archive);
   const id = identity(r.id), slug = safeSlug(r.slug), title = text(r.title), date = announcement??recentPublication(r.publishedAt, now, false,archive);
   if (!id || !slug || !title || !date) return;
-  return { key: "article:" + id, kind: "article", scope: "irkutsk-baikal", title, summary: summary(r.excerpt),
+  const articlePresentation=projectNativeArticleCard(r);if(!articlePresentation)return;
+  return { key: "article:" + id, kind: "article", scope: "irkutsk-baikal", title, summary: summary(r.excerpt),articlePresentation,
     canonicalHref: "/explore/" + slug, dateKind: announcement?"announcement":"published", date, media: media(r.coverImage, true), pinOrder:decision.pinOrder };
 }
 /** Explicitly trusted announcement is a separate argument, not an inferred native timestamp.
@@ -165,7 +170,7 @@ export function freshPress(row: PassportMedia, now: Date, placement?: FreshnessP
   return { key, kind: "press", scope: "irkutsk-baikal", title, summary: homePreviewText(text(published.description),360), canonicalHref: "/press#" + anchor,
     dateKind: announcement?"announcement":"published", date, sourceName, originalHref, media: media(published.image, false), sourceMark, sourceMarkFrame, pinOrder:decision.pinOrder };
 }
-const kinds = ["event", "article", "press", "route"] as const;
+const kinds = ["event", "article", "press", "route", "photo-day"] as const;
 const ms = (card: FreshCard) => parseEventInstant(card.date)?.ms ?? 0;
 const tie = (a: FreshCard, b: FreshCard) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0;
 const editorial = (a: FreshCard, b: FreshCard) => ms(b) - ms(a) || tie(a, b);
