@@ -1013,6 +1013,7 @@ function createArtifact(expectedSha, backup, tempDirectory, mediaArchive, buildR
     "scripts/deploy-single-directory.mjs", "scripts/release-smoke.mjs",
     "scripts/rollback-single-directory-production.mjs", "scripts/write-release-identity.mjs",
     "scripts/migrate-owner-experience.mjs",
+    "scripts/drain-owner-push.mjs",
   ];
   const tracked = new Set(git(["ls-tree", "-r", "--name-only", expectedSha]).stdout.split(/\r?\n/));
   const sourcePaths = [...sourceRoots, ...rootFiles, ...operationalScripts, "docs/owner-content/licensed-city-media/manifest.json", "docs/owner-content/licensed-city-media/art-direction.json"]
