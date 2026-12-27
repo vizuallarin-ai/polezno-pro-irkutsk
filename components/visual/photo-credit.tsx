@@ -1,7 +1,8 @@
 "use client";
 
 import { useId, useRef } from "react";
-import { Info, X } from "lucide-react";
+import { X } from "lucide-react";
+import { PublicInfoIcon } from "./public-info-icon";
 import { getPhotoLicenseHref } from "@/lib/photo-license";
 import { usesReviewedOwnerInfoOnly, type ReviewedOwnerPhotoBinding } from "@/lib/reviewed-owner-photo-info";
 
@@ -45,7 +46,7 @@ export function PhotoCredit({ author, sourceLabel, sourceUrl, license, licenseUr
       <button className="photo-credit-trigger" type="button" aria-haspopup="dialog"
         aria-label={name ? `Информация о фотографии. ${label}` : "Информация о фотографии"}
         ref={trigger} onClick={() => dialog.current?.showModal()}>
-        <Info size={16} aria-hidden="true" />
+        <PublicInfoIcon />
       </button>
     </span>
     <dialog className="photo-credit-dialog" ref={dialog} aria-labelledby={titleId}

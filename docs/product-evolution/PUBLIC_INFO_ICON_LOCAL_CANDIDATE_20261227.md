@@ -1,0 +1,20 @@
+# Public information controls - local candidate
+
+Base: add0be12368f46bbc5ef3ecd3a7aa1d71b07343b. Scope: visual unification requested by Vlad, with the current photo archive info control as reference. No CMS, production, preview, data, authorship, attribution, dependency or unrelated control changes.
+
+## Exact source inventory
+- components/visual/photo-credit.tsx: existing reference Lucide Info 16px, 44px target and 30px inset face; visible byline and icon-only permission rules remain unchanged. Extract only its decorative glyph to PublicInfoIcon.
+- components/routes/r1-interactive-atlas.tsx: replace the literal circled i with that exact decorative SVG and alias the existing photo-credit button visuals. Disclosure state/accessible name/controlled content remain as before; the link, scale, geometry and downloads are untouched.
+- components/routes/r1-static-map.tsx: replace separate 17px hand-drawn SVG and undersized 32px button with the same glyph/44px target. Preserve the wide-raster overlay where it fits, with compact attribution outside narrow rasters using the actual map container width (not the viewport). Existing narrow-screen below-map behavior is preserved. The fallback can be narrow on a desktop because it shares a detail column.
+- Exact tracked source scan for Info, InfoIcon, InfoButton, InfoCircle, circled-i and information-control names found the above public usages; unrelated CSS roles, framework document metadata, ordinary inline links and map scale i element are not information controls. No semantic change to photo credit.
+
+The existing nine source coordinates from the accepted route proof project to the same marker positions (notably first label x410.6/y206.9 and second x353.4/y194.4 in a 480x290 viewbox). At raster widths 230/280px, a conservative 160x44px lower-right credit overlay would overlap markers 1 and 2; at 320/350 it would overlap marker 1. At 400/480/560/640/720 it clears the existing markers. The 420px actual-container threshold leaves additional clearance; older browsers fall back to the unobstructed below-raster arrangement. Actual rendered fallback acceptance still required.
+
+## Acceptance
+1. Exact candidate optimized build/typecheck with established synthetic local fixtures only. No production/preview writes or live providers.
+2. Actual route page /map/sekrety-karla-marksa-chast-1 and /explore/photos at 320/390/768/1440, plus reduced motion. Before/after photo control bounding box/face/background/SVG dimensions and contrast unchanged (44px target, 30px visible face, 16px round info glyph); no byline entitlement changes. Route control same glyph and face, visible focus ring on light background, 44px click/tap target. No overlap, clipping or horizontal overflow in actual viewport.
+3. Atlas map info opens and closes with click, Enter/Space; aria-controls points to corresponding ID, aria-expanded and hidden sync, mandatory OSM credit remains visible and external link unchanged, exact download and license links in disclosure. Preserve all nine native point coordinates/labels, scale/zoom, map selection, author text, route handoff. No external requests or writes.
+4. Force a component-only static raster fallback fixture (same source coordinates, unoptimized exact raster) at actual map widths 230/350/419/420/560px: target 44px, credit never overlaps numbered markers; below raster below 420px, old lower-right overlay above threshold. Verify license link/tab order/disclosure state/keyboard.
+5. Existing photo dialog opens by pointer and keyboard, Escape/close restore focus, linked cards retain visible byline and no nested control. Check actual photo archive and any existing reviewed-photo surfaces, no authored metadata changed. Take native-scale full viewport screenshots of each relevant state and request independent Visual QA as AGENTS requires. Actual browser/physical device/production acceptance remains pending.
+
+Focused source/unit verification: Node 22.23.5 test session16641 EXIT0 19/19, TypeScript syntactic transpile of 5 changed TS/TSX files PASS. No full build or browser launched pending the parent slot.

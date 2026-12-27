@@ -6,6 +6,7 @@ import {projectR1Point,R1_STATIC_SOURCE,R1_STATIC_DATA_DATE} from "@/lib/route-g
 import atlasData from "@/lib/route-geometry/r1-atlas-data.json";
 import {mountR1Atlas,type R1AtlasHandle} from "./r1-atlas-engine";
 import {LandmarkScheme} from "./landmark-scheme";
+import { PublicInfoIcon } from "@/components/visual/public-info-icon";
 import styles from "./r1-atlas.module.css";
 
 /** Geometry is the accepted, bounded OSM extract. Point text/coordinates come from
@@ -77,7 +78,7 @@ export function R1InteractiveAtlas({points,activePointId,onPointSelect}:{points:
           </svg>
           <div className={styles.markerLayer}>{data.points.map(p=><button type="button" key={p.id} data-marker-id={p.id} data-order={p.order} aria-label={`Остановка ${p.order}: ${p.title}`} aria-pressed={p.id===selected} className={styles.marker} style={{left:`${p.x/960*100}%`,top:`${p.y/580*100}%`}}><span aria-hidden="true">{p.order}</span></button>)}</div>
         </div>
-        <div className={styles.footer}><span className={styles.scale} aria-hidden="true"><i data-atlas-scale-line/><span data-atlas-scale-label>≈200 м</span></span><div className={styles.attribution}><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a><button type="button" aria-label="О карте" aria-controls={info} aria-expanded={infoOpen} onClick={()=>setInfoOpen(v=>!v)}>ⓘ</button></div></div>
+        <div className={styles.footer}><span className={styles.scale} aria-hidden="true"><i data-atlas-scale-line/><span data-atlas-scale-label>≈200 м</span></span><div className={styles.attribution}><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a><button type="button" className="public-info-trigger" aria-label="О карте" aria-controls={info} aria-expanded={infoOpen} onClick={()=>setInfoOpen(v=>!v)}><PublicInfoIcon /></button></div></div>
         <div id={info} hidden={!infoOpen} className={styles.info}><p>Данные от {R1_STATIC_DATA_DATE}. Пунктирная линия обозначает границу данных. Масштаб приблизительный, пешеходная траектория не рассчитана.</p><p><a href={R1_STATIC_SOURCE} download>Исходные данные OSM</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">ODbL 1.0</a></p></div>
         <span className="sr-only" role="status"><span data-atlas-active-title>{point.title}</span></span>
       </div>
