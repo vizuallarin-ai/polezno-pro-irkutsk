@@ -48,7 +48,7 @@ test("dedicated catalog has no excursion/provider dependency and separates empty
 
 test("guest empty saved action opens native places, not an unrelated home anchor",()=> {
   const guestSaved = readFileSync(new URL("../components/traveler/guest-saved.tsx",import.meta.url),"utf8");
-  assert.match(guestSaved,/href="\/places">\s*Найти места/u);
+  assert.match(guestSaved,/href="\/places">\s*Найти место/u);
   assert(!guestSaved.includes('/#home-places'));
   const home = readFileSync(new URL("../components/home/soft-heritage-home.tsx",import.meta.url),"utf8");
   assert.match(home,/id="home-places"/);
