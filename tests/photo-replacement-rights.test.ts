@@ -1,9 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { matchesApprovedMissingRestore } from "../payload/hooks/verified-media-restore";
 import { photoDocToPublicPhoto, type PhotoDoc } from "../lib/photo-adapter";
 import { projectNativePhoto } from "../lib/photo-native-projection.server";
-import { preparePhotoReplacement, assertReviewedReplacementPublication, assertNewMediaUploadIdentity } from "../payload/hooks/photo-replacement-rights";
+import { preparePhotoReplacement, assertReviewedReplacementPublication, assertNewMediaUploadIdentity, stampPhotoTransitions } from "../payload/hooks/photo-replacement-rights";
 import manifest from "../docs/owner-content/licensed-city-media/manifest.json";
 import { getPhotoLicenseHref } from "../lib/photo-license";
 
@@ -37,7 +39,7 @@ test("manifest enrichment requires exact reviewed native file and rights, never 
 });
 
 test("unrelated saves, same relation representation and create leave metadata untouched",()=>{
- for(const data of [{title:"new title"},{image:1},{image:"1"},{image:{id:1}},{image:{id:1},status:"published",authorName:"Edited credit"}]){
+ for(const data of [{title:"new title"},{image:undefined},{image:1},{image:"1"},{image:{id:1}},{image:{id:1},status:"published",authorName:"Edited credit"}]){
   assert.equal(preparePhotoReplacement(data,native,"update"),data);
  }
  const created={image:2,status:"draft",authorName:"New author"};
@@ -64,9 +66,75 @@ test("upload replacement via nonprivileged update rejected before filesystem gen
  const file={name:"new.webp"};
  assert.throws(()=>assertNewMediaUploadIdentity("update",false,file));
  assert.throws(()=>assertNewMediaUploadIdentity("update",undefined,file));
- assert.doesNotThrow(()=>assertNewMediaUploadIdentity("update",true,file));
+ assert.throws(()=>assertNewMediaUploadIdentity("update",true,file));
+ assert.doesNotThrow(()=>assertNewMediaUploadIdentity("update",true,file,true));
+ assert.throws(()=>assertNewMediaUploadIdentity("update",false,file,true));
  assert.doesNotThrow(()=>assertNewMediaUploadIdentity("update",false,undefined));
  assert.doesNotThrow(()=>assertNewMediaUploadIdentity("create",false,file));
  const source=readFileSync(new URL("../payload/collections/Media.ts",import.meta.url),"utf8");
- assert.match(source,/beforeOperation:[\s\S]*assertNewMediaUploadIdentity\(operation, overrideAccess, req.file\)/);
+ assert.match(source,/beforeOperation:[\s\S]*verifyPrivilegedMissingMediaRestore\(args, req\)[\s\S]*assertNewMediaUploadIdentity\(operation, overrideAccess, req.file, verifiedRestore\)/);
+});
+
+
+test("several draft saves cannot bypass final licensed publication validation",()=>{
+ const reset=preparePhotoReplacement({image:2,status:"draft"},native,"update");
+ const draft={...native,...reset,rightsType:"licensed",permissionConfirmed:true,moderationStatus:"approved"};
+ assert.doesNotThrow(()=>assertReviewedReplacementPublication({title:"still draft"},draft,"update"));
+ for(const invalid of [{licenseText:null,sourceUrl:null},{licenseText:"CC BY 4.0",sourceUrl:null},{licenseText:null,sourceUrl:"https://commons.wikimedia.org/wiki/File:New.jpg"},{licenseText:"CC BY 4.0",sourceUrl:"file:///private"},{licenseText:"CC BY 4.0",sourceUrl:"https://example.test/secret?token=abc"}]){
+  const saved={...draft,...invalid};assert.throws(()=>assertReviewedReplacementPublication({status:"published"},saved,"update"));
+ }
+ const valid={...draft,licenseText:"CC BY 4.0",sourceUrl:"https://commons.wikimedia.org/wiki/File:New.jpg"};
+ assert.doesNotThrow(()=>assertReviewedReplacementPublication({status:"published"},valid,"update"));
+ for(const status of ["hidden","archived"]){assert.throws(()=>assertReviewedReplacementPublication({status:"published"},{...draft,status},"update"));}
+ assert.throws(()=>assertReviewedReplacementPublication({status:"published"},{...draft,rightsType:"unknown"},"update"));
+ assert.throws(()=>assertReviewedReplacementPublication({rightsType:"licensed",sourceUrl:null},{...native,rightsType:"own_photo",licenseText:null},"update"));
+ assert.doesNotThrow(()=>assertReviewedReplacementPublication({title:"edited title"},native,"update"));
+ const legacy={...native,sourceUrl:undefined};
+ assert.doesNotThrow(()=>assertReviewedReplacementPublication({title:"edited title",status:"published"},legacy,"update"));
+ assert.doesNotThrow(()=>assertReviewedReplacementPublication({title:"edited title",status:"published",authorName:native.authorName,licenseText:native.licenseText},legacy,"update"));
+ assert.doesNotThrow(()=>assertReviewedReplacementPublication({title:"edited title",status:"published",sourceUrl:null},legacy,"update"));
+ assert.throws(()=>assertReviewedReplacementPublication({status:"published"},undefined,"update"));
+});
+
+test("original user-submission consent cannot authorize a different file or be erased to bypass the guard",()=>{
+ const submitted={...native,photoType:"user_submitted",submittedAt:"2026-12-01T10:00:00Z",submittedByName:"Synthetic submitter",consentText:"Old file only",consentVersion:"2026-06-01"};
+ for(const old of [submitted,{...submitted,photoType:"modern"},{...native,photoType:"user_submitted"},{...native,consentText:"Old file only"}]){
+  assert.throws(()=>preparePhotoReplacement({image:2,status:"draft",photoType:"modern",consentText:null,submittedAt:null,submittedByName:null},old,"update"));
+ }
+ assert.throws(()=>preparePhotoReplacement({photoType:"modern",consentText:null,submittedAt:null,submittedByName:null},submitted,"update"));
+ const privacyEdit={submittedByName:null,submittedByContact:null,submittedByEmail:null,consentText:null,submittedAt:null};
+ assert.equal(preparePhotoReplacement(privacyEdit,submitted,"update"),privacyEdit);
+ const ordinary={...native,consentVersion:"2026-06-01"};
+ assert.equal(preparePhotoReplacement({image:2,status:"draft"},ordinary,"update").rightsType,"unknown");
+ const same={image:1,title:"Edited title"};assert.equal(preparePhotoReplacement(same,submitted,"update"),same);
+ assert.equal(submitted.consentText,"Old file only");
+});
+
+
+test("trusted override alone is not proof: only missing original with exact approved bytes, identity and provenance may be restored",()=>{
+ const bytes=Buffer.from("synthetic approved original"), expected={ownerMediaId:"approved-id",filename:"original.webp",sha256:createHash("sha256").update(bytes).digest("hex"),mimeType:"image/webp",sourceReference:"https://commons.wikimedia.org/wiki/File:Original.webp"};
+ const existing={ownerMediaId:expected.ownerMediaId,filename:expected.filename,sourceReference:expected.sourceReference};
+ const incoming={ownerMediaId:expected.ownerMediaId,sourceReference:expected.sourceReference};
+ const file={name:expected.filename,mimetype:expected.mimeType,data:bytes};
+ const matched={expected,existing,incoming,file,storedFileMissing:true};
+ assert(matchesApprovedMissingRestore(matched));
+ for(const mismatched of [{storedFileMissing:false},{file:{...file,data:Buffer.from("new file")}}, {file:{...file,name:"else.webp"}},
+  {file:{...file,mimetype:"application/pdf"}},{existing:{...existing,filename:"../../original.webp"}},{existing:{...existing,ownerMediaId:"different"}},
+  {existing:{...existing,filename:"same-stem-but-different.webp"}},{existing:{...existing,sourceReference:"other"}},{incoming:{...incoming,sourceReference:"changed"}},{incoming:{...incoming,ownerMediaId:"other"}}]){
+  assert.equal(matchesApprovedMissingRestore({...matched,...mismatched}),false);
+ }
+ const owner={...expected,filename:"008.jpg",mimeType:"image/jpeg",sourceReference:undefined};
+ assert(matchesApprovedMissingRestore({...matched,expected:owner,existing:{...existing,filename:"008.webp"},file:{...file,name:"008.jpg",mimetype:"image/jpeg"}}));
+});
+
+
+test("review/publication dates assigned only on genuine transitions: no routine-edit news or overwritten prior timestamp",()=>{
+ const now=new Date("2026-12-27T13:00:00Z"), edit={status:"published",title:"edited"};
+ assert.equal(stampPhotoTransitions(edit,undefined,"update",now),edit);
+ for(const legacy of [{...native,publishedAt:null,reviewedAt:null},{...native,publishedAt:"2026-12-01T10:00:00Z",reviewedAt:"2026-12-01T09:00:00Z"}])assert.equal(stampPhotoTransitions(edit,legacy,"update",now),edit);
+ const first=stampPhotoTransitions({status:"published",moderationStatus:"approved"},{status:"draft",moderationStatus:"needs_review",publishedAt:null,reviewedAt:null},"update",now) as Record<string,unknown>;
+ assert.equal(first.publishedAt,now.toISOString());assert.equal(first.reviewedAt,now.toISOString());
+ const prior="2026-12-01T10:00:00Z";
+ const replacement=stampPhotoTransitions({status:"published",moderationStatus:"approved"},{status:"draft",moderationStatus:"needs_review",publishedAt:prior,reviewedAt:null},"update",now) as Record<string,unknown>;
+ assert.equal(replacement.publishedAt,undefined);assert.equal(replacement.reviewedAt,now.toISOString());
 });

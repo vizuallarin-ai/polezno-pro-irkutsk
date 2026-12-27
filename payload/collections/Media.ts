@@ -11,6 +11,7 @@ import {
 import { validateEditorialCrop } from "../../lib/editorial-crop";
 import { mediaBeforeDeleteGuard } from "../hooks/delete-guards";
 import { assertNewMediaUploadIdentity } from "../hooks/photo-replacement-rights";
+import { verifyPrivilegedMissingMediaRestore } from "../hooks/verified-media-restore";
 
 export const Media: CollectionConfig = {
   slug: "media",
@@ -59,8 +60,10 @@ export const Media: CollectionConfig = {
     delete: mediaDeleteAccess,
   },
   hooks: {
-    beforeOperation: [({ operation, overrideAccess, req }) => {
-      assertNewMediaUploadIdentity(operation, overrideAccess, req.file);
+    beforeOperation: [async ({ operation, overrideAccess, req, args }) => {
+      const verifiedRestore = operation === "update" && overrideAccess === true && req.file
+        ? await verifyPrivilegedMissingMediaRestore(args, req) : false;
+      assertNewMediaUploadIdentity(operation, overrideAccess, req.file, verifiedRestore);
     }],
     beforeDelete: [mediaBeforeDeleteGuard],
   },
