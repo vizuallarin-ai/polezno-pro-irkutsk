@@ -12,6 +12,13 @@
   scroll-margin-top:6rem;
 }
 .mapSurface,.panel,.panelContent{min-width:0}
+.passage{
+  display:grid;gap:4px;padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid var(--border);
+}
+.passage h3{font-size:.9375rem;font-weight:600;line-height:1.35;color:var(--foreground)}
+.passage p{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.875rem;line-height:1.55;color:var(--muted-foreground)}
+.passage strong{color:var(--foreground);font-weight:600}
+.passage p span{min-width:0}
 .routeNotice{font-size:.875rem;line-height:1.55;color:var(--muted-foreground);margin-bottom:10px}
 .panel{
   display:flex;
@@ -22,7 +29,18 @@
   border-radius:var(--sh-radius-panel,16px);
   background:var(--background);
 }
-.card[data-enhanced=true] .panel{height:clamp(460px,66vh,660px)}
+/* Let the reader use more of a normal desktop viewport, independently of
+   the atlas aspect ratio. Keep bounded scrolling and cap tall layouts. */
+.card[data-enhanced=true] .panel{
+  height:clamp(460px,calc(100vh - 156px),844px);
+  height:clamp(460px,calc(100dvh - 156px),844px);
+}
+@media(min-width:841px) and (max-width:1100px){
+  .card[data-enhanced=true] .panel{
+    height:clamp(460px,calc(100vh - 156px),720px);
+    height:clamp(460px,calc(100dvh - 156px),720px);
+  }
+}
 .panelHead{flex:0 0 auto;padding:12px;border-bottom:1px solid var(--border);display:grid;gap:12px}
 .panelLabel{display:grid;gap:4px;color:var(--muted-foreground);font-size:.8125rem;font-weight:600;line-height:1.35}
 .selectedLabel{color:var(--foreground);font-size:1rem;font-weight:600}

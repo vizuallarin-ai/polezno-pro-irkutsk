@@ -23,6 +23,7 @@ import { ROUTE_CATEGORY_LABELS } from "@/types/map";
 import { Badge } from "@/components/ui/badge";
 import { RouteMap } from "@/components/routes/route-map";
 import { R1RouteExplorer } from "@/components/routes/r1-route-explorer";
+import { r1PassagePlacement, SELF_GUIDED_PASSAGE_TITLE, SELF_GUIDED_PASSAGE_TEXT } from "@/lib/route-geometry/r1-passage";
 import { RoutePointsList } from "@/components/routes/route-points-list";
 import { RouteSalesBlock } from "@/components/routes/route-cta-block";
 import { RouteVisualCard } from "@/components/visual/route-visual-card";
@@ -69,19 +70,19 @@ function programHref(
 function RoutePassageBlock({
   route,
   guidedHref,
-  explorerPilot=false,
+  omitSelfGuided=false,
 }: {
   route: Route;
   guidedHref: string;
-  explorerPilot?:boolean;
+  omitSelfGuided?: boolean;
 }) {
   const guidedIsLocal = guidedHref.startsWith("#");
   const variants = [
     {
       key: "self-guided",
-      title: "Самостоятельно",
+      title: SELF_GUIDED_PASSAGE_TITLE,
       text: route.isSelfGuided !== false
-        ? "Следуйте по остановкам в своём темпе - без группы и фиксированного времени."
+        ? SELF_GUIDED_PASSAGE_TEXT
         : "Самостоятельный формат ещё готовится. Пока можно запросить прогулку с Алёной.",
       available: route.isSelfGuided !== false,
       cta: { label: "Список остановок", href: "#route-points", scroll: true },
@@ -114,7 +115,7 @@ function RoutePassageBlock({
 
   return (
     <div className="grid gap-6 md:grid-cols-3">
-      {variants.filter(variant => variant.available).map((variant) => (
+      {variants.filter(variant => variant.available && !(omitSelfGuided && variant.key === "self-guided")).map((variant) => (
         <div
           key={variant.key}
           className={`border border-border p-6 bg-card ${
@@ -127,7 +128,7 @@ function RoutePassageBlock({
           <p className="text-sm text-muted-foreground leading-relaxed mb-4">
             {variant.text}
           </p>
-          {variant.key==="self-guided"&&explorerPilot?null:variant.available ? (
+          {variant.available ? (
             variant.cta.scroll ? (
               <a
                 href={variant.cta.href}
@@ -163,6 +164,7 @@ export function RouteDetailClient({
     ? `/excursions/${relatedExcursionSlug}`
     : "#lead-form";
   const explorerPilot=route.slug==="sekrety-karla-marksa-chast-1";
+  const passagePlacement = r1PassagePlacement(route);
   const scrollToPoints = () => {
     document.getElementById("route-points")?.scrollIntoView({ behavior: "smooth" });
   };
@@ -290,7 +292,7 @@ export function RouteDetailClient({
       <section id="route-points" className={"border-b border-border"+(explorerPilot?" scroll-mt-24":"")}>
         <div className="mx-auto max-w-7xl px-6 lg:px-8 py-8 lg:py-12">
           <h2 className="type-section-title mb-6"><ManagedText field="walks_routedetailcli_01" /></h2>
-          {explorerPilot?<R1RouteExplorer route={route}/>:<>
+          {explorerPilot?<R1RouteExplorer route={route} selfGuidedPassage={passagePlacement.integrated ? (passagePlacement.showIntegratedHeading ? "heading" : "compact") : undefined}/>:<>
             {route.points.length > 0 && (
               <div className="mb-6">
                 {route.geometry?.showRouteLine === false && <p className="mb-3 text-sm text-muted-foreground">Отмечены только ориентиры. Линия пешеходного маршрута пока не проверена.</p>}
@@ -302,16 +304,16 @@ export function RouteDetailClient({
         </div>
       </section>
 
-      <section className="border-b border-border">
+      {passagePlacement.showSeparateSection && <section className="border-b border-border" data-route-passage-section>
         <div className="mx-auto max-w-7xl px-6 lg:px-8 py-12 lg:py-16">
           <h2 className="text-xl font-medium mb-6"><ManagedText field="walks_routedetailcli_02" /></h2>
           <RoutePassageBlock
             route={route}
             guidedHref={guideHref}
-            explorerPilot={explorerPilot}
+            omitSelfGuided={passagePlacement.integrated}
           />
         </div>
-      </section>
+      </section>}
 
       {(route.type === "paid" || route.isGuidedAvailable !== false) && <section className="bg-muted/30">
         <div className="mx-auto max-w-7xl px-6 lg:px-8 py-12 lg:py-16">

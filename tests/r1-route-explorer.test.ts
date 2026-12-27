@@ -8,6 +8,8 @@ import {R1RouteExplorer} from "../components/routes/r1-route-explorer";
 import {R1RouteHandoff} from "../components/routes/r1-route-handoff";
 import {landmarkMapHref} from "../lib/route-geometry/landmark-scheme";
 import {r1BuildHandoff} from "../lib/route-geometry/r1-handoff";
+import {r1PassagePlacement,SELF_GUIDED_PASSAGE_TITLE,SELF_GUIDED_PASSAGE_TEXT} from "../lib/route-geometry/r1-passage";
+import {ManagedHeadingsProvider} from "../components/cms/managed-text";
 
 const point=(i:number):RoutePoint=>({id:String(i),order:i,title:"Stop "+i,
   coordinates:{lat:52.286+i/10000,lng:104.290+i/10000},
@@ -79,8 +81,53 @@ test("pilot route gets one primary explorer anchor and grouped share while other
  assert.match(detail,/const explorerPilot=route.slug==="sekrety-karla-marksa-chast-1"/u);
  assert.match(detail,/explorerPilot&&<div[^>]*>\s*<a href="#route-points"/u);
  assert.match(detail,/extraAction=\{<ShareButton kind="route"/u);
- assert.ok(detail.includes("explorerPilot?<R1RouteExplorer route={route}/>"));
+ assert.match(detail,/explorerPilot\?<R1RouteExplorer route=\{route\} selfGuidedPassage=\{/u);
  assert.match(detail,/!explorerPilot&&route.isSelfGuided !== false/u);
  assert.match(detail,/onClick=\{scrollToPoints\}/u);
  assert.doesNotMatch(detail,/<R1RouteHandoff/u);
+});
+
+
+test("self-guided guidance is moved only when the pilot has an actual unique-stop explorer",()=>{
+ const pilot={...route(points),isSelfGuided:true,isGuidedAvailable:false,isCorporateAvailable:false};
+ assert.deepEqual(r1PassagePlacement(pilot),{integrated:true,showIntegratedHeading:true,showSeparateSection:false});
+ for(const other of [{isGuidedAvailable:true},{isCorporateAvailable:true},{isGuidedAvailable:undefined},{isGuidedAvailable:true,isCorporateAvailable:true}]){
+   assert.deepEqual(r1PassagePlacement({...pilot,...other}),{integrated:true,showIntegratedHeading:false,showSeparateSection:true});
+ }
+ for(const legacy of [{...pilot,slug:"other"},{...pilot,points:[]},{...pilot,points:[points[0],points[0]]},{...pilot,isSelfGuided:false}]){
+   assert.deepEqual(r1PassagePlacement(legacy),{integrated:false,showIntegratedHeading:false,showSeparateSection:true});
+ }
+ const detail=src("components/routes/route-detail-client.tsx");
+ assert.match(detail,/passagePlacement\.showSeparateSection && <section[^>]*data-route-passage-section/u);
+ assert.match(detail,/variant\.available && !\(omitSelfGuided && variant\.key === "self-guided"\)/u);
+ assert.match(detail,/href: guidedHref/u);
+ assert.match(detail,/href: programHref\(route, "corporate"\)/u);
+ assert.match(detail,/omitSelfGuided=\{passagePlacement\.integrated\}/u);
+ assert.match(detail,/title: SELF_GUIDED_PASSAGE_TITLE/u);
+ assert.match(detail,/\? SELF_GUIDED_PASSAGE_TEXT/u);
+});
+
+test("in-map guidance retains exact text and a single managed heading, no standalone CTA or author changes",()=>{
+ const pilot=route(points);
+ const html=renderToStaticMarkup(createElement(ManagedHeadingsProvider,{values:{walks_routedetailcli_02:"Custom passage heading"}},createElement(R1RouteExplorer,{route:pilot,selfGuidedPassage:"heading"})));
+ assert.equal((html.match(/data-r1-self-guided-passage="true"/gu)||[]).length,1);
+ assert.equal((html.match(/data-content-key="walks_routedetailcli_02"/gu)||[]).length,1);
+ assert(html.includes("Custom passage heading"));
+ assert(html.includes(SELF_GUIDED_PASSAGE_TITLE));
+ assert(html.includes(SELF_GUIDED_PASSAGE_TEXT));
+ assert.equal((html.match(/data-route-author-body=""/gu)||[]).length,9);
+ assert.equal((html.match(/data-route-stop-map="true"/gu)||[]).length,9);
+ assert(html.indexOf("data-r1-self-guided-passage")<html.indexOf("data-r1-explorer-panel"));
+ const compact=renderToStaticMarkup(createElement(R1RouteExplorer,{route:pilot,selfGuidedPassage:"compact"}));
+ assert(compact.includes(SELF_GUIDED_PASSAGE_TEXT));
+ assert.doesNotMatch(compact,/data-content-key="walks_routedetailcli_02"/u);
+ const fallback=renderToStaticMarkup(createElement(R1RouteExplorer,{route:route([points[0],points[0]]),selfGuidedPassage:"heading"}));
+ assert.doesNotMatch(fallback,/data-r1-self-guided-passage/u);
+});
+
+test("desktop reader height follows available viewport rather than map aspect; mobile remains in natural flow",()=>{
+ const css=src("components/routes/r1-route-explorer.module.css");
+ assert.match(css,/height:clamp\(460px,calc\(100dvh - 156px\),844px\)/u);
+ assert.match(css,/@media\(min-width:841px\) and \(max-width:1100px\)[\s\S]*?height:clamp\(460px,calc\(100dvh - 156px\),720px\)/u);
+ assert.match(css,/@media\(max-width:840px\)[\s\S]*?\.card\[data-enhanced=true\] \.panel\{height:auto\}[\s\S]*?\.panelContent\{overflow:visible/u);
 });

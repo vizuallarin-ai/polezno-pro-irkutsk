@@ -5,6 +5,8 @@ import type {Route,RoutePoint} from "@/lib/data/routes";
 import {landmarkMapHref} from "@/lib/route-geometry/landmark-scheme";
 import {r1BuildHandoff,r1OrderedStops} from "@/lib/route-geometry/r1-handoff";
 import {RouteMap} from "./route-map";
+import {ManagedText} from "@/components/cms/managed-text";
+import {SELF_GUIDED_PASSAGE_TITLE,SELF_GUIDED_PASSAGE_TEXT} from "@/lib/route-geometry/r1-passage";
 import {RoutePointBody,RoutePointEditorialNote,RoutePointsList} from "./route-points-list";
 import {R1RouteHandoff} from "./r1-route-handoff";
 import styles from "./r1-route-explorer.module.css";
@@ -16,14 +18,16 @@ const desktopQuery="(min-width:841px)";
 
 /** A native details element is the sole instance of each public stop body.
  * After hydration the same details become a controlled, single-open accordion. */
-export function R1RouteExplorer({route}:{route:Route}) {
+type SelfGuidedPassage = "heading" | "compact";
+
+export function R1RouteExplorer({route,selfGuidedPassage}:{route:Route;selfGuidedPassage?:SelfGuidedPassage}) {
   const points=useMemo(()=>[...route.points].sort((a,b)=>a.order-b.order),[route.points]);
   if(!points.length)return <p className="text-sm text-muted-foreground">Остановки маршрута пока не опубликованы.</p>;
   if(new Set(points.map(point=>point.id)).size!==points.length)return <RoutePointsList points={points}/>;
-  return <Explorer key={route.id} route={route} points={points}/>;
+  return <Explorer key={route.id} route={route} points={points} selfGuidedPassage={selfGuidedPassage}/>;
 }
 
-function Explorer({route,points}:{route:Route;points:RoutePoint[]}) {
+function Explorer({route,points,selfGuidedPassage}:{route:Route;points:RoutePoint[];selfGuidedPassage?:SelfGuidedPassage}) {
   const enhanced=useSyncExternalStore(subscribe,clientSnapshot,serverSnapshot);
   const [selectedId,setSelectedId]=useState(points[0].id);
   const [composing,setComposing]=useState(false);
@@ -108,6 +112,10 @@ function Explorer({route,points}:{route:Route;points:RoutePoint[]}) {
 
   return <div ref={card} className={styles.card} data-r1-explorer data-enhanced={enhanced}>
     <div className={styles.mapSurface}>
+      {selfGuidedPassage&&<div className={styles.passage} data-r1-self-guided-passage>
+        {selfGuidedPassage==="heading"&&<h3><ManagedText field="walks_routedetailcli_02"/></h3>}
+        <p><strong>{SELF_GUIDED_PASSAGE_TITLE}</strong> <span>{SELF_GUIDED_PASSAGE_TEXT}</span></p>
+      </div>}
       {route.geometry?.showRouteLine===false&&<p className={styles.routeNotice}>Отмечены только ориентиры. Линия пешеходного маршрута пока не проверена.</p>}
       <RouteMap mode="detail" route={route} activePointId={active.id} onPointSelect={handleMap}/>
     </div>
