@@ -59,7 +59,7 @@ export default async function PlacePage({ params }: Props) {
           geo: { "@type": "GeoCoordinates", latitude: lat, longitude: lng },
         }),
       }} />
-      <Link href="/discover/guest#places" className="type-ui-label inline-flex min-h-11 items-center">← Достопримечательности</Link>
+      <Link href="/places" className="type-ui-label inline-flex min-h-11 items-center">← Достопримечательности</Link>
       <h1 className="type-page-title mb-4 mt-4 max-w-5xl text-balance leading-[1.13]!">{ru(place.title.replace(" - ", "\u00a0- "))}</h1>
       <SaveControl target={{kind:"place",id:String(place.id)}} />
       <div className="mb-4"><ShareButton kind="place" slug={place.slug} title={place.title} /></div>

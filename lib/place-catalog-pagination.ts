@@ -1,4 +1,4 @@
-/** Guest directory, not the resident audience's short recommendation preview. */
+/** Public place directories, not the resident audience's short recommendation preview. */
 export const PLACE_CATALOG_PAGE_SIZE = 12;
 export function placeCatalogPage(count: number, rawPage: unknown) {
   const size = Math.max(0, Number.isSafeInteger(count) ? count : 0);
@@ -11,4 +11,9 @@ export function placeCatalogPage(count: number, rawPage: unknown) {
 }
 export function placeCatalogHref(page: number) {
   return page <= 1 ? "/discover/guest#places" : `/discover/guest?placesPage=${page}#places`;
+}
+
+/** Dedicated native places index, independent from the legacy guest anchor. */
+export function placeDirectoryHref(page: number) {
+  return page <= 1 ? "/places" : `/places?placesPage=${page}`;
 }

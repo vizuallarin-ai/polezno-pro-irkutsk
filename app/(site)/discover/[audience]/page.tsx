@@ -9,7 +9,9 @@ import { HOME_SCENARIO_DEFAULTS } from "@/lib/home-content";
 import { getNavigation } from "@/lib/navigation";
 import { getSiteSettings } from "@/lib/site-settings";
 import { formatRussianText as ru } from "@/lib/typography/russian";
-import { placeCatalogPage, placeCatalogHref } from "@/lib/place-catalog-pagination";
+import { placeCatalogPage, placeCatalogHref, placeDirectoryHref } from "@/lib/place-catalog-pagination";
+import { PlaceDirectoryCard } from "@/components/places/place-directory-card";
+import { NoBreakGuestDuration } from "@/components/ui/no-break-guest-duration";
 
 import { DiscoverTourSection, DiscoverIdeasSection, type DiscoverIdea } from "@/components/sections/discover-sections";
 
@@ -70,7 +72,7 @@ export default async function DiscoverPage({ params, searchParams }: Props) {
           <h1 className="type-page-title max-w-[16ch] text-balance leading-[1.12]!">{scenario && scenario.title !== preset?.title ? ru(scenario.title) : <ManagedText field={local ? "discover_local_title" : "discover_guest_title"} fallback={title} />}</h1>
         </div>
         <div>
-          <p className="type-lead max-w-xl text-pretty">{intro ? ru(intro) : <ManagedText field={local ? "discover_local_intro" : "discover_guest_intro"} />}</p>
+          <p className="type-lead max-w-xl text-pretty">{intro ? (local ? ru(intro) : <NoBreakGuestDuration text={ru(intro)} />) : <ManagedText field={local ? "discover_local_intro" : "discover_guest_intro"} keepGuestDurationTogether={!local} />}</p>
           <div className="mt-6 flex flex-wrap gap-3">
             {tours.some(e => e.filters.includes("1-2h")) && <Link className="sh-button sh-button--primary" href="/map?filter=1-2h">Прогулки на 1–2 часа</Link>}
             {(walks.length > 0 || places.length > 0) && <Link className="sh-button sh-button--secondary" href={walks.length ? "/map?filter=self-guided" : "#places"}>Самостоятельно</Link>}
@@ -92,10 +94,11 @@ export default async function DiscoverPage({ params, searchParams }: Props) {
       />}
       {places.length > 0 && <section id="places" className="scroll-mt-28 py-12">
         <h2 className="type-section-title mb-8 max-[420px]:text-[clamp(1.15rem,6.2vw,1.5rem)]!">{local ? <ManagedText field="discover_audience_04" /> : <ManagedText field="discover_audience_05" />}</h2>
-        <div className="grid gap-6 md:grid-cols-3">
+        <div className={`grid gap-6 ${local ? "md:grid-cols-3" : "md:grid-cols-2 lg:grid-cols-3"}`}>
           {visiblePlaces.map(({ place, articles }) => {
+            if (!local) return <PlaceDirectoryCard key={place.id} place={place} />;
             const image = place.photos?.[0]?.image;
-            const story = local ? articles[0] : undefined;
+            const story = articles[0];
             return <Link key={place.id} href={story ? "/explore/" + story.slug : "/places/" + place.slug}
               className="sh-place-card overflow-hidden rounded-[var(--sh-radius-card-a)] bg-card shadow-[var(--sh-shadow-card)]">
               {typeof image === "object" && image.url && <div className="relative aspect-[4/3]"><Image src={image.url} alt={image.alt || place.title} fill sizes="(max-width:767px) 100vw, 33vw" className="object-cover" /></div>}
@@ -104,7 +107,7 @@ export default async function DiscoverPage({ params, searchParams }: Props) {
             </Link>;
           })}
         </div>
-        {local && places.length > 3 && <Link className="sh-button sh-button--secondary mt-6" href={placeCatalogHref(1)}>Все достопримечательности</Link>}
+        {local && places.length > 3 && <Link className="sh-button sh-button--secondary mt-6" href={placeDirectoryHref(1)}>Все достопримечательности</Link>}
         {!local && page.pages > 1 && <nav aria-label="Страницы достопримечательностей" className="mt-8 flex flex-wrap items-center justify-between gap-3">
           {page.page > 1 && <Link className="sh-button sh-button--secondary" href={placeCatalogHref(page.page - 1)}>Назад</Link>}
           <span className="type-meta text-muted-foreground" aria-current="page">Страница {page.page} из {page.pages}</span>

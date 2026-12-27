@@ -2,6 +2,7 @@
 
 import { createContext, useContext, type ReactNode } from "react";
 import { visibleHeadingText, type PublicHeadingOverrides } from "@/lib/public-headings";
+import { NoBreakGuestDuration } from "@/components/ui/no-break-guest-duration";
 
 const PublicHeadingsContext = createContext<PublicHeadingOverrides>({});
 
@@ -13,7 +14,7 @@ export function ManagedHeadingsProvider({ values, children }: { values:PublicHea
 export function useManagedText(field?:string,fallback?:string):string {
   return visibleHeadingText(useContext(PublicHeadingsContext),field,fallback);
 }
-export function ManagedText({field,fallback}: {field?:string; fallback?:string}) {
+export function ManagedText({field,fallback,keepGuestDurationTogether}: {field?:string; fallback?:string; keepGuestDurationTogether?:boolean}) {
   const value=useManagedText(field,fallback);
-  return <span className="managed-public-copy" data-content-key={field}>{value}</span>;
+  return <span className="managed-public-copy" data-content-key={field}>{keepGuestDurationTogether ? <NoBreakGuestDuration text={value} /> : value}</span>;
 }

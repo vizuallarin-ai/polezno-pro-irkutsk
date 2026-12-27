@@ -1,5 +1,5 @@
 import { getPublicPress } from "@/lib/public-press";
-import { publicPlaces } from "@/lib/discovery";
+import { completePublicPlaces, publicPlaces } from "@/lib/discovery";
 import type { MetadataRoute } from "next";
 import { DEMO_EXPLORE_MATERIALS } from "@/lib/data/explore-materials";
 import { EXPLORE_CATEGORIES } from "@/lib/explore-constants";
@@ -286,8 +286,21 @@ async function getCmsSitemap(): Promise<CmsSitemapResult> {
   }
 }
 
+/** Track index readiness separately. Preserve the pre-existing per-place sitemap
+ * projection even if a stale native selection prevents a complete directory. */
+async function getPlaceSitemap() {
+  if (!process.env.DATABASE_URL) return { places: [], directoryReady: false };
+  try {
+    const places = await completePublicPlaces();
+    return { places, directoryReady: places.length > 0 };
+  } catch (error) {
+    logSitemapCmsError(error);
+    return { places: await publicPlaces().catch(logSitemapCmsError), directoryReady: false };
+  }
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [cms, places, press] = await Promise.all([getCmsSitemap(), publicPlaces().catch(logSitemapCmsError), getPublicPress()]);
+  const [cms, { places, directoryReady }, press] = await Promise.all([getCmsSitemap(), getPlaceSitemap(), getPublicPress()]);
 
   const coreStatic: SitemapEntry[] = [
     entry("/", { changeFrequency: "daily", priority: 1.0 }),
@@ -312,6 +325,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   /** Empty CMS shelves stay reachable but out of the sitemap until they have content. */
   const conditionalSections: SitemapEntry[] = press.items.length ? [entry("/press", {changeFrequency:"weekly",priority:0.65})] : [];
+  if (directoryReady) {
+    conditionalSections.push(entry("/places", { changeFrequency: "weekly", priority: 0.75 }));
+  }
   if (cms.counts.photos > 0) {
     conditionalSections.push(
       entry("/explore/photos", { changeFrequency: "weekly", priority: 0.85 })

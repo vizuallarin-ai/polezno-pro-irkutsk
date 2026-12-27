@@ -11,7 +11,7 @@ export const NAVIGATION_ITEMS = [
   { id: "excursions", href: "/map?filter=all", label: "Экскурсии", placement: "main", required: true },
   { id: "events", href: "/events", label: "Мероприятия", placement: "main", required: true },
   { id: "articles", href: "/explore", label: "Статьи", placement: "explore", required: false },
-  { id: "places", href: "/#home-places", label: "Достопримечательности", placement: "explore", required: false },
+  { id: "places", href: "/places", label: "Достопримечательности", placement: "explore", required: false },
   { id: "photos", href: "/explore/photos", label: "Фото Иркутска", placement: "explore", required: false },
   { id: "guides", href: "/about/guides", label: "Гайды", placement: "explore", required: false },
   { id: "about", href: "/about", label: "О проекте", placement: "explore", required: true },
@@ -58,7 +58,7 @@ export function resolveNavigationEditorRows(value: unknown): Array<Record<string
     if (!entry || typeof entry !== "object" || Array.isArray(entry)) return {};
     const row = entry as Record<string, unknown>;
     const definition = NAVIGATION_ITEMS.find((item) =>
-      item.id === row.itemId || (typeof row.href === "string" && (item.href === row.href || (item.id === "baikal" && row.href === "/#baikal"))),
+      item.id === row.itemId || (typeof row.href === "string" && (item.href === row.href || (item.id === "baikal" && row.href === "/#baikal") || (item.id === "places" && (row.href === "/#home-places" || row.href === "/discover/guest#places")))),
     );
     if (!definition) return { ...row };
     return {

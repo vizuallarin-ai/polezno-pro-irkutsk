@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { placeCatalogPage, placeCatalogHref } from "@/lib/place-catalog-pagination";
+import { placeCatalogPage, placeCatalogHref, placeDirectoryHref } from "@/lib/place-catalog-pagination";
 
 test("guest catalog shows all ten current places, no empty extra page", () => {
   assert.deepEqual(placeCatalogPage(10,undefined),{page:1,pages:1,start:0,end:10});
@@ -19,4 +19,6 @@ test("invalid inputs do not change destination; only canonical generated local h
   for(const raw of [null,undefined,["1","2"],"0","-1","1.5","01","1e4","javascript:","9007199254740992"])assert.equal(placeCatalogPage(13,raw).page,1);
   assert.equal(placeCatalogHref(1),"/discover/guest#places");
   assert.equal(placeCatalogHref(2),"/discover/guest?placesPage=2#places");
+  assert.equal(placeDirectoryHref(1),"/places");
+  assert.equal(placeDirectoryHref(2),"/places?placesPage=2");
 });

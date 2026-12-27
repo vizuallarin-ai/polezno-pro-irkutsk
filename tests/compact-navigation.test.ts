@@ -12,7 +12,7 @@ test("approved four top entries and three Irkutsk sections retain real distinct 
  const irkutsk=entries[1];assert(irkutsk.kind==="group");
  assert.deepEqual(irkutsk.group.sections.map(s=>s.label),["Куда пойти","Самостоятельно","Жителям и гостям"]);
  assert.deepEqual(irkutsk.group.sections[0].items.map(x=>[x.label,x.href]),[["Экскурсии с гидом","/map?filter=guided"],["Мероприятия","/events"]]);
- assert.deepEqual(irkutsk.group.sections[1].items.map(x=>[x.label,x.href]),[["Готовые маршруты","/map?filter=self-guided"],["Достопримечательности","/discover/guest#places"],["История города","/explore/history"],["Фотоархив","/explore/photos"]]);
+ assert.deepEqual(irkutsk.group.sections[1].items.map(x=>[x.label,x.href]),[["Готовые маршруты","/map?filter=self-guided"],["Достопримечательности","/places"],["История города","/explore/history"],["Фотоархив","/explore/photos"]]);
  const club=irkutsk.group.sections[2].items.find(x=>x.id==="club");assert.equal(club?.href,liveClub);assert.equal(club?.external,true);
  assert.deepEqual(irkutsk.group.sections[2].items.map(x=>x.label),["Для иркутян","Для гостей города","Клуб отчаянных краеведов"]);
  const entriesFlat=flattened(entries);
@@ -31,6 +31,16 @@ test("CMS optional visibility, actual club override and legacy rows stay indepen
  assert(!flat.some(x=>x.id==="photos"));assert(!flattened(buildTopNavigationEntries(resolveNavigationItems([{itemId:"articles",visible:false}]))).some(x=>x.id==="articles"));assert(!flattened(buildTopNavigationEntries(resolveNavigationItems([{itemId:"club",visible:false}]))).some(x=>x.id==="club"));
  for(const id of ["about","guides","press","business","contact"]) assert(source.some(x=>x.id===id)); // kept in footer/context read model.
 });
+test("places native navigation and legacy administrative rows remain consistent",async()=>{
+ const {resolveNavigationEditorRows}=await import("../lib/navigation-constants");
+ assert.equal(all().find(x=>x.id==="places")?.href,"/places");
+ for(const legacy of ["/#home-places","/discover/guest#places"]) {
+  const rows=resolveNavigationEditorRows([{href:legacy,visible:false}]);
+  assert.equal(rows.filter(row=>row.itemId==="places").length,1);
+  assert.equal(rows.find(row=>row.itemId==="places")?.visible,false);
+ }
+ assert(!flattened(buildTopNavigationEntries(resolveNavigationItems([{itemId:"places",visible:false}]))).some(x=>x.id==="places"));
+});
 test("map filters and contact intents never all claim current page; anchor is not duplicate active state",()=>{
  const flat=flattened(buildTopNavigationEntries(all()));
  assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/map","all",null)).map(x=>x.href),[]);
@@ -40,6 +50,8 @@ test("map filters and contact intents never all claim current page; anchor is no
  assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/contact",null,"baikal")).map(x=>x.id),["baikal"]);
  assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/contact",null,null)),[]);
  assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/discover/guest",null,null)).map(x=>x.id),["guest"]);
+ assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/places",null,null)).map(x=>x.id),["places"]);
+ assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/places/karl-marx-street-irkutsk",null,null)).map(x=>x.id),["places"]);
  assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/explore/photos/street",null,null)).map(x=>x.id),["photos"]);
  assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/explore/history",null,null)).map(x=>x.id),["articles"]);
  assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/explore/story",null,null)).map(x=>x.id),[]);
