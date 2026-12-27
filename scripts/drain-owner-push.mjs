@@ -17,6 +17,7 @@ const db=new pg.Client({connectionString:url.href,connectionTimeoutMillis:3000})
 await db.connect();
 try{
  const identity=await db.query("SELECT current_database() AS name");if(identity.rows[0]?.name!==expected)throw Error("Wrong database");
- const result=await drainOwnerPush(db,(sub,payload,opts)=>webPush.sendNotification(sub,payload,{...opts,vapidDetails:cfg}));
+ const {ownerId,...vapidDetails}=cfg;
+ const result=await drainOwnerPush(db,(sub,payload,opts)=>webPush.sendNotification(sub,payload,{...opts,vapidDetails}),{allowedOwnerIds:[ownerId]});
  console.log("OWNER_PUSH_DRAIN_COUNT",result.processed);
 }finally{await db.end();}

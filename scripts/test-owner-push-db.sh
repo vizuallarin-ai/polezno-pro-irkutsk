@@ -13,7 +13,7 @@ runuser -u postgres -- createdb -O "$role" "$db"
 mkdir "$qa"; tar -xf /mnt/d/AI_WORKSPACE/Projects/PoleznoProIrkutsk/Worktrees/owner-notifications-20261224-push.tar -C "$qa"
 ln -s /root/.cache/irkportal-closeout-tools/design-e5-build-547071fd/node_modules "$qa/node_modules"
 cd "$qa"
-unset RESEND_API_KEY EMAIL_FROM EMAIL_TO REVALIDATE_SECRET REVALIDATE_BASE_URL SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASSWORD SMTP_FROM LEAD_NOTIFY_EMAIL OWNER_PUSH_ENABLED OWNER_PUSH_DELIVERY_ENABLED OWNER_PUSH_VAPID_PUBLIC_KEY OWNER_PUSH_VAPID_PRIVATE_KEY
+unset RESEND_API_KEY EMAIL_FROM EMAIL_TO REVALIDATE_SECRET REVALIDATE_BASE_URL SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASSWORD SMTP_FROM LEAD_NOTIFY_EMAIL OWNER_PUSH_OWNER_ID OWNER_PUSH_ENABLED OWNER_PUSH_DELIVERY_ENABLED OWNER_PUSH_VAPID_PUBLIC_KEY OWNER_PUSH_VAPID_PRIVATE_KEY
 export DATABASE_URL="postgresql://$role:$pass@127.0.0.1:5432/$db" PAYLOAD_SECRET="synthetic-owner-push-only-not-production"
 npm run typecheck
 node --test tests/owner-push.test.mjs tests/external-release-pipeline.test.mjs | tail -10

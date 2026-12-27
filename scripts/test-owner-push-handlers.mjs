@@ -10,11 +10,11 @@ assert.equal(url.hostname,"127.0.0.1");assert.equal(url.pathname,"/"+dbName);
 assert(!process.env.RESEND_API_KEY&&!process.env.SMTP_HOST&&!process.env.OWNER_PUSH_DELIVERY_ENABLED);
 const db=new pg.Client({connectionString:url.href});await db.connect();
 assert.equal((await db.query("SELECT count(*)::int count FROM users")).rows[0].count,0);
-const p=await getPayload({config}), sessions={};
+const p=await getPayload({config}), sessions={}, actors={};
 try{
  for(const [role,id] of [["admin","owner"],["admin","owner2"],["editor","editor"],["developer","developer"]]){
   const email=id+"-push-fixture@example.invalid",password="Synthetic-push-local-20261224!";
-  await p.create({collection:"users",data:{email,password,role,name:"Synthetic "+id},overrideAccess:true,context:{bypassDeleteGuards:true}});
+  actors[id]=await p.create({collection:"users",data:{email,password,role,name:"Synthetic "+id},overrideAccess:true,context:{bypassDeleteGuards:true}});
   sessions[id]=(await p.login({collection:"users",data:{email,password}})).token;
  }
  const origin="http://127.0.0.1:3175";
@@ -25,6 +25,7 @@ try{
  const disabled=await GET(req("GET",sessions.owner));assert.equal(disabled.status,200);assert.deepEqual(await disabled.json(),{enabled:false});
  assert.equal((await POST(req("POST",sessions.owner,fake))).status,503);
  process.env.OWNER_PUSH_ENABLED="true";process.env.OWNER_PUSH_VAPID_PUBLIC_KEY=pub;process.env.OWNER_PUSH_VAPID_PRIVATE_KEY=Buffer.alloc(32,7).toString("base64url");process.env.OWNER_PUSH_VAPID_SUBJECT="mailto:synthetic@example.invalid";
+ process.env.OWNER_PUSH_OWNER_ID=String(actors.owner.id);
  const status=await GET(req("GET",sessions.owner));assert.deepEqual(await status.json(),{enabled:true,publicKey:pub});assert.match(status.headers.get("cache-control"),/no-store/);
  for(const token of [undefined,sessions.editor,sessions.developer]){
   assert.equal((await GET(req("GET",token))).status,403);
@@ -35,7 +36,9 @@ try{
  assert.equal((await POST(req("POST",sessions.owner,{...fake,endpoint:"https://127.0.0.1/private"}))).status,400);
  for(let i=0;i<2;i++)assert.equal((await POST(req("POST",sessions.owner,fake))).status,200);
  assert.equal((await db.query("SELECT count(*)::int count FROM owner_push_subscriptions")).rows[0].count,1);
- assert.equal((await POST(req("POST",sessions.owner2,fake))).status,409);
+ assert.deepEqual(await (await GET(req("GET",sessions.owner2))).json(),{enabled:false});
+ assert.equal((await POST(req("POST",sessions.owner2,fake))).status,403);
+ assert.equal((await POST(req("POST",sessions.owner2,{...fake,endpoint:"https://fcm.googleapis.com/other-owner-fixture"}))).status,403);
  assert.equal((await DELETE(req("DELETE",sessions.owner2,{endpoint:fake.endpoint}))).status,200);
  assert.equal((await db.query("SELECT count(*)::int count FROM owner_push_subscriptions WHERE endpoint IS NOT NULL")).rows[0].count,1);
  await p.create({collection:"leads",data:{name:"Synthetic push lead",status:"new"},overrideAccess:true});

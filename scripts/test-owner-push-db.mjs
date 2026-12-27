@@ -17,26 +17,31 @@ try{
  await db.query("INSERT INTO leads VALUES(10)");
  assert.equal((await db.query("SELECT count(*)::int count FROM owner_push_deliveries")).rows[0].count,3);
  let retried=false;const calls=[];
+ const fixtureScope={allowedOwnerIds:[1,4]};
  const provider=async(sub,payload,opts)=>{assert.equal(payload,GENERIC_PUSH_PAYLOAD);assert.equal(opts.TTL,300);calls.push({endpoint:sub.endpoint,topic:opts.topic});
   if(sub.endpoint.endsWith("fake1")&&!retried){retried=true;throw {statusCode:429};}};
- await Promise.all([drainOwnerPush(db,provider),drainOwnerPush(db2,provider)]);
+ await Promise.all([drainOwnerPush(db,provider,fixtureScope),drainOwnerPush(db2,provider,fixtureScope)]);
  assert.equal(calls.length,3);
  assert.equal((await db.query("SELECT count(*)::int count FROM owner_push_deliveries WHERE state='sent'")).rows[0].count,2);
  assert.equal((await db.query("SELECT count(*)::int count FROM owner_push_deliveries WHERE state='pending' AND attempts=1")).rows[0].count,1);
- assert.equal((await drainOwnerPush(db,provider)).processed,0);
+ assert.equal((await drainOwnerPush(db,provider,fixtureScope)).processed,0);
  await db.query("UPDATE owner_push_deliveries SET next_attempt_at=now()-interval '1 second' WHERE state='pending'");
- assert.equal((await drainOwnerPush(db,provider)).processed,1);
+ assert.equal((await drainOwnerPush(db,provider,fixtureScope)).processed,1);
  assert.equal(calls.length,4);assert.equal(calls.find(c=>c.endpoint.endsWith("fake1")).topic,calls.at(-1).topic);
  await db.query("INSERT INTO leads VALUES(11)");
- await drainOwnerPush(db,async(sub,payload)=>{assert.equal(payload,GENERIC_PUSH_PAYLOAD);if(sub.endpoint.endsWith("fake2"))throw {statusCode:410};});
+ await drainOwnerPush(db,async(sub,payload)=>{assert.equal(payload,GENERIC_PUSH_PAYLOAD);if(sub.endpoint.endsWith("fake2"))throw {statusCode:410};},fixtureScope);
  const gone=(await db.query("SELECT revoked_at,endpoint,p256dh,auth FROM owner_push_subscriptions WHERE id=2")).rows[0];
  assert(gone.revoked_at);assert.equal(gone.endpoint,null);assert.equal(gone.p256dh,null);assert.equal(gone.auth,null);
  await db.query("INSERT INTO leads VALUES(12)");
  assert.equal((await db.query("SELECT count(*)::int count FROM owner_push_deliveries WHERE lead_id=12")).rows[0].count,2);
  await db.query("UPDATE users SET role='editor' WHERE id=4");
  await db.query("UPDATE owner_push_deliveries SET attempts=4,state='sending',lease_until=now()-interval '1 second' WHERE lead_id=12 AND owner_id=1");
- const noSend=await drainOwnerPush(db,()=>{throw Error("unexpected send")});assert.equal(noSend.processed,0);
+ const noSend=await drainOwnerPush(db,()=>{throw Error("unexpected send")},fixtureScope);assert.equal(noSend.processed,0);
  assert.equal((await db.query("SELECT state FROM owner_push_deliveries WHERE lead_id=12 AND owner_id=1")).rows[0].state,"failed");
  assert.equal((await db.query("SELECT state FROM owner_push_deliveries WHERE lead_id=12 AND owner_id=4")).rows[0].state,"cancelled");
+ await db.query("INSERT INTO leads VALUES(13)");
+ // Previously subscribed admin outside the current pilot never reaches provider.
+ const narrower=[];await drainOwnerPush(db,async(sub,payload)=>{assert.equal(payload,GENERIC_PUSH_PAYLOAD);narrower.push(sub.endpoint)},{allowedOwnerIds:[4]});assert.deepEqual(narrower,[]);
+ assert.equal((await db.query("SELECT count(*)::int count FROM owner_push_deliveries WHERE lead_id=13 AND owner_id=1 AND state='cancelled'")).rows[0].count,1);
  console.log("OWNER_PUSH_FAKE_PROVIDER_DB_PASS: two concurrent drainers, retry, stable topic, terminal lease, 410 revocation, role revoke, generic data");
 }finally{await db2.end();await db.end();}

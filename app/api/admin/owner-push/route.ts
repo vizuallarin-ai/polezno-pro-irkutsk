@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import pg from "pg";
 import { getPayloadClient } from "@/lib/payload";
 import { roleOf, type UserWithRole } from "@/payload/roles";
-import { normalizePushEndpoint, ownerPushConfig, validatePushSubscription } from "@/lib/owner-push-config.mjs";
+import { normalizePushEndpoint, ownerPushAuthorized, ownerPushConfig, validatePushSubscription } from "@/lib/owner-push-config.mjs";
 import { readLimitedJson } from "@/lib/leads-request-guard.mjs";
 export const dynamic="force-dynamic";
 export const runtime="nodejs";
@@ -23,9 +23,9 @@ async function connection(){
 }
 export async function GET(req:NextRequest){
  try{
-  if(!await ownerId(req))return json({error:"Forbidden"},403);
+  const id=await ownerId(req);if(!id)return json({error:"Forbidden"},403);
   const c=ownerPushConfig();
-  return json({enabled:Boolean(c),...(c?{publicKey:c.publicKey}:{})});
+  return json(c&&ownerPushAuthorized(c,id)?{enabled:true,publicKey:c.publicKey}:{enabled:false});
  }catch{return json({error:"Unavailable"},503);}
 }
 export async function POST(req:NextRequest){
@@ -33,7 +33,8 @@ export async function POST(req:NextRequest){
  try{
   if(!sameOrigin(req))return json({error:"Forbidden"},403);
   const id=await ownerId(req);if(!id)return json({error:"Forbidden"},403);
-  if(!ownerPushConfig())return json({error:"Push disabled"},503);
+  const config=ownerPushConfig();if(!config)return json({error:"Push disabled"},503);
+  if(!ownerPushAuthorized(config,id))return json({error:"Forbidden"},403);
   const raw=await readLimitedJson(req,8192).catch(()=>null);
   const sub=validatePushSubscription(raw);if(!sub)return json({error:"Invalid subscription"},400);
   db=await connection();
