@@ -7,6 +7,7 @@ import nextEnv from "@next/env";
 import { getPayload } from "payload";
 import { assertProductionTarget } from "../lib/phase-a-production-safety.mjs";
 import { buildCityMediaEditorialMetadata, isLegacyGeneratedCityMediaCaption } from "../lib/city-media-editorial-metadata.mjs";
+import { restoreApprovedMissingOriginal } from "../payload/hooks/verified-media-restore.ts";
 
 const root = process.cwd();
 nextEnv.loadEnvConfig(root);
@@ -72,9 +73,12 @@ try {
     if (!media || !fileOkay) {
       const bytes = fs.readFileSync(path.join(sourceDir, photo.filename));
       const data = { ownerMediaId: photo.id, sourceReference: photo.sourcePage, alt: photo.alt, caption, visibility: "public" };
-      media = media
-        ? await payload.update({ collection: "media", id: media.id, data, file: { data: bytes, mimetype: "image/webp", name: photo.filename, size: bytes.length }, overrideAccess: true })
-        : await payload.create({ collection: "media", data, file: { data: bytes, mimetype: "image/webp", name: photo.filename, size: bytes.length }, overrideAccess: true });
+      if (media) {
+        if (production && !args.has("--exclusive-media-recovery")) throw new Error("Missing original recovery requires separately approved exclusive maintenance.");
+        await restoreApprovedMissingOriginal({ payload, root, id: media.id, incoming: data, file: { data: bytes, mimetype: "image/webp", name: photo.filename } });
+      } else {
+        media = await payload.create({ collection: "media", data, file: { data: bytes, mimetype: "image/webp", name: photo.filename, size: bytes.length }, overrideAccess: true });
+      }
     } else if (mediaAction === "clean-generated-caption") {
       media = await payload.update({ collection: "media", id: media.id, data: { ownerMediaId: photo.id, sourceReference: photo.sourcePage, alt: photo.alt, caption, visibility: "public" }, overrideAccess: true });
     }

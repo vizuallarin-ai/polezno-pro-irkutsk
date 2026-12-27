@@ -1,6 +1,7 @@
 import type { Where } from "payload";
 import type { PassportMedia } from "@/lib/passport-media";
 import type { FreshnessPlacement } from "./placement";
+import {getHomePhotoDays} from "./photo-day-server";
 import { eventWindow, editorialWindowStart, freshArticle, freshEvent, freshPress, freshRoute, selectFreshness, type FreshCandidate, type FreshKind, type FreshSource, type FreshnessResult } from "./policy";
 
 const PAGE_SIZE = 50, MAX_PAGES = 4;
@@ -38,7 +39,7 @@ export function freshnessArticleWhere(now: Date): Where {
 const unavailable = (kind: FreshKind): FreshSource => ({ kind, state: "unavailable", cards: [] });
 /** Source failures are independent; never claim all sources ready when one rejects. */
 export async function resolveFreshnessSources(loaders: Record<FreshKind, () => Promise<FreshSource>>): Promise<FreshnessResult> {
-  const kinds = ["event", "article", "press", "route"] as const;
+  const kinds = ["event", "article", "press", "route", "photo-day"] as const;
   const each = await Promise.allSettled(kinds.map(kind => Promise.resolve().then(loaders[kind])));
   return selectFreshness(each.map((result, i) => result.status === "fulfilled" && result.value.kind === kinds[i] ? result.value : unavailable(kinds[i])));
 }
@@ -74,7 +75,7 @@ export async function joinPlacement<T extends PublicRow>(kind:NativeKind, docs:r
  * No privileged raw content returned, and no metadata from non-public IDs reaches cards.
  */
 export async function getHomeFreshness(now: Date = new Date()): Promise<FreshnessResult> {
-  if (!Number.isFinite(now.getTime()) || !process.env.DATABASE_URL) return selectFreshness([unavailable("event"), unavailable("article"), unavailable("press"),unavailable("route")]);
+  if (!Number.isFinite(now.getTime()) || !process.env.DATABASE_URL) return selectFreshness([unavailable("event"), unavailable("article"), unavailable("press"),unavailable("route"),unavailable("photo-day")]);
   const events = async (): Promise<FreshSource> => {
     const { getPayloadClient } = await import("@/lib/payload"); const payload = await getPayloadClient();
     return collectFreshSource("event",async(page,limit)=>{
@@ -93,7 +94,7 @@ export async function getHomeFreshness(now: Date = new Date()): Promise<Freshnes
         overrideAccess:true,draft:false,sort:["-freshness.announcementAt","-publishedAt","id"],select:{status:true}});
       const ids=candidates.docs.map(doc=>doc.id);
       const result=ids.length?await payload.find({collection:"articles",where:{and:[publicWhere("articles"),idsWhere(ids)]},limit:ids.length,depth:1,
-        overrideAccess:false,draft:false,select:{status:true,_status:true,title:true,slug:true,excerpt:true,category:true,publishedAt:true,coverImage:true,coverUrl:true,seo:true}}):{docs:[]};
+        overrideAccess:false,draft:false,select:{status:true,_status:true,title:true,slug:true,excerpt:true,subtitle:true,author:true,authorName:true,readTime:true,isHiddenGem:true,category:true,publishedAt:true,coverImage:true,coverUrl:true,seo:true}}):{docs:[]};
       const docs=await joinPlacement("articles",result.docs,payload);
       return {docs,hasNextPage:candidates.hasNextPage,page:candidates.page};
     },row=>freshArticle(row.doc,now,row.placement.freshness));
@@ -123,5 +124,5 @@ export async function getHomeFreshness(now: Date = new Date()): Promise<Freshnes
     });
     return {kind:"press",state:rows.length>limit?"limited":"ready",cards};
   };
-  return resolveFreshnessSources({event:events,article:articles,press,route:routes});
+  return resolveFreshnessSources({event:events,article:articles,press,route:routes,"photo-day":()=>getHomePhotoDays(now)});
 }

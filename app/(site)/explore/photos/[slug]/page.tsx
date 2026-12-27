@@ -8,7 +8,6 @@ import { getArPostcardForPhoto } from "@/lib/ar-postcards";
 import { ContactCtaSection } from "@/components/contact/contact-cta-section";
 import { PhotoDetailClient } from "@/components/photos/photo-detail-client";
 import { PublicPageFrame } from "@/components/layout/public-page-frame";
-import { getPhotoArtifactAttribution } from "@/lib/photo-artifact-attribution";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -65,7 +64,7 @@ export default async function PhotoDetailPage({ params }: PageProps) {
         photo={photo}
         similar={similar}
         arPostcard={arPostcard}
-        artifactAttribution={getPhotoArtifactAttribution(photo.slug)}
+        artifactAttribution={photo.artifactAttribution}
       />
       <PlaceLinks kind="photos" slug={slug} />
       <ContactCtaSection

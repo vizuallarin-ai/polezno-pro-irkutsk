@@ -3,7 +3,6 @@ import type { PublicPhoto } from "@/types/photos";
 import { CityImage } from "./city-image";
 import { cn } from "@/lib/utils";
 import { getPhotoArtPosition } from "@/lib/image-art-direction";
-import { getPhotoArtifactAttribution } from "@/lib/photo-artifact-attribution";
 import { getPhotoLicenseHref } from "@/lib/photo-license";
 
 interface EditorialPhotoGridProps {
@@ -60,8 +59,8 @@ export function EditorialPhotoGrid({
         sourceLabel={photo.sourceName}
         licenseText={photo.licenseText}
         licenseHref={getPhotoLicenseHref(photo.licenseText)}
-        creditModification={getPhotoArtifactAttribution(photo.slug)?.modificationNote}
-        creditPhotoTitle={getPhotoArtifactAttribution(photo.slug)?.sourceTitle || photo.title}
+        creditModification={photo.artifactAttribution?.modificationNote}
+        creditPhotoTitle={photo.artifactAttribution?.sourceTitle || photo.title}
         objectPosition={getPhotoArtPosition(photo.slug)}
       />
     );
@@ -97,7 +96,7 @@ export function EditorialPhotoGrid({
               <strong>{index + 1}. {linkPhotos ? <Link href={`/explore/photos/${p.slug}`}>{p.title}</Link> : p.title}</strong>
               {p.authorName && <span>Фото: {p.authorName}</span>}
               {(p.sourceName || p.sourceUrl) && <span>Источник: {p.sourceUrl ? <a href={p.sourceUrl} target="_blank" rel="noreferrer">{p.sourceName || "Оригинал"}</a> : p.sourceName}</span>}
-              {getPhotoArtifactAttribution(p.slug)?.modificationNote && <span>Изменения: {getPhotoArtifactAttribution(p.slug)?.modificationNote}</span>}
+              {p.artifactAttribution?.modificationNote && <span>Изменения: {p.artifactAttribution?.modificationNote}</span>}
               {p.licenseText && <span>Лицензия: {licenseUrl ? <a href={licenseUrl} target="_blank" rel="license noreferrer">{p.licenseText}</a> : p.licenseText}</span>}
             </li>;
           })}
