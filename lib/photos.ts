@@ -6,6 +6,7 @@ import { DEMO_PHOTOS } from "@/lib/data/photos";
 import { allowDemoFallback } from "@/lib/demo-fallback";
 import type { PhotoDoc } from "@/lib/photo-adapter";
 import { projectNativePhoto } from "@/lib/photo-native-projection.server";
+import { exactNativeCardPhoto, allowsNativeCardCover } from "@/lib/card-photo-framing";
 import type { PhotoFilters, PublicPhoto } from "@/types/photos";
 
 async function getPayloadSafe() {
@@ -221,6 +222,22 @@ export const getPhotoByMediaId = cache(async (mediaId: string): Promise<PublicPh
   } catch {
     return null;
   }
+});
+
+/** Server-only crop evidence from exact native anonymous read. Preserve
+ * legacy attribution even when no new crop permission is established. */
+export const getCardPhotoByMediaId = cache(async (mediaId:number,mediaUrl:string):Promise<{photo:PublicPhoto;canCover:boolean}|null>=>{
+ const payload=await getPayloadSafe();
+ if(!payload||!Number.isSafeInteger(mediaId)||mediaId<=0)return null;
+ try{
+  const result=await payload.find({collection:"photos",where:{and:[PHOTO_PUBLISHED_WHERE,{image:{equals:mediaId}}]},limit:2,depth:1,overrideAccess:false,draft:false});
+  if(result.totalDocs!==1||result.docs.length!==1)return null;
+  const raw=result.docs[0] as PhotoDoc;
+  if(!exactNativeCardPhoto(raw,mediaId,mediaUrl))return null;
+  const photo=projectNativePhoto(raw);
+  if(!isReadyPhoto(photo))return null;
+  return {photo,canCover:allowsNativeCardCover(raw,mediaId,mediaUrl)};
+ }catch{return null;}
 });
 
 export async function getSimilarPhotos(

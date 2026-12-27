@@ -1,5 +1,5 @@
 import {PhotoCredit} from "@/components/visual/photo-credit";
-import {getPhotoByMediaId} from "@/lib/photos";
+import {getCardPhotoByMediaId} from "@/lib/photos";
 import {catalogCardImageUrl} from "@/lib/catalog-card-media";
 import {getPhotoLicenseHref} from "@/lib/photo-license";
 import {publicMediaCreditUrl} from "@/lib/public-media-credit";
@@ -14,22 +14,18 @@ export function cardPhotoMatchesMedia(media:EditorialCardMedia|undefined,photo:P
  const id=media?.id,url=catalogCardImageUrl(media?.url);
  return typeof id==="number"&&Number.isSafeInteger(id)&&id>0&&Boolean(url&&photo&&catalogCardImageUrl(photo.originalImageUrl)===url);
 }
-export async function getBoundCardPhoto(media?:EditorialCardMedia):Promise<BoundPhoto|null> {
+/** The binding never leaves the server renderer and has no raw record fields. */
+export type BoundCardPhoto={photo:BoundPhoto;canCover:boolean;mediaId:number;mediaUrl:string};
+export async function getBoundCardPhoto(media?:EditorialCardMedia):Promise<BoundCardPhoto|null> {
  const id=media?.id;
  if(typeof id!=="number"||!Number.isSafeInteger(id)||id<=0||!media)return null;
  const url=catalogCardImageUrl(media.url);if(!url)return null;
- const photo=await getPhotoByMediaId(String(id));
- return cardPhotoMatchesMedia(media,photo)?photo:null;
+ const result=await getCardPhotoByMediaId(id,url);
+ return result&&cardPhotoMatchesMedia(media,result.photo)?{...result,mediaId:id,mediaUrl:url}:null;
 }
-/** New visual framing must not quietly assume unknown/limited rights. Native
- * explicit contain/cover is still respected independently by EditorialCard. */
-export function preserveCardPhotoFraming(photo:BoundPhoto|null,media:EditorialCardMedia):boolean {
- if(!photo)return media.id!=null; // managed media without a verified photo rights record
- if(photo.rightsType==="public_domain"||photo.rightsType==="own_photo")return false;
- if(photo.rightsType!=="licensed")return true;
- const license=photo.licenseText||"";
- // Only existing explicitly recognized non-ND license forms may default to cover.
- return /\bND\b|NoDerivatives/iu.test(license)||!/^CC BY(?:-SA)? (?:4\.0|2\.0)(?:\s|$)/u.test(license)||!getPhotoLicenseHref(license);
+/** Never derive crop permission from the display DTO's legacy/default values. */
+export function preserveCardPhotoFraming(binding:BoundCardPhoto|null,media:EditorialCardMedia):boolean {
+ return !(binding?.canCover===true&&binding.mediaId===media.id&&binding.mediaUrl===catalogCardImageUrl(media.url)&&cardPhotoMatchesMedia(media,binding.photo));
 }
 export function mergeCardCaptions(a?:string|null,b?:string|null):string|undefined {
  const captions=[a,b].filter((v):v is string=>typeof v==="string"&&Boolean(v.trim()));

@@ -2,8 +2,8 @@ import { PLACE_CATEGORY_LABELS } from "@/lib/content-labels";
 import type { PublicPlace } from "@/lib/route-place-source";
 import { formatRussianText as ru } from "@/lib/typography/russian";
 import { EditorialCard, EditorialCardAction, type EditorialCardMedia } from "@/components/visual/editorial-card";
-import { CardPhotoCredit, cardPhotoMatchesMedia, getBoundCardPhoto, mergeCardCaptions, preserveCardPhotoFraming } from "@/components/visual/card-photo-credit";
-import type { PublicPhoto } from "@/types/photos";
+import { CardPhotoCredit, cardPhotoMatchesMedia, getBoundCardPhoto, mergeCardCaptions, preserveCardPhotoFraming, type BoundCardPhoto } from "@/components/visual/card-photo-credit";
+
 
 type Props={place:PublicPlace;heading?:"h2"|"h3"};
 function placeMedia(place:PublicPlace):EditorialCardMedia|undefined {
@@ -18,13 +18,13 @@ export async function PlaceDirectoryCard(props:Props){
  return <PlaceDirectoryCardView {...props} media={media} photo={photo}/>;
 }
 /** A compact card of exact public data. Generic native types stay "Место". */
-export function PlaceDirectoryCardView({place,heading="h2",media=placeMedia(place),photo=null}:Props&{media?:EditorialCardMedia;photo?:PublicPhoto|null}){
+export function PlaceDirectoryCardView({place,heading="h2",media=placeMedia(place),photo=null}:Props&{media?:EditorialCardMedia;photo?:BoundCardPhoto|null}){
  const href="/places/"+encodeURIComponent(place.slug);
  const category=place.category&&place.category!=="sight"&&place.category!=="other"?PLACE_CATEGORY_LABELS[place.category]:undefined;
  const description=place.description?.trim()?place.description:undefined;
- const safePhoto=cardPhotoMatchesMedia(media,photo)?photo:null;
+ const safePhoto=cardPhotoMatchesMedia(media,photo?.photo)?photo!.photo:null;
  return <EditorialCard kind="place" headingLevel={heading==="h2"?2:3} label={category||"Место"}
-  title={ru(place.title)} media={media?{...media,preserveOriginal:preserveCardPhotoFraming(safePhoto,media)}:undefined}
+  title={ru(place.title)} media={media?{...media,preserveOriginal:preserveCardPhotoFraming(photo,media)}:undefined}
   credit={media&&safePhoto?<CardPhotoCredit photo={safePhoto} media={media}/>:undefined}
   summary={description?(place.descriptionVerbatim?description:ru(description)):undefined}
   facts={place.address?.trim()?<span>{ru(place.address)}</span>:undefined}

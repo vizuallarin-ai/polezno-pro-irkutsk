@@ -9,6 +9,7 @@ const {MaterialVisualCard}=await import("../components/visual/material-visual-ca
 const {ExploreMaterialCard}=await import("../components/explore/explore-material-card");
 const {CardPhotoCredit,cardPhotoMatchesMedia,mergeCardCaptions,preserveCardPhotoFraming}=await import("../components/visual/card-photo-credit");
 const {freshArticle}=await import("../lib/home-freshness/policy");
+const {allowsNativeCardCover,exactNativeCardPhoto}=await import("../lib/card-photo-framing");
 const {projectUpdate,parseUpdatesFilter}=await import("../lib/home-freshness/feed-policy");
 const now=new Date("2026-12-27T04:00:00Z");
 const native={id:19,slug:"real-story",title:"Настоящая история",excerpt:"Авторский анонс. ".repeat(30),subtitle:"Подзаголовок",category:"history",authorName:"Имя автора",readTime:4,isHiddenGem:true,status:"published",_status:"published",publishedAt:"2026-12-25T04:00:00Z",
@@ -55,12 +56,32 @@ test("native captions preserve both contextual description and actual media cred
  assert.equal(cardPhotoMatchesMedia(media,{...photo,originalImageUrl:media.url}),true);
  assert.equal(cardPhotoMatchesMedia(media,{...photo,originalImageUrl:"/api/media/file/replaced.webp"}),false);
  assert.equal(cardPhotoMatchesMedia({...media,id:undefined},{...photo,originalImageUrl:media.url}),false);
+ const bound={photo:{...photo,originalImageUrl:media.url},mediaId:media.id,mediaUrl:media.url,canCover:true};
  assert.equal(preserveCardPhotoFraming(null,media),true);
- assert.equal(preserveCardPhotoFraming(photo,media),false);
- assert.equal(preserveCardPhotoFraming({...photo,licenseText:"CC BY-ND 4.0"},media),true);
- assert.equal(preserveCardPhotoFraming({...photo,licenseText:"Неизвестно"},media),true);
+ assert.equal(preserveCardPhotoFraming(bound,media),false);
+ assert.equal(preserveCardPhotoFraming({...bound,canCover:false},media),true);
+ assert.equal(preserveCardPhotoFraming({...bound,mediaId:6},media),true);
+ assert.equal(preserveCardPhotoFraming({...bound,mediaUrl:"/api/media/file/replaced.webp"},media),true);
  const credit=CardPhotoCredit({photo,media});
  assert.equal(credit.props.photoTitle,"Источник фото");
  assert.equal(credit.props.modification,"Точная подпись");
  assert.equal(credit.props.author,"Имя");
+});
+
+test("new cover requires exact raw native rights, never display DTO defaults",()=>{
+ const media={id:5,url:"/api/media/file/story.webp",filename:"story.webp",visibility:"public"};
+ const row={id:9,slug:"real-photo",title:"Actual photo",category:"streets",photoType:"modern",status:"published",moderationStatus:"approved",permissionConfirmed:true,rightsType:"licensed",authorName:"Actual author",sourceUrl:"https://example.com/photo",licenseText:"CC BY-SA 4.0",image:media} as unknown as import("../lib/photo-adapter").PhotoDoc;
+ assert(exactNativeCardPhoto(row,5,media.url));
+ assert(allowsNativeCardCover(row,5,media.url));
+ assert(allowsNativeCardCover({...row,rightsType:"own_photo"},5,media.url));
+ for(const patch of [
+  {permissionConfirmed:false},{permissionConfirmed:undefined},{rightsType:undefined},{rightsType:"unknown"},{rightsType:"user_permission"},
+  {authorName:undefined},{authorName:"  "},{sourceUrl:undefined},{sourceUrl:"http://example.com/photo"},{sourceUrl:"javascript:bad"},
+  {licenseText:undefined},{licenseText:"CC BY-ND 4.0"},{licenseText:"unknown CC BY 4.0"},
+  {status:"draft"},{moderationStatus:"pending"},
+  {image:{...media,id:8}},{image:{...media,filename:"other.webp"}},{image:{...media,visibility:"private"}},{image:{...media,url:"/api/media/file/other.webp"}}
+ ])assert.equal(allowsNativeCardCover({...row,...patch} as import("../lib/photo-adapter").PhotoDoc,5,media.url),false,JSON.stringify(patch));
+ assert.equal(allowsNativeCardCover(row,6,media.url),false);
+ assert.equal(allowsNativeCardCover(row,5,"/api/media/file/other.webp"),false);
+ assert.equal(allowsNativeCardCover({...row,rightsType:"own_photo",permissionConfirmed:false},5,media.url),false);
 });
