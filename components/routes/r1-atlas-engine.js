@@ -139,6 +139,7 @@ function selectPoint(id,expand,center){
 // Chromium may suppress the compatibility click immediately after a touch pan.
 // Activate only a completed, stationary touch tap on the actual button, and
 // deduplicate its later compatibility click. Keyboard/mouse clicks stay native.
+let pinchGesture=false;
 function bindAction(button,action){
  let touch=null,lastTouch=-Infinity,mouse=null,draggedMouse=false;
  listen(button,"pointerdown",e=>{if(e.pointerType==="touch"&&e.isPrimary)touch={id:e.pointerId,x:e.clientX,y:e.clientY};else if(e.pointerType==="mouse"){mouse={x:e.clientX,y:e.clientY};draggedMouse=false}});
@@ -147,12 +148,12 @@ function bindAction(button,action){
  listen(button,"pointerup",e=>{
   if(!touch||touch.id!==e.pointerId)return;
   const valid=Math.hypot(e.clientX-touch.x,e.clientY-touch.y)<10&&button.contains(document.elementFromPoint(e.clientX,e.clientY))&&!button.disabled;
-  touch=null;if(valid){lastTouch=performance.now();action()}
+  touch=null;if(valid&&!(pinchGesture&&button.matches("[data-marker-id]"))){lastTouch=performance.now();action()}
  });
  listen(button,"click",e=>{
   if(e.detail&&draggedMouse){draggedMouse=false;mouse=null;e.preventDefault();return}mouse=null;
   const compatibility=e.pointerType==="touch"||Boolean(e.sourceCapabilities?.firesTouchEvents);
-  if(compatibility&&performance.now()-lastTouch<650){e.preventDefault();return}
+  if(compatibility&&(performance.now()-lastTouch<650||(pinchGesture&&button.matches("[data-marker-id]")))){e.preventDefault();return}
   if(!button.disabled)action();
  });
 }
@@ -165,8 +166,8 @@ listen(map,"keydown",e=>{if(e.target!==map)return;const step=42;
 const relative=e=>{const r=map.getBoundingClientRect();return {x:e.clientX-r.left-map.clientLeft,y:e.clientY-r.top-map.clientTop}};
 listen(map,"wheel",e=>{if(!e.ctrlKey&&document.activeElement!==map)return;e.preventDefault();setZoom(Math.exp(clamp(-e.deltaY/330,-1,1)),relative(e))},{passive:false});
 const pointers=new Map();
-listen(map,"pointerdown",e=>{if(e.target.closest("[data-marker-id]")||(!e.isPrimary&&e.pointerType==="mouse")||e.button!==0)return;
- cancelCamera();map.focus({preventScroll:true});pointers.set(e.pointerId,relative(e));map.setPointerCapture(e.pointerId);map.dataset.dragging="true";e.preventDefault()});
+listen(map,"pointerdown",e=>{const marker=e.target.closest("[data-marker-id]");if((marker&&e.pointerType!=="touch")||(!e.isPrimary&&e.pointerType==="mouse")||e.button!==0)return;
+ cancelCamera();if(!pointers.size)pinchGesture=false;pointers.set(e.pointerId,relative(e));if(pointers.size>=2)pinchGesture=true; if(marker&&e.pointerType==="touch")return; map.focus({preventScroll:true});map.setPointerCapture(e.pointerId);map.dataset.dragging="true";e.preventDefault()});
 listen(map,"pointermove",e=>{
  if(!pointers.has(e.pointerId))return;
  const old=[...pointers.values()];const next=relative(e);const prior=pointers.get(e.pointerId);pointers.set(e.pointerId,next);
