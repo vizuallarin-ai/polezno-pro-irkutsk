@@ -79,6 +79,8 @@ function HandoffPanel({initial,embeddedOpen}:{initial:RoutePoint[];embeddedOpen?
         <a data-r1-handoff-gis className="sh-button sh-button--secondary min-h-[48px] min-w-0 justify-center gap-1 px-2 text-sm" href={links.gis} target="_blank" rel="noopener noreferrer" aria-label="Открыть в 2ГИС (новая вкладка)"><MapIcon data-ui-icon aria-hidden="true" size={18} className="shrink-0"/><span>2ГИС</span></a></>:<><button className="sh-button sh-button--primary min-h-[48px] min-w-0 justify-center gap-1 px-2 text-sm" type="button" disabled><MapPin data-ui-icon aria-hidden="true" size={18} className="shrink-0"/><span>Яндекс Карты</span></button><button className="sh-button sh-button--secondary min-h-[48px] min-w-0 justify-center gap-1 px-2 text-sm" type="button" disabled><MapIcon data-ui-icon aria-hidden="true" size={18} className="shrink-0"/><span>2ГИС</span></button></>}
       </div>
       <button type="button" className={action+" gap-2"} disabled={!links||pending} aria-busy={pending} onClick={shareRoute}><Share2 data-ui-icon aria-hidden="true" size={16} className="shrink-0"/>Поделиться</button>
+      <p role="status" className={share&&share!=="canceled"?"text-sm text-baikal":"sr-only"}>{share==="shared"?"Маршрут передан.":share==="copied"?"Маршрут скопирован.":share==="manual"?"Выделено для ручного копирования.":""}</p>
+      {share==="manual"&&links&&<textarea ref={manual} aria-label="Маршрут для ручного копирования" className="w-full min-h-[75px] rounded-lg border border-border p-2 text-sm" readOnly value={links.text} onFocus={()=>manual.current?.select()}/>}
       <details data-r1-handoff-options className="group rounded-xl border border-border">
         <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-3 text-sm font-medium text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-baikal [&::-webkit-details-marker]:hidden">Настроить прогулку<ChevronDown aria-hidden="true" size={16} className="shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none"/></summary>
         <div className="space-y-2 border-t border-border p-3">
@@ -101,8 +103,6 @@ function HandoffPanel({initial,embeddedOpen}:{initial:RoutePoint[];embeddedOpen?
       </ol>
         </div>
       </details>
-      <p role="status" className="text-sm text-baikal">{share==="shared"?"Маршрут передан.":share==="copied"?"Маршрут скопирован.":share==="manual"?"Выделено для ручного копирования.":""}</p>
-      {share==="manual"&&links&&<textarea ref={manual} aria-label="Маршрут для ручного копирования" className="w-full min-h-[75px] rounded-lg border border-border p-2 text-sm" readOnly value={links.text} onFocus={()=>manual.current?.select()}/>}
       {links&&<details data-r1-handoff-segments className="group rounded-xl border border-border">
         <summary className="flex min-h-[44px] list-none items-center justify-between gap-2 px-3 cursor-pointer text-sm font-medium text-baikal focus-visible:outline focus-visible:outline-2 focus-visible:outline-baikal [&::-webkit-details-marker]:hidden">Если не открылся весь маршрут<ChevronDown aria-hidden="true" size={16} className="shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none"/></summary>
         <p className="px-3 text-sm text-muted-foreground">Выберите участок между соседними остановками. Полный маршрут в 2ГИС пока не подтверждён.</p>
