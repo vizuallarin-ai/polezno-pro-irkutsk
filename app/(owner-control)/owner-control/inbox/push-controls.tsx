@@ -21,7 +21,7 @@ async function revokeDevice(){
  }finally{await sub.unsubscribe();}
 }
 export function OwnerPushControls(){
- const [cfg,setCfg]=useState<Config|null>(null),[status,setStatus]=useState(""),[busy,setBusy]=useState(false),[active,setActive]=useState(false);
+ const [cfg,setCfg]=useState<Config|null>(null),[status,setStatus]=useState(""),[busy,setBusy]=useState(false),[active,setActive]=useState(false),[logoutFailed,setLogoutFailed]=useState(false);
  useEffect(()=>{
   let cancelled=false;
   void fetch("/api/admin/owner-push",{cache:"no-store"}).then(async r=>{if(!r.ok)throw Error();return r.json();}).then(async c=>{
@@ -57,6 +57,6 @@ export function OwnerPushControls(){
    {active&&<button className={styles.button} type="button" disabled={busy} onClick={()=>void revoke()}>Отключить на устройстве</button>}
    {status&&<p className={styles.status} role="status">{status}</p>}
   </section>
-  <section className={styles.card} aria-label="Сеанс"><h3>Безопасность</h3><p>При выходе подписка этого устройства будет отключена.</p><button className={styles.logout} type="button" disabled={busy} onClick={async()=>{setBusy(true);try{await exitOwnerSession({clear:clearOwnerBadgeSession,revoke:revokeDevice});location.replace("/admin/login");}catch{setStatus("Не удалось подтвердить выход. Повторите попытку.");}finally{setBusy(false);}}}>Выйти из аккаунта</button></section>
+  <section className={styles.card} aria-label="Сеанс"><h3>Безопасность</h3><p>При выходе подписка этого устройства будет отключена.</p><button className={styles.logout} type="button" disabled={busy} onClick={async()=>{setLogoutFailed(false);setBusy(true);try{await exitOwnerSession({clear:clearOwnerBadgeSession,revoke:revokeDevice});location.replace("/admin/login");}catch{setLogoutFailed(true);}finally{setBusy(false);}}}>Выйти из аккаунта</button>{logoutFailed&&<p role="alert" className={styles.status}>Не удалось подтвердить выход. Повторите попытку.</p>}</section>
  </>;
 }
