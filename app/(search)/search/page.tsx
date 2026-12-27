@@ -121,14 +121,16 @@ export default async function SearchPage({
             Результаты поиска
           </h2>
           {(failed || limited) && (
-            <p className="mt-3" role="status">
-              {failed
-                ? "Часть разделов сейчас недоступна."
-                : "Показаны результаты из доступной части большого каталога."}{" "}
-              <Link prefetch={false} className="underline" href="/explore">
+            <div className="mt-3 grid justify-items-start gap-2">
+              <p role="status">
+                {failed
+                  ? "Часть разделов сейчас недоступна."
+                  : "Показаны результаты из доступной части большого каталога."}
+              </p>
+              <Link prefetch={false} className="sh-button sh-button--secondary sh-search-recovery-link" href="/explore">
                 Открыть городской навигатор
               </Link>
-            </p>
+            </div>
           )}
           <p className="my-4 text-muted-foreground" aria-live="polite">
             {ranked.length
@@ -140,12 +142,12 @@ export default async function SearchPage({
                 : "Ничего не найдено."}
           </p>
           {!ranked.length && (
-            <p>
-              Попробуйте короткое название или другой раздел.{" "}
-              <Link prefetch={false} href="/search" className="underline">
+            <div className="grid justify-items-start gap-2">
+              <p>Попробуйте короткое название или другой раздел.</p>
+              <Link prefetch={false} href="/search" className="sh-button sh-button--secondary sh-search-recovery-link">
                 Сбросить поиск
               </Link>
-            </p>
+            </div>
           )}
           <ul className="grid gap-4">
             {results.map((e) => {
@@ -160,32 +162,38 @@ export default async function SearchPage({
                   key={e.id}
                   className="rounded-[var(--sh-radius-media)] border border-border bg-card p-5 sm:p-6"
                 >
-                  <p className="type-ui-label text-muted-foreground">
-                    {kinds[e.kind]}
-                  </p>
-                  <h3 className="sh-search-result-title mt-2">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="min-w-0 flex-1">
+                      <p className="type-ui-label text-muted-foreground">
+                        {kinds[e.kind]}
+                      </p>
+                      <h3 className="sh-search-result-title mt-2">
+                        {formatRussianText(e.title)}
+                      </h3>
+                      {e.description && (
+                        <p className="type-body mt-2 max-w-prose">
+                          {formatRussianText(e.description)}
+                        </p>
+                      )}
+                    </div>
                     <Link
                       prefetch={false}
-                      className="sh-search-result-primary"
+                      className="sh-button sh-button--primary sh-search-result-primary self-start sm:shrink-0"
                       href={e.href}
+                      aria-label={`Открыть: ${formatRussianText(e.title)}`}
                     >
-                      {formatRussianText(e.title)}
+                      Открыть
                     </Link>
-                  </h3>
-                  {e.description && (
-                    <p className="type-body mt-2 max-w-prose">
-                      {formatRussianText(e.description)}
-                    </p>
-                  )}
+                  </div>
                   {linked.length > 0 && (
                     <div className="mt-5 border-t border-border pt-3">
                       <p className="type-ui-label text-muted-foreground">По теме</p>
-                      <ul className="mt-1 grid max-w-prose gap-1">
+                      <ul className="mt-2 flex flex-wrap gap-2">
                         {linked.map((other) => (
-                          <li key={other.id}>
+                          <li key={other.id} className="min-w-0 max-w-full">
                             <Link
                               prefetch={false}
-                              className="sh-search-related-link"
+                              className="sh-button sh-button--secondary sh-search-related-link"
                               href={other.href}
                             >
                               {formatRussianText(other.title)}

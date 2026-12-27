@@ -6,6 +6,8 @@ import { EXPERIENCE_FILTERS } from "../lib/data/experiences";
 test("the guided and independent entry points have truthful, distinct headings", () => {
   assert.equal(routeCatalogContext("guided")?.title, "Экскурсии с гидом");
   assert.equal(routeCatalogContext("self-guided")?.title, "Готовые маршруты");
+  assert.equal(routeCatalogContext("self-guided")?.eyebrow, "Самостоятельные прогулки");
+  assert.equal(routeCatalogContext("guided")?.eyebrow, undefined);
   assert.notEqual(routeCatalogContext("guided")?.intro, routeCatalogContext("self-guided")?.intro);
   assert.equal(routeCatalogContext("all"), null);
   assert.equal(routeCatalogContext("history"), null);

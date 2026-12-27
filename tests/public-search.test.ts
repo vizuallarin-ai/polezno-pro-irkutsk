@@ -411,3 +411,17 @@ test("passport section shell does not replace the published passport record or d
   assert.equal(ranked.filter((entry) => entry.href === "/passport").length, 1);
   assert.equal(rankCatalog(catalog, "", "").filter((entry) => entry.href === "/passport").length, 1);
 });
+
+test("public search uses explicit accessible action links with separate semantic headings", () => {
+  const page = readFileSync("app/(search)/search/page.tsx", "utf8").replace(/\s+/gu, " ");
+  assert.match(page, /<h3 className="sh-search-result-title mt-2"> \{formatRussianText\(e.title\)\} <\/h3>/);
+  assert.match(page, /className="sh-button sh-button--primary sh-search-result-primary self-start sm:shrink-0" href=\{e.href\} aria-label=/);
+  assert.match(page, /className="sh-button sh-button--secondary sh-search-related-link"/);
+  assert.equal((page.match(/sh-search-recovery-link/g) ?? []).length, 2);
+  assert(!page.includes('className="underline"'));
+  const css = readFileSync("app/design-system/soft-heritage.css", "utf8");
+  const block = css.slice(css.indexOf("/* Search: semantic result title"), css.indexOf("/* Search: semantic result title") + 1450);
+  assert.match(block, /min-height: 44px/);
+  assert.match(block, /text-decoration: none/);
+  assert(!block.includes("text-decoration: underline"));
+});

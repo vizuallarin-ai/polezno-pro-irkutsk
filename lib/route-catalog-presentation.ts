@@ -2,13 +2,14 @@ import { EXPERIENCE_FILTERS, type ExperienceFilterId } from "./data/experiences"
 
 export const PRIMARY_EXPERIENCE_FILTERS: readonly ExperienceFilterId[] = ["all", "guided", "self-guided"];
 
-export function routeCatalogContext(filter: ExperienceFilterId): { title: string; intro: string } | null {
+export function routeCatalogContext(filter: ExperienceFilterId): { title: string; intro: string; eyebrow?: string } | null {
   if (filter === "guided") return {
     title: "Экскурсии с гидом",
     intro: "Выберите экскурсию с гидом или маршрут, который можно пройти с сопровождением.",
   };
   if (filter === "self-guided") return {
     title: "Готовые маршруты",
+    eyebrow: "Самостоятельные прогулки",
     intro: "Выберите самостоятельный маршрут и открывайте Иркутск в своём темпе.",
   };
   // Other content filters keep the editorial, CMS-managed general heading.
