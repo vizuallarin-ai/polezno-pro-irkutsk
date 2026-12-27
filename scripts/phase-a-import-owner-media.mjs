@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import nextEnv from "@next/env";
 import { getPayload } from "payload";
 import { OWNER_PHOTO_MANIFEST } from "../lib/owner-photo-manifest.ts";
-import { restoreApprovedMissingOriginal } from "../payload/hooks/verified-media-restore.ts";
+import { restoreApprovedMissingOriginal } from "./verified-media-restore.ts";
 import { assertProductionTarget } from "../lib/phase-a-production-safety.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");

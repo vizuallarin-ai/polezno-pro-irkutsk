@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { matchesApprovedMissingRestore, verifiedDerivativeNames, restoreCollisionWhere, selectStoredOriginal } from "../payload/hooks/verified-media-restore";
+import { matchesApprovedMissingRestore, verifiedDerivativeNames, restoreCollisionWhere, selectStoredOriginal } from "../scripts/verified-media-restore";
 import { APIError } from "payload";
 import { provesNeverPublished, proveFirstPhotoPublication } from "../payload/hooks/photo-first-publication";
 import { photoDocToPublicPhoto, type PhotoDoc } from "../lib/photo-adapter";

@@ -7,7 +7,7 @@ import nextEnv from "@next/env";
 import { getPayload } from "payload";
 import { assertProductionTarget } from "../lib/phase-a-production-safety.mjs";
 import { buildCityMediaEditorialMetadata, isLegacyGeneratedCityMediaCaption } from "../lib/city-media-editorial-metadata.mjs";
-import { restoreApprovedMissingOriginal } from "../payload/hooks/verified-media-restore.ts";
+import { restoreApprovedMissingOriginal } from "./verified-media-restore.ts";
 
 const root = process.cwd();
 nextEnv.loadEnvConfig(root);

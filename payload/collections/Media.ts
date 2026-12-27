@@ -11,7 +11,7 @@ import {
 import { validateEditorialCrop } from "../../lib/editorial-crop";
 import { mediaBeforeDeleteGuard } from "../hooks/delete-guards";
 import { assertNewMediaUploadIdentity } from "../hooks/photo-replacement-rights";
-import { MEDIA_IMAGE_SIZES } from "../hooks/verified-media-restore";
+import { MEDIA_IMAGE_SIZES } from "../../lib/media-image-sizes";
 
 export const Media: CollectionConfig = {
   slug: "media",

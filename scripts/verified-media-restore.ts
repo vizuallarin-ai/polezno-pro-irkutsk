@@ -9,8 +9,7 @@ import ownerManifest from "@/docs/owner-content/photo-manifest.json";
 type Row = Record<string, unknown>;
 const record=(value:unknown):Row|undefined=>value && typeof value==="object" && !Array.isArray(value)?value as Row:undefined;
 export type ApprovedRestore = {ownerMediaId:string; filename:string; sha256:string; mimeType:string; sourceReference?:string};
-// One native geometry contract used by Media config and restore collision checks.
-export const MEDIA_IMAGE_SIZES = [{name:"thumbnail",width:400,height:300},{name:"card",width:800,height:600},{name:"hero",width:1920,height:1080}] as const;
+import { MEDIA_IMAGE_SIZES } from "../lib/media-image-sizes";
 
 /** Only two historical approved missing-file import scripts need in-place
  * restoration. Their immutable input manifest is the proof, not a caller flag.
