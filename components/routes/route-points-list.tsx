@@ -4,6 +4,7 @@ import { landmarkMapHref } from "@/lib/route-geometry/landmark-scheme";
 import { CityImage } from "@/components/visual/city-image";
 import { cn } from "@/lib/utils";
 import type { RoutePoint } from "@/lib/data/routes";
+import { routePointLogistics } from "@/lib/route-passport-stamps";
 
 interface RoutePointsListProps {
   points: RoutePoint[];
@@ -77,6 +78,7 @@ export function RoutePointsList({
 
 /** The same public fields are rendered once, whether in a list or explorer. */
 export function RoutePointBody({point}:{point:RoutePoint}) {
+  const logistics=routePointLogistics(point);
   return <>
     {point.image && <div className="relative aspect-[16/9] max-w-sm overflow-hidden border border-border rounded-[var(--sh-radius-media)]">
       <CityImage
@@ -92,12 +94,12 @@ export function RoutePointBody({point}:{point:RoutePoint}) {
       {point.description}
     </p>
 
-    {point.whatToNotice && (
-      <p className="text-sm text-foreground/90 leading-relaxed whitespace-pre-line border-l-2 border-baikal pl-3">
+    {logistics && (
+      <p data-route-stop-logistics className="text-sm text-foreground/90 leading-relaxed whitespace-pre-line border-l-2 border-baikal pl-3">
         <span className="text-xs uppercase tracking-widest text-muted-foreground block mb-1">
           Что заметить
         </span>
-        {point.whatToNotice}
+        {logistics}
       </p>
     )}
   </>;

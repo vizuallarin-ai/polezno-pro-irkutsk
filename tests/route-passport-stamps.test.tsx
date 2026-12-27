@@ -2,9 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { attachR1PassportStamps, passportStampHref, routePassportBacklinks } from "../lib/route-passport-stamps";
+import { attachR1PassportStamps, passportStampHref, routePassportBacklinks, routePointLogistics } from "../lib/route-passport-stamps";
 import { navigatorPointLinks } from "../lib/navigator-point-links";
 import type { Route, RoutePoint } from "../lib/data/routes";
+import { RoutePointBody } from "../components/routes/route-points-list";
 import { R1RouteExplorer } from "../components/routes/r1-route-explorer";
 import { NavigatorIconLinks } from "../components/visual/navigator-icon-links";
 const one:RoutePoint={id:"6b2e334454dca2abc31bfbd7",order:1,title:"Дом-музей Волконских",description:"Точный текст автора.\nБез изменений.",descriptionVerbatim:true,whatToNotice:"",coordinates:{lat:52.2876492,lng:104.3048253}};
@@ -61,4 +62,24 @@ test("SSR two stamp badges and two linked logistics panels; author body untouche
  assert.equal((html.match(/data-navigator-gis="true"/gu)||[]).length,3);
  assert.match(html,/Точный текст автора.\nБез изменений./u);
  for(const marker of html.matchAll(/<button[^>]*data-marker-id[^>]*>[\s\S]*?<\/button>/gu))assert.doesNotMatch(marker[0],/<a\b/u);
+});
+
+test("confirmed seal suppresses only the exact stale logistics sentence; withdrawal restores it",()=>{
+ const stale="Печать планируется; наличие и условия уточняйте отдельно.";
+ const logistics="пер. Волконского, 10. Музей обычно открыт 10:00–18:00, понедельник - выходной.";
+ const original={...one,whatToNotice:logistics+" "+stale};
+ const marked=attachR1PassportStamps({...route,points:[original,other,three]},partners).points[0];
+ assert.equal(routePointLogistics(marked),logistics);
+ assert.equal(marked.whatToNotice,original.whatToNotice);
+ assert.equal(marked.description,original.description);
+ assert.equal(routePointLogistics(attachR1PassportStamps({...route,points:[marked]},[]).points[0]),original.whatToNotice);
+ assert.equal(routePointLogistics({...marked,whatToNotice:stale}),"");
+ assert.equal(routePointLogistics({...marked,whatToNotice:stale+" Другой совет."}),"Другой совет.");
+ assert.equal(routePointLogistics({...marked,whatToNotice:logistics+" "+stale+" Другой совет."}),logistics+" Другой совет.");
+ assert.equal(routePointLogistics({...marked,whatToNotice:logistics+"\n"+stale}),logistics);
+ for(const unchanged of ["В каталоге написано: «"+stale+"»", "Печать планируется; уточните условия.", "Другой текст."])assert.equal(routePointLogistics({...marked,whatToNotice:unchanged}),unchanged);
+ const markedHtml=renderToStaticMarkup(createElement(RoutePointBody,{point:marked}));
+ const plainHtml=renderToStaticMarkup(createElement(RoutePointBody,{point:original}));
+ assert(markedHtml.includes(logistics));assert(!markedHtml.includes(stale));assert(plainHtml.includes(stale));
+ assert(markedHtml.includes(one.description));assert(plainHtml.includes(one.description));
 });

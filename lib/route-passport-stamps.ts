@@ -46,3 +46,21 @@ export function routePassportBacklinks(route:Route,partners:readonly PublicPartn
   }
   return backlinks;
 }
+
+/** Presentation only: one source-approved logistics sentence predates the published seal.
+ * Keep editorial author body and underlying whatToNotice unchanged. The stamp panel
+ * provides the current name and still-pending collection conditions. */
+export function routePointLogistics(point:Pick<RoutePoint,"whatToNotice"|"passportStamp">):string {
+  const notice=point.whatToNotice;
+  if(!point.passportStamp)return notice;
+  const stale="Печать планируется; наличие и условия уточняйте отдельно.";
+  const index=notice.indexOf(stale);
+  if(index<0)return notice;
+  const before=notice.slice(0,index),after=notice.slice(index+stale.length);
+  // Only a standalone exact sentence, not a quoted phrase or a fragment of other advice.
+  if(before&&!/(?:[.!?][ \t]+|\r?\n[ \t]*)$/u.test(before))return notice;
+  if(after&&!/^\s/u.test(after))return notice;
+  if(!after.trim())return before.trimEnd();
+  if(!before.trim())return after.trimStart();
+  return before+after.replace(/^[ \t]+/u,"");
+}
