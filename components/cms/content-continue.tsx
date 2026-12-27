@@ -10,6 +10,8 @@ type ContentContinueProps = {
   hasExperiences: boolean;
   /** Hide BOOK assist when a primary commercial CTA already covers it */
   showAssist?: boolean;
+  /** Suppress the generic /map link if another visible CTA already owns it. */
+  showDiscovery?: boolean;
 };
 
 /**
@@ -21,6 +23,7 @@ export function ContentContinue({
   articleSlug,
   hasExperiences,
   showAssist = true,
+  showDiscovery = true,
 }: ContentContinueProps) {
   const assistHref = articleSlug
     ? `/contact?intent=explore&article=${encodeURIComponent(articleSlug)}&sourceBlock=article-continue#lead-form`
@@ -73,7 +76,7 @@ export function ContentContinue({
             />
           </Link>
         </li>
-        {hasExperiences ? (
+        {hasExperiences && showDiscovery ? (
           <li>
             <Link
               href={CTA.discovery.href}

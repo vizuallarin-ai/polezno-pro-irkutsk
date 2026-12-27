@@ -3,6 +3,7 @@ import { getPhotoArtifactAttribution } from "@/lib/photo-artifact-attribution";
 import { sectionMetadata } from "@/lib/seo-metadata";
 import { robotsForContentPresence } from "@/lib/seo/robots-policy";
 import { buildContactHref } from "@/lib/cta-constants";
+import { articleRelatedPresentation } from "@/lib/place-detail-presentation";
 import { PlaceLinks } from "@/components/sections/place-links";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -183,6 +184,15 @@ export default async function ExploreSlugPage({ params }: PageProps) {
       article.coverMediaId ? getPhotoByMediaId(article.coverMediaId) : Promise.resolve(null),
     ]);
 
+  const routeHref = article.relatedRoute ? `/map/${article.relatedRoute.slug}` : undefined;
+  const excursionHref = relatedExcursion ? `/excursions/${relatedExcursion.slug}` : undefined;
+  const relatedPresentation = articleRelatedPresentation({
+    relatedRouteSlug: article.relatedRoute?.slug,
+    relatedExcursionSlug: article.relatedExcursionSlug,
+    articleSlug: String(article.slug),
+    ctaLink: article.ctaLink,
+  }, [routeHref, excursionHref].filter((href): href is string => !!href), catalogReady);
+
   const BASE_URL = getSiteUrl();
   const displayTitle = String(article.title);
   const articleJsonLd = articleSchema({
@@ -221,7 +231,7 @@ export default async function ExploreSlugPage({ params }: PageProps) {
 
         <header className="mb-10">
           <div className="flex items-center gap-3 mb-4 flex-wrap">
-            <Link className="type-eyebrow" href={`/explore/${article.category}`}>{exploreCategoryLabel(article.category)}</Link>
+            <span className="type-eyebrow">{exploreCategoryLabel(article.category)}</span>
             {article.readTime && (
               <>
                 <span className="type-meta text-muted-foreground flex items-center gap-1">
@@ -287,18 +297,19 @@ export default async function ExploreSlugPage({ params }: PageProps) {
 
         <LexicalContent
           articleLayout
-          placeLinks={<PlaceLinks kind="articles" slug={slug} />}
           data={article.content as never}
           className="prose-editorial e5-article-body text-foreground"
         />
 
       <div className="e5-reading-related">
+        <PlaceLinks kind="articles" slug={slug} presentation="article-context" />
         {article.relatedRoute && (
-          <RelatedRouteBlock route={article.relatedRoute} />
+          <RelatedRouteBlock route={article.relatedRoute} intro={relatedPresentation.duplicateHref && relatedPresentation.duplicateHref === routeHref ? article.ctaText : undefined} />
         )}
 
         {relatedExcursion ? (
           <RelatedExcursionBlock
+            intro={relatedPresentation.duplicateHref && relatedPresentation.duplicateHref === excursionHref ? article.ctaText : undefined}
             excursion={{
               slug: relatedExcursion.slug,
               title: relatedExcursion.title,
@@ -309,7 +320,14 @@ export default async function ExploreSlugPage({ params }: PageProps) {
           />
         ) : null}
 
-        <RelatedSouvenirsBlock products={relatedSouvenirs} />
+        {relatedPresentation.standaloneCta && <ArticleCtaBlock
+          articleSlug={String(article.slug)}
+          relatedRouteSlug={article.relatedRoute?.slug}
+          relatedExcursionSlug={article.relatedExcursionSlug}
+          ctaText={article.ctaText}
+          ctaLink={article.ctaLink}
+          hasExperiences={catalogReady}
+        />}
 
         <ExploreSimilarMaterials
           materials={similar}
@@ -320,16 +338,10 @@ export default async function ExploreSlugPage({ params }: PageProps) {
           articleSlug={String(article.slug)}
           hasExperiences={catalogReady}
           showAssist={false}
+          showDiscovery={relatedPresentation.showContinueDiscovery}
         />
 
-        <ArticleCtaBlock
-          articleSlug={String(article.slug)}
-          relatedRouteSlug={article.relatedRoute?.slug}
-          relatedExcursionSlug={article.relatedExcursionSlug}
-          ctaText={article.ctaText}
-          ctaLink={article.ctaLink}
-          hasExperiences={catalogReady}
-        />
+        <RelatedSouvenirsBlock products={relatedSouvenirs} />
         </div>
       </div>
 

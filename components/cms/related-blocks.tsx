@@ -20,15 +20,16 @@ type ExcursionRef = {
   price?: number | null;
 };
 
-export function RelatedRouteBlock({ route }: { route: RouteRef }) {
+export function RelatedRouteBlock({ route, intro }: { route: RouteRef; intro?: string | null }) {
   const cover = route.coverImage?.url;
 
   return (
-    <aside className="mt-16 pt-10 border-t border-border">
+    <aside className="mt-8 pt-5 border-t border-border">
       <h2 className="text-lg font-medium mb-4 flex items-center gap-2">
         <MapPin size={16} className="text-baikal" />
         <ManagedText field="explore_relatedblocks_01" />
       </h2>
+      {intro?.trim() && <p className="mb-3 text-sm text-muted-foreground">{intro}</p>}
       <Link
         href={`/map/${route.slug}`}
         className="group flex gap-4 items-start border border-border p-4 hover:bg-card transition-colors duration-200"
@@ -65,17 +66,20 @@ export function RelatedRouteBlock({ route }: { route: RouteRef }) {
 
 export function RelatedExcursionBlock({
   excursion,
+  intro,
 }: {
   excursion: ExcursionRef;
+  intro?: string | null;
 }) {
   const cover = excursion.cover?.url || excursion.coverUrl;
 
   return (
-    <aside className="mt-16 pt-10 border-t border-border">
+    <aside className="mt-8 pt-5 border-t border-border">
       <h2 className="text-lg font-medium mb-4 flex items-center gap-2">
         <Compass size={16} className="text-baikal" />
         <ManagedText field="explore_relatedblocks_02" />
       </h2>
+      {intro?.trim() && <p className="mb-3 text-sm text-muted-foreground">{intro}</p>}
       <Link
         href={`/excursions/${excursion.slug}`}
         className="group flex gap-4 items-start border border-border p-4 hover:bg-card transition-colors duration-200"
@@ -147,7 +151,7 @@ export function ArticleCtaBlock({
       : "Маршруты на сайте ещё наполняются. Заявка поможет согласовать индивидуальную прогулку.";
 
   return (
-    <div className="mt-16 bg-card p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+    <div className="mt-8 bg-card p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
       <div>
         <p className="text-sm font-medium mb-1">{text}</p>
         <p className="text-sm text-muted-foreground">{support}</p>

@@ -12,6 +12,7 @@ import { normalizePublicHttpsUrl } from "@/lib/contact-display";
 import { getSiteSettings } from "@/lib/site-settings";
 import { discovery, eventsAtPlace, publicPlaces } from "@/lib/discovery";
 import { formatRussianText as ru } from "@/lib/typography/russian";
+import { groupPlaceRelatedLinks, type PlaceRelatedLink } from "@/lib/place-detail-presentation";
 
 type Props = { params: Promise<{ slug: string }> };
 export const dynamic = "force-dynamic";
@@ -38,14 +39,20 @@ export default async function PlacePage({ params }: Props) {
   const website = normalizePublicHttpsUrl(place.website);
   const events = await eventsAtPlace(place);
   const nearby = all.filter(other => other !== item && other.articles.some(a => articles.includes(a)));
-  const links = [
-    ...articles.slice(0, 2).map(a => ["История", a.title, "/explore/" + a.slug]),
-    ...events.map(e => ["Событие", e.title, "/events/" + e.slug]),
-    ...walks.filter(r => r.slug !== place.sourceRoute?.slug).slice(0, 2).map(r => ["Маршрут", r.title, "/map/" + r.slug]),
-    ...excursions.slice(0, 2).map(e => ["Экскурсия с Алёной", e.title, "/excursions/" + e.slug]),
-    ...nearby.slice(0, 2).map(({ place: p }) => ["Из той же истории", p.title, "/places/" + p.slug]),
-    ...versions.map(v => ["Паспорт путешественника", v === "child" ? "Детский паспорт" : "Взрослый паспорт", "/passport?version=" + v + "#route"]),
+  const links: PlaceRelatedLink[] = [
+    ...articles.slice(0, 2).map(a => ({group:"history" as const, kind:"Читать историю", title:a.title, href:"/explore/" + a.slug})),
+    ...events.map(e => ({group:"visit" as const, kind:"Событие", title:e.title, href:"/events/" + e.slug})),
+    ...walks.filter(r => r.slug !== place.sourceRoute?.slug).slice(0, 2).map(r => ({group:"visit" as const, kind:"Маршрут", title:r.title, href:"/map/" + r.slug})),
+    ...excursions.slice(0, 2).map(e => ({group:"visit" as const, kind:"Экскурсия с Алёной", title:e.title, href:"/excursions/" + e.slug})),
+    ...nearby.slice(0, 2).map(({place:p}) => ({group:"more" as const, kind:"Из той же истории", title:p.title, href:"/places/" + p.slug})),
+    ...versions.map(v => ({group:"more" as const, kind:"Паспорт путешественника", title:v === "child" ? "Детский паспорт" : "Взрослый паспорт", href:"/passport?version=" + v + "#route"})),
   ];
+  const relatedGroups = groupPlaceRelatedLinks(links, place.sourceRoute ? "/map/" + place.sourceRoute.slug : undefined);
+  const relatedSections = [
+    { title:"История места", links:relatedGroups.history },
+    { title:"Как посетить", links:relatedGroups.visit },
+    { title:"Также по теме", links:relatedGroups.more },
+  ].filter(section => section.links.length > 0);
   return (
     <article data-sh-template="place" className="mx-auto max-w-7xl px-6 pb-20 pt-32 lg:px-8">
       <JsonLd data={{
@@ -61,19 +68,21 @@ export default async function PlacePage({ params }: Props) {
       }} />
       <Link href="/places" className="type-ui-label inline-flex min-h-11 items-center">← Достопримечательности</Link>
       <h1 className="type-page-title mb-4 mt-4 max-w-5xl text-balance leading-[1.13]!">{ru(place.title.replace(" - ", "\u00a0- "))}</h1>
-      <SaveControl target={{kind:"place",id:String(place.id)}} />
-      <div className="mb-4"><ShareButton kind="place" slug={place.slug} title={place.title} /></div>
-      {(place.address?.trim() || place.workingHours?.trim() || website || (Number.isFinite(lat) && Number.isFinite(lng))) && (
-        <div className="mb-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-border pb-4">
-          {place.address?.trim() && <p className="font-medium">{ru(place.address)}</p>}
+      <div data-place-utility className="mb-6 border-b border-border pb-2">
+        {place.address?.trim() && <p className="font-medium">{ru(place.address)}</p>}
+        {place.workingHours?.trim() && <p className="mt-1 text-sm text-muted-foreground">Часы работы: {ru(place.workingHours)}</p>}
+        {(website || (Number.isFinite(lat) && Number.isFinite(lng))) && <div className="flex flex-wrap items-center gap-2 mt-3">
           {Number.isFinite(lat) && Number.isFinite(lng) && (
             <a className="sh-button sh-button--secondary" target="_blank" rel="noopener noreferrer"
               href={`https://yandex.ru/maps/?pt=${lng},${lat}&z=17&l=map`}>Открыть на карте ↗</a>
           )}
           {website && <a className="sh-button sh-button--secondary" href={website} target="_blank" rel="noopener noreferrer">Сайт места ↗</a>}
-          {place.workingHours?.trim() && <p className="basis-full text-sm text-muted-foreground">Часы работы: {ru(place.workingHours)}</p>}
-        </div>
-      )}
+        </div>}
+        <SaveControl
+          target={{kind:"place",id:String(place.id)}}
+          extraAction={<ShareButton kind="place" slug={place.slug} title={place.title} />}
+        />
+      </div>
       <div className="grid items-start gap-6 lg:gap-10 lg:has-[figure]:grid-cols-[minmax(0,4fr)_minmax(0,5fr)]">
         <div>
           {place.description && <p data-place-description className="type-lead max-w-[48ch] text-pretty whitespace-pre-line" style={place.descriptionVerbatim ? { whiteSpace: "pre-wrap" } : undefined}>{place.descriptionVerbatim ? place.description : ru(place.description)}</p>}
@@ -112,12 +121,21 @@ export default async function PlacePage({ params }: Props) {
         <h2 className="type-section-title mb-4">Входит в маршрут</h2>
         <a className="sh-button sh-button--secondary" href={`/map/${encodeURIComponent(place.sourceRoute.slug)}`}>{ru(place.sourceRoute.title)} →</a>
       </section>}
-      {links.length > 0 && <section className="mt-12">
-        <h2 className="type-section-title mb-6"><ManagedText field="places_slug_01" /></h2>
-        {links.map(([kind, title, href]) => <Link key={href} href={href} className="grid gap-2 border-t border-border py-5 hover:text-baikal md:grid-cols-[1fr_2fr]">
-          <span className="type-eyebrow text-muted-foreground">{kind}</span>
-          <span className="type-editorial">{ru(title)} →</span>
-        </Link>)}
+      {relatedSections.length > 0 && <section data-place-related className="mt-10 border-t border-border pt-6">
+        <h2 className="type-section-title mb-5"><ManagedText field="places_slug_01" /></h2>
+        <div className="space-y-6">
+          {relatedSections.map(section => <section key={section.title}>
+            <h3 className="type-ui-label mb-2">{section.title}</h3>
+            <ul className="grid gap-2 sm:grid-cols-2">
+              {section.links.map(({kind, title, href}) => <li key={href}>
+                <Link href={href} className="sh-button sh-button--secondary flex-col items-start! justify-center! gap-1! w-full h-full text-left min-h-11 whitespace-normal break-words min-w-0">
+                  <span className="type-meta text-muted-foreground">{kind}</span>
+                  <span className="font-medium">{ru(title)}</span>
+                </Link>
+              </li>)}
+            </ul>
+          </section>)}
+        </div>
       </section>}
     </article>
   );
