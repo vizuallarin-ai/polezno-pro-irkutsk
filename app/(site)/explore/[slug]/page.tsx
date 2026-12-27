@@ -1,5 +1,4 @@
 import { ManagedText } from "@/components/cms/managed-text";
-import { getPhotoArtifactAttribution } from "@/lib/photo-artifact-attribution";
 import { sectionMetadata } from "@/lib/seo-metadata";
 import { robotsForContentPresence } from "@/lib/seo/robots-policy";
 import { buildContactHref } from "@/lib/cta-constants";
@@ -41,6 +40,7 @@ import {
 } from "@/lib/explore";
 import { getExcursionBySlug } from "@/lib/excursions";
 import { getPhotoByMediaId } from "@/lib/photos";
+import { catalogCardImageUrl } from "@/lib/catalog-card-media";
 import { getPhotoLicenseHref } from "@/lib/photo-license";
 import { hasPublicExperiences } from "@/lib/experiences";
 import { articleSchema, breadcrumbSchema } from "@/lib/jsonld";
@@ -173,7 +173,7 @@ export default async function ExploreSlugPage({ params }: PageProps) {
   const article = await getPageMaterial(slug);
   if (!article) notFound();
 
-  const [similar, relatedSouvenirs, catalogReady, relatedExcursion, coverPhoto] =
+  const [similar, relatedSouvenirs, catalogReady, relatedExcursion, candidateCoverPhoto] =
     await Promise.all([
       getSimilarExploreMaterials(slug, article.category, 3),
       getProductsForArticle(slug),
@@ -184,6 +184,8 @@ export default async function ExploreSlugPage({ params }: PageProps) {
       article.coverMediaId ? getPhotoByMediaId(article.coverMediaId) : Promise.resolve(null),
     ]);
 
+  const coverFile = catalogCardImageUrl(article.coverUrl);
+  const coverPhoto = coverFile && candidateCoverPhoto && catalogCardImageUrl(candidateCoverPhoto.originalImageUrl) === coverFile ? candidateCoverPhoto : null;
   const routeHref = article.relatedRoute ? `/map/${article.relatedRoute.slug}` : undefined;
   const excursionHref = relatedExcursion ? `/excursions/${relatedExcursion.slug}` : undefined;
   const relatedPresentation = articleRelatedPresentation({
@@ -286,8 +288,8 @@ export default async function ExploreSlugPage({ params }: PageProps) {
             captionClassName="border-b border-border pb-3"
             caption={coverPhoto?.title}
             credit={coverPhoto?.authorName}
-            creditModification={coverPhoto ? getPhotoArtifactAttribution(coverPhoto.slug)?.modificationNote : undefined}
-            creditPhotoTitle={coverPhoto ? getPhotoArtifactAttribution(coverPhoto.slug)?.sourceTitle : undefined}
+            creditModification={coverPhoto ? coverPhoto.artifactAttribution?.modificationNote : undefined}
+            creditPhotoTitle={coverPhoto ? coverPhoto.artifactAttribution?.sourceTitle : undefined}
             creditHref={coverPhoto?.sourceUrl}
             sourceLabel={coverPhoto?.sourceName}
             licenseText={coverPhoto?.rightsType === "licensed" ? coverPhoto.licenseText : undefined}

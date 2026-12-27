@@ -30,7 +30,7 @@ try{
  const addPhoto=(slug,image,extra={})=>create("photos",{...published,title:"DEV11 "+slug,slug,image:image.id,description:"Synthetic only",...extra});
  await addPhoto("rights-ready",ready);
  await addPhoto("rights-unknown",unknown,{status:"draft",moderationStatus:"pending",rightsType:"unknown",permissionConfirmed:false});
- await addPhoto("rights-cross",cross,{rightsType:"licensed",licenseText:"CC BY 4.0"});
+ await addPhoto("rights-cross",cross,{rightsType:"licensed",licenseText:"CC BY 4.0",sourceUrl:"https://example.com/synthetic-rights-cross"});
  await addPhoto("rights-private",privateFile,{status:"draft",moderationStatus:"pending",photoType:"user_submitted",rightsType:"user_permission",permissionConfirmed:false,submittedByEmail:"DEV11-PRIVATE-SUBMITTER@example.invalid"});
  await addPhoto("rights-conflict-a",conflict);
  await addPhoto("rights-conflict-b",conflict,{authorName:"DEV11 Different author"});

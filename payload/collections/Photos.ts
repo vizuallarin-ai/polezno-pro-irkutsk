@@ -1,4 +1,4 @@
-import type { CollectionConfig } from "payload";
+import { APIError, type CollectionConfig } from "payload";
 import {
   adminFieldAccess,
   adminPanelAccess,
@@ -24,6 +24,8 @@ import { revalidateAfterChange } from "../hooks/revalidate";
 import { CONTENT_VERSIONS } from "../versioning";
 import { validateRequiredSlug } from "../validators";
 import { promotePendingMedia } from "@/lib/promote-pending-media";
+import { assertReviewedReplacementPublication, preparePhotoReplacement, stampPhotoTransitions } from "../hooks/photo-replacement-rights";
+import { proveFirstPhotoPublication } from "../hooks/photo-first-publication";
 
 const CONSENT_VERSION = "2026-06-01";
 
@@ -77,21 +79,27 @@ export const Photos: CollectionConfig = {
     ],
     beforeDelete: [createContentDeleteGuard()],
     beforeChange: [
-      ({ data, operation }) => {
+      async ({ data, operation, originalDoc, req }) => {
+        data = preparePhotoReplacement(data, originalDoc, operation);
+        assertReviewedReplacementPublication(data, originalDoc, operation);
+        const effective = operation === "update" && originalDoc ? {...originalDoc,...data} : data;
         if (data?.status === "published") {
-          if (data.moderationStatus !== "approved") {
-            throw new Error(
-              "Нельзя опубликовать фото без одобрения модерации."
+          if (effective.moderationStatus !== "approved") {
+            throw new APIError(
+              "Нельзя опубликовать фото без одобрения модерации.",
+              400,
             );
           }
-          if (data.rightsType === "unknown") {
-            throw new Error(
-              "Нельзя опубликовать фото с неизвестными правами."
+          if (effective.rightsType === "unknown") {
+            throw new APIError(
+              "Нельзя опубликовать фото с неизвестными правами.",
+              400,
             );
           }
-          if (!data.permissionConfirmed) {
-            throw new Error(
-              "Нельзя опубликовать фото без подтверждения прав."
+          if (!effective.permissionConfirmed) {
+            throw new APIError(
+              "Нельзя опубликовать фото без подтверждения прав.",
+              400,
             );
           }
         }
@@ -105,15 +113,10 @@ export const Photos: CollectionConfig = {
           data.status = "draft";
         }
 
-        if (data?.moderationStatus === "approved" && !data.reviewedAt) {
-          data.reviewedAt = new Date().toISOString();
-        }
-
-        if (data?.status === "published" && !data.publishedAt) {
-          data.publishedAt = new Date().toISOString();
-        }
-
-        return data;
+        const proposed = operation === "update" && originalDoc ? {...originalDoc,...data} : data;
+        const firstPublicationProven = operation === "update" && originalDoc && originalDoc.status !== "published" &&
+          !originalDoc.publishedAt && proposed.status === "published" ? await proveFirstPhotoPublication(originalDoc,req) : false;
+        return stampPhotoTransitions(data, originalDoc, operation, new Date(), firstPublicationProven);
       },
     ],
     afterChange: [
@@ -180,6 +183,7 @@ export const Photos: CollectionConfig = {
       relationTo: "media",
       label: "Фото",
       required: true,
+      admin: { description: "Для замены загрузите новый файл в медиатеку и выберите его здесь. Сохраните запись как черновик: прежнее авторство и права будут сброшены при сохранении. Затем заполните сведения о новом фото, подтвердите права и опубликуйте. При лицензии необходимы действительное авторство или указанный правообладатель, текст лицензии и публичная HTTPS-ссылка на источник. Неизвестное авторство не придумывайте. Пользовательская фотография не заменяется: нужна новая заявка с новым согласием. Не заменяйте файл внутри существующей записи медиатеки." },
     },
     {
       name: "isHomeHero",
@@ -268,13 +272,14 @@ export const Photos: CollectionConfig = {
     },
     {
       type: "collapsible",
-      label: "Авторство и права",
+      label: "Авторство, источник и условия использования",
       admin: { initCollapsed: false },
       fields: [
         {
           name: "authorName",
           type: "text",
           label: "Автор фото",
+          admin: { description: "Укажите действительное имя автора или указанного правообладателя именно этого изображения. Если лицензия не содержит автора, оставьте материал на проверке; не придумывайте имя. Заказанная фотография не означает автоматическое отсутствие авторства." },
         },
         {
           name: "sourceName",
@@ -297,12 +302,14 @@ export const Photos: CollectionConfig = {
         {
           name: "licenseText",
           type: "textarea",
-          label: "Текст лицензии",
+          label: "Лицензия и условия показа",
+          admin: { description: "Укажите точную лицензию и условия авторства, если применимы. Не переносите сведения с прежнего изображения." },
         },
         {
           name: "permissionConfirmed",
           type: "checkbox",
           label: "Права подтверждены",
+          admin: { description: "Подтвердите разрешение или другое основание использования именно для текущего файла." },
           defaultValue: true,
         },
         {

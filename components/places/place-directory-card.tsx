@@ -1,26 +1,32 @@
-import Image from "next/image";
-import Link from "next/link";
 import { PLACE_CATEGORY_LABELS } from "@/lib/content-labels";
 import type { PublicPlace } from "@/lib/route-place-source";
 import { formatRussianText as ru } from "@/lib/typography/russian";
+import { EditorialCard, EditorialCardAction, type EditorialCardMedia } from "@/components/visual/editorial-card";
+import { CardPhotoCredit, cardPhotoMatchesMedia, getBoundCardPhoto, mergeCardCaptions, preserveCardPhotoFraming, type BoundCardPhoto } from "@/components/visual/card-photo-credit";
 
-/** The caller provides a place from the public, owner-selected projection.
- * A missing image is not replaced with invented content. The card is one link. */
-export function PlaceDirectoryCard({ place, heading = "h2" }: { place: PublicPlace; heading?: "h2" | "h3" }) {
-  const Heading = heading;
-  const image = place.photos[0]?.image;
-  const category = place.category && PLACE_CATEGORY_LABELS[place.category];
-  return (
-    <Link href={`/places/${encodeURIComponent(place.slug)}`}
-      className="sh-place-card sh-card-interaction flex min-w-0 flex-col overflow-hidden rounded-[var(--sh-radius-card-a)] border border-border bg-card">
-      {image && <div className="relative aspect-[16/10] overflow-hidden">
-        <Image src={image.url} alt={image.alt || place.title} fill sizes="(max-width:767px) 100vw, (max-width:1023px) 50vw, 33vw" className="object-cover" />
-      </div>}
-      <div className="flex flex-1 flex-col p-5 md:p-6">
-        {category && <p className="type-meta mb-2 text-muted-foreground">{category}</p>}
-        <Heading className="sh-card-title type-editorial text-balance">{ru(place.title)}</Heading>
-        {place.address && <p className="mt-3 text-sm text-muted-foreground">{ru(place.address)}</p>}
-      </div>
-    </Link>
-  );
+
+type Props={place:PublicPlace;heading?:"h2"|"h3"};
+function placeMedia(place:PublicPlace):EditorialCardMedia|undefined {
+ const photo=place.photos[0],image=photo?.image;
+ return image?{id:image.id,url:image.url,alt:image.alt||place.title,caption:mergeCardCaptions(photo.caption,image.caption)}:undefined;
+}
+/** Actual image lookup is server-only and checked against both its native ID
+ * and normalized file URL. The public view never guesses author/rights. */
+export async function PlaceDirectoryCard(props:Props){
+ const media=placeMedia(props.place);
+ const photo=await getBoundCardPhoto(media);
+ return <PlaceDirectoryCardView {...props} media={media} photo={photo}/>;
+}
+/** A compact card of exact public data. Generic native types stay "Место". */
+export function PlaceDirectoryCardView({place,heading="h2",media=placeMedia(place),photo=null}:Props&{media?:EditorialCardMedia;photo?:BoundCardPhoto|null}){
+ const href="/places/"+encodeURIComponent(place.slug);
+ const category=place.category&&place.category!=="sight"&&place.category!=="other"?PLACE_CATEGORY_LABELS[place.category]:undefined;
+ const description=place.description?.trim()?place.description:undefined;
+ const safePhoto=cardPhotoMatchesMedia(media,photo?.photo)?photo!.photo:null;
+ return <EditorialCard kind="place" headingLevel={heading==="h2"?2:3} label={category||"Место"}
+  title={ru(place.title)} media={media?{...media,preserveOriginal:preserveCardPhotoFraming(photo,media)}:undefined}
+  credit={media&&safePhoto?<CardPhotoCredit photo={safePhoto} media={media}/>:undefined}
+  summary={description?(place.descriptionVerbatim?description:ru(description)):undefined}
+  facts={place.address?.trim()?<span>{ru(place.address)}</span>:undefined}
+  actions={<EditorialCardAction href={href} ariaLabel={"Подробнее: "+place.title}>Подробнее</EditorialCardAction>}/>;
 }

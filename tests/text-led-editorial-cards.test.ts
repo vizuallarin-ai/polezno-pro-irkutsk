@@ -36,10 +36,19 @@ test("event text shell keeps actual prominent time, subtitle, description and pr
  for(const marker of ["4 января · 10:00","Встреча","Серия встреч","Подробное описание","Место · 750 ₽"])assert(body.includes(marker),marker);
  assert(!/data-home-media|<figure|NATIVE-PHOTO|NATIVE-CREDIT|hidden-native-preview|<img /u.test(body));
 });
-test("route and article preserve existing real portrait artwork, 16:9 frame and exact attribution; links are visible buttons",()=>{
- for(const kind of ["route","article","excursion"] as const){
+test("routes and excursions preserve portrait artwork; article and place images fill the common frame; credit and actions remain intact",()=>{
+ for(const kind of ["route","excursion"] as const){
   const body=text(EditorialCard({kind,label:kind,title:"Материал",media:cover,actions:nativeAction}));
   assert.match(body,/data-card-layout="visual"/u);assert.match(body,/data-home-media="portrait"/u);assert.match(body,/NATIVE-PHOTO/u);assert.match(body,/NATIVE-CREDIT/u);assert.match(body,/Фото/u);
+ }
+ for(const kind of ["article","place"] as const){
+  const body=text(EditorialCard({kind,label:kind,title:"A complete long title",media:cover,credit:"NATIVE-CREDIT-DETAIL",summary:"Native description",actions:nativeAction}));
+  assert.match(body,/data-home-media="image"/u);
+  assert.match(body,/compactVisual/u);
+  assert.match(body,/line-clamp-3/u);
+  assert.match(body,/NATIVE-CREDIT-DETAIL/u);
+  assert.match(body,/NATIVE-CREDIT/u);
+  assert.doesNotMatch(body,/portraitStrip|portraitNote/u);
  }
  const internal=EditorialCardAction({href:"/events/real",children:"Подробнее"});
  assert.equal(internal.props.href,"/events/real");assert.equal(internal.props["data-card-action"],"default");assert.match(internal.props.className,/action/u);
@@ -50,6 +59,32 @@ test("route and article preserve existing real portrait artwork, 16:9 frame and 
  const externalHtml=text(explicit);assert.match(externalHtml,/aria-label="Read source"/u);assert.match(externalHtml,/target="_blank" rel="noopener noreferrer"/u);assert.doesNotMatch(externalHtml,/<svg|\u2197/u);
  const primary=EditorialCardAction({href:"/contact?intent=event#lead-form",children:"Записаться",primary:true});
  assert.equal(primary.props["data-card-action"],"primary");
+});
+test("photo daily batch shares home/archive shell, exact public cover credit and filtered archive action",()=>{
+ const item:FreshCard={kind:"photo-day",key:"photo-day:2026-12-24",scope:"irkutsk-baikal",title:"Фотоархив",dateKind:"published",date:"2026-12-24",canonicalHref:"/explore/photos?publishedDay=2026-12-24",media:cover,photoCredit:{author:"Photographer",photoTitle:"Public photo",license:"CC BY 4.0",licenseUrl:"https://creativecommons.org/licenses/by/4.0/",sourceUrl:"https://commons.wikimedia.org/wiki/File:City-photo"}};
+ const archive=FreshnessCard({item}),home=HomeFreshness({cards:[item]}),track=home.props.children,card=track.props.children[0].props.children,rendered=card.type(card.props);
+ for(const x of [archive,rendered]){
+  assert.equal(x.type,EditorialCard);assert.equal(x.props.media.url,cover.url);
+  assert.equal(x.props.credit.props.author,"Photographer");
+  assert.equal(x.props.actions.props.href,item.canonicalHref);
+  assert.match(x.props.actions.props.ariaLabel,/24 \u0434\u0435\u043a\u0430\u0431\u0440\u044f 2026/u);
+  const body=text(EditorialCard({...x.props,actions:nativeAction}));
+  assert.match(body,/data-card-kind="photo-day"/);assert.match(body,/data-card-layout="visual"/);assert.match(body,/CC BY 4.0/);assert.match(body,/Photographer/);
+ }
+ const noCover=FreshnessCard({item:{...item,media:undefined,photoCredit:undefined}});
+ assert.match(text(EditorialCard({...noCover.props,actions:nativeAction})),/data-card-layout="text"/);
+ // Both native feed paths must suppress a stale visual if its bound credit is absent.
+ const withoutCredit={...item,photoCredit:undefined};
+ const archiveWithout=FreshnessCard({item:withoutCredit});
+ const homeWithout=HomeFreshness({cards:[withoutCredit]}).props.children.props.children[0].props.children;
+ const renderedWithout=homeWithout.type(homeWithout.props);
+ for(const fallback of [archiveWithout,renderedWithout]){
+  assert.equal(fallback.props.media,undefined);
+  assert.equal(fallback.props.credit,undefined);
+  assert.match(text(EditorialCard({...fallback.props,actions:nativeAction})),/data-card-layout="text"/);
+ }
+ // New compact cover framing is deliberately limited to article/place kinds.
+ assert.doesNotMatch(text(EditorialCard({...archive.props,actions:nativeAction})),/filledImage|compactVisual/);
 });
 const summary="Содержательный текст для опубликованной карточки, уточняющий тему и детали материала. ".repeat(3);
 const pressItem:FreshCard={kind:"press",key:"press:actual",scope:"irkutsk-baikal",title:"Нативный заголовок",dateKind:"published",date:"2026-12-24",canonicalHref:"/press#actual",sourceName:"Редакция",sourceMark:{...logo,alt:"Source"},media:cover,summary};

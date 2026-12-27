@@ -1,4 +1,3 @@
-import { getPhotoArtifactAttribution } from "@/lib/photo-artifact-attribution";
 import { PhotoCredit } from "@/components/visual/photo-credit";
 import Image from "next/image";
 import { formatPhotoYearLabel } from "@/lib/photo-adapter";
@@ -23,7 +22,7 @@ export function BeforeAfterPhotoBlock({ photo, paired }: BeforeAfterPhotoBlockPr
               sizes="(max-width: 768px) 100vw, 50vw"
             />
             <PhotoCredit className="photo-credit-overlay" reviewedOwnerPhoto={photo.reviewedOwnerPhotoId ? {assetId: photo.reviewedOwnerPhotoId, imageSrc: photo.imageUrl} : undefined} author={photo.authorName} sourceLabel={photo.sourceName} sourceUrl={photo.sourceUrl} license={photo.licenseText}
-              photoTitle={getPhotoArtifactAttribution(photo.slug)?.sourceTitle || photo.title} modification={getPhotoArtifactAttribution(photo.slug)?.modificationNote || "Изображение кадрировано для отображения на сайте."} />
+              photoTitle={photo.artifactAttribution?.sourceTitle || photo.title} modification={photo.artifactAttribution?.modificationNote || "Изображение кадрировано для отображения на сайте."} />
           </div>
           <figcaption className="mt-3 text-sm">
             <span className="font-medium">Было</span>
@@ -42,7 +41,7 @@ export function BeforeAfterPhotoBlock({ photo, paired }: BeforeAfterPhotoBlockPr
               sizes="(max-width: 768px) 100vw, 50vw"
             />
             <PhotoCredit className="photo-credit-overlay" reviewedOwnerPhoto={paired.reviewedOwnerPhotoId ? {assetId: paired.reviewedOwnerPhotoId, imageSrc: paired.imageUrl} : undefined} author={paired.authorName} sourceLabel={paired.sourceName} sourceUrl={paired.sourceUrl} license={paired.licenseText}
-              photoTitle={getPhotoArtifactAttribution(paired.slug)?.sourceTitle || paired.title} modification={getPhotoArtifactAttribution(paired.slug)?.modificationNote || "Изображение кадрировано для отображения на сайте."} />
+              photoTitle={paired.artifactAttribution?.sourceTitle || paired.title} modification={paired.artifactAttribution?.modificationNote || "Изображение кадрировано для отображения на сайте."} />
           </div>
           <figcaption className="mt-3 text-sm">
             <span className="font-medium">Стало</span>

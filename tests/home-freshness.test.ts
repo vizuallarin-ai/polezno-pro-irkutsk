@@ -88,7 +88,7 @@ test("deterministic editorial chronology, per-kind max3, max8, no duplicates; un
   const articles = Array.from({length:5},(_,i)=>freshArticle(art({id:i+1,slug:"article-"+(i+1)}),now)!);
   const presses = Array.from({length:5},(_,i)=>freshPress(press({url:"https://news.example.com/story-"+i}),now)!);
   const run=(reversed:boolean)=>selectFreshness([source("event",reversed?[...events].reverse():[...events,events[0]]),source("article",reversed?[...articles].reverse():articles),
-    source("press",reversed?[...presses].reverse():[...presses,presses[0]]),source("route",[],"deferred")]);
+    source("press",reversed?[...presses].reverse():[...presses,presses[0]]),source("route",[],"deferred"),source("photo-day",[],"deferred")]);
   const a=run(false),b=run(true);assert.deepEqual(a,b);assert.equal(a.state,"ready");assert.equal(a.cards.length,8);
   assert.equal(a.cards[0].key,"article:1");assert.equal(a.cards[6].key,"event:1");assert(a.cards.filter(x=>x.kind==="event").length>=2);
   for(const kind of ["event","article","press"])assert(a.cards.filter(x=>x.kind===kind).length<=3);
@@ -97,10 +97,10 @@ test("deterministic editorial chronology, per-kind max3, max8, no duplicates; un
 test("one kind can fill up to eight, incomplete source states not false empty; unavailable rows ignored",()=>{
   const cards = Array.from({length:10},(_,i)=>freshArticle(art({id:i+1,slug:"article-"+(i+1)}),now)!);
   const result=selectFreshness([source("article",cards,"limited"),source("event",[freshEvent(evt(),now)!],"unavailable"),
-    source("press",[]),source("route",[],"deferred")]);
+    source("press",[]),source("route",[],"deferred"),source("photo-day",[],"deferred")]);
   assert.equal(result.state,"partial");assert.equal(result.cards.length,8);assert(result.cards.every(x=>x.kind==="article"));
-  assert.equal(selectFreshness([source("article",[],"unavailable"),source("event",[],"unavailable"),source("press",[],"unavailable"),source("route",[],"deferred")]).state,"unavailable");
-  assert.equal(selectFreshness([source("article",[]),source("event",[]),source("press",[]),source("route",[],"deferred")]).state,"ready");
+  assert.equal(selectFreshness([source("article",[],"unavailable"),source("event",[],"unavailable"),source("press",[],"unavailable"),source("route",[],"deferred"),source("photo-day",[],"deferred")]).state,"unavailable");
+  assert.equal(selectFreshness([source("article",[]),source("event",[]),source("press",[]),source("route",[],"deferred"),source("photo-day",[],"deferred")]).state,"ready");
 });
 test("bounded page adapter finds later valid row, distinguishes source failure/limit, no duplicate fetching",async()=>{
   const calls:number[]=[];
@@ -122,10 +122,10 @@ test("server where gates status and schedule/publication, no stale isPast or upd
 test("actual source orchestration preserves verified peers when one source rejects, and reports no database unavailable",async()=>{
  const r=await resolveFreshnessSources({event:async()=>{throw Error("event source unavailable");},
    article:async()=>source("article",[freshArticle(art(),now)!]),
-   press:async()=>source("press",[freshPress(press(),now)!]),route:async()=>source("route",[])});
- assert.equal(r.state,"partial");assert.deepEqual(r.sources,{event:"unavailable",article:"ready",press:"ready",route:"ready"});
+   press:async()=>source("press",[freshPress(press(),now)!]),route:async()=>source("route",[]),"photo-day":async()=>source("photo-day",[])});
+ assert.equal(r.state,"partial");assert.deepEqual(r.sources,{event:"unavailable",article:"ready",press:"ready",route:"ready","photo-day":"ready"});
  assert.deepEqual(r.cards.map(c=>c.kind).sort(),["article","press"]);
- const wrong=await resolveFreshnessSources({event:async()=>source("article",[freshArticle(art(),now)!]),article:async()=>source("article",[]),press:async()=>source("press",[]),route:async()=>source("route",[])});
+ const wrong=await resolveFreshnessSources({event:async()=>source("article",[freshArticle(art(),now)!]),article:async()=>source("article",[]),press:async()=>source("press",[]),route:async()=>source("route",[]),"photo-day":async()=>source("photo-day",[])});
  assert.equal(wrong.sources.event,"unavailable");assert.deepEqual(wrong.cards,[]);
  // Invalid clock must never attempt I/O, even when another environment is configured.
  const noDb=await getHomeFreshness(new Date(NaN));assert.equal(noDb.state,"unavailable");assert.deepEqual(noDb.cards,[]);
@@ -146,7 +146,7 @@ test("integrated source mark frame follows exact public media identity, invalid/
 });
 test("home chronology never uses future event start as publication; explicit announcement and pins retain their meaning",()=>{
  const events=[freshEvent(evt(),now)!,freshEvent(evt({id:2,slug:"announced-event"}),now,{announcementAt:"2026-12-24T04:00:00Z"})!];
- const results=selectFreshness([source("event",events),source("article",[freshArticle(art(),now)!]),source("press",[freshPress(press(),now)!]),source("route",[],"deferred")]);
+ const results=selectFreshness([source("event",events),source("article",[freshArticle(art(),now)!]),source("press",[freshPress(press(),now)!]),source("route",[],"deferred"),source("photo-day",[],"deferred")]);
  assert.deepEqual(results.cards.map(c=>c.key),[events[1].key,"article:2",freshPress(press(),now)!.key,events[0].key]);
  assert.equal(events[0].announcementAt,undefined);
  assert.equal(events[1].announcementAt,"2026-12-24T04:00:00.000Z");

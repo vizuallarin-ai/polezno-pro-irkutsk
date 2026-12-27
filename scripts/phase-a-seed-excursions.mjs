@@ -65,7 +65,6 @@ async function main() {
           title, slug: photoSlug, status: "published", moderationStatus: "approved", image: media.id,
           description: title, category, photoType: "modern", place: "Иркутск", sourceName: "Фото предоставлено владелицей сайта",
           rightsType: "user_permission", permissionConfirmed: true, imageAlt: alt, isHomeHero,
-          publishedAt: new Date().toISOString(),
         } });
         else await payload.update({ collection: "photos", id: photoExisting.docs[0].id, data: {
           image: media.id, imageAlt: alt, isHomeHero, status: "published", moderationStatus: "approved",
