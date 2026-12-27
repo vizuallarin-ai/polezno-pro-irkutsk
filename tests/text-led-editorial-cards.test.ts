@@ -51,6 +51,20 @@ test("route and article preserve existing real portrait artwork, 16:9 frame and 
  const primary=EditorialCardAction({href:"/contact?intent=event#lead-form",children:"Записаться",primary:true});
  assert.equal(primary.props["data-card-action"],"primary");
 });
+test("photo daily batch shares home/archive shell, exact public cover credit and filtered archive action",()=>{
+ const item:FreshCard={kind:"photo-day",key:"photo-day:2026-12-24",scope:"irkutsk-baikal",title:"Фотоархив",dateKind:"published",date:"2026-12-24",canonicalHref:"/explore/photos?publishedDay=2026-12-24",media:cover,photoCredit:{author:"Photographer",photoTitle:"Public photo",license:"CC BY 4.0",licenseUrl:"https://creativecommons.org/licenses/by/4.0/",sourceUrl:"https://commons.wikimedia.org/wiki/File:City-photo"}};
+ const archive=FreshnessCard({item}),home=HomeFreshness({cards:[item]}),track=home.props.children,card=track.props.children[0].props.children,rendered=card.type(card.props);
+ for(const x of [archive,rendered]){
+  assert.equal(x.type,EditorialCard);assert.equal(x.props.media.url,cover.url);
+  assert.equal(x.props.credit.props.author,"Photographer");
+  assert.equal(x.props.actions.props.href,item.canonicalHref);
+  assert.match(x.props.actions.props.ariaLabel,/24 \u0434\u0435\u043a\u0430\u0431\u0440\u044f 2026/u);
+  const body=text(EditorialCard({...x.props,actions:nativeAction}));
+  assert.match(body,/data-card-kind="photo-day"/);assert.match(body,/data-card-layout="visual"/);assert.match(body,/CC BY 4.0/);assert.match(body,/Photographer/);
+ }
+ const noCover=FreshnessCard({item:{...item,media:undefined,photoCredit:undefined}});
+ assert.match(text(EditorialCard({...noCover.props,actions:nativeAction})),/data-card-layout="text"/);
+});
 const summary="Содержательный текст для опубликованной карточки, уточняющий тему и детали материала. ".repeat(3);
 const pressItem:FreshCard={kind:"press",key:"press:actual",scope:"irkutsk-baikal",title:"Нативный заголовок",dateKind:"published",date:"2026-12-24",canonicalHref:"/press#actual",sourceName:"Редакция",sourceMark:{...logo,alt:"Source"},media:cover,summary};
 test("home and archive use one text-led shell, keep fuller supplied press copy and plain publication date",()=>{

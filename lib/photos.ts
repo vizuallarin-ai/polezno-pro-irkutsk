@@ -4,7 +4,8 @@ import { PHOTO_PUBLISHED_WHERE } from "@/lib/cms-filters";
 import { isPublicPublishedReady } from "@/lib/content-readiness";
 import { DEMO_PHOTOS } from "@/lib/data/photos";
 import { allowDemoFallback } from "@/lib/demo-fallback";
-import { photoDocToPublicPhoto, type PhotoDoc } from "@/lib/photo-adapter";
+import type { PhotoDoc } from "@/lib/photo-adapter";
+import { projectNativePhoto } from "@/lib/photo-native-projection.server";
 import type { PhotoFilters, PublicPhoto } from "@/types/photos";
 
 async function getPayloadSafe() {
@@ -29,7 +30,7 @@ function isReadyPhoto(p: PublicPhoto): boolean {
   });
 }
 
-function applyClientFilters(photos: PublicPhoto[], filters?: PhotoFilters): PublicPhoto[] {
+export function applyClientFilters(photos: PublicPhoto[], filters?: PhotoFilters): PublicPhoto[] {
   let result = photos;
   if (filters?.category && filters.category !== "all") {
     result = result.filter((p) => p.category === filters.category);
@@ -121,7 +122,7 @@ export async function getPublishedPhotos(
     });
 
     const photos = res.docs
-      .map((doc) => photoDocToPublicPhoto(doc as PhotoDoc))
+      .map((doc) => projectNativePhoto(doc as PhotoDoc))
       .filter(isReadyPhoto);
     if (photos.length > 0) return photos;
     return allowDemoFallback()
@@ -157,7 +158,7 @@ export async function getPhotoBySlug(slug: string): Promise<PublicPhoto | null> 
         ? (DEMO_PHOTOS.find((p) => p.slug === slug) ?? null)
         : null;
     }
-    const mapped = photoDocToPublicPhoto(doc as PhotoDoc);
+    const mapped = projectNativePhoto(doc as PhotoDoc);
     return isReadyPhoto(mapped) ? mapped : null;
   } catch {
     return allowDemoFallback()
@@ -177,7 +178,7 @@ export const getHomeHeroPhoto = cache(async (): Promise<PublicPhoto | null> => {
       limit: 1,
       depth: 2,
     });
-    const hero = result.docs.map((doc) => photoDocToPublicPhoto(doc as PhotoDoc)).find(isReadyPhoto);
+    const hero = result.docs.map((doc) => projectNativePhoto(doc as PhotoDoc)).find(isReadyPhoto);
     return hero ?? (allowDemoFallback() ? DEMO_PHOTOS[0] ?? null : null);
   } catch {
     return allowDemoFallback() ? DEMO_PHOTOS[0] ?? null : null;
@@ -196,7 +197,7 @@ export const getFeaturedPhotos = cache(async (limit = 4): Promise<PublicPhoto[]>
       depth: 2,
     });
     return result.docs
-      .map((doc) => photoDocToPublicPhoto(doc as PhotoDoc))
+      .map((doc) => projectNativePhoto(doc as PhotoDoc))
       .filter((photo) => photo.category !== "people" && isReadyPhoto(photo));
   } catch {
     return (await getPublishedPhotos(undefined, { limit: limit + 12 })).filter((photo) => photo.category !== "people").slice(0, limit);
@@ -215,7 +216,7 @@ export const getPhotoByMediaId = cache(async (mediaId: string): Promise<PublicPh
       depth: 2,
     });
     if (result.docs.length !== 1) return null;
-    const photo = photoDocToPublicPhoto(result.docs[0] as PhotoDoc);
+    const photo = projectNativePhoto(result.docs[0] as PhotoDoc);
     return isReadyPhoto(photo) ? photo : null;
   } catch {
     return null;

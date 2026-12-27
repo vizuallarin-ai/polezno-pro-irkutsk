@@ -8,7 +8,7 @@ import {formatRussianText} from "@/lib/typography/russian";
 import {R1_STATIC_ASSET} from "@/lib/route-geometry/r1-static-preview";
 import styles from "./editorial-card.module.css";
 
-export type EditorialCardKind="event"|"press"|"route"|"article"|"excursion";
+export type EditorialCardKind="event"|"press"|"route"|"article"|"excursion"|"photo-day";
 export type EditorialCardMedia={id?:number;url:string;alt?:string|null;width?:number|null;height?:number|null;caption?:string|null;presentation?:CardPresentation};
 type EditorialCardProps={
  kind:EditorialCardKind;label:string;title:ReactNode;headingLevel?:2|3;id?:string;dataKey?:string;
@@ -21,7 +21,7 @@ type EditorialCardProps={
  * pages. Route, article and excursion retain their approved visual treatment. */
 export function EditorialCard({kind,label,title,headingLevel=3,id,dataKey,media,routeSlug,sourceName,sourceMark,sourceMarkFrame,editorialDate,schedule,meta,subtitle,summary,facts,credit,actions,className}:EditorialCardProps){
  const Heading=headingLevel===2?"h2":"h3";
- const textLed=kind==="event"||kind==="press";
+ const textLed=kind==="event"||kind==="press"||(kind==="photo-day"&&!media);
  const mapPreview=kind==="route"&&!media&&routeSlug==="sekrety-karla-marksa-chast-1";
  const presentation=(kind==="route"||kind==="excursion")?cardPresentationForMedia(media?.presentation,media?.id):undefined;
  const portrait=!presentation&&Boolean(media?.height&&media?.width&&media.height/media.width>.9);

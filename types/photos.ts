@@ -54,6 +54,8 @@ export interface PublicPhoto {
   /** Derived from a reviewed permission-confirmed native asset only. */
   reviewedOwnerPhotoId?: string;
   licenseText?: string;
+  /** Derived only when the exact public native file and native rights match the imported artifact. */
+  artifactAttribution?: { sourceTitle?: string; modificationNote?: string };
   imageUrl: string;
   originalImageUrl?: string;
   thumbnailUrl: string;

@@ -24,6 +24,7 @@ import { revalidateAfterChange } from "../hooks/revalidate";
 import { CONTENT_VERSIONS } from "../versioning";
 import { validateRequiredSlug } from "../validators";
 import { promotePendingMedia } from "@/lib/promote-pending-media";
+import { assertReviewedReplacementPublication, preparePhotoReplacement, stampPhotoTransitions } from "../hooks/photo-replacement-rights";
 
 const CONSENT_VERSION = "2026-06-01";
 
@@ -77,19 +78,22 @@ export const Photos: CollectionConfig = {
     ],
     beforeDelete: [createContentDeleteGuard()],
     beforeChange: [
-      ({ data, operation }) => {
+      ({ data, operation, originalDoc }) => {
+        data = preparePhotoReplacement(data, originalDoc, operation);
+        assertReviewedReplacementPublication(data, originalDoc, operation);
+        const effective = operation === "update" && originalDoc ? {...originalDoc,...data} : data;
         if (data?.status === "published") {
-          if (data.moderationStatus !== "approved") {
+          if (effective.moderationStatus !== "approved") {
             throw new Error(
               "Нельзя опубликовать фото без одобрения модерации."
             );
           }
-          if (data.rightsType === "unknown") {
+          if (effective.rightsType === "unknown") {
             throw new Error(
               "Нельзя опубликовать фото с неизвестными правами."
             );
           }
-          if (!data.permissionConfirmed) {
+          if (!effective.permissionConfirmed) {
             throw new Error(
               "Нельзя опубликовать фото без подтверждения прав."
             );
@@ -105,15 +109,7 @@ export const Photos: CollectionConfig = {
           data.status = "draft";
         }
 
-        if (data?.moderationStatus === "approved" && !data.reviewedAt) {
-          data.reviewedAt = new Date().toISOString();
-        }
-
-        if (data?.status === "published" && !data.publishedAt) {
-          data.publishedAt = new Date().toISOString();
-        }
-
-        return data;
+        return stampPhotoTransitions(data, originalDoc, operation, new Date());
       },
     ],
     afterChange: [
@@ -180,6 +176,7 @@ export const Photos: CollectionConfig = {
       relationTo: "media",
       label: "Фото",
       required: true,
+      admin: { description: "Для замены загрузите новый файл в медиатеку и выберите его здесь. Сохраните запись как черновик: прежнее авторство и права будут сброшены при сохранении. Затем заполните сведения о новом фото, подтвердите права и опубликуйте. При лицензии обязательны её текст и публичная HTTPS-ссылка на источник. Пользовательская фотография не заменяется: нужна новая заявка с новым согласием. Не заменяйте файл внутри существующей записи медиатеки." },
     },
     {
       name: "isHomeHero",
@@ -268,13 +265,14 @@ export const Photos: CollectionConfig = {
     },
     {
       type: "collapsible",
-      label: "Авторство и права",
+      label: "Авторство, источник и условия использования",
       admin: { initCollapsed: false },
       fields: [
         {
           name: "authorName",
           type: "text",
           label: "Автор фото",
+          admin: { description: "Укажите автора именно выбранного изображения. Заказанная фотография не означает автоматическое отсутствие авторства." },
         },
         {
           name: "sourceName",
@@ -297,12 +295,14 @@ export const Photos: CollectionConfig = {
         {
           name: "licenseText",
           type: "textarea",
-          label: "Текст лицензии",
+          label: "Лицензия и условия показа",
+          admin: { description: "Укажите точную лицензию и условия авторства, если применимы. Не переносите сведения с прежнего изображения." },
         },
         {
           name: "permissionConfirmed",
           type: "checkbox",
           label: "Права подтверждены",
+          admin: { description: "Подтвердите разрешение или другое основание использования именно для текущего файла." },
           defaultValue: true,
         },
         {

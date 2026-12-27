@@ -10,6 +10,8 @@ import {
 } from "../access";
 import { validateEditorialCrop } from "../../lib/editorial-crop";
 import { mediaBeforeDeleteGuard } from "../hooks/delete-guards";
+import { assertNewMediaUploadIdentity } from "../hooks/photo-replacement-rights";
+import { verifyPrivilegedMissingMediaRestore } from "../hooks/verified-media-restore";
 
 export const Media: CollectionConfig = {
   slug: "media",
@@ -58,6 +60,11 @@ export const Media: CollectionConfig = {
     delete: mediaDeleteAccess,
   },
   hooks: {
+    beforeOperation: [async ({ operation, overrideAccess, req, args }) => {
+      const verifiedRestore = operation === "update" && overrideAccess === true && req.file
+        ? await verifyPrivilegedMissingMediaRestore(args, req) : false;
+      assertNewMediaUploadIdentity(operation, overrideAccess, req.file, verifiedRestore);
+    }],
     beforeDelete: [mediaBeforeDeleteGuard],
   },
   fields: [
@@ -94,6 +101,7 @@ export const Media: CollectionConfig = {
       name: "caption",
       type: "text",
       label: "Подпись",
+      admin: { description: "Описание именно этого файла. Для публикации фотографии создайте или выберите запись в разделе «Фото» и заполните авторство, источник и условия использования. Для замены загрузите новую запись медиатеки, не перезаписывайте старый файл." },
     },
     {
       name: "visibility",
