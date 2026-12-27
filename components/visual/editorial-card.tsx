@@ -9,7 +9,7 @@ import {R1_STATIC_ASSET} from "@/lib/route-geometry/r1-static-preview";
 import styles from "./editorial-card.module.css";
 
 export type EditorialCardKind="event"|"press"|"route"|"article"|"excursion"|"photo-day"|"place";
-export type EditorialCardMedia={id?:number;url:string;alt?:string|null;width?:number|null;height?:number|null;caption?:string|null;presentation?:CardPresentation};
+export type EditorialCardMedia={id?:number;url:string;alt?:string|null;width?:number|null;height?:number|null;caption?:string|null;presentation?:CardPresentation;preserveOriginal?:boolean};
 type EditorialCardProps={
  kind:EditorialCardKind;label:string;title:ReactNode;headingLevel?:2|3;id?:string;dataKey?:string;
  media?:EditorialCardMedia|null;routeSlug?:string;sourceName?:string|null;sourceMark?:EditorialCardMedia|null;sourceMarkFrame?:SourceMarkFrame|null;
@@ -36,7 +36,7 @@ export function EditorialCard({kind,label,title,headingLevel=3,id,dataKey,media,
     {media?portrait?<div className={styles.portraitStrip}>
       <Image src={media.url} alt={media.alt||""} {...artworkSize} sizes="(max-width:600px) 45vw, 220px" className={styles.portraitThumb}/>
       <div className={styles.portraitNote}><span>Фото</span><strong>{label}</strong></div>
-    </div>:<Image src={media.url} alt={media.alt||""} {...artworkSize} sizes="(max-width:600px) 90vw, (max-width:1000px) 45vw, 30vw" className={[styles.previewImage,compactVisual?styles.filledImage:undefined,presentation?styles.presentedImage:undefined].filter(Boolean).join(" ")}/>
+    </div>:<Image src={media.url} alt={media.alt||""} {...artworkSize} sizes="(max-width:600px) 90vw, (max-width:1000px) 45vw, 30vw" className={[styles.previewImage,compactVisual&&!media.preserveOriginal?styles.filledImage:undefined,presentation?styles.presentedImage:undefined].filter(Boolean).join(" ")}/>
     :mapPreview?<><Image src={R1_STATIC_ASSET} alt="Карта района улицы Карла Маркса" width={1920} height={1160} unoptimized sizes="(max-width:600px) 90vw, (max-width:1000px) 45vw, 30vw" className={styles.previewImage}/><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className={styles.mapCredit}>© OpenStreetMap contributors</a></>:<div className={styles.typeVisual}><Icon size={30} aria-hidden="true"/><strong>{label}</strong></div>}
     {media&&credit&&<div className="photo-credit-overlay">{credit}</div>}
    </div>

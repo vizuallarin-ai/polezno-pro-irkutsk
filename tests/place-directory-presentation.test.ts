@@ -6,7 +6,7 @@ import "./register-css-module-stub.mjs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { NoBreakGuestDuration } from "@/components/ui/no-break-guest-duration";
 Object.assign(globalThis,{React});
-const { PlaceDirectoryCard } = await import("@/components/places/place-directory-card");
+const { PlaceDirectoryCardView:PlaceDirectoryCard } = await import("@/components/places/place-directory-card");
 import type { PublicPlace } from "@/lib/route-place-source";
 
 const fixture = { id: 1, title: "Улица Карла Маркса", slug: "karl-marx-street-irkutsk",
@@ -63,12 +63,12 @@ test("guest empty saved action opens native places, not an unrelated home anchor
 });
 
 test("place adapter shares actual public media, native specific type, optional description and address",()=>{
-  const card = PlaceDirectoryCard({place:{...fixture, category:"museum", description:"Нативное описание.", photos:[{image:{id:5,url:"/api/media/file/place.webp",alt:"Настоящее место",visibility:"public",caption:"Автор / источник"},caption:null,id:"native"}]} as PublicPlace});
+  const card = PlaceDirectoryCard({place:{...fixture, category:"museum", description:"Нативное описание.", photos:[{image:{id:5,url:"/api/media/file/place.webp",alt:"Настоящее место",visibility:"public",caption:"Автор / источник"},caption:"Подпись места",id:"native"}]} as PublicPlace});
   assert.equal(card.props.kind,"place");
   assert.equal(card.props.label,"Музей");
   assert.equal(card.props.summary,"Нативное описание.");
   assert.equal(card.props.media.url,"/api/media/file/place.webp");
-  assert.equal(card.props.media.caption,"Автор / источник");
+  assert.equal(card.props.media.caption,"Подпись места · Автор / источник");
   assert.equal(card.props.facts.props.children,"Иркутск");
   const generic=PlaceDirectoryCard({place:{...fixture,category:"other",address:null,description:null}});
   assert.equal(generic.props.label,"Место");

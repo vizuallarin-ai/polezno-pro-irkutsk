@@ -1,6 +1,7 @@
 /** Pure archive/feed contract only. Source adapters must first enforce native public
  * readiness and media rights. No database query, publication, or home change here.
  */
+import {safeFeedArticle} from "@/lib/article-card-presentation";
 import {cardPresentationForMedia} from "@/lib/card-presentation";
 import {addCalendarDays,irkutskDay,irkutskMidnight,parseEventInstant} from "@/lib/events/calendar";
 import {isValidSlug} from "@/lib/slug";
@@ -106,6 +107,7 @@ function safeCard(card:CardBase):CardBase {
  return {key:card.key,kind:card.kind,scope:"irkutsk-baikal",title:card.title.trim(),subtitle:card.kind==="event"?optionalText(card.subtitle):undefined,summary,canonicalHref:card.canonicalHref,
   ...(card.kind==="event"&&card.registrationAvailable===true?{registrationAvailable:true as const}:{}),venue:card.kind==="event"?optionalText(card.venue):undefined,address:card.kind==="event"?optionalText(card.address):undefined,price:card.kind==="event"?optionalText(card.price):undefined,
   sourceName:card.kind==="press"?optionalText(card.sourceName):undefined,originalHref:card.kind==="press"?publicMediaCreditUrl(card.originalHref):undefined,
+  articlePresentation:card.kind==="article"?safeFeedArticle(card.articlePresentation,card.key,card.canonicalHref):undefined,
   photoCredit,media:card.kind==="photo-day"&&!photoCredit?undefined:safeMedia(card.media,card.kind==="route"),sourceMark:mark?{...mark,id:markId}:undefined,sourceMarkFrame:mark&&markId?readSourceMarkFrame(card.sourceMarkFrame,markId):undefined};
 }
 function validEditorial(value:Publication|undefined,now:Date):UpdateClock|undefined {

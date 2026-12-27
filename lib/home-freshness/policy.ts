@@ -1,3 +1,4 @@
+import {projectNativeArticleCard,type ArticleCardMaterial} from "@/lib/article-card-presentation";
 import {catalogPublicMedia} from "@/lib/catalog-card-media";
 import type {CardPresentation} from "@/lib/card-presentation";
 import { eventListSummary } from "@/lib/events/editorial";
@@ -41,6 +42,7 @@ export type FreshCard = {
   sourceName?: string;
   originalHref?: string;
   media?: FreshMedia;
+  articlePresentation?: ArticleCardMaterial;
   sourceMark?: FreshMedia;
   sourceMarkFrame?: SourceMarkFrame;
   important?: boolean;
@@ -127,7 +129,8 @@ export function freshArticle(raw: unknown, now: Date, placement?: FreshnessPlace
   const announcement=recentPublication(decision.announcementAt,now,false,archive);
   const id = identity(r.id), slug = safeSlug(r.slug), title = text(r.title), date = announcement??recentPublication(r.publishedAt, now, false,archive);
   if (!id || !slug || !title || !date) return;
-  return { key: "article:" + id, kind: "article", scope: "irkutsk-baikal", title, summary: summary(r.excerpt),
+  const articlePresentation=projectNativeArticleCard(r);if(!articlePresentation)return;
+  return { key: "article:" + id, kind: "article", scope: "irkutsk-baikal", title, summary: summary(r.excerpt),articlePresentation,
     canonicalHref: "/explore/" + slug, dateKind: announcement?"announcement":"published", date, media: media(r.coverImage, true), pinOrder:decision.pinOrder };
 }
 /** Explicitly trusted announcement is a separate argument, not an inferred native timestamp.
