@@ -37,6 +37,8 @@ export default buildConfig({
   sharp,
   admin: {
     user: Users.slug,
+    // Keep account email-derived identifiers off third-party avatar services.
+    avatar: "default",
     importMap: {
       baseDir: projectRoot,
     },
