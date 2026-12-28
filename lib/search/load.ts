@@ -11,6 +11,8 @@ import {
 } from "@/lib/cms-filters";
 import { BUSINESS_DIRECTIONS } from "@/lib/business-constants";
 import { buildCatalog, type Source, type Row } from "./catalog";
+import { getPublishedPartnersForSearch } from "@/lib/passport-public-data";
+import { readPartnerSearchFeed } from "./partners";
 
 import { publicMediaSignal, readinessMediaIds, withPublicMedia } from "./media";
 
@@ -242,7 +244,7 @@ export const loadCatalog = cache(async () => {
       ],
       // Places are staff-managed and have no publish flag. Reuse the canonical, owner-selected public list.
       ["place", async () => ({ docs: await publicPlaces() })],
-      // Staff-managed rows: same three explicitly published keys as /passport, depth zero; no partner, CRM or preview data.
+      // Staff-managed rows: same three explicitly published keys as /passport, depth zero; no raw partner, CRM or preview data.
       [
         "passport",
         () =>
@@ -328,7 +330,10 @@ export const loadCatalog = cache(async () => {
         const projected = withPublicMedia(raw, media);
         return projected ? [projected] : [];
       });
-    return { entries: buildCatalog(feeds), limited, failed };
+    const partnerFeed = await readPartnerSearchFeed(getPublishedPartnersForSearch);
+    limited ||= partnerFeed.limited;
+    failed ||= partnerFeed.failed;
+    return { entries: buildCatalog(feeds, partnerFeed.partners), limited, failed };
   } catch {
     return { entries: buildCatalog([]), limited: false, failed: true };
   }
