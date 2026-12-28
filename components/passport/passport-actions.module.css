@@ -52,7 +52,7 @@
 
 /* Match the page's actual content grid, not the legacy 16px full-width
    inner wrappers. The section background still extends to both edges. */
-:global(.sh-public) .atlas > :is(:global(#partners), :global(#buy)) > :global(.max-w-7xl) {
+:global(.sh-public) .atlas > :is(:global(#versions), :global(#partners), :global(#buy)) > :global(.max-w-7xl) {
   width: var(--page-width);
   max-width: none;
   padding-inline: 0;
