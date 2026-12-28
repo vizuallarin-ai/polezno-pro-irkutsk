@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
-import { partnerDetailHref, selectPublishedPartner, shortStampTitles } from "../lib/passport-partner-presentation";
+import { partnerDetailHref, selectPublishedPartner, shortStampTitles, passportPartnerPresentation, passportStampCountLabel, passportPartnerPage, passportDirectoryHref, passportPartnerReturnHref } from "../lib/passport-partner-presentation";
 import { projectPublishedPartner } from "../lib/partner-public-projection";
 
 test("canonical numeric detail selects only the same published DTO", () => {
@@ -52,4 +52,22 @@ test("partner detail alone uses established non-streamed public group to allow t
   assert.match(missing, /export \{ default, metadata \} from "@\/app\/\(site\)\/not-found"/);
   for (const path of ["app/(partner-detail)/loading.tsx", "app/(partner-detail)/passport/loading.tsx", "app/(partner-detail)/passport/partners/loading.tsx", "app/(partner-detail)/passport/partners/[id]/loading.tsx", "app/(site)/passport/partners/[id]/page.tsx"]) assert.equal(existsSync(path), false, path);
   assert.equal(existsSync("app/(site)/loading.tsx"), true, "unrelated site loading stays intact");
+});
+
+
+test("owner display separates brand, person and existing contact without changing native record",()=>{
+ const p=projectPublishedPartner({id:1,status:"published",name:"Полезно.Про.Иркутск / Ямщикова Алёна"},new Map())!;
+ assert.deepEqual(passportPartnerPresentation(p),{title:"Полезно про Иркутск",byline:"Алёна Ямщикова",contactHref:"/contact#lead-form"});
+ for(const row of [{...p,id:"2"},{...p,status:"draft"},{...p,demo:true},{...p,name:"Другой партнёр"}])assert.equal(passportPartnerPresentation(row).contactHref,null);
+ assert.equal(p.name,"Полезно.Про.Иркутск / Ямщикова Алёна");
+ assert.deepEqual([0,1,2,5,11,21,24].map(passportStampCountLabel),[null,"1 печать","2 печати","5 печатей","11 печатей","21 печать","24 печати"]);
+});
+test("directory pagination and old stamp links remain bounded and exact for 100 partners",()=>{
+ const partners=Array.from({length:100},(_,i)=>projectPublishedPartner({id:i+1,status:"published",name:`Partner ${i+1}`},new Map())!);
+ assert.deepEqual(passportPartnerPage(100,999),{page:9,pages:9,start:96,end:108});
+ assert.deepEqual(passportPartnerPage(0,-1),{page:1,pages:1,start:0,end:12});
+ assert.equal(passportPartnerReturnHref(partners,"6"),"/passport#stamp-6");
+ assert.equal(passportPartnerReturnHref(partners,"7"),"/passport/partners#stamp-7");
+ assert.equal(passportPartnerReturnHref(partners,"100"),"/passport/partners?page=9#stamp-100");
+ assert.equal(passportDirectoryHref({query:"  тест ",category:"3",version:"adult",page:2}),"/passport/partners?q=%D1%82%D0%B5%D1%81%D1%82&category=3&version=adult&page=2");
 });

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { PassportPartnerDetails } from "@/components/passport/passport-partner-card";
 import styles from "@/components/passport/passport-partner.module.css";
 import { getPublishedPassportData } from "@/lib/passport-public-data";
-import { partnerDetailHref, selectPublishedPartner } from "@/lib/passport-partner-presentation";
+import { partnerDetailHref, selectPublishedPartner, passportPartnerReturnHref } from "@/lib/passport-partner-presentation";
 import { sectionMetadata } from "@/lib/seo-metadata";
 import { formatPublicTextFields } from "@/lib/typography/russian";
 
@@ -27,11 +27,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 export default async function PartnerPage({ params }: Props) {
   const { id } = await params;
-  const partner = await publishedPartner(id);
-  if (!partner) notFound();
+  const data = await getPublishedPassportData();
+  const partner = data ? selectPublishedPartner(data.partners,id) : null;
+  if (!partner || !data) notFound();
   return <div className="pt-24 sh-template" data-sh-template="passport">
     <section className={styles.detailPage}>
-      <a className="sh-button sh-button--secondary self-start justify-self-start" href={`/passport#stamp-${id}`}>К партнёрам паспорта</a>
+      <a className="sh-button sh-button--secondary self-start justify-self-start" href={passportPartnerReturnHref(data.partners,id)}>К партнёрам паспорта</a>
       <PassportPartnerDetails partner={formatPublicTextFields(partner)} detail />
     </section>
   </div>;

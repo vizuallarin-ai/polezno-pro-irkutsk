@@ -1,5 +1,7 @@
 import type { PassportPartner } from "@/components/passport/passport-experience";
 
+import { passportPartnerPresentation } from "./passport-partner-presentation";
+
 type Row = Record<string, unknown>;
 const record = (value: unknown): Row | null => value && typeof value === "object" ? value as Row : null;
 const text = (value: unknown): string => typeof value === "string" ? value : "";
@@ -34,6 +36,7 @@ export function publishedPartnerStamp(value: unknown) {
 
 export function partnerCatalogFilter(partner: PassportPartner, version: "all" | "adult" | "child", category: string, query: string): boolean {
   const term = query.trim().toLocaleLowerCase("ru");
+  const presentation=passportPartnerPresentation(partner);
   return (version === "all" || partner[version]) && (category === "all" || partner.categoryId === category) &&
-    (!term || [partner.name, partner.address, partner.description, partner.stampLocation, partner.stampConditions, partner.categoryName].join(" ").toLocaleLowerCase("ru").includes(term));
+    (!term || [partner.name, presentation.title, presentation.byline, partner.address, partner.description, partner.stampLocation, partner.stampConditions, partner.categoryName].join(" ").toLocaleLowerCase("ru").includes(term));
 }
