@@ -81,11 +81,17 @@ const nextConfig: NextConfig = {
     return [
       { source: "/:path*", headers: securityHeaders },
       { source: "/owner-control/:path*", headers: [{ key: "Cache-Control", value: "private, no-store, max-age=0" }, { key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+      { source: "/my", headers: [{ key: "Cache-Control", value: "private, no-store, max-age=0" }, { key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       { source: "/my/sw.js", headers: [
         { key: "Service-Worker-Allowed", value: "/my" },
         { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
         { key: "Content-Type", value: "application/javascript; charset=utf-8" },
       ] },
+      { source: "/my/manifest.webmanifest", headers: [
+        { key: "Cache-Control", value: "no-cache" },
+        { key: "Content-Type", value: "application/manifest+json; charset=utf-8" },
+      ] },
+      { source: "/my/offline.html", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
     ];
   },
   experimental: {

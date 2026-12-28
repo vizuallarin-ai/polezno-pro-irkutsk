@@ -74,32 +74,9 @@ export function GuestSaved() {
   const entries =
     catalog.state === "ready" && refs ? projectSaved(refs, catalog.items) : [];
   return (
-    <div className={styles.page}>
-      <a className={styles.skip} href="#saved">
-        К сохранённому
-      </a>
-      <header className={styles.header}>
-        <div className={styles.headerInner}>
-          <Link prefetch={false} href="/" className={styles.brand}>
-            Полезно про Иркутск
-          </Link>
-          <span className={styles.guest}>Гостевой режим</span>
-        </div>
-      </header>
-      <main id="saved" className={styles.main}>
-        <div className={styles.intro}>
-          <span className={styles.kicker}>Личный путеводитель</span>
-          <h1 className={styles.title}>Мой Иркутск</h1>
-          <p className={styles.lead}>
-            Откладывайте городские места и маршруты, чтобы вернуться к ним перед
-            прогулкой.
-          </p>
-        </div>
+    <section id="saved" className={styles.appSection} aria-labelledby="guest-heading">
         <div className={styles.grid}>
-          <section
-            className={styles.collection}
-            aria-labelledby="guest-heading"
-          >
+          <div className={styles.collection}>
             <div className={styles.sectionHead}>
               <h2 id="guest-heading">Сохранённое</h2>
               {refs !== null && (
@@ -111,6 +88,7 @@ export function GuestSaved() {
                 </span>
               )}
             </div>
+            <p className={styles.savedDescription}>Избранные места и маршруты на потом.</p>
             {refs === null && !problem && (
               <p role="status">Открываем список на этом устройстве…</p>
             )}
@@ -140,10 +118,10 @@ export function GuestSaved() {
                   Здесь появится ваша первая запись.
                 </p>
                 <div className={styles.actions}>
-                  <Link className={styles.primary} href="/places">
+                  <Link prefetch={false} className={styles.primary} href="/discover/guest#places">
                     Найти место
                   </Link>
-                  <Link className={styles.secondary} href="/map">
+                  <Link prefetch={false} className={styles.secondary} href="/map?filter=self-guided">
                     Открыть каталог
                   </Link>
                 </div>
@@ -211,7 +189,7 @@ export function GuestSaved() {
             <p className={styles.hint} role="status">
               {note}
             </p>
-          </section>
+          </div>
           <aside className={styles.aside}>
             <span className={styles.kicker}>На этом устройстве</span>
             <h2>Без регистрации</h2>
@@ -256,10 +234,6 @@ export function GuestSaved() {
             )}
           </aside>
         </div>
-        <Link href="/" prefetch={false} className={styles.back}>
-          ← На главную
-        </Link>
-      </main>
-    </div>
+    </section>
   );
 }

@@ -1,0 +1,42 @@
+.install {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding: 16px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--sh-radius-panel);
+  background: var(--card);
+  color: var(--foreground);
+  min-width: 0;
+}
+.copy { flex: 1 1 17rem; min-width: 0; }
+.copy p, .note {
+  margin: 5px 0 0;
+  font-size: .875rem;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+}
+.title { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.4; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.actions:empty { display: none; }
+.actions button {
+  min-height: 44px;
+  border-radius: var(--sh-radius-control);
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  padding: 10px 16px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.actions button:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+.actions button:disabled { opacity: .65; cursor: wait; }
+.note { flex: 1 0 100%; }
+@media (max-width: 480px) {
+  .install { padding: 16px; }
+  .actions { width: 100%; }
+  .actions button { width: 100%; }
+}

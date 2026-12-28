@@ -299,3 +299,106 @@
     gap: 8px;
   }
 }
+
+/* Guest guide shell: the default first screen is the real current feed; no
+   second catalog and no account/progress placeholders. */
+.page { min-height: 100dvh; font-family: var(--font-body); }
+.header { background: var(--brand-soft); }
+.headerInner { min-width: 0; }
+.brand { color: var(--brand-ink); }
+.guest { flex-shrink: 0; }
+.main { padding-block: clamp(24px, 4vw, 46px) 72px; }
+.title { font-size: clamp(36px, 5vw, 58px); }
+.intro { max-width: 50rem; }
+.sectionNav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .45rem; margin-block: 1.5rem 2rem;
+  padding: .4rem;
+  border: 1px solid var(--brand-line);
+  border-radius: var(--sh-radius-panel, 18px);
+  background: var(--brand-soft);
+}
+.sectionNav a {
+  display: flex; align-items: center; justify-content: center; gap: .5rem;
+  min-width: 0; min-height: 48px; padding: .55rem .4rem;
+  border-radius: var(--sh-radius-control); color: var(--brand-deep);
+  font-weight: 600; text-decoration: none; text-align: center; overflow-wrap: anywhere;
+}
+.sectionNav a:hover, .sectionNav a:focus-visible { background: white; color: var(--brand-primary); }
+.sectionNav svg { flex-shrink: 0; }
+.appSection { margin-top: clamp(28px, 4vw, 52px); scroll-margin-top: 18px; min-width: 0; }
+.appSectionHead { display: flex; align-items: flex-end; flex-wrap: wrap; justify-content: space-between; gap: 14px; margin-bottom: 16px; }
+.appSectionHead h2 { font: 400 clamp(27px, 3.4vw, 40px)/1.2 var(--font-display); letter-spacing: -.035em; margin: 0 0 7px; }
+.appSectionHead p { color: var(--brand-muted-strong); line-height: 1.5; }
+.currentGrid { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.currentGrid li { display: flex; min-width: 0; }
+.feedNotice { padding: 16px; border: 1px solid var(--brand-line); border-radius: var(--sh-radius-control); margin: 0 0 16px; background: var(--brand-soft); color: var(--brand-muted-strong); }
+.feedNotice form { margin-top: 12px; }
+.cityGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.cityEntry { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 16px; padding: 20px; border: 1px solid var(--brand-line); border-radius: var(--sh-radius-panel); background: var(--card); color: var(--brand-deep); box-shadow: var(--elevation-card); min-height: 90px; text-decoration: none; }
+.cityEntry:hover { border-color: var(--brand-primary); background: var(--brand-soft); }
+.cityEntry h3 { font-size: 1.05rem; font-weight: 650; line-height: 1.3; margin-bottom: 5px; overflow-wrap: anywhere; }
+.cityEntry p { font-size: .9rem; color: var(--brand-muted-strong); line-height: 1.4; overflow-wrap: anywhere; }
+.appSection .grid { margin-top: 0; }
+.sectionHead { flex-wrap: wrap; }
+@media (max-width: 960px) { .currentGrid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 680px) {
+  .headerInner, .main { width: calc(100% - 32px); }
+  .main { padding-top: 24px; }
+  .title { font-size: 38px; }
+  .lead { font-size: 16px; }
+  .guest { padding: 5px 9px; font-size: 11px; }
+  .brand { font-size: 17px; }
+  .sectionNav { margin-block: 18px 22px; gap: 3px; padding: 3px; }
+  .sectionNav a { flex-direction: column; gap: 5px; font-size: .76rem; min-height: 62px; padding: 6px 2px; }
+  .currentGrid, .cityGrid { grid-template-columns: minmax(0,1fr); }
+  .appSectionHead { align-items: flex-start; }
+  .cityEntry { padding: 16px; gap: 12px; }
+}
+/* One content slot: no fragment jump on enhanced navigation, with real
+   anchors available as a CSS-only fallback before hydration or without JS. */
+.sectionSwitcher { min-width: 0; }
+.sectionSwitcher .sectionNav { margin-block: 1.5rem 1rem; }
+.sectionNav a[aria-current="location"] {
+  background: var(--brand-primary);
+  color: #fff;
+  box-shadow: var(--elevation-control);
+}
+.sectionNav a span { min-width: 0; overflow-wrap: normal; word-break: normal; hyphens: none; }
+/* The global reduced-motion duration would otherwise create an implicit
+   transition on these originally non-animated controls. Keep the active
+   foreground, icon and background committed in the same frame. */
+@media (prefers-reduced-motion: reduce) {
+  .sectionNav a, .sectionNav a span, .sectionNav a svg {
+    transition-property: none !important;
+    transition-duration: 0s !important;
+  }
+}
+
+.sectionPanel[hidden] { display: none !important; }
+.sectionSlot { min-width: 0; min-block-size: calc(100dvh - 112px); }
+.sectionPanel > .appSection { margin-top: 0; }
+@supports selector(:has(*)) {
+  .sectionSwitcher:not([data-enhanced]) .sectionPanel:not([data-section-panel="current"]) { display: none; }
+  .sectionSwitcher:not([data-enhanced]):has([data-section-panel="city"] > :target) .sectionPanel,
+  .sectionSwitcher:not([data-enhanced]):has([data-section-panel="saved"] > :target) .sectionPanel { display: none; }
+  .sectionSwitcher:not([data-enhanced]):has([data-section-panel="city"] > :target) .sectionPanel[data-section-panel="city"],
+  .sectionSwitcher:not([data-enhanced]):has([data-section-panel="saved"] > :target) .sectionPanel[data-section-panel="saved"] { display: block; }
+}
+@media (max-width: 520px) {
+  .sectionSwitcher .sectionNav { gap: 6px; padding: 6px; margin-block: 20px 16px; }
+  .sectionSwitcher .sectionNav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sectionSwitcher .sectionNav a:last-child { grid-column: 1 / -1; }
+  .sectionSwitcher .sectionNav a {
+    flex-direction: row; gap: 5px; padding: 9px 4px;
+    min-height: 48px; font-size: .84rem; line-height: 1.25;
+  }
+  .sectionSwitcher .sectionNav svg { width: 18px; height: 18px; }
+}
+
+
+/* The shared editorial card contract remains intact; short text cards have natural height in this app grid. */
+.currentGrid { align-items:start; }
+.currentGrid li > [data-card-layout="text"] { min-block-size:0; }
+.savedDescription { color:var(--brand-muted-strong);font-size:.92rem;line-height:1.55;margin:0 0 16px; }

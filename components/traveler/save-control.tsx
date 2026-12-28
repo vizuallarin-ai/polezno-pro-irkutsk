@@ -44,7 +44,7 @@ export function SaveControl({ target, extraAction, myLabel }: { target: Ref; ext
         </button>
         {extraAction}
         {/* A full navigation keeps previously loaded site analytics out of the private-list document. */}
-        <a href="/my" className={`${styles.secondary} ${styles.myAction}`}>
+        <a href="/my#saved" className={`${styles.secondary} ${styles.myAction}`}>
           {myLabel ?? "Мой Иркутск"}
         </a>
       </div>
