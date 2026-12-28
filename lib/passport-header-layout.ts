@@ -1,5 +1,7 @@
-/** Keep the secondary navigation below the visible primary edge. */
-export const visiblePassportHeaderEdge=(bottom:number):number=>Number.isFinite(bottom)?Math.max(0,bottom):0;
+/** The Passport stack uses a single inherited animated length. Only the
+ * static primary border-box height and original hidden/focus state are inputs. */
+export const passportStackHeaderHeight=(height:number):number|null=>Number.isFinite(height)&&height>0?height:null;
+export const passportStackState=(hidden:string|undefined,focusWithin:boolean):"hidden"|"visible"=>hidden==="true"&&!focusWithin?"hidden":"visible";
 /** Public rendering only, restricted to the legacy number belonging to each
  * actual Passport eyebrow. The saved CMS string and other headings stay intact. */
 export const withoutPassportEyebrowNumber=(value:string,number:"01"|"02"|"06"):string=>

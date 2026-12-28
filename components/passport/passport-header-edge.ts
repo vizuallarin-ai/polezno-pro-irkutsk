@@ -1,33 +1,57 @@
 import {useLayoutEffect,type RefObject} from "react";
+import {passportStackHeaderHeight,passportStackState} from "@/lib/passport-header-layout";
 
-/** A sticky section index follows the actually visible edge of the primary
- * header rather than initiating a second, differently timed animation. */
-import {visiblePassportHeaderEdge} from "@/lib/passport-header-layout";
-
+/** Coordinate both Passport panels through one inherited CSS transition.
+ * JS supplies the static border-box height and original header hide/focus
+ * state, never the animated edge (which was one compositor frame late). */
 export function usePassportHeaderEdge(indexRef:RefObject<HTMLDivElement|null>){
  useLayoutEffect(()=>{
-  const index=indexRef.current;
-  const header=document.querySelector<HTMLElement>(".sh-site-header");
-  if(!index||!header)return;
+  const index=indexRef.current,scope=index?.closest<HTMLElement>(".sh-public");
+  const header=scope?.querySelector<HTMLElement>(":scope > header.sh-site-header");
+  if(!index||!scope||!header)return;
   const desktop=window.matchMedia("(min-width: 768px)");
-  let frame=0,until=0,last="";
-  const sync=()=>{
-   if(!desktop.matches){index.style.removeProperty("--passport-header-edge");last="";return;}
-   const next=visiblePassportHeaderEdge(header.getBoundingClientRect().bottom)+"px";
-   if(next!==last){index.style.setProperty("--passport-header-edge",next);last=next;}
+  let enabled=false,disposed=false,lastHeight:number|null=null;
+  const clear=()=>{
+   enabled=false;lastHeight=null;
+   scope.removeAttribute("data-passport-header-stack");
+   scope.removeAttribute("data-passport-stack-state");
+   scope.removeAttribute("data-passport-stack-initial");
+   scope.style.removeProperty("--passport-stack-header-height");
   };
-  const tick=(time:number)=>{frame=0;sync();if(time<until)frame=requestAnimationFrame(tick);};
-  // Header's transform takes at most 340ms. Repeated direction changes start
-  // a fresh bounded observation period; nothing runs continuously at rest.
-  const follow=()=>{sync();if(!desktop.matches){if(frame)cancelAnimationFrame(frame);frame=0;until=0;return;}until=performance.now()+500;if(!frame)frame=requestAnimationFrame(tick);};
-  const onTransition=(event:TransitionEvent)=>{if(event.target===header&&event.propertyName==="transform")follow();};
-  const mutations=new MutationObserver(follow);
+  const syncState=()=>{
+   if(!enabled||disposed)return;
+   const state=passportStackState(header.dataset.hidden,header.matches(":focus-within"));
+   if(scope.getAttribute("data-passport-stack-state")!==state)scope.setAttribute("data-passport-stack-state",state);
+  };
+  const syncHeight=()=>{
+   if(disposed)return;
+   if(!desktop.matches){if(enabled)clear();return;}
+   // Header's only transform is translation; its border-box height is static.
+   const height=passportStackHeaderHeight(header.getBoundingClientRect().height);
+   if(height===null){if(enabled)clear();return;}
+   if(!enabled){
+    scope.setAttribute("data-passport-stack-initial","");
+    scope.style.setProperty("--passport-stack-header-height",height+"px");
+    lastHeight=height;enabled=true;syncState();
+    scope.setAttribute("data-passport-header-stack","");
+    // Establish the current hide state without an unsolicited init animation.
+    // Subsequent transitions are CSS-only and common to the two panels.
+    void getComputedStyle(scope).getPropertyValue("--passport-stack-shift");
+    scope.removeAttribute("data-passport-stack-initial");
+   }else if(height!==lastHeight){
+    scope.style.setProperty("--passport-stack-header-height",height+"px");
+    lastHeight=height;
+   }
+  };
+  const mutations=new MutationObserver(syncState);
   mutations.observe(header,{attributes:true,attributeFilter:["data-hidden"]});
-  const resize=typeof ResizeObserver==="undefined"?undefined:new ResizeObserver(follow);resize?.observe(header);
-  for(const name of ["transitionrun","transitioncancel","transitionend"] as const)header.addEventListener(name,onTransition);
-  header.addEventListener("focusin",follow);header.addEventListener("focusout",follow);
-  desktop.addEventListener("change",follow);
-  follow();
-  return()=>{if(frame)cancelAnimationFrame(frame);mutations.disconnect();resize?.disconnect();for(const name of ["transitionrun","transitioncancel","transitionend"] as const)header.removeEventListener(name,onTransition);header.removeEventListener("focusin",follow);header.removeEventListener("focusout",follow);desktop.removeEventListener("change",follow);index.style.removeProperty("--passport-header-edge");};
+  const resize=typeof ResizeObserver==="undefined"?undefined:new ResizeObserver(syncHeight);
+  resize?.observe(header);
+  const focusChanged=()=>queueMicrotask(syncState);
+  header.addEventListener("focusin",focusChanged);header.addEventListener("focusout",focusChanged);
+  desktop.addEventListener("change",syncHeight);
+  window.addEventListener("resize",syncHeight);
+  syncHeight();
+  return()=>{disposed=true;mutations.disconnect();resize?.disconnect();header.removeEventListener("focusin",focusChanged);header.removeEventListener("focusout",focusChanged);desktop.removeEventListener("change",syncHeight);window.removeEventListener("resize",syncHeight);clear();};
  },[indexRef]);
 }

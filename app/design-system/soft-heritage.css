@@ -238,6 +238,41 @@
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
   .sh-public .passport-atlas .passport-section-nav { background: var(--sh-paper); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
+/* Passport-only shared header stack: both fixed header transform and sticky
+   index top inherit the same animated coordinate, so no rAF edge sampling
+   can fall one compositor frame behind. A 1px seam overlap covers rounding;
+   the secondary panel owns the stack's lower elevation. */
+@property --passport-stack-shift {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@media (min-width: 768px) {
+  .sh-public[data-passport-header-stack][data-passport-stack-state] {
+    --passport-stack-shift: 0px;
+    transition: --passport-stack-shift 340ms cubic-bezier(.22,.7,.2,1);
+  }
+  .sh-public[data-passport-header-stack][data-passport-stack-state="hidden"] {
+    --passport-stack-shift: calc(0px - var(--passport-stack-header-height) - 2.5rem);
+    transition-duration: 290ms;
+    transition-timing-function: cubic-bezier(.48,.04,.62,.98);
+  }
+  .sh-public[data-passport-header-stack][data-passport-stack-initial] { transition: none; }
+  .sh-public[data-passport-header-stack][data-passport-stack-state] > header.sh-site-header[data-hidden][data-scrolled] {
+    transform: translateY(var(--passport-stack-shift));
+    transition: none;
+    border-bottom-color: transparent;
+    box-shadow: none;
+  }
+  .sh-public[data-passport-header-stack][data-passport-stack-state] .passport-atlas .passport-section-nav {
+    top: max(env(safe-area-inset-top, 0px), calc(var(--passport-stack-header-height) + var(--passport-stack-shift) - 1px));
+    border-top-color: transparent;
+    transition: none;
+  }
+}
+@media (min-width: 768px) and (prefers-reduced-motion: reduce) {
+  .sh-public[data-passport-header-stack][data-passport-stack-state] { transition: none; }
+}
 .sh-public .passport-atlas .passport-section-nav nav { scrollbar-width: thin; }
 .sh-public .passport-atlas .passport-section-nav a { min-height: 2.75rem; display: inline-flex; align-items: center; }
 .sh-public .passport-atlas .passport-about,

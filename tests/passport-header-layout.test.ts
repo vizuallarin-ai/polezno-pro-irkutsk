@@ -2,10 +2,29 @@ import test from "node:test";
 import {readFileSync} from "node:fs";
 import {PUBLIC_HEADING_DEFAULTS,visibleHeadingText} from "../lib/public-headings";
 import assert from "node:assert/strict";
-import {visiblePassportHeaderEdge,withoutPassportAboutNumber,withoutPassportEyebrowNumber} from "../lib/passport-header-layout";
-test("header edge follows the visible transform, including hide/show and clamping",()=>{
- for(const x of [89,70.5,35,0,-12,-40,0,20,89])assert.equal(visiblePassportHeaderEdge(x),Math.max(0,x));
- assert.equal(visiblePassportHeaderEdge(NaN),0);
+import {passportStackHeaderHeight,passportStackState,withoutPassportAboutNumber,withoutPassportEyebrowNumber} from "../lib/passport-header-layout";
+test("Passport stack accepts only a valid static border-box height and preserves header focus reveal",()=>{
+ for(const h of [89,79.5,69.25])assert.equal(passportStackHeaderHeight(h),h);
+ for(const h of [0,-12,NaN,Infinity])assert.equal(passportStackHeaderHeight(h),null);
+ assert.equal(passportStackState("true",false),"hidden");
+ assert.equal(passportStackState("true",true),"visible");
+ assert.equal(passportStackState("false",false),"visible");
+ assert.equal(passportStackState(undefined,false),"visible");
+});
+test("Passport panels share one typed inherited coordinate; no animated edge sampling or global header changes",()=>{
+ const hook=readFileSync(new URL("../components/passport/passport-header-edge.ts",import.meta.url),"utf8");
+ const css=readFileSync(new URL("../app/design-system/soft-heritage.css",import.meta.url),"utf8");
+ assert.match(hook,/closest<HTMLElement>\("\.sh-public"\)/);
+ assert.match(hook,/querySelector<HTMLElement>\(":scope > header\.sh-site-header"\)/);
+ assert.match(hook,/passportStackHeaderHeight\(header\.getBoundingClientRect\(\)\.height\)/);
+ assert.doesNotMatch(hook,/requestAnimationFrame|getBoundingClientRect\(\)\.bottom/);
+ assert.match(hook,/passportStackState\(header\.dataset\.hidden,header\.matches\(":focus-within"\)\)/);
+ assert.match(hook,/removeAttribute\("data-passport-header-stack"\)/);
+ assert.match(css,/@property --passport-stack-shift\s*\{\s*syntax: "<length>";\s*inherits: true;\s*initial-value: 0px;/);
+ assert.match(css,/transition: --passport-stack-shift 340ms/);
+ assert.match(css,/data-passport-header-stack[^\n]+ > header\.sh-site-header[^\n]+\{\s*transform: translateY\(var\(--passport-stack-shift\)\);\s*transition: none;/);
+ assert.match(css,/data-passport-header-stack[^\n]+\.passport-section-nav\s*\{\s*top: max\(env\(safe-area-inset-top, 0px\), calc\(var\(--passport-stack-header-height\) \+ var\(--passport-stack-shift\) - 1px\)\);/);
+ assert.match(css,/@media \(min-width: 768px\) and \(prefers-reduced-motion: reduce\)[\s\S]*?data-passport-header-stack[^\n]+\{ transition: none; \}/);
 });
 test("remove only the exact decorative number from the About label",()=>{
  assert.equal(withoutPassportAboutNumber("01 О проекте"),"О проекте");

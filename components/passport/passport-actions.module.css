@@ -40,11 +40,11 @@
   margin-top: var(--space-4, 1rem);
   padding-top: .75rem;
 }
-/* The index follows the primary header edge, including the actual transform.
-   No independent top animation; mobile's non-sticky index stays unchanged. */
+/* SSR/pre-hydration fallback only: the measured Passport stack overrides
+   this top with its single inherited CSS coordinate. Mobile stays static. */
 @media (min-width: 768px) {
   :global(.sh-public) .atlas .sectionNav:global(.passport-section-nav) {
-    top: max(env(safe-area-inset-top, 0px), var(--passport-header-edge, calc(var(--sh-header-panel-height, 5.5rem) + 1px + env(safe-area-inset-top, 0px))));
+    top: max(env(safe-area-inset-top, 0px), calc(var(--sh-header-panel-height, 5.5rem) + 1px + env(safe-area-inset-top, 0px)));
     transition: none;
   }
 }
