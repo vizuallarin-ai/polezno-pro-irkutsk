@@ -4,12 +4,14 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./route-stop-picker.module.css";
 import {useStopTileLayer} from "./RouteStopTileLayer";
+import {R1_STATIC_ASSET,R1_STATIC_SOURCE,R1_STATIC_DATA_DATE} from "@/lib/route-geometry/r1-static-preview";
+import {LOCAL_STOP_MAP_CENTER,localStopMapRect,localStopMapContains} from "@/lib/route-geometry/local-stop-basemap";
 import type { FormState, UIFieldClientProps } from "payload";
 import { useDocumentInfo, useForm, useFormFields, useFormModified } from "@payloadcms/ui";
 import { coordinateAtPixel, fitStopViewport, moveArrayIndex, parseStopCoordinate, validStopCoordinate, viewportPoint, type StopCoordinate } from "@/lib/route-geometry/stop-picker";
 
 const path="routePoints";
-const fallbackCenter={lat:52.2978,lng:104.2964};
+const fallbackCenter=LOCAL_STOP_MAP_CENTER;
 type Pending={kind:"add"|"move";id?:string;previous?:StopCoordinate;lat:string;lng:string};
 type Undo={index:number;state:FormState;remaining:string[];revision:string};
 function fieldValue(value:unknown){return {value,initialValue:value,valid:true,passesCondition:true};}
@@ -97,31 +99,41 @@ export function RouteStopPicker({ readOnly }: UIFieldClientProps) {
   const [size,setSize]=useState({width:640,height:320});
   useEffect(()=>{const node=surfaceRef.current;if(!node)return;const watcher=new ResizeObserver(()=>{if(node.clientWidth>0&&node.clientHeight>0)setSize({width:node.clientWidth,height:node.clientHeight});});watcher.observe(node);return()=>watcher.disconnect();},[]);
   const fit=fitStopViewport(rows.flatMap(r=>r.coordinate?[r.coordinate]:[]),size.width,size.height);
-  const viewport={center:center??fit?.center??fallbackCenter,zoom:zoom??fit?.zoom??13,width:size.width,height:size.height};
+  const viewport={center:center??fit?.center??fallbackCenter,zoom:zoom??fit?.zoom??15,width:size.width,height:size.height};
   const tiles=useStopTileLayer(viewport);
+  const localRect=localStopMapRect(viewport);
+  const [localLoaded,setLocalLoaded]=useState(false);
+  const [localFailed,setLocalFailed]=useState(false);
+  const localVisible=Boolean(localRect&&!localFailed);
+  const localReady=localVisible&&localLoaded;
   const candidate=pending?parseStopCoordinate(pending.lat,pending.lng):null;
   const candidatePixel=candidate?viewportPoint(candidate,viewport):null;
   function pan(dx:number,dy:number){const point=coordinateAtPixel(viewport.width/2+dx,viewport.height/2+dy,viewport);if(point)setCenter(point);}
   const controls={display:"flex",gap:8,flexWrap:"wrap" as const,alignItems:"center"};
   return <section className={styles.picker} aria-label="Редактор остановок" style={{border:"1px solid var(--theme-elevation-200)",borderRadius:8,padding:16,marginBottom:20}}>
-    <h3>Остановки маршрута</h3><p>{tiles.ready?"Подложка Яндекс Карт.":"Карта-подложка не подключена. Ниже координатная схема, не карта улиц."} Введите координаты вручную или выберите место на координатной схеме, затем подтвердите. Данные хранятся только в обычной форме маршрута.</p>
+    <h3>Остановки маршрута</h3><p>{tiles.ready?"Подложка Яндекс Карт.":localReady?"Локальная карта улиц (OpenStreetMap), в пределах сохранённой области.":localVisible?"Загружается локальная карта улиц.":localRect&&localFailed?"Не удалось загрузить локальную карту. Введите точные координаты вручную.":"За пределами сохранённой области доступна координатная схема; укажите точные координаты вручную."} Введите координаты вручную или выберите место на доступной карте, затем подтвердите. Данные хранятся только в обычной форме маршрута.</p>
     <div style={controls}>
       <button type="button" disabled={locked} onClick={()=>stage("add")}>Добавить остановку</button>
       <button type="button" disabled={locked||!chosen} onClick={()=>stage("move")}>Переместить выбранную</button>
       <button type="button" disabled={!chosen?.coordinate} onClick={()=>chosen?.coordinate&&setCenter(chosen.coordinate)}>Центр на остановке</button>
       <button type="button" disabled={viewport.zoom<=10} onClick={()=>setZoom(viewport.zoom-1)}>− Масштаб</button>
       <button type="button" disabled={viewport.zoom>=18} onClick={()=>setZoom(viewport.zoom+1)}>+ Масштаб</button>
-      <button type="button" onClick={()=>{setCenter(fallbackCenter);setZoom(13);}}>Центр Иркутска</button>
+      <button type="button" onClick={()=>{setCenter(fallbackCenter);setZoom(15);if(localFailed){setLocalFailed(false);setLocalLoaded(false);}}}>К карте центра</button>
       <button type="button" onClick={()=>{setCenter(null);setZoom(null);}}>Все остановки</button>
       <button type="button" disabled={tiles.checking} onClick={()=>tiles.enabled?tiles.disable():void tiles.activate()}>{tiles.enabled?"Скрыть подложку":"Показать подложку"}</button>
       <button type="button" aria-label="Панорама влево" onClick={()=>pan(-Math.min(100,viewport.width/3),0)}>←</button><button type="button" aria-label="Панорама вправо" onClick={()=>pan(Math.min(100,viewport.width/3),0)}>→</button><button type="button" aria-label="Панорама вверх" onClick={()=>pan(0,-Math.min(100,viewport.height/3))}>↑</button><button type="button" aria-label="Панорама вниз" onClick={()=>pan(0,Math.min(100,viewport.height/3))}>↓</button>
     </div>
     <div ref={surfaceRef} className={styles.surface} style={{position:"relative",margin:"12px 0",background:"var(--theme-elevation-50)",border:"1px solid var(--theme-elevation-200)",height:"clamp(240px, 34vw, 320px)",maxWidth:640,overflow:"hidden"}}
-      aria-label={tiles.ready?"Карта остановок Яндекс Карт":"Координатная схема без подложки"} onClick={event=>{
-        if(locked||!pending)return;const box=event.currentTarget.getBoundingClientRect();const point=coordinateAtPixel(event.clientX-box.left-event.currentTarget.clientLeft,event.clientY-box.top-event.currentTarget.clientTop,viewport);
+      aria-label={tiles.ready?"Карта остановок Яндекс Карт":localReady?"Локальная карта остановок OpenStreetMap":"Координатная схема без подложки"} onClick={event=>{
+        if(locked||!pending)return;const box=event.currentTarget.getBoundingClientRect();const x=event.clientX-box.left-event.currentTarget.clientLeft,y=event.clientY-box.top-event.currentTarget.clientTop;
+        if(!tiles.ready&&(!localReady||!localRect||!localStopMapContains(localRect,x,y))){setMessage("В этой точке нет загруженной карты. Укажите точные координаты вручную.");return;}
+        const point=coordinateAtPixel(x,y,viewport);
         if(point)setPending({...pending,lat:String(point.lat),lng:String(point.lng)});
       }}>
-      {tiles.ready?tiles.tiles.map(tile=><img key={`${tile.z}/${tile.x}/${tile.y}`} src={tile.url} alt="" draggable={false} style={{position:"absolute",left:`${tile.left/viewport.width*100}%`,top:`${tile.top/viewport.height*100}%`,width:`${256/viewport.width*100}%`,height:`${256/viewport.height*100}%`,pointerEvents:"none",maxWidth:"none"}} />):<span style={{position:"absolute",top:8,left:8}}>Без карты улиц · z{viewport.zoom}</span>}
+      {tiles.ready?tiles.tiles.map(tile=><img key={`${tile.z}/${tile.x}/${tile.y}`} src={tile.url} alt="" draggable={false} style={{position:"absolute",left:`${tile.left/viewport.width*100}%`,top:`${tile.top/viewport.height*100}%`,width:`${256/viewport.width*100}%`,height:`${256/viewport.height*100}%`,pointerEvents:"none",maxWidth:"none"}} />) : localVisible&&localRect?<img data-local-stop-basemap src={R1_STATIC_ASSET} alt="" draggable={false}
+        onLoad={()=>setLocalLoaded(true)} onError={()=>{setLocalFailed(true);setLocalLoaded(false)}}
+        style={{position:"absolute",left:localRect.left,top:localRect.top,width:localRect.width,height:localRect.height,maxWidth:"none",pointerEvents:"none",outline:"1px dashed #54869c"}} />
+        :<span style={{position:"absolute",top:8,left:8}}>Нет карты улиц · z{viewport.zoom}</span>}
       {tiles.ready&&tiles.logo&&<a href="https://yandex.ru/maps/" target="_blank" rel="noopener noreferrer" aria-label="Яндекс Карты" onClick={event=>event.stopPropagation()} style={{position:"absolute",bottom:0,right:0,zIndex:4}}><img src={tiles.logo} alt="Яндекс Карты" style={{display:"block",width:88,height:48}} /></a>}
       {candidatePixel&&candidatePixel.x>=0&&candidatePixel.x<=viewport.width&&candidatePixel.y>=0&&candidatePixel.y<=viewport.height&&<span aria-label="Предлагаемая координата" style={{position:"absolute",left:`${candidatePixel.x/viewport.width*100}%`,top:`${candidatePixel.y/viewport.height*100}%`,transform:"translate(-50%,-50%)",border:"2px solid #1c7299",background:"white",color:"#1c7299",borderRadius:24,padding:8,pointerEvents:"none"}}>+</span>}
       {rows.map(row=>{
@@ -130,7 +142,8 @@ export function RouteStopPicker({ readOnly }: UIFieldClientProps) {
       })}
     </div>
     {tiles.ready&&<div style={controls}><a href="https://yandex.ru/maps/" target="_blank" rel="noopener noreferrer">Открыть в Картах</a><a href="https://yandex.ru/legal/maps_termsofuse" target="_blank" rel="noopener noreferrer">Условия использования Яндекс Карт</a></div>}
-    {tiles.error&&<p role="status">Подложка недоступна. Координаты и обычные поля сохранены.</p>}
+    {!tiles.ready&&localVisible&&<div style={controls}><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a><span>Данные {R1_STATIC_DATA_DATE} · только сохранённая область</span><a href={R1_STATIC_SOURCE} download>Исходные данные</a></div>}
+    {tiles.error&&<p role="status">Внешняя подложка недоступна. Координаты в форме не изменены.</p>}
     {tiles.enabled&&!tiles.ready&&!tiles.error&&<p role="status">Загрузка подложки…</p>}
     {pending&&<div style={{display:"grid",gap:8}}>
       <strong>{pending.kind==="add"?"Новая остановка":"Новые координаты выбранной остановки"}</strong>

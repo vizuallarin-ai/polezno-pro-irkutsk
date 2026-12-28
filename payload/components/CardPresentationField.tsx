@@ -4,6 +4,7 @@ import { useEffect, useId, useState } from 'react'
 import { useField, useFormFields } from '@payloadcms/ui'
 import { cardCoverMediaId, readCardPresentation, cardFrameForDevice, cardFrameImageStyle, DEFAULT_CARD_FRAME, DEFAULT_CARD_COVER_FRAME, type CardFrame, type CardPresentation, type CardDevice } from '../../lib/card-presentation'
 import styles from './EditorialCropField.module.css'
+import { R1_STATIC_ASSET, hasR1RouteCardFallback } from '../../lib/route-geometry/r1-static-preview'
 
 type Preview = {id:number;url:string;visibility?:string}
 function formMediaId(selection:unknown):number|undefined {
@@ -22,6 +23,8 @@ export default function CardPresentationField({path,readOnly,kind="route"}:{path
  const subject=kind==="excursion"?"экскурсии":"маршрута"
  const {value,setValue,showError,errorMessage}=useField<CardPresentation|null>({path})
  const selection=useFormFields(([fields])=>fields.cover?.value)
+ const routeSlug=useFormFields(([fields])=>fields.slug?.value)
+ const automaticMap=kind==="route"&&hasR1RouteCardFallback(routeSlug)
  const mediaId=formMediaId(selection),id=useId()
  const [device,setDevice]=useState<CardDevice>('desktop')
  const [loaded,setLoaded]=useState<{id:number;preview?:Preview;failed?:boolean}>()
@@ -53,7 +56,15 @@ export default function CardPresentationField({path,readOnly,kind="route"}:{path
  return <section className={styles.panel} aria-labelledby={id+'-heading'}>
   <h3 id={id+'-heading'}>Обложка карточки {subject}</h3>
   <p className={styles.desc}>Настраивает только карточку {kind==="excursion"?"этой экскурсии":"этого маршрута"}. Исходная фотография и другие разделы не меняются.</p>
-  {!mediaId?<p>Выберите загруженную обложку выше.</p>:!preview?<p role="status">{loaded?.id===mediaId&&loaded?.failed?'Изображение недоступно. Проверьте выбранный файл.':'Загружаем изображение…'}</p>:<>
+  {!mediaId?automaticMap?<figure className={styles.stage} data-route-auto-cover-preview>
+   <h4>Автоматическая обложка · 16:9</h4>
+   <div className={styles.frame} style={{width:'100%',aspectRatio:16/9}}>
+    {/* eslint-disable-next-line @next/next/no-img-element -- same local licensed fallback as the public card */}
+    <img src={R1_STATIC_ASSET} alt="Карта района улицы Карла Маркса" style={{objectFit:'cover',objectPosition:'center'}}/>
+   </div>
+   <figcaption>Сайт автоматически использует карту и заполняет кадр без растяжения. Чтобы выбрать другую обложку и настроить её кадрирование, загрузите фотографию в поле «Обложка» выше.</figcaption>
+   <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>
+  </figure>:<p>Выберите загруженную обложку выше.</p>:!preview?<p role="status">{loaded?.id===mediaId&&loaded?.failed?'Изображение недоступно. Проверьте выбранный файл.':'Загружаем изображение…'}</p>:<>
    {preview.visibility!=='public'&&<p role="status">Изображение не публичное. Посетитель увидит резервный вариант.</p>}
    <div className={styles.actions} role="group" aria-label="Устройство">
     {(['desktop','mobile'] as const).map(d=><button type="button" key={d} aria-pressed={device===d} onClick={()=>setDevice(d)}>{d==='desktop'?'Компьютер':'Телефон'}</button>)}

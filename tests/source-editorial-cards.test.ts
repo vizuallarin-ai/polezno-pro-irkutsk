@@ -85,6 +85,7 @@ test("only the exact R1 route uses the licensed map preview when no public cover
  const path="/map-assets/r1/street-base.webp";
  const containsMap=(nodes:React.ReactElement[])=>nodes.some(x=>props(x).src===path);
  const actual=render();assert(containsMap(actual));
+ assert.match(String(props(actual.find(x=>props(x).src===path)! ).className),/\bfilledImage\b/);
  assert(actual.some(x=>props(x).href==="https://www.openstreetmap.org/copyright"));
  assert(actual.some(x=>props(x)["data-home-media"]==="route-map"));
  assert(!containsMap(render("route","unrelated-route")));

@@ -7,6 +7,8 @@ export const R1_STATIC_VIEW = {
   width: 480, height: 290, west: 104.289, south: 52.2857, east: 104.3075, north: 52.2925,
 } as const;
 export const R1_STATIC_ASSET = "/map-assets/r1/street-base.webp";
+export const R1_ROUTE_CARD_SLUG = "sekrety-karla-marksa-chast-1";
+export function hasR1RouteCardFallback(slug: unknown): boolean { return slug === R1_ROUTE_CARD_SLUG; }
 export const R1_STATIC_SOURCE = "/map-assets/r1/osm-source.json.gz";
 export const R1_STATIC_DATA_DATE = "26.12.2026";
 type Point2D = {x:number;y:number};
