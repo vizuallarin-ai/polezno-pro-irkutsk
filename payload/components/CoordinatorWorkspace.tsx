@@ -108,7 +108,7 @@ export function CoordinatorWorkspace({initialBucket="all",ownerId}: {initialBuck
  const contactIso=irkutskContactIso(when);
  const pages=data?Math.max(1,Math.ceil(data.total/data.pageSize)):1;
  const historyPages=detail?Math.max(1,Math.ceil(detail.historyTotal/detail.historyPageSize)):1;
- return <section aria-labelledby="crm-coordinator-heading" ref={workspaceRef} className={styles.workspace} data-crm-workspace>
+ return <section aria-labelledby="crm-coordinator-heading" ref={workspaceRef} className={styles.workspace} data-crm-workspace data-owner-control-workspace={ownerId!==undefined?"true":undefined}>
   {ownerId!==undefined&&<p className={styles.contextNotice} role="status">Проверяем доступ. Без подтверждённой сессии или связи данные недоступны.</p>}
   <h2 id="crm-coordinator-heading">Заявки и координатор</h2><p>Иркутск · рабочая очередь. Не является системой бронирования или оплаты.</p>
   <div className={styles.toolbar}><button type="button" disabled={mutationBlocked} onClick={refresh}>Обновить очередь</button><span>Время Иркутска (UTC+8)</span></div>
@@ -123,7 +123,7 @@ export function CoordinatorWorkspace({initialBucket="all",ownerId}: {initialBuck
   </fieldset>
   {current?.error&&<p role="alert">{current.error}. Счётчики недоступны.</p>}
   {!current&&<p role="status">Загрузка CRM…</p>}
-  <div className={styles.summary} aria-label="Счётчики по выбранным фильтрам">{CRM_QUEUE_BUCKETS.filter(b=>["overdue","new","today","unscheduled","booked","all"].includes(b.value)).map(b=><button type="button" key={b.value} disabled={mutationBlocked} aria-pressed={filters.bucket===b.value} onClick={()=>change({bucket:b.value})}>{b.label} <strong>{data?.totals[b.value]??"—"}</strong></button>)}</div>
+  <div className={styles.summary} aria-label="Счётчики по выбранным фильтрам">{CRM_QUEUE_BUCKETS.filter(b=>["overdue","new","today","unscheduled","booked","all"].includes(b.value)).map(b=><button type="button" key={b.value} disabled={mutationBlocked} data-owner-bucket={ownerId!==undefined?b.value:undefined} aria-pressed={filters.bucket===b.value} onClick={()=>change({bucket:b.value})}>{b.label} <strong>{data?.totals[b.value]??"—"}</strong></button>)}</div>
   {data&&<>
    <p role="status">Найдено: {data.total} · {data.total?`Страница ${data.page} из ${pages}`:"Нет заявок по выбранным фильтрам"}</p>
    {data.leads.length>0&&<ul className={styles.queue}>{data.leads.map(l=><li key={l.id} data-lead-id={l.id}>

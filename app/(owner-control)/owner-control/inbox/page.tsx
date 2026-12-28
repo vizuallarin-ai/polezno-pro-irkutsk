@@ -34,7 +34,7 @@ export default async function OwnerControlPage({searchParams}: {searchParams: Pr
     <nav className={styles.operatingNav} aria-label="Разделы рабочего приложения"><a href="/owner-control/inbox" aria-current={!leads?"page":undefined}>Сегодня</a><a href={ownerLeadHref()} aria-current={leads?"page":undefined}>Заявки</a></nav>
     <p className={styles.deferredNav}>Календарь · Контент · Паспорт — следующие этапы, пока недоступны в приложении.</p>
     {!leads&&<OwnerToday ownerId={Number(user.id)}/>}
-    <div className={styles.grid}>{leads?<div className={styles.leadWorkspace}><CoordinatorWorkspace ownerId={Number(user.id)} initialBucket={ownerLeadBucket(params.bucket)}/></div>:<OwnerInbox variant="control"/>}<aside className={styles.aside} aria-label="Настройки приложения">
+    <div className={leads?`${styles.grid} ${styles.leadGrid}`:styles.grid}>{leads?<div className={styles.leadWorkspace}><CoordinatorWorkspace ownerId={Number(user.id)} initialBucket={ownerLeadBucket(params.bucket)}/></div>:<OwnerInbox variant="control"/>}<aside className={styles.aside} aria-label="Настройки приложения">
       <h2 className={styles.asideHeading}>Управление</h2>
       <Link prefetch={false} className={styles.crmLink} href="/admin">Сегодня в CRM <span aria-hidden="true">↗</span></Link>
       <OwnerControlInstall />

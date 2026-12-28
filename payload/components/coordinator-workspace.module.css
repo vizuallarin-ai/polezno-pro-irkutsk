@@ -27,6 +27,35 @@
 .contactEvidence .attestation {display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
 .contactEvidence .attestation input {min-height:20px;width:20px;height:20px;}
 
+/* The owner PWA has a narrower app card, not the general Payload panel.
+   Apply native-control ergonomics only in its explicitly marked workspace.
+   Keep the synchronous owner suspension rules last and unmodified. */
+.workspace[data-owner-control-workspace="true"] {grid-template-columns:minmax(0,1fr);padding:0;}
+.workspace[data-owner-control-workspace="true"] > h2 {margin:0;font-size:clamp(1.35rem,2.2vw,1.65rem);line-height:1.25;}
+.workspace[data-owner-control-workspace="true"] > p {margin:0;line-height:1.45;}
+.workspace[data-owner-control-workspace="true"] :is(button,input,select) {box-sizing:border-box;min-width:0;max-width:100%;}
+.workspace[data-owner-control-workspace="true"] .detail {min-width:0;}
+.workspace[data-owner-control-workspace="true"] .detail > h3 {margin:0 0 10px;line-height:1.3;}
+.workspace[data-owner-control-workspace="true"] .detail > p {margin:0 0 10px;line-height:1.5;}
+.workspace[data-owner-control-workspace="true"] .detail label {min-width:0;max-width:100%;}
+.workspace[data-owner-control-workspace="true"] :is(.consent,.contactEvidence) {grid-template-columns:minmax(0,1fr);min-width:0;}
+.workspace[data-owner-control-workspace="true"] .contactEvidence label {grid-template-columns:minmax(0,1fr);min-width:0;}
+.workspace[data-owner-control-workspace="true"] .contactEvidence legend {max-width:100%;white-space:normal;}
+.workspace[data-owner-control-workspace="true"] .contactEvidence :is(select,input:not([type="checkbox"])) {width:100%;}
+.workspace[data-owner-control-workspace="true"] .contactEvidence > button {margin:0;}
+.workspace[data-owner-control-workspace="true"] .contactEvidence .attestation {display:grid;grid-template-columns:20px minmax(0,1fr);align-items:start;gap:8px;min-height:44px;cursor:pointer;}
+.workspace[data-owner-control-workspace="true"] .contactEvidence .attestation input {min-height:20px;width:20px;height:20px;margin:2px 0 0;padding:0;cursor:pointer;}
+@media(max-width:480px){
+ .workspace[data-owner-control-workspace="true"] .detail label {display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:4px;}
+ .workspace[data-owner-control-workspace="true"] .detail label :is(select,input:not([type="checkbox"])) {width:100%;}
+ .workspace[data-owner-control-workspace="true"] .contactEvidence .attestation {grid-template-columns:20px minmax(0,1fr);gap:8px;}
+ .workspace[data-owner-control-workspace="true"] .summary {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}
+ .workspace[data-owner-control-workspace="true"] .summary button {width:100%;overflow-wrap:normal;word-break:normal;}
+}
+@media(max-width:400px){
+ .workspace[data-owner-control-workspace="true"] .summary button:is([data-owner-bucket="booked"],[data-owner-bucket="unscheduled"]) {grid-column:1/-1;}
+}
+
 /* Hide the previous document synchronously during owner session revalidation, including bfcache resumes. */
 .contextNotice { display:none; }
 .workspace[data-owner-suspended="true"] > :not(.contextNotice) { display:none; }
