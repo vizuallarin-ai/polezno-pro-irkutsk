@@ -19,7 +19,7 @@ export function usePassportHeaderEdge(indexRef:RefObject<HTMLDivElement|null>){
   const tick=(time:number)=>{frame=0;sync();if(time<until)frame=requestAnimationFrame(tick);};
   // Header's transform takes at most 340ms. Repeated direction changes start
   // a fresh bounded observation period; nothing runs continuously at rest.
-  const follow=()=>{sync();until=performance.now()+500;if(!frame)frame=requestAnimationFrame(tick);};
+  const follow=()=>{sync();if(!desktop.matches){if(frame)cancelAnimationFrame(frame);frame=0;until=0;return;}until=performance.now()+500;if(!frame)frame=requestAnimationFrame(tick);};
   const onTransition=(event:TransitionEvent)=>{if(event.target===header&&event.propertyName==="transform")follow();};
   const mutations=new MutationObserver(follow);
   mutations.observe(header,{attributes:true,attributeFilter:["data-hidden"]});
