@@ -15,6 +15,20 @@
   overflow-wrap: break-word;
 }
 .atlas :global(.passport-edition-details) { container-type: inline-size; }
+/* Product passport photos use their exact source frame, with no internal
+   border or legacy 2:1 mobile city-photo minimum. City fallback keeps its
+   existing layout; existing media radius and elevation remain. */
+:global(.sh-public) .atlas :global(.passport-hero-image[data-passport-product-hero]) {
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  border-width: 0;
+}
+:global(.sh-public) .atlas :global(.passport-product-hero-opener:focus-visible) {
+  outline: 3px solid var(--sh-wave);
+  outline-offset: -3px;
+}
+
 .guideActions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
