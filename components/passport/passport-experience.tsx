@@ -8,7 +8,7 @@ import { PassportMediaSection } from "./passport-media";
 import { compactPassportPlaces } from "@/lib/passport-edition-places";
 import styles from "./passport-actions.module.css";
 
-import { useEffect, useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { SocialIconLink } from "@/components/contact/social-icon-link";
 import type { SocialContactLink } from "@/lib/social-contact";
@@ -43,7 +43,7 @@ function safeContactUrl(value: string): string | null {
 
 
 export function PassportExperience({ data, initialVersion, socials = [], socialDisclaimer, preview = true }: { socials?: SocialContactLink[]; socialDisclaimer?:string; data: PassportData; initialVersion: Version; preview?: boolean }) {
-  useEffect(() => preview ? undefined : recoverInitialPartnerHash(window), [preview]);
+  useLayoutEffect(() => preview ? undefined : recoverInitialPartnerHash(window), [preview]);
   const [version, setVersion] = useState<Version>(initialVersion);
   const [catalogVersion, setCatalogVersion] = useState<"all" | Version>("all");
   const [category, setCategory] = useState("all");

@@ -2,12 +2,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { recoverInitialPartnerHash } from "../components/passport/partner-hash-recovery.ts";
 
-function fixture(hash = "#stamp-3", state = "complete") {
+function fixture(hash = "#stamp-3", state = "complete", navType = "navigate") {
   let seq = 0;
   let rect = { top: 4000, height: 300 };
   let match = true;
   let present = true;
   const frames = new Map();
+  const timers = new Map();
   const events = new Map();
   const calls = [];
   const target = {
@@ -15,12 +16,16 @@ function fixture(hash = "#stamp-3", state = "complete") {
     getBoundingClientRect: () => rect,
     scrollIntoView: (options) => calls.push(options),
   };
-  const doc = { readyState: state, getElementById: (id) => present && id === "stamp-3" ? target : null };
+  const doc = { readyState: state, documentElement: { scrollHeight: 6794 }, getElementById: (id) => present && id === "stamp-3" ? target : null };
   const window = {
     location: { hash },
     document: doc,
     scrollY: 0,
     innerHeight: 900,
+    performance: { getEntriesByType: () => [{ type: navType }] },
+    getComputedStyle: () => ({scrollMarginTop: rect.height > 0 ? "160px" : "0px"}),
+    setTimeout: (fn, delay) => { timers.set(++seq, {fn,delay}); return seq; },
+    clearTimeout: id => timers.delete(id),
     requestAnimationFrame: (fn) => { frames.set(++seq, fn); return seq; },
     cancelAnimationFrame: (id) => frames.delete(id),
     addEventListener: (type, fn) => events.set(type, fn),
@@ -32,7 +37,8 @@ function fixture(hash = "#stamp-3", state = "complete") {
     pending.forEach(fn => fn(0));
   };
   return {
-    window, doc, events, calls, frames, frame,
+    window, doc, events, calls, frames, frame, timers,
+    fireTimer: delay => { const entry = [...timers].find(([,t]) => t.delay === delay); if (entry) { timers.delete(entry[0]); entry[1].fn(); } },
     start: () => recoverInitialPartnerHash(window),
     settle: () => { frame(); frame(); },
     setRect: (top, height = 300) => { rect = { top, height }; },
@@ -69,7 +75,6 @@ test("preserve native anchor, nonzero scroll, visible target or unavailable targ
   for (const change of [
     (f) => { f.window.scrollY = 500; },
     (f) => f.setRect(140),
-    (f) => f.setRect(4000, 0),
     (f) => f.setPresent(false),
     (f) => f.setMatch(false),
   ]) {
@@ -111,5 +116,63 @@ test("any interaction, hash change, pagehide and effect cleanup cancel pending r
       assert.equal(f.events.size, 0, kind);
       assert.equal(f.frames.size, 0, kind);
     }
+  }
+});
+
+test("repair an observed native history clamp only after the actual layout expands", () => {
+  for (const navType of ["reload", "back_forward"]) {
+    const f = fixture("#stamp-3", "complete", navType);
+    f.doc.documentElement.scrollHeight = 1236;
+    f.window.scrollY = 336;
+    f.setRect(0, 0);
+    f.start();
+    f.settle();
+    assert.equal(f.calls.length, 0);
+    f.doc.documentElement.scrollHeight = 6794;
+    f.setRect(4039, 300);
+    f.fireTimer(60); f.settle();
+    assert.deepEqual(f.calls, [{ block: "start", behavior: "instant" }]);
+    assert.equal(f.events.size, 0);
+    assert.equal(f.timers.size, 0);
+    f.settle();
+    assert.equal(f.calls.length, 1);
+  }
+});
+
+test("do not infer clamping from an ordinary history restore, even near the top", () => {
+  for (const navType of ["reload", "back_forward"])
+    for (const y of [0, 200, 336, 3000]) {
+      const f=fixture("#stamp-3","complete",navType);
+      f.window.scrollY=y; f.start(); f.settle();
+      assert.equal(f.calls.length,0);
+      assert.equal(f.events.size,0);
+    }
+});
+
+test("a collapsed layout is not sufficient if native or user scroll has moved away from its clamp", () => {
+  for (const y of [0,200,1000]) {
+    const f=fixture("#stamp-3","complete","back_forward");
+    f.doc.documentElement.scrollHeight=1236; f.setRect(0,0);
+    f.start();f.settle();f.window.scrollY=y;
+    f.doc.documentElement.scrollHeight=6794; f.setRect(4000,300);
+    f.fireTimer(60);f.settle();
+    assert.equal(f.calls.length,0);
+  }
+});
+
+test("late layout recovery is bounded and cancels immediately on user interaction", () => {
+  for (const cancellation of ["deadline","wheel","pointerdown","touchstart","keydown","hashchange","cleanup"]) {
+    const f=fixture("#stamp-3","complete","reload");
+    f.doc.documentElement.scrollHeight=1236;f.window.scrollY=336;f.setRect(0,0);
+    const stop=f.start();f.settle();
+    if (cancellation==="deadline") f.fireTimer(2500);
+    else if(cancellation==="cleanup") stop?.();
+    else f.emit(cancellation);
+    f.doc.documentElement.scrollHeight=6794;f.setRect(4000,300);
+    f.fireTimer(60);f.settle();
+    assert.equal(f.calls.length,0,cancellation);
+    assert.equal(f.events.size,0,cancellation);
+    assert.equal(f.timers.size,0,cancellation);
+    assert.equal(f.frames.size,0,cancellation);
   }
 });
