@@ -27,12 +27,13 @@ interface PhotoDetailClientProps {
   similar: PublicPhoto[];
   arPostcard?: PublicArPostcard | null;
   artifactAttribution?: { sourceTitle?: string; modificationNote?: string };
-  /** Strict native photo-day projection; keep navigation inside the traveler app. */
-  travelerDay?: string;
+  /** Native date, or null for a verified legacy photo with no publication date.
+   * Omit for the canonical website detail; navigation stays in its own scope. */
+  travelerDay?: string|null;
 }
 
 export function PhotoDetailClient({ photo, similar, arPostcard, artifactAttribution, travelerDay }: PhotoDetailClientProps) {
-  const travelerMode=!!travelerDay;
+  const travelerMode=travelerDay!==undefined;
   const relatedRoute = photo.relatedRoutes[0];
   const photoYearLabel = formatPhotoYearLabel(photo);
 
@@ -42,7 +43,7 @@ export function PhotoDetailClient({ photo, similar, arPostcard, artifactAttribut
         <div className="mx-auto max-w-7xl px-6 lg:px-8 py-8 lg:py-12">
           {travelerMode?<nav className="flex flex-wrap gap-3 mb-6" aria-label="Фотоархив">
             <Link href="/my/updates?type=photos" className="sh-button sh-button--secondary" prefetch={false}>К подборкам</Link>
-            <Link href={"/my/photos?publishedDay="+encodeURIComponent(travelerDay!)} className="sh-button sh-button--secondary" prefetch={false}>К фотографиям за эту дату</Link>
+            {travelerDay&&<Link href={"/my/photos?publishedDay="+encodeURIComponent(travelerDay)} className="sh-button sh-button--secondary" prefetch={false}>К фотографиям за эту дату</Link>}
           </nav>:<nav className="text-sm text-muted-foreground mb-6" aria-label="Хлебные крошки">
             <ol className="flex flex-wrap gap-2">
               <li>

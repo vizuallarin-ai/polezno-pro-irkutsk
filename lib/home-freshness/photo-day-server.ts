@@ -5,7 +5,7 @@ import {irkutskDay,irkutskMidnight,addCalendarDays} from "@/lib/events/calendar"
 import {isValidSlug} from "@/lib/slug";
 import type {PublicPhoto} from "@/types/photos";
 import type {PhotoDoc} from "@/lib/photo-adapter";
-import {photoDayBounds,photoDayFor,photoDayKey,projectPhotoDay,projectPublishedPhoto,validPhotoDay,PHOTO_DAY_LIMIT,type PhotoDayResult} from "./photo-day";
+import {photoDayBounds,photoDayFor,photoDayKey,projectPhotoDay,projectPublishedPhotoDetail,validPhotoDay,PHOTO_DAY_LIMIT,type PhotoDayResult} from "./photo-day";
 import {compareUpdateKey,type UpdateCandidate,type UpdateCursor} from "./feed-policy";
 import type {FreshSource} from "./policy";
 import {readPhotoDayGeometry} from "./photo-day-geometry.server";
@@ -35,14 +35,15 @@ export const readPublishedPhotoDay=cache(async(day:string,now:Date):Promise<Phot
  try{const {getPayloadClient}=await import("@/lib/payload");return readDay(await getPayloadClient(),day,now);}catch{return unavailable();}
 });
 /** Native detail is the same admitted original as the exact publication-day
- * album. No fallback, unverified derivative or nested relation crosses it. */
+ * album, plus legacy undated photos with the identical strict rights gate.
+ * No fallback, unverified derivative or nested relation crosses it. */
 export type PhotoDayDetailResult=
- {state:"ready";photo:PublicPhoto;day:string}|{state:"missing"|"unavailable"};
+ {state:"ready";photo:PublicPhoto;day:string|null}|{state:"missing"|"unavailable"};
 export async function readPhotoDayDetail(payload:Client,slug:string,now:Date):Promise<PhotoDayDetailResult>{
  if(!isValidSlug(slug)||slug.length>160)return {state:"missing"};
  if(!Number.isFinite(now.getTime()))return {state:"unavailable"};
  try{
-  const result=await payload.find({collection:"photos",where:and(eligibleWhere,{slug:{equals:slug}},{publishedAt:{less_than_equal:now.toISOString()}}),
+  const result=await payload.find({collection:"photos",where:and(eligibleWhere,{slug:{equals:slug}}),
    depth:1,draft:false,overrideAccess:false,limit:2,page:1,select:photoSelect});
   const docs=result.docs;
   if(!Array.isArray(docs)||(result.page!=null&&result.page!==1)||result.hasNextPage!==false||
@@ -50,9 +51,8 @@ export async function readPhotoDayDetail(payload:Client,slug:string,now:Date):Pr
   if(!docs.length)return {state:"missing"};
   const doc=docs[0] as unknown as PhotoDoc;
   if(!doc||typeof doc.id!=="number"||!Number.isSafeInteger(doc.id)||doc.id<=0||doc.slug!==slug)return {state:"unavailable"};
-  const day=photoDayFor(doc.publishedAt,now);
-  const admitted=day&&projectPublishedPhoto(doc,day,now);
-  return admitted?{state:"ready",photo:admitted.photo,day}:{state:"missing"};
+  const admitted=projectPublishedPhotoDetail(doc,now);
+  return admitted?{state:"ready",...admitted}:{state:"missing"};
  }catch{return {state:"unavailable"};}
 }
 export const readPublishedPhotoDayDetail=cache(async(slug:string,now:Date):Promise<PhotoDayDetailResult>=>{

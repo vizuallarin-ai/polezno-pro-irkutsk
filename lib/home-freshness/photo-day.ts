@@ -36,9 +36,9 @@ const text=(x:unknown)=>typeof x==="string"&&x.trim()?x.trim():undefined;
 const positive=(x:unknown)=>typeof x==="number"&&x>0&&Number.isSafeInteger(x)?x:undefined;
 const rights=new Set(["own_photo","user_permission","public_domain","licensed"]);
 /** Explicit public permission + native managed media; no fallback image or private relation. */
-export function projectPublishedPhoto(doc:PhotoDoc,day:string,now:Date,proof?:PhotoDayGeometryProof):Eligible|undefined{
+function projectPublicPhotoOriginal(doc:PhotoDoc,proof?:PhotoDayGeometryProof):Eligible|undefined{
  if(doc.status!=="published"||doc.moderationStatus!=="approved"||doc.permissionConfirmed!==true||
-  !rights.has(doc.rightsType??"")||!isValidSlug(doc.slug)||photoDayFor(doc.publishedAt,now)!==day||!isCmsDocPublicReady("photo",doc))return;
+  !rights.has(doc.rightsType??"")||!isValidSlug(doc.slug)||!isCmsDocPublicReady("photo",doc))return;
  const image=doc.image,signal=publicMediaSignal(image);
  if(!image||typeof image!=="object"||!signal||typeof image.url!=="string"||
   !image.url.startsWith("/")||/[?#\\]/u.test(image.url))return;
@@ -62,6 +62,23 @@ export function projectPublishedPhoto(doc:PhotoDoc,day:string,now:Date,proof?:Ph
  const fit=geometry?.exact?"original":geometry?.canCover&&allowsNativeCardCover(doc,signal.id,path.nativePath)?"cover":undefined;
  if(fit)media.photoDayFrame=photoDayFrameForMedia({fit,mediaId:signal.id,imageSrc:path.nativePath},media);
  return {photo,media,credit};
+}
+/** The album's admission still requires an explicit valid publication instant
+ * belonging to the exact Irkutsk civil day. Legacy undated media cannot enter. */
+export function projectPublishedPhoto(doc:PhotoDoc,day:string,now:Date,proof?:PhotoDayGeometryProof):Eligible|undefined{
+ if(photoDayFor(doc.publishedAt,now)!==day)return;
+ return projectPublicPhotoOriginal(doc,proof);
+}
+/** Public detail may be the target of an existing attribution link to an
+ * older, intentionally undated photo. Never infer a publication date from an
+ * edit time or capture year; only absent/null/empty native dates are undated. */
+export function projectPublishedPhotoDetail(doc:PhotoDoc,now:Date):{photo:PublicPhoto;day:string|null}|undefined{
+ if(!Number.isFinite(now.getTime()))return;
+ const undated=doc.publishedAt==null||doc.publishedAt==="";
+ const day=undated?null:photoDayFor(doc.publishedAt,now);
+ if(!undated&&!day)return;
+ const admitted=projectPublicPhotoOriginal(undated?{...doc,publishedAt:undefined}:doc);
+ return admitted?{photo:admitted.photo,day:day??null}:undefined;
 }
 export type PhotoDayResult={state:"ready"|"limited"|"unavailable";photos:PublicPhoto[];card?:FreshCandidate};
 export function photoCountLabel(n:number):string{

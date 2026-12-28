@@ -36,7 +36,29 @@ test("native detail is the same strict public original/rights as the admitted da
  assert(args);
  assert.equal(args.draft,false);assert.equal(args.overrideAccess,false);assert.equal(args.limit,2);assert.equal(args.depth,1);
  assert.match(JSON.stringify(args.where),/"slug":{"equals":"city-photo"}/);
+ assert.doesNotMatch(JSON.stringify(args.where),/publishedAt/);assert.match(JSON.stringify(args.select),/"publishedAt":true/);
  assert.doesNotMatch(JSON.stringify(args.select),/pairedPhoto|relatedArticles|relatedRoutes|submittedBy/);
+});
+test("legacy undated public photo detail preserves the exact original/rights but never joins an album",async()=>{
+ for(const publishedAt of [undefined,null,""]){
+  const legacy=row({publishedAt,updatedAt:now.toISOString(),createdAt:now.toISOString()});
+  const result=await readPhotoDayDetail(fake(response([legacy])),"city-photo",now);
+  assert.equal(result.state,"ready");
+  if(result.state!=="ready")assert.fail();
+  assert.equal(result.day,null);
+  assert.equal(result.photo.publishedAt,undefined);
+  assert.equal(result.photo.originalImageUrl,image.url);
+  assert.equal(result.photo.authorName,"Photographer");
+  assert.equal(result.photo.licenseText,"CC BY 4.0");
+  assert.equal(result.photo.sourceUrl,"https://commons.wikimedia.org/wiki/File:City-photo");
+  assert.deepEqual(projectPhotoDay(day,[legacy],true,now),{state:"limited",photos:[]});
+ }
+ for(const extra of [{status:"draft"},{moderationStatus:"pending"},{permissionConfirmed:false},{rightsType:"unknown"},{licenseText:""},{authorName:""},{sourceUrl:"https://foo.test/private?token=a"},{image:1},{image:{...image,visibility:"private"}},{image:{...image,filename:"other.webp"}},{image:{...image,url:"https://external.com/file.webp"}}]){
+  assert.deepEqual(await readPhotoDayDetail(fake(response([row({...extra,publishedAt:null})])),"city-photo",now),{state:"missing"});
+ }
+ for(const publishedAt of [" ","2026-12-27","2026-02-31T12:00:00Z","not-a-date","2026-12-27T06:01:00Z"]){
+  assert.deepEqual(await readPhotoDayDetail(fake(response([row({publishedAt})])),"city-photo",now),{state:"missing"});
+ }
 });
 test("native detail denies draft, unlicensed, private, incomplete and forged data and distinguishes missing from failure",async()=>{
  for(const extra of [{status:"draft"},{moderationStatus:"pending"},{permissionConfirmed:false},{rightsType:"unknown"},{licenseText:""},{authorName:""},{sourceUrl:"https://foo.test/private?token=a"},{image:1},{image:{...image,visibility:"private"}},{image:{...image,url:"https://external.com/file.webp"}},{publishedAt:"2026-12-27T06:01:00Z"}]){
@@ -74,6 +96,16 @@ test("native photo gallery has real 16:9 contain frame, native action, full righ
  assert.match(detail,/Синтетическое описание/);assert.match(detail,/CC BY 4\.0/);
  assert.match(detail,/https:\/\/commons\.wikimedia\.org\/wiki\/File:City-photo/);
  assert.doesNotMatch(detail,/href="\/(?:explore|map|contact|souvenirs|ar-postcards)(?:\/|"|\?)/);
+});
+test("verified legacy photo back goes to native collection, never a fabricated day or the website",async()=>{
+ const result=await readPhotoDayDetail(fake(response([row({publishedAt:null})])),"city-photo",now);
+ assert.equal(result.state,"ready");
+ if(result.state!=="ready")assert.fail();
+ const body=renderToStaticMarkup(nativeHosts(PhotoDetailClient({photo:result.photo,similar:[],travelerDay:result.day})));
+ assert.match(body,/href="\/my\/updates\?type=photos"/);
+ assert.match(body,/Photographer/);assert.match(body,/CC BY 4\.0/);
+ assert.doesNotMatch(body,/publishedDay=|href="\/(?:explore|map|contact|souvenirs|ar-postcards)(?:\/|"|\?)/);
+ assert.match(read("app/(traveler)/my/photos/[slug]/page.tsx"),/travelerDay=\{result.day\}/);
 });
 test("native press section preserves canonical hash, shared card, only published actual source with explicit external action",()=>{
  const item:PassportMedia={outlet:"Синтетическое СМИ",title:"Публикация",description:"Синтетический текст",type:"article",status:"published",url:"https://example.com/news",publishedAt:day};
