@@ -115,6 +115,8 @@ export function RouteStopPicker({ readOnly }: UIFieldClientProps) {
   });
   const markerById=new Map(markerLayout.map(marker=>[marker.id,marker]));
   const crowded=markerLayout.some(marker=>marker.label===null);
+  const sharedAnchor=markerLayout.some(marker=>marker.coincident);
+  const closeAnchors=markerLayout.some(marker=>marker.nearby);
   function pan(dx:number,dy:number){const point=coordinateAtPixel(viewport.width/2+dx,viewport.height/2+dy,viewport);if(point)setCenter(point);}
   const controls={display:"flex",gap:8,flexWrap:"wrap" as const,alignItems:"center"};
   return <section className={styles.picker} aria-label="Редактор остановок" style={{border:"1px solid var(--theme-elevation-200)",borderRadius:8,padding:16,marginBottom:20}}>
@@ -159,7 +161,10 @@ export function RouteStopPicker({ readOnly }: UIFieldClientProps) {
           style={{left:placement.label.x,top:placement.label.y}}><span className={styles.stopBadge} aria-hidden="true">{number}</span></button>;
       })}
     </div>
+    {sharedAnchor&&<p className={styles.markerHint}>Некоторые остановки находятся в одной точке карты. Выберите номер или остановку в списке.</p>}
+    {!sharedAnchor&&closeAnchors&&<p className={styles.markerHint}>Некоторые точки очень близко. При необходимости увеличьте масштаб.</p>}
     {crowded&&<p className={styles.markerHint}>Часть точек показана без номеров: увеличьте масштаб или выберите остановку в списке.</p>}
+    {chosen&&markerById.get(chosen.id)?.label===null&&<p className={styles.markerHint}>Выбрана остановка {chosen.order||chosen.index+1}: {chosen.title||"Без названия"}. Номер не помещается на карте — увеличьте масштаб.</p>}
     {pending&&<p className={styles.markerHint}>Сейчас выбираются координаты: нажмите на нужное место карты.</p>}
     {tiles.ready&&<div style={controls}><a href="https://yandex.ru/maps/" target="_blank" rel="noopener noreferrer">Открыть в Картах</a><a href="https://yandex.ru/legal/maps_termsofuse" target="_blank" rel="noopener noreferrer">Условия использования Яндекс Карт</a></div>}
     {!tiles.ready&&localVisible&&<div style={controls}><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a><span>Данные {R1_STATIC_DATA_DATE} · только сохранённая область</span><a href={R1_STATIC_SOURCE} download>Исходные данные</a></div>}
