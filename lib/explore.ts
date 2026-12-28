@@ -220,6 +220,28 @@ export const getExploreMaterial = cache(async function getExploreMaterial(
   return demo ? mapDemoMaterial(demo) : null;
 });
 
+/** Native traveler reads are public-only and fail closed. No demo fallback,
+ * draft mode, or swallowing a database failure as a missing article. */
+export async function readPublicExploreMaterial(payload: import("payload").Payload,slug:string):Promise<ExploreMaterialView|null>{
+  const {isValidSlug}=await import("@/lib/slug");
+  if(!isValidSlug(slug)||isExploreCategorySlug(slug))return null;
+  const result=await payload.find({
+    collection:"articles",
+    where:{and:[{slug:{equals:slug}},ARTICLE_PUBLISHED_WHERE]},
+    draft:false,overrideAccess:false,limit:2,depth:2,
+  });
+  const {assertCompleteCatalogPage}=await import("@/lib/traveler/guest");
+  assertCompleteCatalogPage(result.docs.length,result.totalDocs,result.hasNextPage,2);
+  if(result.docs.length>1)throw Error("ambiguous article");
+  const raw=result.docs[0];
+  if(!raw||raw.slug!==slug||raw.status!=="published"||raw._status!=="published")return null;
+  const {projectNativeArticleCard}=await import("@/lib/article-card-presentation");
+  const card=projectNativeArticleCard(raw as unknown as Record<string,unknown>);
+  if(!card)return null;
+  const article=mapCmsDoc(raw as unknown as CmsArticleDoc);
+  return article?{...article,coverUrl:card.coverUrl,coverMediaId:card.coverMediaId}:null;
+}
+
 export const getExploreMaterialsByCategory = cache(async function getExploreMaterialsByCategory(
   category: string
 ): Promise<ExploreMaterialView[]> {
