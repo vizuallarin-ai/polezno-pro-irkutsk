@@ -106,7 +106,7 @@ export async function PlaceDetail({slug,travelerMode=false,admittedPlaces}:{slug
       </div>
       {place.sourceRoute && <section data-place-source-route className="mt-12 border-t border-border pt-6">
         <h2 className="type-section-title mb-4">Входит в маршрут</h2>
-        <a className="sh-button sh-button--secondary" href={travelerMode?travelerHref({kind:"route",slug:place.sourceRoute.slug}):`/map/${encodeURIComponent(place.sourceRoute.slug)}`}>{ru(place.sourceRoute.title)} →</a>
+        <a className="sh-button sh-button--secondary" href={travelerMode?travelerHref({kind:"route",slug:place.sourceRoute.slug}):`/map/${encodeURIComponent(place.sourceRoute.slug)}`}>{ru(place.sourceRoute.title)}</a>
       </section>}
       {relatedSections.length > 0 && <section data-place-related className="mt-10 border-t border-border pt-6">
         <h2 className="type-section-title mb-5"><ManagedText field="places_slug_01" /></h2>
