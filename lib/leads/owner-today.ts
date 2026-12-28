@@ -13,6 +13,17 @@ export function ownerLeadBucket(value: unknown): OwnerLeadBucket {
 export function ownerLeadHref(bucket: OwnerLeadBucket = "all") {
   return "/owner-control/inbox?view=leads" + (bucket === "all" ? "" : "&bucket=" + bucket);
 }
+/** Only a canonical positive integer from a private link; arrays and coercions are invalid. */
+export function ownerLeadId(value: unknown): number | undefined {
+  if (typeof value !== "string" || !/^[1-9][0-9]{0,15}$/u.test(value)) return undefined;
+  const id = Number(value);
+  return Number.isSafeInteger(id) && String(id) === value ? id : undefined;
+}
+export function ownerInboxLeadHref(id: unknown): string {
+  return typeof id === "number" && Number.isSafeInteger(id) && id > 0
+    ? ownerLeadHref() + "&leadId=" + id
+    : ownerLeadHref();
+}
 export function ownerTodayCounts(value: unknown): Record<OwnerTodayBucket, number> | null {
   if (!value || typeof value !== "object") return null;
   const data = value as { role?: unknown; totals?: Record<string, unknown> };

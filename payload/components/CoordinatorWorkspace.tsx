@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useRef,useState} from "react";
+import {useCallback,useEffect,useRef,useState} from "react";
 import {REQUEST_TYPE_OPTIONS} from "@/lib/leads-constants";
 import {OWNER_TIMEZONE} from "@/lib/leads/crm";
 import {OWNER_BADGE_CHANNEL} from "@/lib/owner-inbox-badge";
@@ -19,10 +19,14 @@ const labels:Record<string,string>={new:"Новая",in_progress:"Нужно с�
 const followUpLabel:Record<string,string>={overdue:"Просрочено",today:"На сегодня",unscheduled:"Без следующего шага"};
 const date=(v:string|null|undefined)=>v&&Number.isFinite(Date.parse(v))?new Intl.DateTimeFormat("ru-RU",{dateStyle:"short",timeStyle:"short",timeZone:OWNER_TIMEZONE}).format(new Date(v)):"Не назначен";
 async function get<T>(url:string,signal?:AbortSignal,ownerId?:number):Promise<T>{const r=await fetch(url,{cache:"no-store",signal,headers:ownerId===undefined?undefined:{"X-Owner-Control-Actor":String(ownerId)}});if(!r.ok)throw Object.assign(Error("CRM недоступна"),{status:r.status});return r.json();}
-export function CoordinatorWorkspace({initialBucket="all",ownerId}: {initialBucket?:CrmQueueFilters["bucket"];ownerId?:number} = {}){
+export function CoordinatorWorkspace({initialBucket="all",ownerId,initialLeadId}: {initialBucket?:CrmQueueFilters["bucket"];ownerId?:number;initialLeadId?:number} = {}){
  const [filters,setFilters]=useState<CrmQueueFilters>(()=>({...DEFAULT_CRM_FILTERS,bucket:initialBucket})),[revision,setRevision]=useState(0),[result,setResult]=useState<QueueResult|null>(null);
  const [detail,setDetail]=useState<Detail|null>(null),[detailLoading,setDetailLoading]=useState(false),[error,setError]=useState(""),[busy,setBusy]=useState(false),[when,setWhen]=useState(""),[assign,setAssign]=useState("");
  const detailRequest=useRef<AbortController|null>(null);
+ // Only the owner PWA can request auto-open. Retain the target across account
+ // revalidation while it is still the active deep-link, not after user navigation.
+ const deepLink=useRef(ownerId!==undefined?initialLeadId:undefined);
+ const deepLinkHeading=useRef<HTMLHeadingElement|null>(null),deepLinkFocused=useRef(false);
  const queueRequest=useRef<AbortController|null>(null),contextEpoch=useRef(0),suspended=useRef(false),workspaceRef=useRef<HTMLElement|null>(null);
  const inFlight=useRef(false);
  const [pending,setPending]=useState<Pending|null>(null),[staleLead,setStaleLead]=useState<number|null>(null);
@@ -52,7 +56,7 @@ export function CoordinatorWorkspace({initialBucket="all",ownerId}: {initialBuck
  },[query,revision,ownerId]);
  useEffect(()=>{if(ownerId!==undefined&&current&&!suspended.current)workspaceRef.current?.removeAttribute("data-owner-suspended");},[ownerId,current]);
  useEffect(()=>()=>detailRequest.current?.abort(),[]);
- function clearDetail(){detailRequest.current?.abort();setDetail(null);setDetailLoading(false);setError("");setWhen("");setAssign("");setStaleLead(null);setChannel("");setAttemptOutcome("");setOccurred("");setAttested(false);}
+ function clearDetail(){deepLink.current=undefined;detailRequest.current?.abort();setDetail(null);setDetailLoading(false);setError("");setWhen("");setAssign("");setStaleLead(null);setChannel("");setAttemptOutcome("");setOccurred("");setAttested(false);}
  function change(next:Partial<CrmQueueFilters>){clearDetail();setFilters(prev=>({...prev,...next,page:next.page??1}));}
  function refresh(){clearDetail();setRevision(n=>n+1);}
  useEffect(()=>{
@@ -77,13 +81,24 @@ export function CoordinatorWorkspace({initialBucket="all",ownerId}: {initialBuck
   window.addEventListener("online",validate);
   return()=>{channel?.close();window.removeEventListener("irkportal-owner-badge-session-clear",changed);document.removeEventListener("visibilitychange",visibility);window.removeEventListener("pagehide",conceal);window.removeEventListener("pageshow",validate);window.removeEventListener("focus",validate);window.removeEventListener("offline",conceal);window.removeEventListener("online",validate);};
  },[ownerId]);
- async function open(id:number,historyPage=1){
+ const open=useCallback(async (id:number,historyPage=1,fromDeepLink=false)=>{
   if(ownerId!==undefined&&(!ownerVerified||suspended.current))return;
+  if(!fromDeepLink)deepLink.current=undefined;
+  const epoch=contextEpoch.current;
   detailRequest.current?.abort();const controller=new AbortController();detailRequest.current=controller;
   setError("");setDetail(null);setDetailLoading(true);setWhen("");setAssign("");setStaleLead(null);setChannel("");setAttemptOutcome("");setOccurred("");setAttested(false);
-  try{const item=await get<Detail>(endpoint+"?"+new URLSearchParams({leadId:String(id),historyPage:String(historyPage)}),controller.signal,ownerId);if(!controller.signal.aborted)setDetail(item);}
-  catch{if(!controller.signal.aborted)setError("Заявка недоступна");}finally{if(!controller.signal.aborted)setDetailLoading(false);}
- }
+  try{const item=await get<Detail>(endpoint+"?"+new URLSearchParams({leadId:String(id),historyPage:String(historyPage)}),controller.signal,ownerId);if(!controller.signal.aborted&&epoch===contextEpoch.current){if(ownerId!==undefined&&item.lead.id!==id)throw Error("Context");setDetail(item);}}
+  catch{if(!controller.signal.aborted&&epoch===contextEpoch.current)setError("Заявка недоступна");}finally{if(!controller.signal.aborted&&epoch===contextEpoch.current)setDetailLoading(false);}
+ },[ownerId,ownerVerified]);
+ useEffect(()=>{
+  if(ownerId===undefined||!ownerVerified||suspended.current||deepLink.current===undefined)return;
+  void open(deepLink.current,1,true);
+ },[ownerId,ownerVerified,open]);
+ useEffect(()=>{
+  if(detail?.lead.id!==deepLink.current||!ownerVerified||deepLinkFocused.current||!deepLinkHeading.current)return;
+  deepLinkFocused.current=true;
+  deepLinkHeading.current.focus();
+ },[detail,ownerVerified]);
  async function execute(attempt:Pending){
   if(inFlight.current||!ownerVerified||suspended.current)return;const epoch=contextEpoch.current;inFlight.current=true;setBusy(true);setPending(attempt);setError("");setStaleLead(null);
   try{
@@ -138,7 +153,7 @@ export function CoordinatorWorkspace({initialBucket="all",ownerId}: {initialBuck
   {pending&&<div className={styles.toolbar}><span>{ownerVerified?"Результат действия не подтверждён. Можно проверить или повторить то же действие.":"Сначала проверяем доступ."}</span><button type="button" disabled={busy||!ownerVerified} onClick={()=>execute(pending)}>Повторить то же действие</button><button type="button" disabled={busy||!ownerVerified} onClick={discardPending}>Обновить вместо повтора</button></div>}
   {staleLead!==null&&<button type="button" disabled={busy} onClick={()=>open(staleLead)}>Обновить карточку</button>}
   {detailLoading&&<p role="status">Загрузка карточки…</p>}
-  {detail&&<article className={styles.detail}><h3>{detail.lead.name} · №{detail.lead.id}</h3>
+  {detail&&<article className={styles.detail}><h3 ref={deepLinkHeading} tabIndex={ownerId!==undefined?-1:undefined}>{detail.lead.name} · №{detail.lead.id}</h3>
    <button type="button" disabled={mutationBlocked} onClick={clearDetail}>Закрыть карточку</button>
    <p>{labels[detail.lead.status]||detail.lead.status} · {requestLabel(detail.lead.request_type)}</p><p>{contacts(detail.lead)}</p><p>{detail.lead.message}</p><p>Следующий контакт: {date(detail.lead.next_contact_at)}</p><p>Последний контакт: {date(detail.lead.last_contact_at)}</p>
    <section aria-label="Сведения о согласии" className={styles.consent}><h4>Сведения о согласии</h4><p>{detail.consent.request==="recorded_matches_form"?"В записи указано согласие на обработку обращения; данные совпадают с текущей формой, источник не подтверждён.":detail.consent.request==="recorded_unverified"?"В записи отмечено согласие на обработку обращения; источник или версия не подтверждены.":"В записи нет подтверждения согласия на обработку обращения."}</p>{detail.consent.version&&<p>Версия: {detail.consent.version}</p>}{detail.consent.recordedAt&&<p>Дата в записи: {date(detail.consent.recordedAt)}</p>}<p>Отзыв, маркетинг, передача партнёру: отдельное согласие не подтверждено. Это не разрешение на отправку.</p></section>
