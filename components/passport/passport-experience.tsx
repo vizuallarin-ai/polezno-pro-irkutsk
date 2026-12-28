@@ -8,7 +8,7 @@ import { PassportMediaSection } from "./passport-media";
 import { compactPassportPlaces } from "@/lib/passport-edition-places";
 import styles from "./passport-actions.module.css";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { SocialIconLink } from "@/components/contact/social-icon-link";
 import type { SocialContactLink } from "@/lib/social-contact";
@@ -20,6 +20,7 @@ import { formatPublicTextFields, formatRussianText } from "@/lib/typography/russ
 
 import { trackAnalyticsEvent } from "@/lib/analytics-events";
 import { PassportPartnerCard } from "./passport-partner-card";
+import { recoverInitialPartnerHash } from "./partner-hash-recovery";
 import { partnerCatalogFilter } from "@/lib/partner-public-projection";
 type Story = { id: string; title: string; subtitle?: string; slug: string; excerpt: string; placeIds: string[]; image: string; imageAlt: string; published: boolean };
 type Place = { publicHref?: string; id: string; title: string; slug: string; address: string; image: string; imageAlt: string };
@@ -42,6 +43,7 @@ function safeContactUrl(value: string): string | null {
 
 
 export function PassportExperience({ data, initialVersion, socials = [], socialDisclaimer, preview = true }: { socials?: SocialContactLink[]; socialDisclaimer?:string; data: PassportData; initialVersion: Version; preview?: boolean }) {
+  useEffect(() => preview ? undefined : recoverInitialPartnerHash(window), [preview]);
   const [version, setVersion] = useState<Version>(initialVersion);
   const [catalogVersion, setCatalogVersion] = useState<"all" | Version>("all");
   const [category, setCategory] = useState("all");

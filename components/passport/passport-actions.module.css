@@ -98,6 +98,13 @@
   box-shadow: 0 8px 26px rgb(0 0 0 / 9%);
   scroll-margin-top: calc(var(--sh-header-panel-height, 5.5rem) + 4.5rem);
 }
+/* Outrank the shared passport article offset: both sticky desktop bars
+   must clear the card heading on native fragment navigation. */
+@media (min-width: 768px) {
+  :global(.sh-public) .atlas .partnerCard {
+    scroll-margin-top: calc(var(--sh-header-panel-height, 5.5rem) + 4.5rem);
+  }
+}
 .partnerCard:target { outline: 3px solid #fff; outline-offset: 3px; }
 .partnerHeading { display: flex; align-items: flex-start; gap: .75rem; min-width: 0; }
 .partnerHeading h3 { margin: 0; font-size: clamp(1.25rem, 2vw, 1.55rem); line-height: 1.25; }
