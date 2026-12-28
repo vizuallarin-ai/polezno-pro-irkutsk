@@ -21,7 +21,7 @@ export function shortStampTitles(value: string): string[] {
 
 /** A verified owner presentation alias, never a changed native name. */
 export function passportPartnerPresentation(partner:PassportPartner){
- const owner=partner.id==="1"&&partner.status==="published"&&!partner.demo&&partner.name.replace(/\s+/gu," ").trim()==="Полезно.Про.Иркутск / Ямщикова Алёна";
+ const owner=partner.id==="1"&&partner.status==="published"&&!partner.demo&&partner.name.replace(/\s+/gu," ").trim().toLocaleLowerCase("ru")==="полезно.про.иркутск / ямщикова алёна";
  return owner?{title:"Полезно про Иркутск",byline:"Алёна Ямщикова",contactHref:"/contact#lead-form"}:{title:partner.name,byline:null,contactHref:null};
 }
 export function passportStampCountLabel(count:number):string|null{

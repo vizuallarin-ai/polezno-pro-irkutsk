@@ -56,10 +56,10 @@ test("partner detail alone uses established non-streamed public group to allow t
 
 
 test("owner display separates brand, person and existing contact without changing native record",()=>{
- const p=projectPublishedPartner({id:1,status:"published",name:"Полезно.Про.Иркутск / Ямщикова Алёна"},new Map())!;
+ const p=projectPublishedPartner({id:1,status:"published",name:"Полезно.про.иркутск / Ямщикова Алёна"},new Map())!;
  assert.deepEqual(passportPartnerPresentation(p),{title:"Полезно про Иркутск",byline:"Алёна Ямщикова",contactHref:"/contact#lead-form"});
  for(const row of [{...p,id:"2"},{...p,status:"draft"},{...p,demo:true},{...p,name:"Другой партнёр"}])assert.equal(passportPartnerPresentation(row).contactHref,null);
- assert.equal(p.name,"Полезно.Про.Иркутск / Ямщикова Алёна");
+ assert.equal(p.name,"Полезно.про.иркутск / Ямщикова Алёна");
  assert.deepEqual([0,1,2,5,11,21,24].map(passportStampCountLabel),[null,"1 печать","2 печати","5 печатей","11 печатей","21 печать","24 печати"]);
 });
 test("directory pagination and old stamp links remain bounded and exact for 100 partners",()=>{
