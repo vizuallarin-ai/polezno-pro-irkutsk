@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
-import { layoutStopMarkers, STOP_MARKER_BADGE_SIZE, STOP_MARKER_HIT_SIZE, type StopMarkerPlacement, type StopMarkerPoint } from "../lib/route-geometry/stop-marker-layout";
+import { layoutStopMarkers, STOP_MARKER_BADGE_SIZE, STOP_MARKER_HIT_SIZE, type StopMarkerPlacement, type StopMarkerPoint, type StopMarkerAnchor } from "../lib/route-geometry/stop-marker-layout";
 import { fitStopViewport, viewportPoint, type StopCoordinate } from "../lib/route-geometry/stop-picker";
 
 const karlMarx: StopCoordinate[] = [
@@ -74,8 +74,8 @@ test("every distinct real selected stop stays labeled when the map actually rece
   for(const size of [{width:638,height:318},{width:322,height:238},{width:324,height:240}]){
     const fit=fitStopViewport(karlMarx,size.width,size.height);assert(fit);
     for(const [index,center] of karlMarx.entries()){
-      const anchors=karlMarx.map((p,i)=>({id:String(i+1),...viewportPoint(p,{center,zoom:fit.zoom,...size})}));
-      const visible=anchors.filter(a=>a.x>=0&&a.x<=size.width&&a.y>=0&&a.y<=size.height);
+      const anchors:StopMarkerAnchor[]=karlMarx.map((p,i):StopMarkerAnchor=>({id:String(i+1),...viewportPoint(p,{center,zoom:fit.zoom,...size})}));
+      const visible:StopMarkerAnchor[]=anchors.filter(a=>a.x>=0&&a.x<=size.width&&a.y>=0&&a.y<=size.height);
       const selected=String(index+1);
       const result=layoutStopMarkers(anchors,size.width,size.height,{selected});
       assert.deepEqual(result.map(p=>({id:p.id,...p.anchor})),visible);
