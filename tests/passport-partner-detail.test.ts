@@ -37,8 +37,8 @@ test("detail and compact card retain catalog anchor, original details, route and
   const page = readFileSync("app/(partner-detail)/passport/partners/[id]/page.tsx", "utf8");
   assert.match(page, /getPublishedPassportData\(\)/);
   assert.match(page, /selectPublishedPartner\(data\.partners, id\)/);
-  assert.match(page, /if \(!partner\) notFound\(\)/);
-  assert.match(page, /passport#stamp-/);
+  assert.match(page, /if \(!partner \|\| !data\) notFound\(\)/);
+  assert.match(page, /href=\{passportPartnerReturnHref\(data\.partners,id\)\}/);
   assert.match(card, /id=\{`stamp-/);
   assert.match(card, /preview \|\| p\.demo \|\| p\.status !== "published"/);
   for (const field of ["description", "stampConditions", "benefits", "benefitConditions", "openingHours", "routeHref", "routeTitle"]) assert.ok(card.includes("p."+field));
