@@ -5,6 +5,8 @@ import {isCmsDocPublicReady} from "@/lib/content-readiness";
 import {isValidSlug} from "@/lib/slug";
 import type {PhotoDoc} from "@/lib/photo-adapter";
 import {projectNativePhoto} from "@/lib/photo-native-projection.server";
+import {allowsNativeCardCover} from "@/lib/card-photo-framing";
+import {photoDayFrameForMedia,photoDayGeometry,photoDayVisualMode} from "@/lib/photo-day-card-framing";
 import {publicMediaCreditUrl} from "@/lib/public-media-credit";
 import {getPhotoLicenseHref} from "@/lib/photo-license";
 import type {PublicPhoto} from "@/types/photos";
@@ -27,15 +29,18 @@ export function photoDayBounds(day:string){
 }
 export type PhotoDayCredit={author?:string;sourceLabel?:string;sourceUrl?:string;license?:string;licenseUrl?:string;photoTitle:string;modification?:string;reviewedOwnerPhoto?:ReviewedOwnerPhotoBinding};
 type Eligible={photo:PublicPhoto;media:FreshMedia;credit:PhotoDayCredit};
+/** Exact original geometry issued only after checking the stored file. CMS
+ * dimensions alone may be raw JPEG axes rather than browser-oriented axes. */
+export type PhotoDayGeometryProof={mediaId:number;imageSrc:string;width:number;height:number};
 const text=(x:unknown)=>typeof x==="string"&&x.trim()?x.trim():undefined;
-const positive=(x:unknown)=>typeof x==="number"&&x>0&&Number.isFinite(x)?x:undefined;
+const positive=(x:unknown)=>typeof x==="number"&&x>0&&Number.isSafeInteger(x)?x:undefined;
 const rights=new Set(["own_photo","user_permission","public_domain","licensed"]);
 /** Explicit public permission + native managed media; no fallback image or private relation. */
-export function projectPublishedPhoto(doc:PhotoDoc,day:string,now:Date):Eligible|undefined{
+export function projectPublishedPhoto(doc:PhotoDoc,day:string,now:Date,proof?:PhotoDayGeometryProof):Eligible|undefined{
  if(doc.status!=="published"||doc.moderationStatus!=="approved"||doc.permissionConfirmed!==true||
   !rights.has(doc.rightsType??"")||!isValidSlug(doc.slug)||photoDayFor(doc.publishedAt,now)!==day||!isCmsDocPublicReady("photo",doc))return;
- const image=doc.image;
- if(!image||typeof image!=="object"||!publicMediaSignal(image)||typeof image.url!=="string"||
+ const image=doc.image,signal=publicMediaSignal(image);
+ if(!image||typeof image!=="object"||!signal||typeof image.url!=="string"||
   !image.url.startsWith("/")||/[?#\\]/u.test(image.url))return;
  const path=classifyMediaPath(image.url);
  if(path.kind!=="managed"||typeof image.filename!=="string"||path.filename!==image.filename)return;
@@ -46,7 +51,17 @@ export function projectPublishedPhoto(doc:PhotoDoc,day:string,now:Date):Eligible
  const attribution=photo.artifactAttribution;
  const credit={author:text(photo.authorName),sourceLabel:text(photo.sourceName),sourceUrl:publicMediaCreditUrl(photo.sourceUrl),
   license,licenseUrl:getPhotoLicenseHref(license),photoTitle:attribution?.sourceTitle||photo.title,modification:attribution?.modificationNote,reviewedOwnerPhoto:photo.reviewedOwnerPhotoId?{assetId:photo.reviewedOwnerPhotoId,imageSrc:path.nativePath}:undefined};
- return {photo,media:{url:path.nativePath,alt:photo.imageAlt,width:positive(image.width),height:positive(image.height)},credit};
+ const nativeWidth=positive(image.width),nativeHeight=positive(image.height);
+ const geometryBound=proof&&proof.mediaId===signal.id&&proof.imageSrc===path.nativePath&&
+  nativeWidth&&nativeHeight&&((proof.width===nativeWidth&&proof.height===nativeHeight)||(proof.width===nativeHeight&&proof.height===nativeWidth))&&photoDayGeometry(proof.width,proof.height);
+ const media:FreshMedia={id:signal.id,url:path.nativePath,alt:photo.imageAlt,
+  ...(geometryBound&&proof?{width:proof.width,height:proof.height}:{})};
+ // Only exact raw rights proof on this original managed file permits auto-cover.
+ // No rights record is returned; the bound presentation is an allowlisted flag.
+ const geometry=photoDayGeometry(media.width,media.height);
+ const fit=geometry?.exact?"original":geometry?.canCover&&allowsNativeCardCover(doc,signal.id,path.nativePath)?"cover":undefined;
+ if(fit)media.photoDayFrame=photoDayFrameForMedia({fit,mediaId:signal.id,imageSrc:path.nativePath},media);
+ return {photo,media,credit};
 }
 export type PhotoDayResult={state:"ready"|"limited"|"unavailable";photos:PublicPhoto[];card?:FreshCandidate};
 export function photoCountLabel(n:number):string{
@@ -68,15 +83,32 @@ export function photoDayRetryHref(day:string,query:{category?:unknown;type?:unkn
  }
  return photoDayHref(day).split("?")[0]+"?"+q.toString();
 }
+/** Rank original dimensions and fit quality before category preference. A
+ * tiny source (under a 320x180 preview) loses to usable original pixels;
+ * within comparable visual classes prefer landscape/non-people, then exact
+ * ratio proximity, resolution and finally stable slug. No cross-day fetch.
+ * An unapproved crop never creates a full-bleed candidate. */
+function coverRank(row:Eligible):number[]{
+ const g=photoDayGeometry(row.media.width,row.media.height);
+ if(!g)return [2,5,1,row.photo.category==="people"?1:0,1,0];
+ const visual=g.loss<=.08?0:1; // called only for complete-frame eligible rows
+ return [g.width>=320&&g.height>=180?0:1,visual,g.landscape?0:1,row.photo.category==="people"?1:0,g.loss,-Math.log(g.width)-Math.log(g.height)];
+}
+function compareCover(a:Eligible,b:Eligible):number{
+ const x=coverRank(a),y=coverRank(b);
+ for(let i=0;i<x.length;i++){if(x[i]!==y[i])return x[i]-y[i];}
+ return a.photo.slug.localeCompare(b.photo.slug,"en");
+}
 /** Only an entire admitted day can emit a card/count. An incomplete read must
  * never summarize its verified subset as the complete daily batch. */
-export function projectPhotoDay(day:string,docs:readonly PhotoDoc[],complete:boolean,now:Date):PhotoDayResult{
+export function projectPhotoDay(day:string,docs:readonly PhotoDoc[],complete:boolean,now:Date,geometry:ReadonlyMap<number,PhotoDayGeometryProof>=new Map()):PhotoDayResult{
  if(!complete||!validPhotoDay(day)||!Array.isArray(docs)||docs.length>PHOTO_DAY_LIMIT||docs.some(doc=>!doc||typeof doc!=="object"||typeof doc.id!=="number"||!Number.isSafeInteger(doc.id)||doc.id<=0||photoDayFor(doc.publishedAt,now)!==day)||new Set(docs.map(x=>x.id)).size!==docs.length)return {state:"limited",photos:[]};
- const rows=docs.flatMap(doc=>{const x=projectPublishedPhoto(doc,day,now);return x?[x]:[]}).sort((a,b)=>a.photo.slug.localeCompare(b.photo.slug,"en"));
+ const rows=docs.flatMap(doc=>{const x=projectPublishedPhoto(doc,day,now,typeof doc.id==="number"?geometry.get(doc.id):undefined);return x?[x]:[]}).sort((a,b)=>a.photo.slug.localeCompare(b.photo.slug,"en"));
  if(new Set(rows.map(x=>x.photo.slug)).size!==rows.length)return {state:"limited",photos:[]};
  const photos=rows.map(x=>x.photo);
  if(!rows.length)return {state:"ready",photos};
- const cover=rows.find(x=>x.photo.category!=="people")??rows[0];
+ // No eligible full-frame photograph means an honest text-led album card.
+ const cover=rows.filter(x=>photoDayVisualMode(x.media)).sort(compareCover)[0];
  return {state:"ready",photos,card:{key:photoDayKey(day),kind:"photo-day",scope:"irkutsk-baikal",title:"Пополнение фотоархива",summary:`${photoCountLabel(photos.length)} в подборке за эту дату.`,
- canonicalHref:photoDayHref(day),dateKind:"published",date:day,media:cover.media,photoCredit:cover.credit}};
+ canonicalHref:photoDayHref(day),dateKind:"published",date:day,...(cover?{media:cover.media,photoCredit:cover.credit}:{})}};
 }

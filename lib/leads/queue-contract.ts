@@ -1,4 +1,3 @@
-import {parseNativeLeadId} from "./native-id";
 import { LEAD_SOURCE_OPTIONS } from "../content-labels";
 import { REQUEST_TYPE_OPTIONS } from "../leads-constants";
 import { LEAD_STATUS_VALUES, OWNER_TIMEZONE } from "./crm";
@@ -27,7 +26,7 @@ export function parseCrmReadQuery(params:URLSearchParams,role:"admin"|"coordinat
  const detail=params.has("leadId");
  const allowed=detail?["leadId","historyPage"]:["bucket","requestType","source","assignee","period","page"];
  if([...params.keys()].some(key=>!allowed.includes(key)||params.getAll(key).length!==1))return null;
- if(detail){const leadId=parseNativeLeadId(params.get("leadId"));const historyPage=asPositiveInt(params.get("historyPage")??"1",MAX_PAGE);return leadId&&historyPage?{mode:"detail",leadId,historyPage}:null;}
+ if(detail){const leadId=asPositiveInt(params.get("leadId"));const historyPage=asPositiveInt(params.get("historyPage")??"1",MAX_PAGE);return leadId&&historyPage?{mode:"detail",leadId,historyPage}:null;}
  const bucket=params.get("bucket")??"all",requestType=params.get("requestType")??"all",source=params.get("source")??"all",assignee=params.get("assignee")??"all",period=params.get("period")??"all",page=asPositiveInt(params.get("page")??"1",MAX_PAGE);
  if(!inOptions(bucket,CRM_QUEUE_BUCKETS)||!["all","unknown"].includes(requestType)&&!inOptions(requestType,CRM_REQUEST_TYPES)||!inOptions(period,CRM_QUEUE_PERIODS)||page===null)return null;
  if(role==="coordinator"?(source!=="all"||!["all","mine","unassigned"].includes(assignee)):(!["all","unknown"].includes(source)&&!inOptions(source,CRM_SOURCES)||!["all","unassigned"].includes(assignee)&&asPositiveInt(assignee)===null))return null;

@@ -3,6 +3,7 @@
  */
 import {safeFeedArticle} from "@/lib/article-card-presentation";
 import {cardPresentationForMedia} from "@/lib/card-presentation";
+import {photoDayFrameForMedia,photoDayVisualMode} from "@/lib/photo-day-card-framing";
 import {addCalendarDays,irkutskDay,irkutskMidnight,parseEventInstant} from "@/lib/events/calendar";
 import {isValidSlug} from "@/lib/slug";
 import {classifyMediaPath} from "@/lib/media-file-barrier";
@@ -13,6 +14,7 @@ import {placementDecision,type FreshnessPlacement} from "./placement";
 import type {FreshCard,FreshKind,FreshMedia} from "./policy";
 import {photoDayHref,photoDayKey,validPhotoDay} from "./photo-day";
 import {getPhotoLicenseHref} from "@/lib/photo-license";
+import {effectiveEditorialClock,type EditorialClock} from "./editorial-clock";
 
 export const UPDATE_TYPES=["all","events","routes","articles","photos","press","announcements"] as const;
 export const UPDATE_TOPICS=["all","baikal","history","passport","project","culture","excursions"] as const;
@@ -57,7 +59,7 @@ type Schedule={start:string;end?:string|null};
  */
 export type UpdateCandidate={card:CardBase;publicReady:boolean;publication?:Publication;schedule?:Schedule;
  taxonomy?:NativeTaxonomy;placement?:FreshnessPlacement|null};
-type UpdateClock={kind:"published"|"announcement";date:string;time:number;precision:"civil"|"instant"};
+type UpdateClock=EditorialClock;
 export type UpdateItem=CardBase&{topics:Exclude<UpdateTopic,"all">[];editorial?:UpdateClock;schedule?:{start:string;end?:string|null};
  dateKind:"event"|"published"|"announcement";date:string;important?:boolean};
 type Ranked={item:UpdateItem;time:number};
@@ -86,12 +88,15 @@ function validCard(card:CardBase):boolean {
 }
 const optionalText=(value:unknown)=>typeof value==="string"&&value.trim()?value.trim():undefined;
 const positive=(value:unknown)=>typeof value==="number"&&Number.isFinite(value)&&value>0?value:undefined;
-function safeMedia(value:FreshMedia|undefined,routePresentation=false):FreshMedia|undefined {
+function safeMedia(value:FreshMedia|undefined,routePresentation=false,photoDay=false):FreshMedia|undefined {
  if(!value||typeof value.url!=="string"||!value.url.startsWith("/")||value.url.startsWith("//")||/[?#\\]/.test(value.url))return;
  const path=classifyMediaPath(value.url);
  if(path.kind!=="managed")return;
  const presentation=routePresentation?cardPresentationForMedia(value.presentation,value.id):undefined;
- return {url:path.nativePath,alt:optionalText(value.alt)??"",caption:optionalText(value.caption),width:positive(value.width),height:positive(value.height),...(presentation?{id:presentation.mediaId,presentation}:{})};
+ const visual=photoDay?photoDayVisualMode(value):undefined;
+ if(photoDay&&!visual)return;
+ const photoDayFrame=visual?photoDayFrameForMedia(value.photoDayFrame,value):undefined;
+ return {url:path.nativePath,alt:optionalText(value.alt)??"",caption:optionalText(value.caption),width:positive(value.width),height:positive(value.height),...(presentation?{id:presentation.mediaId,presentation}:visual?{id:value.id,...(photoDayFrame?{photoDayFrame}:{})}:{})};
 }
 /** Defense in depth: never spread caller objects into a public archive result. */
 function safeCard(card:CardBase):CardBase {
@@ -103,22 +108,14 @@ function safeCard(card:CardBase):CardBase {
  const summary=text&&chars.length>limit&&!nativeEllipsis?chars.slice(0,limit).join("").trimEnd()+"…":text;
  const mark=card.kind==="press"?safeMedia(card.sourceMark):undefined,markId=mark?sourceMarkId(card.sourceMark?.id):undefined;
  const credit=card.kind==="photo-day"?card.photoCredit:undefined;
- const photoCredit=credit&&optionalText(credit.photoTitle)?{author:optionalText(credit.author),sourceLabel:optionalText(credit.sourceLabel),sourceUrl:publicMediaCreditUrl(credit.sourceUrl),license:optionalText(credit.license),licenseUrl:getPhotoLicenseHref(credit.license),photoTitle:credit.photoTitle,modification:optionalText(credit.modification),reviewedOwnerPhoto:credit.reviewedOwnerPhoto?.imageSrc===card.media?.url&&optionalText(credit.reviewedOwnerPhoto?.assetId)?{assetId:credit.reviewedOwnerPhoto!.assetId,imageSrc:card.media!.url}:undefined}:undefined;
+ const candidateCredit=credit&&optionalText(credit.photoTitle)?{author:optionalText(credit.author),sourceLabel:optionalText(credit.sourceLabel),sourceUrl:publicMediaCreditUrl(credit.sourceUrl),license:optionalText(credit.license),licenseUrl:getPhotoLicenseHref(credit.license),photoTitle:credit.photoTitle,modification:optionalText(credit.modification),reviewedOwnerPhoto:credit.reviewedOwnerPhoto?.imageSrc===card.media?.url&&optionalText(credit.reviewedOwnerPhoto?.assetId)?{assetId:credit.reviewedOwnerPhoto!.assetId,imageSrc:card.media!.url}:undefined}:undefined;
+ const media=card.kind==="photo-day"&&!candidateCredit?undefined:safeMedia(card.media,card.kind==="route",card.kind==="photo-day");
+ const photoCredit=card.kind==="photo-day"&&media?candidateCredit:undefined;
  return {key:card.key,kind:card.kind,scope:"irkutsk-baikal",title:card.title.trim(),subtitle:card.kind==="event"?optionalText(card.subtitle):undefined,summary,canonicalHref:card.canonicalHref,
   ...(card.kind==="event"&&card.registrationAvailable===true?{registrationAvailable:true as const}:{}),venue:card.kind==="event"?optionalText(card.venue):undefined,address:card.kind==="event"?optionalText(card.address):undefined,price:card.kind==="event"?optionalText(card.price):undefined,
   sourceName:card.kind==="press"?optionalText(card.sourceName):undefined,originalHref:card.kind==="press"?publicMediaCreditUrl(card.originalHref):undefined,
   articlePresentation:card.kind==="article"?safeFeedArticle(card.articlePresentation,card.key,card.canonicalHref):undefined,
-  photoCredit,media:card.kind==="photo-day"&&!photoCredit?undefined:safeMedia(card.media,card.kind==="route"),sourceMark:mark?{...mark,id:markId}:undefined,sourceMarkFrame:mark&&markId?readSourceMarkFrame(card.sourceMarkFrame,markId):undefined};
-}
-function validEditorial(value:Publication|undefined,now:Date):UpdateClock|undefined {
- if(!value)return;
- const instant=parseEventInstant(value.value);if(!instant)return;
- if(value.precision==="civil"){
-  const day=irkutskDay(instant.ms);if(day>irkutskDay(now))return;
-  return {kind:"published",date:day,time:Date.parse(irkutskMidnight(day)),precision:"civil"};
- }
- if(value.precision!=="instant"||instant.ms>now.getTime())return;
- return {kind:"published",date:value.value,time:instant.ms,precision:"instant"};
+  photoCredit,media,sourceMark:mark?{...mark,id:markId}:undefined,sourceMarkFrame:mark&&markId?readSourceMarkFrame(card.sourceMarkFrame,markId):undefined};
 }
 function activeSchedule(schedule:Schedule|undefined,now:Date):{start:string;end?:string|null;time:number}|undefined {
  if(!schedule)return;
@@ -131,7 +128,7 @@ function activeSchedule(schedule:Schedule|undefined,now:Date):{start:string;end?
 }
 const kindForType={events:"event",routes:"route",articles:"article",photos:"photo-day",press:"press"} as const;
 /** Active portal updates, not a duplicate historical event archive. Old verified editorial
- * dates are accepted here (home freshness has its separate 45/30-day windows).
+ * dates are accepted here (home freshness has its separate 7/30-day windows).
  */
 export function projectUpdate(candidate:UpdateCandidate,filter:UpdatesFilter,now:Date):Ranked|undefined {
  if(!Number.isFinite(now.getTime())||!candidate.publicReady||!validCard(candidate.card))return;
@@ -143,13 +140,9 @@ export function projectUpdate(candidate:UpdateCandidate,filter:UpdatesFilter,now
  const schedule=card.kind==="event"?activeSchedule(candidate.schedule,now):undefined;
  // Expired/invalid events never promoted, even in chronological announcements or pinned.
  if(card.kind==="event"&&!schedule)return;
- let editorial=validEditorial(candidate.publication,now);
+ const editorial=effectiveEditorialClock(candidate.publication,decision.announcementAt,now,true);
  // Explicit invalid/future published date is not silently overridden by an announcement.
  if(candidate.publication&&!editorial)return;
- const announcement=parseEventInstant(decision.announcementAt);
- if(announcement&&(!editorial||announcement.ms>editorial.time)){
-  editorial={kind:"announcement",date:decision.announcementAt!,time:announcement.ms,precision:"instant"};
- }
  // A press publication must have its verified original publication date, even on re-announcement.
  if(card.kind==="press"&&!candidate.publication)return;
  if(card.kind==="photo-day"&&(candidate.publication?.precision!=="civil"||!validPhotoDay(candidate.publication.value)||card.key!==photoDayKey(candidate.publication.value)||editorial?.kind!=="published"||candidate.placement!=null))return;

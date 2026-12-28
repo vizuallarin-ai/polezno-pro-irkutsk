@@ -2,7 +2,6 @@
 import { useCallback, useEffect, useState, useRef } from "react";
 import { publishOwnerBadge,ownerBadgeStandalone,ownerBadgeDisabled,OWNER_BADGE_EVENT,OWNER_BADGE_CHANNEL } from "@/lib/owner-inbox-badge";
 import styles from "./owner-inbox.module.css";
-import {ownerInboxLeadHref} from "@/lib/leads/owner-today";
 
 type Event = { leadId: number; createdAt: string; readAt: string | null; label: string; href: string };
 type Inbox = { unread: number; events: Event[] };
@@ -11,7 +10,7 @@ function ControlEvent({event,pending,ack}:{event:Event;pending:boolean;ack:(id:n
  const unread=!event.readAt;
  return <li className={`${styles.event} ${unread?styles.eventUnread:""}`}>
   <div className={styles.eventBody}><span aria-hidden="true" className={styles.eventIcon}>{unread?"●":"✓"}</span><div><p className={styles.eventTitle}>{event.label}</p><time className={styles.eventDate} dateTime={event.createdAt}>{dateLabel(event.createdAt)}</time></div></div>
-  <div className={styles.actions}><a className={styles.link} href={ownerInboxLeadHref(event.leadId)} aria-label={`Открыть заявку от ${dateLabel(event.createdAt)}`}>Открыть <span aria-hidden="true">↗</span></a>
+  <div className={styles.actions}><a className={styles.link} href={event.href} aria-label={`Открыть заявку от ${dateLabel(event.createdAt)}`}>Открыть <span aria-hidden="true">↗</span></a>
   {unread?<button className={styles.ack} type="button" disabled={pending} onClick={()=>ack(event.leadId)}>Прочитано</button>:<span className={styles.readLabel}>Прочитано</span>}</div>
  </li>;
 }

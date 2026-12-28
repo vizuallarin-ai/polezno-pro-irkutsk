@@ -1,3 +1,4 @@
+import {syntheticGeometryProofs} from "./photo-day-geometry-fixture";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {photoDayFor,photoDayBounds,photoDayKey,photoDayHref,projectPhotoDay,photoDayArchiveStatus,photoDayRetryHref,photoCountLabel,PHOTO_DAY_LIMIT} from "@/lib/home-freshness/photo-day";
@@ -12,7 +13,7 @@ import {addCalendarDays} from "@/lib/events/calendar";
 const now=new Date("2026-12-27T06:00:00Z"),day="2026-12-27",oldDay="2026-12-26";
 const image={id:1,url:"/api/media/file/city-photo.webp",filename:"city-photo.webp",visibility:"public",width:800,height:550,alt:"City view"};
 const row=(id=1,extra:Record<string,unknown>={}):PhotoDoc=>({id,title:"City "+id,slug:"city-"+id,description:"City photograph",category:"streets",photoType:"old",year:1920,status:"published",moderationStatus:"approved",permissionConfirmed:true,rightsType:"licensed",licenseText:"CC BY 4.0",authorName:"Photographer",sourceName:"Archive",sourceUrl:"https://commons.wikimedia.org/wiki/File:City-photo",publishedAt:"2026-12-26T16:01:00Z",image,...extra}) as unknown as PhotoDoc;
-const group=(d=day,docs=[row()])=>projectPhotoDay(d,docs,true,now);
+const group=(d=day,docs=[row()])=>projectPhotoDay(d,docs,true,now,syntheticGeometryProofs(docs));
 const all=parseUpdatesFilter();
 test("publication day is Irkutsk midnight, never capture year or routine edit; invalid/future/undated rows denied",()=>{
  assert.equal(photoDayFor("2026-12-26T15:59:59Z",now),oldDay);

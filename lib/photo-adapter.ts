@@ -58,6 +58,8 @@ type MediaDoc = {
     hero?: { url?: string; width?: number; height?: number };
   };
   filename?: string;
+  mimeType?: string;
+  filesize?: number;
   ownerMediaId?: string;
   visibility?: string;
 };

@@ -33,9 +33,6 @@
  .heading h2{flex-basis:100%}
 
 }
-.previewFacts{display:flex;align-items:baseline;flex-wrap:wrap;gap:.3rem .65rem;font-size:.9rem;line-height:1.42}
-.previewFacts span{color:var(--muted-foreground)}
-
 /* Three complete desktop cards plus real adjacent slivers. Interior snap
    reserves both peeks; at actual scroll edges the browser clamps to true start/end. */
 @media(min-width:1001px){

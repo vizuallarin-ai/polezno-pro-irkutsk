@@ -61,7 +61,7 @@ test("routes and excursions preserve portrait artwork; article and place images 
  assert.equal(primary.props["data-card-action"],"primary");
 });
 test("photo daily batch shares home/archive shell, exact public cover credit and filtered archive action",()=>{
- const item:FreshCard={kind:"photo-day",key:"photo-day:2026-12-24",scope:"irkutsk-baikal",title:"Фотоархив",dateKind:"published",date:"2026-12-24",canonicalHref:"/explore/photos?publishedDay=2026-12-24",media:cover,photoCredit:{author:"Photographer",photoTitle:"Public photo",license:"CC BY 4.0",licenseUrl:"https://creativecommons.org/licenses/by/4.0/",sourceUrl:"https://commons.wikimedia.org/wiki/File:City-photo"}};
+ const item:FreshCard={kind:"photo-day",key:"photo-day:2026-12-24",scope:"irkutsk-baikal",title:"Фотоархив",dateKind:"published",date:"2026-12-24",canonicalHref:"/explore/photos?publishedDay=2026-12-24",media:{...cover,id:12,width:1600,height:900,photoDayFrame:{fit:"original",mediaId:12,imageSrc:cover.url}},photoCredit:{author:"Photographer",photoTitle:"Public photo",license:"CC BY 4.0",licenseUrl:"https://creativecommons.org/licenses/by/4.0/",sourceUrl:"https://commons.wikimedia.org/wiki/File:City-photo"}};
  const archive=FreshnessCard({item}),home=HomeFreshness({cards:[item]}),track=home.props.children,card=track.props.children[0].props.children,rendered=card.type(card.props);
  for(const x of [archive,rendered]){
   assert.equal(x.type,EditorialCard);assert.equal(x.props.media.url,cover.url);
@@ -71,6 +71,9 @@ test("photo daily batch shares home/archive shell, exact public cover credit and
   const body=text(EditorialCard({...x.props,actions:nativeAction}));
   assert.match(body,/data-card-kind="photo-day"/);assert.match(body,/data-card-layout="visual"/);assert.match(body,/CC BY 4.0/);assert.match(body,/Photographer/);
  }
+ const portraitDay=FreshnessCard({item:{...item,media:{...cover,id:12}}});
+ const portraitHtml=text(EditorialCard({...portraitDay.props,actions:nativeAction}));
+ assert.match(portraitHtml,/data-card-layout="text"/);assert.doesNotMatch(portraitHtml,/<figure|portraitStrip|NATIVE-PHOTO/);
  const noCover=FreshnessCard({item:{...item,media:undefined,photoCredit:undefined}});
  assert.match(text(EditorialCard({...noCover.props,actions:nativeAction})),/data-card-layout="text"/);
  // Both native feed paths must suppress a stale visual if its bound credit is absent.

@@ -1,6 +1,7 @@
 import {projectNativeArticleCard,type ArticleCardMaterial} from "@/lib/article-card-presentation";
 import {catalogPublicMedia} from "@/lib/catalog-card-media";
 import type {CardPresentation} from "@/lib/card-presentation";
+import type {PhotoDayFrame} from "@/lib/photo-day-card-framing";
 import { eventListSummary } from "@/lib/events/editorial";
 import { canRegisterForEvent } from "@/lib/events/registration";
 import { homePreviewText } from "./home-preview";
@@ -16,11 +17,13 @@ import { isReadyRouteDoc } from "@/lib/routes";
 import { publicMediaSignal } from "@/lib/search/media";
 import { isValidSlug } from "@/lib/slug";
 import type {PhotoDayCredit} from "./photo-day";
+import { EDITORIAL_DAYS, effectiveEditorialClock } from "./editorial-clock";
+export { editorialWindowStart } from "./editorial-clock";
 
 const DAY = 86_400_000;
-export const FRESHNESS_POLICY = { editorialDays: 7, eventDays: 30, total: 8, perKind: 3 } as const;
+export const FRESHNESS_POLICY = { editorialDays: EDITORIAL_DAYS, eventDays: 30, total: 8, perKind: 3 } as const;
 export type FreshKind = "event" | "article" | "press" | "route" | "photo-day";
-export type FreshMedia = { id?: number; url: string; alt: string; width?: number; height?: number; caption?: string;presentation?:CardPresentation };
+export type FreshMedia = { id?: number; url: string; alt: string; width?: number; height?: number; caption?: string;presentation?:CardPresentation;photoDayFrame?:PhotoDayFrame };
 export type FreshCard = {
   key: string;
   kind: FreshKind;
@@ -84,20 +87,6 @@ function publicRelations(row: Row, cover: "cover" | "coverImage") {
   const refs = [row[cover], record(row.seo)?.image];
   return refs.every(ref => ref == null || Boolean(media(ref, true)));
 }
-/** Today and the preceding six Irkutsk calendar dates; eighth day drops at local midnight. */
-export function editorialWindowStart(now:Date):string {
-  return irkutskMidnight(addCalendarDays(irkutskDay(now),1-FRESHNESS_POLICY.editorialDays));
-}
-function recentPublication(value: unknown, now: Date, civil: boolean, archive = false): string | undefined {
-  const parsed = parseEventInstant(value);
-  if (!parsed || typeof value !== "string" || !Number.isFinite(now.getTime())) return;
-  if (civil) {
-    const day = irkutskDay(parsed.ms);
-    const today = irkutskDay(now);
-    return day <= today && (archive || day >= addCalendarDays(today, 1-FRESHNESS_POLICY.editorialDays)) ? day : undefined;
-  }
-  return parsed.ms <= now.getTime() && (archive || parsed.ms >= Date.parse(editorialWindowStart(now))) ? value : undefined;
-}
 export function eventWindow(now: Date) {
   const day = irkutskDay(now);
   return { start: irkutskMidnight(day), end: new Date(now.getTime() + FRESHNESS_POLICY.eventDays * DAY).toISOString() };
@@ -117,36 +106,36 @@ export function freshEvent(raw: unknown, now: Date, placement?: FreshnessPlaceme
     : start.dateOnly ? Date.parse(irkutskMidnight(addCalendarDays(irkutskDay(start.ms), 1))) : null;
   const at = now.getTime(), horizon = Date.parse(eventWindow(now).end);
   if (!Number.isFinite(at) || (!archive && start.ms >= horizon) || (endExclusive === null ? start.ms < at : endExclusive <= at)) return;
+  const announcement = archive ? undefined : effectiveEditorialClock(undefined, decision.announcementAt, now);
   return { key: "event:" + id, kind: "event", scope: "irkutsk-baikal", title: event.title,
     subtitle: text(r.subtitle), summary: eventListSummary(r.description,320)||undefined, canonicalHref: "/events/" + slug, dateKind: "event", date: event.startDate,
-    eventEnd: event.endDate ?? undefined, ...(canRegisterForEvent(r,now)?{registrationAvailable:true as const}:{}), ...(!archive&&decision.announcementAt?{announcementAt:decision.announcementAt}:{}), venue: event.venue ?? undefined, address: event.address ?? undefined, price: event.price ?? undefined, media: media(r.coverImage, true), pinOrder:decision.pinOrder };
+    eventEnd: event.endDate ?? undefined, ...(canRegisterForEvent(r,now)?{registrationAvailable:true as const}:{}), ...(announcement?{announcementAt:announcement.date}:{}), venue: event.venue ?? undefined, address: event.address ?? undefined, price: event.price ?? undefined, media: media(r.coverImage, true), pinOrder:decision.pinOrder };
 }
 export function freshArticle(raw: unknown, now: Date, placement?: FreshnessPlacement | null, archive = false): FreshCandidate | undefined {
   const decision=placementDecision(placement,now); if(decision.hidden)return;
   const r = record(raw);
   if (!r || !inPortal(r) || r.status !== "published" || r._status !== "published" || !isCmsDocPublicReady("article", r) || !publicRelations(r, "coverImage")) return;
-  const native=parseEventInstant(r.publishedAt); if(r.publishedAt!=null&&(!native||native.ms>now.getTime()))return;
-  const announcement=recentPublication(decision.announcementAt,now,false,archive);
-  const id = identity(r.id), slug = safeSlug(r.slug), title = text(r.title), date = announcement??recentPublication(r.publishedAt, now, false,archive);
-  if (!id || !slug || !title || !date) return;
+  const clock=effectiveEditorialClock(r.publishedAt==null?undefined:{value:r.publishedAt,precision:"instant"},decision.announcementAt,now,archive);
+  const id = identity(r.id), slug = safeSlug(r.slug), title = text(r.title);
+  if (!id || !slug || !title || !clock) return;
   const articlePresentation=projectNativeArticleCard(r);if(!articlePresentation)return;
   return { key: "article:" + id, kind: "article", scope: "irkutsk-baikal", title, summary: summary(r.excerpt),articlePresentation,
-    canonicalHref: "/explore/" + slug, dateKind: announcement?"announcement":"published", date, media: media(r.coverImage, true), pinOrder:decision.pinOrder };
+    canonicalHref: "/explore/" + slug, dateKind: clock.kind, date:clock.date, media: media(r.coverImage, true), pinOrder:decision.pinOrder };
 }
 /** Explicitly trusted announcement is a separate argument, not an inferred native timestamp.
- * NF1 has no native route announcement field, so the actual server adapter is deferred.
+ * The native server adapter supplies placement and a verified first-publication clock.
  */
 export function freshRoute(raw: unknown, verifiedAnnouncementAt: string | undefined, now: Date, placement?: FreshnessPlacement | null, firstPublishedAt?: string, archive = false): FreshCandidate | undefined {
   const decision=placementDecision(placement,now); if(decision.hidden)return;
   const r = record(raw);
   if (!r || !inPortal(r) || !isReadyRouteDoc(r) || !publicRelations(r, "cover")) return;
-  const announcement=recentPublication(decision.announcementAt??verifiedAnnouncementAt,now,false,archive);
-  const id = identity(r.id), slug = safeSlug(r.slug), title = text(r.title), date = announcement??recentPublication(firstPublishedAt, now, false,archive);
-  if (!id || !slug || !title || !date) return;
+  const clock=effectiveEditorialClock(firstPublishedAt==null?undefined:{value:firstPublishedAt,precision:"instant"},decision.announcementAt??verifiedAnnouncementAt,now,archive);
+  const id = identity(r.id), slug = safeSlug(r.slug), title = text(r.title);
+  if (!id || !slug || !title || !clock) return;
   const baseMedia=media(r.cover,true),cardMedia=catalogPublicMedia(r.cover,r.cardPresentation);
   const routeMedia=baseMedia&&cardMedia?.presentation&&baseMedia.url===cardMedia.url?{...baseMedia,id:cardMedia.id,presentation:cardMedia.presentation}:baseMedia;
   return { key: "route:" + id, kind: "route", scope: "irkutsk-baikal", title, summary: summary(r.description),
-    canonicalHref: "/map/" + slug, dateKind: announcement?"announcement":"published", date, media: routeMedia, pinOrder:decision.pinOrder };
+    canonicalHref: "/map/" + slug, dateKind: clock.kind, date:clock.date, media: routeMedia, pinOrder:decision.pinOrder };
 }
 /** Input is the already narrow getPublicPress projection; strict original HTTPS and civil date still required.
  * No privileged raw row is serialized, no external URL fetch. Published status is editorial approval,
@@ -158,22 +147,21 @@ export function freshPress(row: PassportMedia, now: Date, placement?: FreshnessP
   const published = publishedPassportMedia(true, [row])[0];
   if (!published) return;
   const nativeDay=pressCivilDay(published.publishedAt); if(!nativeDay||nativeDay>irkutskDay(now))return;
-  const announcement=recentPublication(decision.announcementAt,now,false,archive);
-  const title = text(published.title), sourceName = text(published.outlet), date = announcement??recentPublication(nativeDay, now, true,archive);
+  const clock=effectiveEditorialClock({value:nativeDay,precision:"civil"},decision.announcementAt,now,archive);
+  const title = text(published.title), sourceName = text(published.outlet);
   const originalHref = publicMediaCreditUrl(published.url);
-  if (!title || !sourceName || !date || !originalHref) return;
+  if (!title || !sourceName || !clock || !originalHref) return;
   const mark=media(published.sourceMark,false),markId=sourceMarkId(published.sourceMark);
   const sourceMark=mark?{...mark,id:markId}:undefined;
   const sourceMarkFrame=mark&&markId?readSourceMarkFrame(published.sourceMarkFrame,markId):undefined;
   const anchor=pressArchiveAnchor(originalHref)!;
   const key = "press:" + anchor;
   return { key, kind: "press", scope: "irkutsk-baikal", title, summary: homePreviewText(text(published.description),360), canonicalHref: "/press#" + anchor,
-    dateKind: announcement?"announcement":"published", date, sourceName, originalHref, media: media(published.image, false), sourceMark, sourceMarkFrame, pinOrder:decision.pinOrder };
+    dateKind: clock.kind, date:clock.date, sourceName, originalHref, media: media(published.image, false), sourceMark, sourceMarkFrame, pinOrder:decision.pinOrder };
 }
 const kinds = ["event", "article", "press", "route", "photo-day"] as const;
 const ms = (card: FreshCard) => parseEventInstant(card.date)?.ms ?? 0;
 const tie = (a: FreshCard, b: FreshCard) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0;
-const editorial = (a: FreshCard, b: FreshCard) => ms(b) - ms(a) || tie(a, b);
 // Dates are editorial publication/announcement clocks, never future event start dates.
 // Undated events remain eligible after dated updates, ordered by their actual schedule.
 const homeClock = (card: FreshCard) => parseEventInstant(card.dateKind==="event"?card.announcementAt:card.date)?.ms ?? null;
@@ -193,10 +181,10 @@ export function selectFreshness(sources: readonly FreshSource[]): FreshnessResul
   const eligible = sources.flatMap(source => source.state === "ready" || source.state === "limited"
     ? source.cards.filter(card => card.kind === source.kind && card.scope === "irkutsk-baikal") : []);
   const deduped = new Map<string, FreshCandidate>();
-  const seenIds = new Set<string>();
-  for (const card of [...eligible].sort((a,b) => tie(a,b) || editorial(a,b) || (a.canonicalHref < b.canonicalHref ? -1 : a.canonicalHref > b.canonicalHref ? 1 : 0))) {
+  const seenIds = new Set<string>(), seenHrefs = new Set<string>();
+  for (const card of [...eligible].sort((a,b) => homeNewest(a,b) || (a.canonicalHref < b.canonicalHref ? -1 : a.canonicalHref > b.canonicalHref ? 1 : 0))) {
     const key = card.kind === "press" ? "press:" + card.originalHref : card.kind + ":" + card.canonicalHref;
-    if (!deduped.has(key) && !seenIds.has(card.key)) { deduped.set(key, card); seenIds.add(card.key); }
+    if (!deduped.has(key) && !seenIds.has(card.key) && !seenHrefs.has(card.canonicalHref)) { deduped.set(key, card); seenIds.add(card.key); seenHrefs.add(card.canonicalHref); }
   }
   const usable = [...deduped.values()], cap = new Set(usable.map(card => card.kind)).size > 1 ? FRESHNESS_POLICY.perKind : FRESHNESS_POLICY.total;
   const counts = new Map<FreshKind, number>(), cards: FreshCard[] = [], selected = new Set<string>();

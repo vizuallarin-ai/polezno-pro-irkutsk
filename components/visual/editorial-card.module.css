@@ -78,3 +78,8 @@
 .compactVisual .homeTitle a:hover{color:var(--brand-primary);text-decoration:none}
 .compactVisual .homeCopy{gap:.5rem}
 .compactVisual .homeFacts{color:var(--muted-foreground)}
+
+/* Photo-day only: exact 16:9 original or a rights-proven, bounded cover.
+   All other album cards are text-led, with no image placeholder or bars. */
+.photoDayArtwork{position:absolute;inset:0}
+.photoDayCropNote{display:block}

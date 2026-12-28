@@ -6,6 +6,7 @@ import type {PhotoDoc} from "@/lib/photo-adapter";
 import {photoDayBounds,photoDayFor,photoDayKey,projectPhotoDay,validPhotoDay,PHOTO_DAY_LIMIT,type PhotoDayResult} from "./photo-day";
 import {compareUpdateKey,type UpdateCandidate,type UpdateCursor} from "./feed-policy";
 import type {FreshSource} from "./policy";
+import {readPhotoDayGeometry} from "./photo-day-geometry.server";
 type Client=Awaited<ReturnType<typeof import("@/lib/payload").getPayloadClient>>;
 const and=(...clauses:Where[]):Where=>({and:clauses});
 const eligibleWhere=and(PHOTO_PUBLISHED_WHERE,{permissionConfirmed:{equals:true}},{rightsType:{in:["own_photo","user_permission","public_domain","licensed"]}});
@@ -18,7 +19,12 @@ async function readDay(payload:Client,day:string,now:Date):Promise<PhotoDayResul
    depth:1,draft:false,overrideAccess:false,limit:PHOTO_DAY_LIMIT,page:1,sort:["slug","id"],
    select:{status:true,moderationStatus:true,permissionConfirmed:true,rightsType:true,publishedAt:true,title:true,slug:true,description:true,category:true,photoType:true,year:true,period:true,street:true,place:true,district:true,authorName:true,sourceName:true,sourceUrl:true,licenseText:true,imageAlt:true,image:true}});
   const complete=Array.isArray(result.docs)&&(result.page==null||result.page===1)&&result.hasNextPage===false&&Number.isSafeInteger(result.totalDocs)&&result.totalDocs===result.docs.length;
-  return projectPhotoDay(day,Array.isArray(result.docs)?result.docs as PhotoDoc[]:[],complete,now);
+  const docs=Array.isArray(result.docs)?result.docs as PhotoDoc[]:[];
+  const initial=projectPhotoDay(day,docs,complete,now);
+  // Only an admitted complete day can invoke the bounded original-file probe.
+  // An individual unproved original never degrades the complete album count.
+  if(initial.state!=="ready"||!initial.card)return initial;
+  return projectPhotoDay(day,docs,true,now,await readPhotoDayGeometry(docs,day,now));
  }catch{return unavailable();}
 }
 export const readPublishedPhotoDay=cache(async(day:string,now:Date):Promise<PhotoDayResult>=>{

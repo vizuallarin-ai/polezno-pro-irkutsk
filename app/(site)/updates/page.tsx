@@ -42,7 +42,7 @@ function Filters({filter}:{filter:UpdatesFilter}){
 }
 function Cards({items,level=2}:{items:readonly UpdateItem[];level?:2|3}){
  return <ul className={styles.grid}>{items.map(item=><li key={item.key}>
-  <FreshnessCard item={{...item,eventEnd:item.schedule?.end??undefined}} schedule={item.schedule} headingLevel={level}/>
+  <FreshnessCard item={item} headingLevel={level}/>
  </li>)}</ul>;
 }
 function FeedState({page,filter,cursor}:{page:UpdatePage;filter:UpdatesFilter;cursor?:string}){
