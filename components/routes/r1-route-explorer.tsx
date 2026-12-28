@@ -7,6 +7,7 @@ import {NavigatorIconLinks} from "@/components/visual/navigator-icon-links";
 import {passportStampHref} from "@/lib/route-passport-stamps";
 import {Stamp} from "lucide-react";
 import {r1BuildHandoff,r1OrderedStops} from "@/lib/route-geometry/r1-handoff";
+import {routeAtlasPresentation,BOUNDED_ATLAS_NOTICE} from "@/lib/route-geometry/route-atlas-presentation";
 import {RouteMap} from "./route-map";
 import {ManagedText} from "@/components/cms/managed-text";
 import {SELF_GUIDED_PASSAGE_TITLE,SELF_GUIDED_PASSAGE_TEXT} from "@/lib/route-geometry/r1-passage";
@@ -47,7 +48,10 @@ function Explorer({route,points,selfGuidedPassage,travelerMode}:{route:Route;poi
   const composerId=useId();
   const selectId=useId();
   const navigation=navigatorPointLinks({coordinates:active.coordinates});
-  const handoffAvailable=Boolean(r1OrderedStops(points));
+  const presentation=routeAtlasPresentation(route);
+  // The supported composer produces pedestrian links only. Preserve the R1
+  // pilot; generic Baikal/other travel formats retain individual point links.
+  const handoffAvailable=Boolean(r1OrderedStops(points))&&(presentation==="r1"||(presentation==="bounded"&&(route.format==="walking"||route.format==="author"||route.format==="gastro")));
 
   function select(id:string) {
     if(!points.some(p=>p.id===id))return;
@@ -119,7 +123,7 @@ function Explorer({route,points,selfGuidedPassage,travelerMode}:{route:Route;poi
         {selfGuidedPassage==="heading"&&<h3><ManagedText field="walks_routedetailcli_02"/></h3>}
         <p><strong>{SELF_GUIDED_PASSAGE_TITLE}</strong> <span>{SELF_GUIDED_PASSAGE_TEXT}</span></p>
       </div>}
-      {route.geometry?.showRouteLine===false&&<p className={styles.routeNotice}>На карте отмечены остановки. Путь между ними построит навигатор.</p>}
+      {presentation==="bounded"?<p className={styles.routeNotice} data-bounded-atlas-markers-only>{BOUNDED_ATLAS_NOTICE}</p>:route.geometry?.showRouteLine===false&&<p className={styles.routeNotice}>На карте отмечены остановки. Путь между ними построит навигатор.</p>}
       <RouteMap mode="detail" route={route} activePointId={active.id} onPointSelect={handleMap}/>
     </div>
     <div className={styles.panel}>

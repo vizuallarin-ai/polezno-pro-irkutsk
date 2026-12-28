@@ -73,6 +73,8 @@ export interface Route {
   /** km */
   distance: number;
   pointsCount: number;
+  /** Only the public native adapter may affirm complete, explicit atlas input. */
+  atlasSourceComplete?: boolean;
   difficulty: RouteDifficulty;
   tags: string[];
   filters: RouteFilterId[];

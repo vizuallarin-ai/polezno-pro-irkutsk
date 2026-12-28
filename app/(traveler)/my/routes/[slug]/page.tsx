@@ -4,6 +4,7 @@ import {notFound} from "next/navigation";
 import {TravelerDirectoryFrame} from "@/components/traveler/traveler-directory-frame";
 import {travelerRouteDetail} from "@/lib/traveler/city-directory";
 import {R1RouteExplorer} from "@/components/routes/r1-route-explorer";
+import {hasRouteAtlasExplorer} from "@/lib/route-geometry/route-atlas-presentation";
 import {RoutePointsList} from "@/components/routes/route-points-list";
 import {LandmarkScheme} from "@/components/routes/landmark-scheme";
 import {SaveControl} from "@/components/traveler/save-control";
@@ -27,7 +28,7 @@ export default async function TravelerRouteDetail({params}:{params:Promise<{slug
    <p className="type-meta">{[route.geometry?.durationMinutesMin?formatWalkingDuration(route.geometry.durationMinutesMin,route.geometry.durationMinutesMax):route.duration>0?formatWalkingDuration(route.duration,route.duration):"",route.geometry?.distanceMeters?formatRouteDistance(route.geometry.distanceMeters):route.distance>0?route.distance+" км":"",route.points.length?"Остановки: "+route.points.length:""].filter(Boolean).join(" · ")}</p>
    <SaveControl target={{kind:"route",id:String(route.id)}} myLabel="Мои сохранённые" extraAction={<ShareButton kind="route" slug={route.slug} title={route.title}/>}/>
    {route.fullDescription&&route.fullDescription!==route.description&&<p className={styles.body}>{route.fullDescription}</p>}
-   {route.points.length>0?<section aria-label="Остановки маршрута"><h2 className="type-section-title mb-4">Остановки маршрута</h2>{selfGuided&&route.slug==="sekrety-karla-marksa-chast-1"?<R1RouteExplorer route={route} travelerMode selfGuidedPassage="compact"/>:<>{selfGuided&&<LandmarkScheme points={route.points}/>}<RoutePointsList points={route.points}/></>}</section>:<p role="status">Остановки маршрута пока не опубликованы.</p>}
+   {route.points.length>0?<section aria-label="Остановки маршрута"><h2 className="type-section-title mb-4">Остановки маршрута</h2>{selfGuided&&hasRouteAtlasExplorer(route)?<R1RouteExplorer route={route} travelerMode selfGuidedPassage="compact"/>:<>{selfGuided&&<LandmarkScheme points={route.points} mapUnavailable/>}<RoutePointsList points={route.points}/></>}</section>:<p role="status">Остановки маршрута пока не опубликованы.</p>}
    {experience.isGuidedAvailable&&<div>{route.bookingDescription&&<p className="type-body mb-3">{route.bookingDescription}</p>}<Link className="sh-button sh-button--secondary" href={routeContactHref(route.slug,"route-detail")}>{route.bookingCta||"Запросить прогулку с Алёной"} на сайте</Link></div>}
   </article>
  </TravelerDirectoryFrame>;

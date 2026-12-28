@@ -13,7 +13,12 @@ export function redactRoutePoints<T extends Record<string, unknown>>(doc:T):T {
   if(points) safe.routePoints=visible;
   if("geoLine" in safe)safe.geoLine=null;
   if("routeGeometry" in safe)safe.routeGeometry={activeSource:"none",showRouteLine:false,status:"needs_review"};
-  if(points&&"pointsCount" in safe)safe.pointsCount=visible?.length??0;
+  // Redact an existing valid public count, but never turn missing/invalid
+  // native count into positive provenance only when hidden rows were removed.
+  if(points&&"pointsCount" in safe&&typeof safe.pointsCount==="number"&&
+     Number.isSafeInteger(safe.pointsCount)&&
+     (safe.pointsCount===points.length||safe.pointsCount===visible?.length))safe.pointsCount=visible?.length??0;
+  else if(points&&"pointsCount" in safe&&safe.pointsCount!=null)safe.pointsCount=null;
   return safe as T;
 }
 

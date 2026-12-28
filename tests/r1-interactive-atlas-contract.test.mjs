@@ -15,7 +15,8 @@ test("atlas uses exact bounded licensed source reproducibly",()=>{
 });
 test("R1 page uses live coordinates; old scheme remains as fallback",()=>{
  const map=text("components/routes/route-map.tsx");
- assert.match(map,/detailRoute\?\.slug === "sekrety-karla-marksa-chast-1"\) return <R1InteractiveAtlas points=\{detailRoute.points\} activePointId=\{activePointId\} onPointSelect=\{onPointSelect\}/);
+ assert.match(map,/const localAtlas=Boolean\(detailRoute&&hasRouteAtlasExplorer\(detailRoute\)\)/);
+ assert.match(map,/detailRoute && localAtlas\) return <R1InteractiveAtlas points=\{detailRoute.points\} activePointId=\{activePointId\} onPointSelect=\{onPointSelect\}/);
  const ui=text("components/routes/r1-interactive-atlas.tsx");
  assert.match(ui,/projectR1Point\(p\)/);
  assert.match(ui,/if\(!data\|\|failed\)return <LandmarkScheme/);

@@ -59,5 +59,5 @@ test("native route detail retains shared commercial facts and only self-guided f
  const guided=routeToExperience(fixture);assert.equal(guided.isSelfGuided,false);assert.equal(guided.priceLabel,"от 600 ₽");assert(guided.badges.some(b=>b.label==="С гидом"));assert(!guided.badges.some(b=>b.label==="Самостоятельно"));
  const free=routeToExperience({...fixture,type:"free",price:undefined,isSelfGuided:true,isGuidedAvailable:false});assert.equal(free.priceLabel,"Бесплатно");assert(free.badges.some(b=>b.label==="Самостоятельно"));assert(!free.badges.some(b=>b.label==="С гидом"));
  assert.equal(routeToExperience({...fixture,price:undefined}).priceLabel,"Платный");
- const page=read("app/(traveler)/my/routes/[slug]/page.tsx");assert.match(page,/const selfGuided=experience.isSelfGuided/);assert.match(page,/!selfGuided&&<p role="status">Самостоятельный формат пока недоступен/);assert.match(page,/selfGuided&&route.slug==="sekrety-karla-marksa-chast-1"/);assert.match(page,/experience.priceLabel/);
+ const page=read("app/(traveler)/my/routes/[slug]/page.tsx");assert.match(page,/const selfGuided=experience.isSelfGuided/);assert.match(page,/!selfGuided&&<p role="status">Самостоятельный формат пока недоступен/);assert.match(page,/selfGuided&&hasRouteAtlasExplorer\(route\)/);assert.match(page,/experience.priceLabel/);
 });

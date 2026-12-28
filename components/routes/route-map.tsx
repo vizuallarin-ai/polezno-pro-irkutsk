@@ -1,6 +1,7 @@
 "use client";
 
 import { R1InteractiveAtlas } from "./r1-interactive-atlas";
+import { hasRouteAtlasExplorer } from "@/lib/route-geometry/route-atlas-presentation";
 import { LandmarkScheme } from "@/components/routes/landmark-scheme";
 import { useEffect, useRef, useCallback, useState, useMemo } from "react";
 import type { MapRoute } from "@/types/map";
@@ -57,7 +58,7 @@ export function RouteMap(props: RouteMapProps) {
   const className = props.className;
   const mapRoutes = mode === "overview" ? props.mapRoutes : undefined;
   const detailRoute = mode === "detail" ? props.route : undefined;
-  const localAtlas=detailRoute?.slug==="sekrety-karla-marksa-chast-1";
+  const localAtlas=Boolean(detailRoute&&hasRouteAtlasExplorer(detailRoute));
   const activeRouteId =
     mode === "overview" ? (props.activeRouteId ?? null) : detailRoute?.id ?? null;
   const activePointId = mode === "detail" ? (props.activePointId ?? null) : null;
@@ -332,7 +333,7 @@ export function RouteMap(props: RouteMapProps) {
     };
   }, [mapReady, mode, routes, activeRouteId, activePointId, detailRoute]);
 
-  if (mode === "detail" && detailRoute?.slug === "sekrety-karla-marksa-chast-1") return <R1InteractiveAtlas points={detailRoute.points} activePointId={activePointId} onPointSelect={onPointSelect}/>;
+  if (mode === "detail" && detailRoute && localAtlas) return <R1InteractiveAtlas points={detailRoute.points} activePointId={activePointId} onPointSelect={onPointSelect}/>;
   if (mode === "detail" && detailRoute && (!requested || mapError)) {
     const pilot = detailRoute.slug === "sekrety-karla-marksa-chast-1";
     return <div>
@@ -341,7 +342,7 @@ export function RouteMap(props: RouteMapProps) {
         Открыть интерактивную карту
       </button>}
       {mapError && <p role="status" className="mb-3 text-sm text-muted-foreground">{mapError}</p>}
-      <LandmarkScheme points={detailRoute.points} osmCoordinates={pilot} staticMap={pilot} />
+      <LandmarkScheme points={detailRoute.points} osmCoordinates={pilot} staticMap={pilot} mapUnavailable={detailRoute.isSelfGuided !== false&&!pilot} />
     </div>;
   }
   if (!requested || mapError) return <p role="status" className="p-4 text-sm text-muted-foreground">Интерактивная карта сейчас недоступна.</p>;

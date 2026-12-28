@@ -76,9 +76,9 @@ test("normal selection only scrolls its desktop content; explicit hash path is i
  assert.match(css,/\.card\[data-enhanced=true\] \.stop:not\(\[open\]\)\{display:none\}/u);
 });
 
-test("pilot route gets one primary explorer anchor and grouped share while other routes retain legacy controls",()=>{
+test("eligible routes get one primary explorer anchor and grouped share while other routes retain legacy controls",()=>{
  const detail=src("components/routes/route-detail-client.tsx");
- assert.match(detail,/const explorerPilot=route.slug==="sekrety-karla-marksa-chast-1"/u);
+ assert.match(detail,/const explorerPilot=hasRouteAtlasExplorer\(route\)/u);
  assert.match(detail,/explorerPilot&&<div[^>]*>\s*<a href="#route-points"/u);
  assert.match(detail,/extraAction=\{<ShareButton kind="route"/u);
  assert.match(detail,/explorerPilot\?<R1RouteExplorer route=\{route\} selfGuidedPassage=\{/u);
@@ -88,13 +88,15 @@ test("pilot route gets one primary explorer anchor and grouped share while other
 });
 
 
-test("self-guided guidance is moved only when the pilot has an actual unique-stop explorer",()=>{
+test("self-guided guidance is moved only when the route has an actual unique-stop explorer",()=>{
  const pilot={...route(points),isSelfGuided:true,isGuidedAvailable:false,isCorporateAvailable:false};
  assert.deepEqual(r1PassagePlacement(pilot),{integrated:true,showIntegratedHeading:true,showSeparateSection:false});
  for(const other of [{isGuidedAvailable:true},{isCorporateAvailable:true},{isGuidedAvailable:undefined},{isGuidedAvailable:true,isCorporateAvailable:true}]){
    assert.deepEqual(r1PassagePlacement({...pilot,...other}),{integrated:true,showIntegratedHeading:false,showSeparateSection:true});
  }
- for(const legacy of [{...pilot,slug:"other"},{...pilot,points:[]},{...pilot,points:[points[0],points[0]]},{...pilot,isSelfGuided:false}]){
+ assert.deepEqual(r1PassagePlacement({...pilot,slug:"other",atlasSourceComplete:true}),{integrated:true,showIntegratedHeading:true,showSeparateSection:false});
+ assert.deepEqual(r1PassagePlacement({...pilot,slug:"other"}),{integrated:false,showIntegratedHeading:false,showSeparateSection:true});
+ for(const legacy of [{...pilot,slug:"other",pointsCount:10},{...pilot,points:[]},{...pilot,points:[points[0],points[0]]},{...pilot,isSelfGuided:false}]){
    assert.deepEqual(r1PassagePlacement(legacy),{integrated:false,showIntegratedHeading:false,showSeparateSection:true});
  }
  const detail=src("components/routes/route-detail-client.tsx");

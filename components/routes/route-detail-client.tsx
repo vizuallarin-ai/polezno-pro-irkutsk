@@ -25,6 +25,7 @@ import { ROUTE_CATEGORY_LABELS } from "@/types/map";
 import { Badge } from "@/components/ui/badge";
 import { RouteMap } from "@/components/routes/route-map";
 import { R1RouteExplorer } from "@/components/routes/r1-route-explorer";
+import { hasRouteAtlasExplorer } from "@/lib/route-geometry/route-atlas-presentation";
 import { r1PassagePlacement, SELF_GUIDED_PASSAGE_TITLE, SELF_GUIDED_PASSAGE_TEXT } from "@/lib/route-geometry/r1-passage";
 import { RoutePointsList } from "@/components/routes/route-points-list";
 import { RouteSalesBlock } from "@/components/routes/route-cta-block";
@@ -165,7 +166,7 @@ export function RouteDetailClient({
   const guideHref = relatedExcursionSlug
     ? `/excursions/${relatedExcursionSlug}`
     : "#lead-form";
-  const explorerPilot=route.slug==="sekrety-karla-marksa-chast-1";
+  const explorerPilot=hasRouteAtlasExplorer(route);
   const passagePlacement = r1PassagePlacement(route);
   const scrollToPoints = () => {
     document.getElementById("route-points")?.scrollIntoView({ behavior: "smooth" });

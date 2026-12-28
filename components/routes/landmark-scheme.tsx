@@ -5,8 +5,9 @@ import { R1StaticMap } from "./r1-static-map";
 import { layoutR1StaticPreview, R1_STATIC_SOURCE, R1_STATIC_DATA_DATE } from "@/lib/route-geometry/r1-static-preview";
 import type { RoutePoint } from "@/lib/data/routes";
 import { LANDMARK_VIEW, layoutLandmarks } from "@/lib/route-geometry/landmark-scheme";
+import { UNAVAILABLE_STREET_MAP_NOTICE } from "@/lib/route-geometry/route-atlas-presentation";
 
-export function LandmarkScheme({points,osmCoordinates=false,staticMap=false,onPointSelect}:{points:RoutePoint[];osmCoordinates?:boolean;staticMap?:boolean;onPointSelect?:(point:RoutePoint|null)=>void}) {
+export function LandmarkScheme({points,osmCoordinates=false,staticMap=false,mapUnavailable=false,onPointSelect}:{points:RoutePoint[];osmCoordinates?:boolean;staticMap?:boolean;mapUnavailable?:boolean;onPointSelect?:(point:RoutePoint|null)=>void}) {
   const [imageFailed,setImageFailed]=useState(false);
   const [infoOpen,setInfoOpen]=useState(false);
   const infoId=useId();
@@ -15,6 +16,7 @@ export function LandmarkScheme({points,osmCoordinates=false,staticMap=false,onPo
   if (!landmarks.length) return <p className="border border-border bg-muted/20 p-5 text-sm text-muted-foreground">Координаты ориентиров уточняются. Воспользуйтесь описанием остановок в списке.</p>;
   return (
     <section aria-label={hasStreetMap?"Карта ориентиров":"Схема ориентиров"} className="border border-border bg-card p-4 sm:p-6">
+      {mapUnavailable&&!hasStreetMap&&<p className="mb-2 text-sm text-muted-foreground" data-route-map-unavailable>{UNAVAILABLE_STREET_MAP_NOTICE}</p>}
       <h3 className="text-base font-medium text-foreground">{hasStreetMap?"Карта ориентиров":"Схема ориентиров"}</h3>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{hasStreetMap?"Улицы и остановки. Номера обозначают места, а не линию маршрута.":"Относительное положение остановок по их координатам. Это не уличная карта и не пешеходный маршрут. Север вверху."}</p>
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-center">

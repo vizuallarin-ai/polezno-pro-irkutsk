@@ -49,6 +49,8 @@ type RouteDoc = {
   coverMedia?: EditorialCardMedia;
   coverUrl?: string;
   pointsCount?: number;
+  /** Provenance of the already public-filtered raw rows, before DTO defaults. */
+  atlasSourceComplete?: boolean;
   routePoints?: RoutePointDoc[];
   geoLine?: { type?: string; coordinates?: [number, number][] };
   routeGeometry?: RouteGeometryFields | null;
@@ -184,6 +186,7 @@ export function payloadRouteToRoute(doc: RouteDoc): Route {
     duration: durationMinutes,
     distance: distanceKm,
     pointsCount: doc.pointsCount ?? publishedPoints.length,
+    atlasSourceComplete: doc.atlasSourceComplete === true,
     difficulty: doc.difficulty ?? "medium",
     tags: normalizeTags(doc.tags),
     filters: computeRouteFilters(doc),
@@ -317,6 +320,29 @@ export function payloadRouteToRouteDocument(input: object): RouteDoc {
   const format = formats.find((value) => value === raw.format);
   const difficulty = difficulties.find((value) => value === raw.difficulty);
   const routeType = routeTypes.find((value) => value === raw.type);
+  // The anonymous read hook has already redacted private rows and adjusted any
+  // public count. Never infer completeness from the projected/defaulted list.
+  // A false flag describes only missing/invalid public provenance, not hidden rows.
+  const publicIds = new Set<string>();
+  const publicOrders = new Set<number>();
+  const atlasSourceComplete =
+    Array.isArray(raw.routePoints) &&
+    Number.isSafeInteger(raw.pointsCount) && raw.pointsCount === rawPoints.length &&
+    rawPoints.length === routePoints.length &&
+    format !== undefined && raw.isSelfGuided === true &&
+    rawPoints.every((value) => {
+      if (!value || typeof value !== "object") return false;
+      const point = toUnknownRecord(value);
+      const id = stringValue(point.id);
+      const order = numberValue(point.order);
+      if ((point.published !== true && point.published !== null) ||
+          !id || id.trim() !== id || !id.trim() || /^point-\d+$/.test(id) || publicIds.has(id) ||
+          order === undefined || !Number.isSafeInteger(order) || order < 1 || publicOrders.has(order) ||
+          numberValue(point.lat) === undefined || numberValue(point.lng) === undefined) return false;
+      publicIds.add(id);
+      publicOrders.add(order);
+      return true;
+    });
   const tags: NonNullable<RouteDoc["tags"]> = [];
   if (Array.isArray(raw.tags)) {
     for (const value of raw.tags as unknown[]) {
@@ -346,6 +372,7 @@ export function payloadRouteToRouteDocument(input: object): RouteDoc {
     coverMedia: catalogPublicMedia(raw.cover, raw.cardPresentation),
     coverUrl: stringValue(raw.coverUrl),
     pointsCount: numberValue(raw.pointsCount),
+    atlasSourceComplete,
     routePoints,
     geoLine: (() => {
       const line = normalizeLineString(raw.geoLine);
