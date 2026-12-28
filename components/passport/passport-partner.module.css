@@ -1,0 +1,23 @@
+/* Only the public compact catalog; preview and full partner details are unchanged. */
+:global(#partners) :has(> .compactCard) {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 1rem;
+}
+@media (min-width: 768px) {
+  :global(#partners) :has(> .compactCard) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1200px) {
+  :global(#partners) :has(> .compactCard) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.compactCard.compactCard { display: flex; flex-direction: column; gap: .75rem; padding: clamp(1rem, 1.6vw, 1.25rem); }
+.compactCard h3 { font-size: clamp(1.15rem, 1.6vw, 1.35rem); }
+.facts { margin: 0; min-width: 0; }
+.fact { display: grid; grid-template-columns: 1rem minmax(0, 1fr); align-items: start; gap: .55rem; padding-block: .6rem; border-top: 1px solid var(--border, #d9e3e7); }
+.fact dt { color: var(--muted-foreground); margin-top: .15rem; }
+.fact dd { margin: 0; min-width: 0; overflow-wrap: anywhere; font-size: .875rem; line-height: 1.5; }
+.stamps { margin: 0; padding: 0; list-style: none; }
+.stamps li + li { margin-top: .25rem; }
+.more { align-self: flex-start; margin-top: auto; min-height: 44px; }
+.detailPage { max-width: 58rem; margin-inline: auto; padding: 2rem 1rem 4rem; display: grid; gap: 1.25rem; }
+.detailHeading { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.2; overflow-wrap: anywhere; }

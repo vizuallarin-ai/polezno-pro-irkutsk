@@ -6,6 +6,8 @@ import { NavigatorIconLinks } from "@/components/visual/navigator-icon-links";
 import { navigatorPointLinks } from "@/lib/navigator-point-links";
 import type { PassportPartner } from "./passport-experience";
 import styles from "./passport-actions.module.css";
+import compact from "./passport-partner.module.css";
+import { partnerDetailHref, shortStampTitles } from "@/lib/passport-partner-presentation";
 
 function safeContactUrl(value: string) {
   if (value.startsWith("/") && !value.startsWith("//")) return value;
@@ -15,23 +17,58 @@ function safeContactUrl(value: string) {
   } catch { return null; }
 }
 
-export function PassportPartnerCard({ partner: p, preview }: { partner: PassportPartner; preview: boolean }) {
+function partnerDirections(p: PassportPartner) {
   // A published physical address is the prerequisite for external place search.
   // Never send a mobile partner, incomplete location or demonstration as a physical point.
   const isExactAreal = p.name.trim() === "Ареал" && p.address.replace(/\s+/gu, " ").trim() === "Иркутск, Пионерский переулок, 3";
-  const directions = p.status === "published" && !p.demo && p.address.trim()
+  return p.status === "published" && !p.demo && p.address.trim()
     ? (isExactAreal ? { yandex: "https://yandex.ru/maps/-/CXh6NLOt", gis: "https://2gis.ru/irkutsk/firm/70000001074553978" } : navigatorPointLinks({ address: p.address, title: p.name }))
     : null;
+}
+export function PassportPartnerCard({ partner: p, preview }: { partner: PassportPartner; preview: boolean }) {
+  const href = partnerDetailHref(p.id);
+  if (preview || p.demo || p.status !== "published" || !href) return <PassportPartnerDetails partner={p} preview={preview} />;
+  const directions = partnerDirections(p);
+  const titles = shortStampTitles(p.stampConditions);
+  return <article id={`stamp-${p.id}`} className={`${styles.partnerCard} ${compact.compactCard}`} data-partner-catalog-card>
+    <div className={styles.partnerHeading}>
+      {p.logo && <Image src={p.logo} alt="" width={52} height={52} className={styles.partnerLogo} />}
+      <div className="min-w-0">
+        {p.categoryName && <p className={styles.partnerCategory}>{p.categoryName}</p>}
+        <h3 className="type-editorial [overflow-wrap:anywhere]">{p.name}</h3>
+      </div>
+    </div>
+    <dl className={compact.facts}>
+      <div className={compact.fact}>
+        <dt><Stamp size={16} aria-hidden="true" /><span className="sr-only">Печати</span></dt>
+        <dd>
+          {titles.length > 0 ? <ul className={compact.stamps}>{titles.map((title, i) => <li key={i}>{title}</li>)}</ul> : <p>{p.stampConditions.trim() ? "Печати и условия — подробнее" : "Условия получения уточняются"}</p>}
+        </dd>
+      </div>
+      <div className={compact.fact}>
+        <dt><MapPin size={16} aria-hidden="true" /><span className="sr-only">Местоположение</span></dt>
+        <dd>
+          <p>{p.address || p.stampLocation || "Местоположение уточняется"}</p>
+          {p.openingHours && <p className={styles.partnerHint}>{p.openingHours}</p>}
+          {directions && <NavigatorIconLinks yandex={directions.yandex} gis={directions.gis} label={p.name} className={styles.partnerNavigators} />}
+        </dd>
+      </div>
+    </dl>
+    <Link href={href} prefetch={false} aria-label={`Подробнее: ${p.name}`} className={`sh-button sh-button--secondary ${compact.more}`}>Подробнее</Link>
+  </article>;
+}
+export function PassportPartnerDetails({ partner: p, preview = false, detail = false }: { partner: PassportPartner; preview?: boolean; detail?: boolean }) {
+  const directions = partnerDirections(p);
   const contact = safeContactUrl(p.url);
   const benefits = p.benefits.trim();
   const pendingBenefit = /уточня|не подтверж|разрабатыва/iu.test(p.benefitConditions);
-  return <article id={`stamp-${p.id}`} className={styles.partnerCard} data-partner-catalog-card>
+  return <article id={detail ? undefined : `stamp-${p.id}`} className={styles.partnerCard} data-partner-catalog-card={detail ? undefined : true} data-partner-detail={detail || undefined}>
     <div className={styles.partnerHeading}>
       {p.logo && <Image src={p.logo} alt="" width={52} height={52} className={styles.partnerLogo} />}
       <div className="min-w-0">
         {p.categoryName && <p className={styles.partnerCategory}>{p.categoryName}</p>}
         {preview && (p.demo || p.status !== "published") && <p className={styles.partnerCategory}>{p.demo ? "Демонстрация" : "Черновик"}</p>}
-        <h3 className="type-editorial [overflow-wrap:anywhere]">{p.name}</h3>
+        {detail ? <h1 className={`type-editorial ${compact.detailHeading}`}>{p.name}</h1> : <h3 className="type-editorial [overflow-wrap:anywhere]">{p.name}</h3>}
         {p.description && <p className={styles.partnerCopy}>{p.description}</p>}
       </div>
     </div>
