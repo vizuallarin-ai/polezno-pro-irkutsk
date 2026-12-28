@@ -53,3 +53,11 @@ test("legacy public slugs, exact admitted place projection and app shell remain 
  assert.match(shell,/path!=="\/my"/);assert.match(shell,/href="\/my#saved"/);assert.match(shell,/className=\{"sh-wordmark "\+styles.brand\}/);
  assert.match(read("app/(traveler)/my/not-found.tsx"),/href="\/my#saved"/);
 });
+test("native route detail retains shared commercial facts and only self-guided format can launch composer",async()=>{
+ const {routeToExperience}=await import("../lib/experiences");
+ const fixture={id:"1",slug:"qa-route",title:"Тест",description:"Текст",fullDescription:"Текст",format:"walking",mapCategory:"history",type:"paid",price:600,duration:60,distance:1,pointsCount:1,difficulty:"easy",tags:[],filters:[],routeLine:[],points:[],isSelfGuided:false,isGuidedAvailable:true} as import("../lib/data/routes").Route;
+ const guided=routeToExperience(fixture);assert.equal(guided.isSelfGuided,false);assert.equal(guided.priceLabel,"от 600 ₽");assert(guided.badges.some(b=>b.label==="С гидом"));assert(!guided.badges.some(b=>b.label==="Самостоятельно"));
+ const free=routeToExperience({...fixture,type:"free",price:undefined,isSelfGuided:true,isGuidedAvailable:false});assert.equal(free.priceLabel,"Бесплатно");assert(free.badges.some(b=>b.label==="Самостоятельно"));assert(!free.badges.some(b=>b.label==="С гидом"));
+ assert.equal(routeToExperience({...fixture,price:undefined}).priceLabel,"Платный");
+ const page=read("app/(traveler)/my/routes/[slug]/page.tsx");assert.match(page,/const selfGuided=experience.isSelfGuided/);assert.match(page,/!selfGuided&&<p role="status">Самостоятельный формат пока недоступен/);assert.match(page,/selfGuided&&route.slug==="sekrety-karla-marksa-chast-1"/);assert.match(page,/experience.priceLabel/);
+});

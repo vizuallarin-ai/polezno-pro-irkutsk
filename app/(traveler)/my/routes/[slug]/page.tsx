@@ -10,18 +10,25 @@ import {SaveControl} from "@/components/traveler/save-control";
 import {ShareButton} from "@/components/ui/share-button";
 import {formatWalkingDuration,formatRouteDistance} from "@/lib/route-geometry/format";
 import {routeContactHref} from "@/lib/cta-constants";
+import {routeToExperience} from "@/lib/experiences";
+import {routePassportIntro} from "@/lib/route-passport-stamps";
+import {Badge} from "@/components/ui/badge";
 import styles from "@/components/traveler/traveler-directory.module.css";
 export const dynamic="force-dynamic";
 export const metadata:Metadata={title:"Маршрут | Мой Иркутск",robots:{index:false,follow:false},referrer:"no-referrer"};
 export default async function TravelerRouteDetail({params}:{params:Promise<{slug:string}>}){
  const {slug}=await params;const route=await travelerRouteDetail(slug);if(!route)notFound();
- return <TravelerDirectoryFrame title={route.title} back="/my/routes" backLabel="Самостоятельные маршруты" description={route.description}>
+ const experience=routeToExperience(route);const selfGuided=experience.isSelfGuided;
+ return <TravelerDirectoryFrame title={route.title} back={selfGuided?"/my/routes":"/my#city"} backLabel={selfGuided?"Самостоятельные маршруты":"Карта и места"} description={routePassportIntro(route)}>
   <article className={styles.detail}>
+   <div className={styles.actions}>{experience.badges.map((badge,index)=><Badge key={badge.label+index} variant={badge.variant}>{badge.label}</Badge>)}</div>
+   {experience.priceLabel&&<p className="font-medium">{experience.priceLabel}</p>}
+   {!selfGuided&&<p role="status">Самостоятельный формат пока недоступен.</p>}
    <p className="type-meta">{[route.geometry?.durationMinutesMin?formatWalkingDuration(route.geometry.durationMinutesMin,route.geometry.durationMinutesMax):route.duration>0?formatWalkingDuration(route.duration,route.duration):"",route.geometry?.distanceMeters?formatRouteDistance(route.geometry.distanceMeters):route.distance>0?route.distance+" км":"",route.points.length?"Остановки: "+route.points.length:""].filter(Boolean).join(" · ")}</p>
    <SaveControl target={{kind:"route",id:String(route.id)}} myLabel="Мои сохранённые" extraAction={<ShareButton kind="route" slug={route.slug} title={route.title}/>}/>
    {route.fullDescription&&route.fullDescription!==route.description&&<p className={styles.body}>{route.fullDescription}</p>}
-   {route.points.length>0?<section aria-label="Остановки маршрута"><h2 className="type-section-title mb-4">Остановки маршрута</h2>{route.slug==="sekrety-karla-marksa-chast-1"?<R1RouteExplorer route={route} travelerMode selfGuidedPassage="compact"/>:<><LandmarkScheme points={route.points}/><RoutePointsList points={route.points}/></>}</section>:<p role="status">Остановки маршрута пока не опубликованы.</p>}
-   {route.isGuidedAvailable!==false&&<Link className="sh-button sh-button--secondary" href={routeContactHref(route.slug,"route-detail")}>Запросить прогулку с Алёной на сайте</Link>}
+   {route.points.length>0?<section aria-label="Остановки маршрута"><h2 className="type-section-title mb-4">Остановки маршрута</h2>{selfGuided&&route.slug==="sekrety-karla-marksa-chast-1"?<R1RouteExplorer route={route} travelerMode selfGuidedPassage="compact"/>:<>{selfGuided&&<LandmarkScheme points={route.points}/>}<RoutePointsList points={route.points}/></>}</section>:<p role="status">Остановки маршрута пока не опубликованы.</p>}
+   {experience.isGuidedAvailable&&<div>{route.bookingDescription&&<p className="type-body mb-3">{route.bookingDescription}</p>}<Link className="sh-button sh-button--secondary" href={routeContactHref(route.slug,"route-detail")}>{route.bookingCta||"Запросить прогулку с Алёной"} на сайте</Link></div>}
   </article>
  </TravelerDirectoryFrame>;
 }
