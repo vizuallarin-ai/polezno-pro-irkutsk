@@ -1,4 +1,4 @@
-import { licensedCover } from "@/lib/licensed-cover";
+import { licensedCardCover } from "@/lib/licensed-cover";
 import type { Route } from "@/lib/data/routes";
 import { ROUTE_FORMAT_LABELS } from "@/lib/data/routes";
 import {
@@ -46,7 +46,7 @@ function routeBadges(route: Route): ExperienceBadge[] {
 }
 
 export function routeToExperience(route: Route): ExperienceItem {
-  const credited=licensedCover(route.coverImage);
+  const credited=licensedCardCover(route.coverImage);
   return {
     id: `route-${route.id}`,
     kind: "route",
@@ -134,7 +134,7 @@ function excursionBadges(excursion: ExcursionDoc): ExperienceBadge[] {
 
 export function excursionToExperience(excursion: ExcursionDoc): ExperienceItem {
   const cover = excursionCoverUrl(excursion);
-  const credited = licensedCover(cover);
+  const credited = licensedCardCover(cover);
   const singleTariff = excursion.pricingOptions?.length === 1 ? excursion.pricingOptions[0] : undefined;
   const tariffIncludesGroupSize = singleTariff?.priceUnit === "group" &&
     singleTariff.priceAmount != null && Boolean(singleTariff.groupSize);

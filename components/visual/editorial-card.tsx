@@ -7,6 +7,7 @@ import {cardPresentationForMedia,cardPresentationProps,type CardPresentation} fr
 import {photoDayVisualMode,type PhotoDayFrame} from "@/lib/photo-day-card-framing";
 import {formatRussianText} from "@/lib/typography/russian";
 import {R1_STATIC_ASSET,hasR1RouteCardFallback} from "@/lib/route-geometry/r1-static-preview";
+import {routeCardPortrait} from "@/lib/route-card-cover-source";
 import styles from "./editorial-card.module.css";
 
 export type EditorialCardKind="event"|"press"|"route"|"article"|"excursion"|"photo-day"|"place";
@@ -31,7 +32,7 @@ export function EditorialCard({kind,label,title,headingLevel=3,id,dataKey,media,
  // Photo-day exact originals need no crop. Unproven or unfit geometry is
  // text-led, not a generic portrait strip, placeholder or empty media bars.
  const photoDayCrop=photoDayVisual==="cover";
- const portrait=!photoDay&&!compactVisual&&!presentation&&Boolean(media?.height&&media?.width&&media.height/media.width>.9);
+ const portrait=!photoDay&&!compactVisual&&routeCardPortrait(media?.width,media?.height,Boolean(presentation));
  const Icon=kind==="route"||kind==="excursion"?MapPinned:BookOpen;
  const sourceVisual=sourceMark?.url?<span data-press-source-mark="circle" className={styles.sourceLogo} aria-hidden="true"><Image src={sourceMark.url} alt="" width={140} height={140} className="max-w-none" style={sourceMarkImageStyle(sourceMarkFrame??undefined,sourceMark)}/></span>:sourceName?<span data-press-source-mark="circle" className={styles.sourceInitials} aria-hidden="true">{sourceName.trim().split(/\s+/u).slice(0,2).map(word=>word[0]).join("").toUpperCase()}</span>:null;
  const artworkSize=compactVisual&&!(media?.width&&media?.height)?{fill:true as const}:{width:media?.width||800,height:media?.height||600};

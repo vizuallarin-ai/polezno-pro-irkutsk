@@ -36,7 +36,9 @@ test("admin preview and local layer are scoped and attribution remains",()=>{
  assert.match(editor,/data-local-stop-basemap src=\{R1_STATIC_ASSET\}/);
  assert.match(editor,/!tiles.ready&&\(!localReady\|\|!localRect\|\|!localStopMapContains/);
  assert.match(editor,/https:\/\/www.openstreetmap.org\/copyright/);
- assert.match(crop,/hasR1RouteCardFallback\(routeSlug\)/);
+ assert.match(crop,/routeCardCoverSource\(kind,routeSlug/);
+ const source=readFileSync("lib/route-card-cover-source.ts","utf8");
+ assert.match(source,/hasR1RouteCardFallback\(slug\)/);
  assert.match(crop,/data-route-auto-cover-preview/);
  assert.match(crop,/objectFit:'cover',objectPosition:'center'/);
  assert.match(pub,/mapPreview\?<><Image src=\{R1_STATIC_ASSET\}/);

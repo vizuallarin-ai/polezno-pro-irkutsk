@@ -11,6 +11,7 @@ import {
   Footprints,
 } from "lucide-react";
 import type { Route } from "@/lib/data/routes";
+import type { ExperienceItem } from "@/lib/data/experiences";
 import { routePassportIntro } from "@/lib/route-passport-stamps";
 import {
   ROUTE_DIFFICULTY_LABELS,
@@ -46,7 +47,7 @@ import { routeContactHref } from "@/lib/cta-constants";
 
 interface RouteDetailClientProps {
   route: Route;
-  similar: Route[];
+  similar: Array<Route & Pick<ExperienceItem,"coverAlt"|"coverCredit">>;
   savePublicRoute?: boolean;
   relatedExcursionSlug?: string | null;
   relatedSouvenirs?: SouvenirProduct[];
@@ -336,7 +337,7 @@ export function RouteDetailClient({
             <h2 className="text-xl font-medium mb-8"><ManagedText field="walks_routedetailcli_03" /></h2>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {similar.map((r) => (
-                <RouteVisualCard key={r.id} route={r} />
+                <RouteVisualCard key={r.id} route={r} coverAlt={r.coverAlt} coverCredit={r.coverCredit} />
               ))}
             </div>
           </div>

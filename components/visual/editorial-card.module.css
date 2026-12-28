@@ -7,6 +7,8 @@
  scroll-margin-top:7rem;
 }
 .homeFigure{margin:0;min-width:0}
+.mediaLink{display:block;width:100%;height:100%;position:relative}
+.mediaLink:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
 .homeMedia{aspect-ratio:16/9;width:100%;position:relative;overflow:hidden;background:var(--brand-tint);color:var(--foreground)}
 .previewImage{display:block;width:100%;height:100%;object-fit:contain;object-position:center}
 .filledImage{object-fit:cover}

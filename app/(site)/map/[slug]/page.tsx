@@ -8,6 +8,7 @@ import { RouteViewTracker } from "@/components/analytics/view-trackers";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getExcursionForRoute } from "@/lib/excursions";
 import { getRoutePageData, getPublishedRouteSlugs } from "@/lib/routes";
+import { routeToExperience } from "@/lib/experiences";
 import { getProductsForRoute } from "@/lib/souvenirs";
 import { breadcrumbSchema, touristTripSchema } from "@/lib/jsonld";
 import { getSiteUrl } from "@/lib/site-url";
@@ -81,7 +82,10 @@ export default async function RouteDetailPage({ params }: PageProps) {
       <RouteViewTracker slug={route.slug} title={route.title} />
       <RouteDetailClient
         route={route}
-        similar={similar}
+        similar={similar.map(r=>{
+          const {coverAlt,coverCredit}=routeToExperience(r);
+          return {...r,coverAlt,coverCredit};
+        })}
         savePublicRoute={source === "cms"}
         relatedExcursionSlug={relatedExcursion?.slug ?? null}
         relatedSouvenirs={relatedSouvenirs}

@@ -4,7 +4,7 @@ import {withoutDuplicatePhotoByline} from "@/lib/photo-credit-caption";
 import {EditorialCard,EditorialCardAction} from "@/components/visual/editorial-card";
 import Link from "next/link";
 import type {ExperienceItem} from "@/lib/data/experiences";
-import {catalogCardImageUrl} from "@/lib/catalog-card-media";
+import {routeCardCoverSource} from "@/lib/route-card-cover-source";
 import {publicMediaCreditUrl} from "@/lib/public-media-credit";
 import {formatRussianText} from "@/lib/typography/russian";
 import {buildContactHref,excursionContactHref,routeContactHref,CTA} from "@/lib/cta-constants";
@@ -39,24 +39,27 @@ function formatLine(item:ExperienceItem){
  return parts.join(" · ");
 }
 interface ExperienceCardProps{experience:ExperienceItem;className?:string;headingLevel?:2|3;travelerMode?:boolean;}
-const APPROVED_ROUTE_VISUALS:Record<string,{src:string;alt:string;credit:string}>={
- "irkutsk-first-morning":{src:"/media/irkutsk-ornate-building-ilya-kiselev-800x600.webp",alt:"Декоративные детали фасада в Иркутске",credit:"Фото: Илья Киселёв"},
- "wooden-irkutsk":{src:"/media/irkutsk-alena-wooden-street-anna-samoilova-800x600.webp",alt:"Алёна Ямщикова у деревянного фасада в Иркутске",credit:"Фото: Анна Самойлова"},
- "not-for-postcards":{src:"/media/irkutsk-classical-facade-ilya-kiselev-800x600.webp",alt:"Светлый фасад с колоннами в Иркутске",credit:"Фото: Илья Киселёв"}
-};
 const ROUTE_VISUAL_LABELS:Record<string,string>={
  "irkutsk-first-morning":"Иркутск · утро","wooden-irkutsk":"Деревянное зодчество","not-for-postcards":"Городские детали","gastro-center":"Городские вкусы","irkutsk-to-baikal":"Иркутск → Байкал"
 };
+/** Existing catalogue artwork source and credit, also used by related routes. */
+export function experienceCardVisual(experience:Pick<ExperienceItem,"kind"|"slug"|"cover"|"coverMedia"|"coverAlt"|"coverCredit">){
+ const {url:cover,approvedVisual,automaticMap}=routeCardCoverSource(experience.kind,experience.slug,experience.cover);
+ const actualMedia=!approvedVisual&&cover&&experience.coverMedia?.url===cover?experience.coverMedia:undefined;
+ const credit=approvedVisual?undefined:experience.coverCredit;
+ const creditAuthor=approvedVisual?.credit||credit?.author;
+ return {cover,automaticMap,
+  media:cover?{...actualMedia,...(actualMedia?{caption:withoutDuplicatePhotoByline(actualMedia.caption,creditAuthor)}:{}),url:cover,alt:approvedVisual?.alt??actualMedia?.alt??experience.coverAlt??"",...(approvedVisual?{width:800,height:600}:{})}:undefined,
+  credit:cover&&(approvedVisual||credit)?<PhotoCredit className="min-h-[44px] max-w-full" author={creditAuthor}
+    photoTitle={credit?.sourceTitle||credit?.title} sourceUrl={publicMediaCreditUrl(credit?.source)}
+    license={credit?.license} licenseUrl={publicMediaCreditUrl(credit?.licenseUrl)} modification={credit?.modification}/>:undefined
+ };
+}
 export function ExperienceCard({experience,className,headingLevel=2,travelerMode=false}:ExperienceCardProps){
  const primaryLabel=experience.kind==="route"?"Открыть маршрут":"Подробнее";
  const guidedLabel=experience.bookingCta?.trim()||CTA.guided.label;
  const showGuided=!travelerMode&&(experience.isGuidedAvailable||experience.kind==="excursion");
- const placeholder=experience.cover?.includes("map-preview.svg")??false;
- const approvedVisual=experience.kind==="route"&&(!experience.cover||placeholder)?APPROVED_ROUTE_VISUALS[experience.slug]:undefined;
- const cover=catalogCardImageUrl((!placeholder&&experience.cover)||approvedVisual?.src);
- const actualMedia=!approvedVisual&&cover&&experience.coverMedia?.url===cover?experience.coverMedia:undefined;
- const credit=approvedVisual?undefined:experience.coverCredit;
- const creditAuthor=approvedVisual?.credit||credit?.author;
+ const {cover,media,credit}=experienceCardVisual(experience);
  const facts:string[]=[];
  if(experience.durationLabel)facts.push(formatRussianText(experience.durationLabel));
  else if(experience.duration!=null)facts.push(formatRussianText(formatDuration(experience.duration)));
@@ -70,11 +73,9 @@ export function ExperienceCard({experience,className,headingLevel=2,travelerMode
  const details=[facts.join(" · "),formatLine(experience)].filter(Boolean).join(" · ");
  return <EditorialCard kind={experience.kind} label={experience.kind==="route"?"Маршрут":"Экскурсия"} className={className} headingLevel={headingLevel} routeSlug={experience.kind==="route"?experience.slug:undefined}
   title={<Link href={experience.href}>{formatRussianText(experience.title).replace(/ +-(?= )/g,"\u00a0-")}</Link>}
-  media={cover?{...actualMedia,...(actualMedia?{caption:withoutDuplicatePhotoByline(actualMedia.caption,creditAuthor)}:{}),url:cover,alt:approvedVisual?.alt??actualMedia?.alt??experience.coverAlt??"",...(approvedVisual?{width:800,height:600}:{})}:undefined}
+  media={media}
   meta={<>{experience.recommended===true&&<RecommendationMark/>}{!cover&&ROUTE_VISUAL_LABELS[experience.slug]&&<span>{ROUTE_VISUAL_LABELS[experience.slug]}</span>}</>}
-  credit={cover&&(approvedVisual||credit)?<PhotoCredit className="min-h-[44px] max-w-full" author={creditAuthor}
-   photoTitle={credit?.sourceTitle||credit?.title} sourceUrl={publicMediaCreditUrl(credit?.source)}
-   license={credit?.license} licenseUrl={publicMediaCreditUrl(credit?.licenseUrl)} modification={credit?.modification}/>:undefined}
+  credit={credit}
   summary={experience.description?formatRussianText(experience.description):undefined}
   facts={details||experience.priceLabel||experience.additionalFee?<div className="grid gap-1">
    {details&&<p className="text-muted-foreground">{details}</p>}
