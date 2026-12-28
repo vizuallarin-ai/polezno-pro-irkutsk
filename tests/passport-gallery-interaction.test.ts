@@ -40,6 +40,8 @@ test("zoom levels use real buttons, fitted original aspect and bounded pointer o
  assert.match(s,/\(\[1,2,3\] as const\)\.map\(factor=><button type="button"/);
  assert.match(s,/aria-pressed=\{zoom===factor\}/);
  assert.match(s,/data-gallery-zoom=\{zoom\}/);
+ assert.match(s,/Tab/);
+ assert.match(s,/zoom>1&&e.target===pan.current/);
  assert.match(s,/touch-none cursor-grab/);
  assert.match(s,/galleryPanTarget\(g.origin,g.scroll,pointerPoint\(e\)/);
  assert.match(s,/box\.scrollWidth-box\.clientWidth/);
