@@ -47,10 +47,10 @@ export function PassportPartnerCard({ partner: p, preview }: { partner: Passport
         <dt><Stamp size={16} aria-hidden="true" /><span className="sr-only">Печати в паспорте</span></dt>
         <dd>
           {stampCount && <p className={compact.stampCount}>{stampCount}</p>}
-          {titles.length > 0 ? <ul className={compact.stamps}>{titles.map((title, i) => <li key={i}>{title}</li>)}</ul> : <p>{p.stampConditions.trim() ? "Печати и условия — подробнее" : "Условия получения уточняются"}</p>}
+          {titles.length > 0 ? <ul className={compact.stamps}>{titles.map((title, i) => <li key={i}>{title}</li>)}</ul> : <p>Название печати уточняется</p>}
         </dd>
       </div>
-      {conditions&&<div className={compact.conditionFact}><dt>{structured?"Условия получения":"Сведения о получении"}</dt><dd className="whitespace-pre-line">{conditions}</dd></div>}
+      <div className={compact.conditionFact}><dt>{structured||!conditions?"Условия получения":"Сведения о получении"}</dt><dd className="whitespace-pre-line">{conditions||"Условия получения уточняются"}</dd></div>
       <div className={compact.fact}>
         <dt><MapPin size={16} aria-hidden="true" /><span className="sr-only">Местоположение</span></dt>
         <dd>
