@@ -14,10 +14,10 @@ test("guest PWA shell delegates to canonical native current and saved sources an
  assert.match(page,/href="\/discover\/guest#places"/);assert.match(page,/href="\/map\?filter=self-guided"/);
  assert.match(page,/robots: \{ index: false, follow: false \}/);
  assert.match(current,/\{ FreshnessCard \} from "@\/components\/home\/home-freshness"/);
- assert.match(current,/<FreshnessCard item=\{item\} dataKey=\{item.key\}\/>/);
+ assert.match(current,/<FreshnessCard item=\{item\} dataKey=\{item.key\} siteDisclosure\/>/);
  assert.match(read("components/home/home-freshness.tsx"),/export function FreshnessCard\(/);
  for(const state of ["ready","partial","unavailable"])assert(current.includes('freshness.state === "'+state+'"'));
- assert.match(current,/<form action="\/my" method="get">/);assert.match(current,/href="\/updates"/);
+ assert.match(current,/<form action="\/my" method="get">/);assert.match(current,/href="\/my\/updates"/);
  for(const source of [page,layout,current,nav,saved])assert.doesNotMatch(source,/VisitorAuth|GuestActivity|closedPreview|IRKPORTAL_VISITOR|test_confirmed|test_pending|Notification\.|PushManager|navigator.geolocation/);
  assert.doesNotMatch(page,/fetch\(|localStorage|payment|login/);
 });

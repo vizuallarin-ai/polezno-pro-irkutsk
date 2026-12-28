@@ -126,13 +126,13 @@ test("canonical article renderer remains shared and receives only heading/data k
 
 test("only container layout and existing carousel mechanism differ, not a second renderer",()=>{
  const source=readFileSync(new URL("../components/home/home-freshness.tsx",import.meta.url),"utf8"),
-  page=readFileSync(new URL("../app/(site)/updates/page.tsx",import.meta.url),"utf8"),
+  page=readFileSync(new URL("../components/home/updates-archive.tsx",import.meta.url),"utf8"),
   homeCss=readFileSync(new URL("../components/home/home-freshness.module.css",import.meta.url),"utf8"),
   archiveCss=readFileSync(new URL("../app/(site)/updates/updates.module.css",import.meta.url),"utf8");
  assert.equal((source.match(/<EditorialCard kind=/gu)||[]).length,1);
  assert(!source.includes("HomeFreshnessCard")&&!source.includes("homePreviewText("));
  assert(source.includes("<FreshnessCard item={item} dataKey={item.key}/>" ));
- assert(page.includes("<FreshnessCard item={item} headingLevel={level}/>" ));
+ assert(page.includes('<FreshnessCard item={item} headingLevel={level} siteDisclosure={scope==="traveler"}/>' ));
  assert(source.includes("<FreshnessTrack count={cards.length}")&&source.includes("<li key={item.key}"));
  assert(homeCss.includes("scroll-snap-type:x mandatory")&&homeCss.includes("mask-image:linear-gradient(to right"));
  assert(homeCss.includes('data-dragging="true"')&&homeCss.includes("grid-auto-columns:"));

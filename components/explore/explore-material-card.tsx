@@ -5,8 +5,8 @@ import {getBoundCardPhoto} from "@/components/visual/card-photo-credit";
 import {getCatalogArticleMedia} from "@/lib/catalog-article-media.server";
 
 
-export async function ExploreMaterialCard({material,headingLevel=3,dataKey,contextMeta,contextDate}:{material:ArticleCardMaterial;headingLevel?:2|3;dataKey?:string;contextMeta?:ReactNode;contextDate?:ReactNode}){
+export async function ExploreMaterialCard({material,headingLevel=3,dataKey,contextMeta,contextDate,siteDisclosure=false}:{material:ArticleCardMaterial;headingLevel?:2|3;dataKey?:string;contextMeta?:ReactNode;contextDate?:ReactNode;siteDisclosure?:boolean}){
  const media=await getCatalogArticleMedia(material);
  const matching=await getBoundCardPhoto(media);
- return <MaterialVisualCard material={material} media={media} photo={matching} headingLevel={headingLevel} dataKey={dataKey} contextMeta={contextMeta} contextDate={contextDate}/>;
+ return <MaterialVisualCard material={material} media={media} photo={matching} headingLevel={headingLevel} dataKey={dataKey} contextMeta={contextMeta} contextDate={contextDate} siteDisclosure={siteDisclosure}/>;
 }

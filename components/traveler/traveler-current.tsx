@@ -13,7 +13,7 @@ export function TravelerCurrent({ freshness }: { freshness: FreshnessResult }) {
           <h2 id="current-heading">Актуальное</h2>
           <p>События, маршруты, истории и публикации об Иркутске.</p>
         </div>
-        <Link href="/updates" prefetch={false} className={styles.primary}>Смотреть всё</Link>
+        <Link href="/my/updates" prefetch={false} className={styles.primary}>Смотреть всё</Link>
       </div>
       {freshness.state === "partial" && (
         <p className={styles.feedNotice} role="status">Часть материалов сейчас недоступна. Показываем только то, что удалось загрузить.</p>
@@ -29,7 +29,7 @@ export function TravelerCurrent({ freshness }: { freshness: FreshnessResult }) {
       )}
       {freshness.cards.length > 0 && (
         <ul className={styles.currentGrid}>
-          {freshness.cards.map(item => <li key={item.key}><FreshnessCard item={item} dataKey={item.key}/></li>)}
+          {freshness.cards.map(item => <li key={item.key}><FreshnessCard item={item} dataKey={item.key} siteDisclosure/></li>)}
         </ul>
       )}
     </section>

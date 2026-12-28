@@ -34,9 +34,9 @@ function EventSchedule({start,end}:{start:string;end?:string|null}){
 }
 /** One preview contract for the home carousel and the Actual archive.
  * The selected feed clock determines the dates, not the surrounding layout. */
-export function FreshnessCard({item,headingLevel=3,dataKey}:{item:FreshCard|UpdateItem;headingLevel?:2|3;dataKey?:string}){
+export function FreshnessCard({item,headingLevel=3,dataKey,siteDisclosure=false}:{item:FreshCard|UpdateItem;headingLevel?:2|3;dataKey?:string;siteDisclosure?:boolean}){
  const article=item.kind==="article"?safeFeedArticle(item.articlePresentation,item.key,item.canonicalHref):undefined;
- if(article)return <ExploreMaterialCard material={article} headingLevel={headingLevel} dataKey={dataKey} contextMeta={item.important?<strong>Важно</strong>:undefined} contextDate={item.dateKind==="announcement"?<EditorialDate date={item.date} announcement/>:undefined}/>;
+ if(article)return <ExploreMaterialCard material={article} headingLevel={headingLevel} dataKey={dataKey} siteDisclosure={siteDisclosure} contextMeta={item.important?<strong>Важно</strong>:undefined} contextDate={item.dateKind==="announcement"?<EditorialDate date={item.date} announcement/>:undefined}/>;
  // A calendar item can also carry a real editorial announcement. The archive
  // exposes that clock separately; home exposes the explicit announcementAt.
  const editorial=item.dateKind!=="event"?{date:item.date,kind:item.dateKind}
@@ -50,7 +50,7 @@ export function FreshnessCard({item,headingLevel=3,dataKey}:{item:FreshCard|Upda
   schedule={actualSchedule?<EventSchedule {...actualSchedule}/>:undefined}
   subtitle={item.subtitle?formatRussianText(item.subtitle):undefined} summary={item.summary?formatRussianText(item.summary):undefined}
   facts={item.venue||item.address||item.price?<>{(item.venue||item.address)&&<p>{formatRussianText([item.venue,item.address].filter(Boolean).join(" · "))}</p>}{item.price&&<strong>{formatRussianText(item.kind==="event"?formatEventPrice(item.price):item.price)}</strong>}</>:undefined}
-  actions={item.kind==="event"?<EventCardActions href={item.canonicalHref} title={item.title} registrationAvailable={item.registrationAvailable}/>:<EditorialCardAction href={item.canonicalHref} ariaLabel={actionLabel(item)}>{action[item.kind]}</EditorialCardAction>}
+  actions={item.kind==="event"?<EventCardActions href={item.canonicalHref} title={item.title} registrationAvailable={item.registrationAvailable} siteDisclosure={siteDisclosure}/>:<EditorialCardAction href={item.canonicalHref} ariaLabel={siteDisclosure?actionLabel(item)+" на сайте":actionLabel(item)}>{siteDisclosure?action[item.kind]+" на сайте":action[item.kind]}</EditorialCardAction>}
  />;
 }
 export function HomeFreshness({cards}:{cards:readonly FreshCard[]}) {

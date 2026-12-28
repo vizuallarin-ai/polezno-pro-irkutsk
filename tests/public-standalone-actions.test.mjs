@@ -60,7 +60,7 @@ test("standalone action templates use the shared controls without broad link CSS
   const events = source("app/(site)/events/[slug]/page.tsx");
   assert.match(events, /href=\{ticketUrl\} target="_blank" rel="noopener noreferrer" className="sh-button sh-button--secondary/u);
   assert.match(events, /href=\{href\} className="flex min-h-11 items-center underline underline-offset-4"/u);
-  const updates = source("app/(site)/updates/page.tsx");
+  const updates = source("components/home/updates-archive.tsx");
   assert.match(updates, /sh-button sh-button--secondary \$\{styles.reset\}/);
   assert.match(updates, /sh-button sh-button--secondary \$\{styles.next\}/);
   const css = source("app/(site)/updates/updates.module.css");

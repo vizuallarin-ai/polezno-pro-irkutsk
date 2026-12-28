@@ -41,7 +41,7 @@ test("only neutral offline static asset is installed; update waits and previous 
 });
 test("only exact canonical GET document navigation is intercepted, no API/RSC/media/cache bleed",()=>{
  const h=harness();const negatives=[
-  request("/"),request("/my/"),request("/my-other"),request("/my?tab=saved"),request("/my/offline.html"),
+  request("/"),request("/my/"),request("/my-other"),request("/my?tab=saved"),request("/my/offline.html"),request("/my/updates/"),request("/my/updates-other"),request("/my/updates?token=private"),request("/my/updates?type=routes&type=events"),request("/my/updates?cursor=../../x"),request("/my/updates?topic=other"),request("/my/updates?view=wrong"),
   request("/my/manifest.webmanifest"),request("/owner-control/inbox"),request("/admin"),request("/api/public/traveler-catalog"),
   request("/api/public/leads",{method:"POST"}),request("/my",{method:"POST"}),request("/my",{destination:"script",mode:"cors"}),
   request("/my",{headers:new Headers({RSC:"1"})}),request("/my",{headers:new Headers({"Next-Router-Prefetch":"1"})}),
@@ -50,6 +50,16 @@ test("only exact canonical GET document navigation is intercepted, no API/RSC/me
  ];
  for(const req of negatives)assert.equal(h.dispatch("fetch",{request:req}),null,req.url);
  assert.equal(h.logs.fetch.length,0);assert.equal(h.logs.put.length,0);
+});
+test("native archive supports only exact internal public filter navigation, never caches live HTML",async()=>{
+ const h=harness();const live={status:200};h.setNetwork(async()=>live);
+ for(const url of ["/my/updates","/my/updates?type=routes&topic=history","/my/updates?type=events&view=announced","/my/updates?cursor=YWJjZA"]){
+  const req=request(url);assert.equal(await h.dispatch("fetch",{request:req}),live,url);
+  assert.equal(h.logs.fetch.at(-1)[1].cache,"no-store");
+ }
+ assert.equal(h.logs.put.length,0);
+ const offline=fakeResponse();h.setNetwork(async()=>offline);await h.dispatch("install");
+ h.setNetwork(async()=>{throw Error("network")});assert.equal(await h.dispatch("fetch",{request:request("/my/updates?type=routes")}),offline);
 });
 test("network-first live response is never cached and server errors are not mistaken for offline",async()=>{
  const h=harness();const live={status:200,privateHtml:true};h.setNetwork(async()=>live);const req=request();assert.equal(await h.dispatch("fetch",{request:req}),live);assert.equal(h.logs.fetch[0][0],req);assert.equal(h.logs.fetch[0][1].cache,"no-store");assert.equal(h.logs.put.length,0);

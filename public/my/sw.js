@@ -39,6 +39,26 @@ function exactTravelerUrl(value) {
   } catch { return false; }
 }
 
+// Only the new known native archive is allowed, and only its public filters.
+function travelerDocumentUrl(value) {
+  if (exactTravelerUrl(value)) return true;
+  try {
+    const url = new URL(value);
+    if (url.origin !== ORIGIN || url.pathname !== "/my/updates") return false;
+    const seen = new Set();
+    for (const [key, val] of url.searchParams) {
+      if (seen.has(key)) return false;
+      seen.add(key);
+      if (key === "type" && /^(all|events|routes|articles|photos|press|announcements)$/.test(val)) continue;
+      if (key === "topic" && /^(all|baikal|history|passport|project|culture|excursions)$/.test(val)) continue;
+      if (key === "view" && val === "announced") continue;
+      if (key === "cursor" && /^[A-Za-z0-9_-]{1,512}$/.test(val)) continue;
+      return false;
+    }
+    return true;
+  } catch { return false; }
+}
+
 self.addEventListener("message", event => {
   if (event.data?.kind !== "traveler-activate-update" ||
       event.source?.type !== "window" || !exactTravelerUrl(event.source.url)) return;
@@ -48,7 +68,7 @@ self.addEventListener("message", event => {
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET" || request.mode !== "navigate" ||
-      request.destination !== "document" || !exactTravelerUrl(request.url) ||
+      request.destination !== "document" || !travelerDocumentUrl(request.url) ||
       request.headers.has("RSC") || request.headers.has("Next-Router-Prefetch") ||
       request.headers.has("Next-Router-State-Tree")) return;
   event.respondWith((async () => {

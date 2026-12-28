@@ -18,3 +18,7 @@
 .sectionHead{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.6rem}.sources{display:flex;flex-wrap:wrap;gap:.75rem 1.25rem;border-top:1px solid var(--border);padding-top:var(--space-3)}
 @media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.page{width:calc(100% - 1.5rem);gap:var(--space-4)}.grid{grid-template-columns:minmax(0,1fr)}.filters li a{padding:.55rem .7rem}}
+/* Native app archive uses the shared card family and aligns each row, not a fixed height. */
+.travelerPage{padding-top:clamp(1.25rem,3vw,2.5rem);max-width:71rem}
+.travelerPage .grid>li:has(> :global(article[data-card-layout="text"])){align-self:stretch}
+.travelerPage .grid>li>:global(article[data-card-layout="text"]){height:auto;min-block-size:0}
