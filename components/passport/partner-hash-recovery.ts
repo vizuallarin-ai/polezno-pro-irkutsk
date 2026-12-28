@@ -13,11 +13,12 @@ function readIntentRecords(storage: Storage): HistoryIntent[] {
 /**
  * Native fragment navigation is primary. A cached stylesheet can arrive after
  * the browser restores a history position against the temporary short page.
- * Recover only exact initial stamp jumps, never subsequent scrolling.
+ * Recover only exact initial stamp or native partner catalog jumps, never subsequent scrolling.
  */
 export function recoverInitialPartnerHash(view: Window): (() => void) | undefined {
   const hash = view.location.hash;
-  if (!/^#stamp-[1-9]\d*$/.test(hash)) return;
+  const catalog = hash === "#partners";
+  if (!catalog && !/^#stamp-[1-9]\d*$/.test(hash)) return;
 
   const doc = view.document;
   const nav = view.performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
@@ -30,13 +31,23 @@ export function recoverInitialPartnerHash(view: Window): (() => void) | undefine
   let pending = true;
   let disposed = false;
 
-  function targetCard() {
+  function targetAnchor() {
     const target = doc.getElementById(hash.slice(1));
-    return target?.matches('[data-sh-template="passport"] article[data-partner-catalog-card]') ? target : null;
+    const selector = catalog
+      ? '[data-sh-template="passport"] section#partners[data-partner-catalog-section]'
+      : '[data-sh-template="passport"] article[data-partner-catalog-card]';
+    return target?.matches(selector) ? target : null;
+  }
+
+  // A catalog section is much taller than a card. Its heading is the anchor's
+  // actual landmark: scrolling elsewhere inside the same section is user intent.
+  function landmark(target: HTMLElement) {
+    return catalog ? target.querySelector("h2") : target;
   }
 
   function layoutReady(target: HTMLElement) {
     return target.getBoundingClientRect().height > 0 &&
+      (landmark(target)?.getBoundingClientRect().height ?? 0) > 0 &&
       parseFloat(view.getComputedStyle(target).scrollMarginTop) > 0;
   }
 
@@ -46,7 +57,7 @@ export function recoverInitialPartnerHash(view: Window): (() => void) | undefine
   const navigation = (view as Window & { navigation?: { currentEntry?: { key?: string } } }).navigation;
   const entryKey = hash + ":" + (navigation?.currentEntry?.key || "");
   let storage: Storage | undefined;
-  if (targetCard()) {
+  if (targetAnchor()) {
     try { storage = view.sessionStorage; } catch { /* Storage is optional. */ }
   }
   const priorAway = historyNavigation && storage ?
@@ -83,10 +94,10 @@ export function recoverInitialPartnerHash(view: Window): (() => void) | undefine
 
   function onPageHide() {
     stopRecovery();
-    const target = targetCard();
+    const target = targetAnchor();
     if (!storage || view.location.hash !== hash || !target) return;
-    const rect = target.getBoundingClientRect();
-    const away = interacted && (layoutReady(target) ?
+    const rect = landmark(target)?.getBoundingClientRect();
+    const away = interacted && (rect && layoutReady(target) ?
       (rect.top >= view.innerHeight || rect.bottom <= 0) : priorAway === true);
     try {
       const records = readIntentRecords(storage).filter(row => row.key !== entryKey);
@@ -95,7 +106,7 @@ export function recoverInitialPartnerHash(view: Window): (() => void) | undefine
   }
 
   function rememberCollapsedMaximum() {
-    const target = targetCard();
+    const target = targetAnchor();
     if (!target || layoutReady(target)) return;
     const maximum = Math.max(0, doc.documentElement.scrollHeight - view.innerHeight);
     if (maximum > 2 && maximum <= view.innerHeight) collapsedMaximum = maximum;
@@ -104,7 +115,7 @@ export function recoverInitialPartnerHash(view: Window): (() => void) | undefine
   function recover() {
     if (!pending || disposed) return;
     if (view.location.hash !== hash) { dispose(); return; }
-    const target = targetCard();
+    const target = targetAnchor();
     if (!target) { stopRecovery(); return; }
     if (!layoutReady(target)) {
       rememberCollapsedMaximum();
@@ -118,7 +129,7 @@ export function recoverInitialPartnerHash(view: Window): (() => void) | undefine
     const missedInitial = !historyNavigation && y <= 2;
     stopRecovery();
     if (priorAway !== true && (clamped || missedInitial || knownAnchorRestore) &&
-      target.getBoundingClientRect().top >= view.innerHeight) {
+      (landmark(target)?.getBoundingClientRect().top ?? -Infinity) >= view.innerHeight) {
       target.scrollIntoView({ block: "start", behavior: "instant" });
     }
   }

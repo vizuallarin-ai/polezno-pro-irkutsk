@@ -78,6 +78,10 @@
 }
 
 /* Catalogue rows have a common editorial rhythm independent of logo or stamp images. */
+/* Only the native partner catalog anchor: clear both sticky bars just as a stamp card does. */
+:global(.sh-public) .atlas .partnerCatalogSection {
+  scroll-margin-top: calc(var(--sh-header-panel-height, 5.5rem) + 4.5rem);
+}
 .partnerGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

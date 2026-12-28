@@ -5,6 +5,7 @@ import { recoverInitialPartnerHash } from "../components/passport/partner-hash-r
 function fixture(hash = "#stamp-3", state = "complete", navType = "navigate", storage, entryKey = "entry-1") {
   let seq = 0;
   let rect = { top: 4000, height: 300 };
+  let headingRect = { top: 4050, height: 54, bottom: 4104 };
   let match = true;
   let present = true;
   const frames = new Map();
@@ -12,11 +13,14 @@ function fixture(hash = "#stamp-3", state = "complete", navType = "navigate", st
   const events = new Map();
   const calls = [];
   const target = {
-    matches: (selector) => match && selector === '[data-sh-template="passport"] article[data-partner-catalog-card]',
+    matches: (selector) => match && selector === (hash === "#partners"
+      ? '[data-sh-template="passport"] section#partners[data-partner-catalog-section]'
+      : '[data-sh-template="passport"] article[data-partner-catalog-card]'),
+    querySelector: (selector) => selector === "h2" && hash === "#partners" ? { getBoundingClientRect: () => headingRect } : null,
     getBoundingClientRect: () => rect,
     scrollIntoView: (options) => calls.push(options),
   };
-  const doc = { readyState: state, documentElement: { scrollHeight: 6794 }, getElementById: (id) => present && id === "stamp-3" ? target : null };
+  const doc = { readyState: state, documentElement: { scrollHeight: 6794 }, getElementById: (id) => present && id === (hash === "#partners" ? "partners" : "stamp-3") ? target : null };
   const window = {
     location: { hash },
     sessionStorage: storage,
@@ -43,7 +47,8 @@ function fixture(hash = "#stamp-3", state = "complete", navType = "navigate", st
     fireTimer: delay => { const entry = [...timers].find(([,t]) => t.delay === delay); if (entry) { timers.delete(entry[0]); entry[1].fn(); } },
     start: () => recoverInitialPartnerHash(window),
     settle: () => { frame(); frame(); },
-    setRect: (top, height = 300) => { rect = { top, height }; },
+    setRect: (top, height = 300) => { rect = { top, height, bottom:top+height }; if(hash==="#partners")headingRect={top:top+50,height:height>0?54:0,bottom:top+104}; },
+    setHeading: (top,height=54) => { headingRect={top,height,bottom:top+height}; },
     setMatch: (value) => { match = value; },
     setPresent: (value) => { present = value; },
     emit: (type) => events.get(type)?.(),
@@ -89,8 +94,8 @@ test("preserve native anchor, nonzero scroll, visible target or unavailable targ
   }
 });
 
-test("no action for non-stamp, malformed, missing or changed hashes", () => {
-  for (const hash of ["", "#partners", "#stamp-", "#stamp-0", "#stamp-03", "#stamp-3x", "#stamp-999"]) {
+test("no action for unrelated, malformed, missing or changed hashes", () => {
+  for (const hash of ["", "#about", "#stamp-", "#stamp-0", "#stamp-03", "#stamp-3x", "#stamp-999"]) {
     const f = fixture(hash);
     f.start();
     f.settle();
@@ -237,9 +242,38 @@ test("valid history storage remains bounded; unknown hashes never write any valu
   const records=JSON.parse([...storage.values.values()][0]);
   assert.equal(records.length,16);
   assert.equal(records[0].key,"#stamp-3:entry-4");
-  for (const hash of ["","#partners","#stamp-999","#stamp-03"]) {
+  for (const hash of ["","#about","#stamp-999","#stamp-03"]) {
     const f=fixture(hash,"complete","navigate",storage);
     f.start();f.settle();f.emit("pagehide");
   }
   assert.equal(JSON.stringify([...storage.values]),old);
+});
+
+test("native #partners section restores exact initial and clamped history jumps, no generic anchors",()=>{
+  const direct=fixture("#partners");direct.start();direct.settle();
+  assert.equal(direct.calls.length,1);assert.equal(direct.window.location.hash,"#partners");
+  const marked=fixture("#partners");marked.setMatch(false);marked.start();marked.settle();assert.equal(marked.calls.length,0);
+  const storage=memoryStorage(),click=fixture("#partners","complete","navigate",storage);
+  click.window.scrollY=3391;click.setRect(120,1800);click.setHeading(170);click.start();click.settle();click.emit("pagehide");
+  assert.deepEqual(JSON.parse([...storage.values.values()][0]),[{key:"#partners:entry-1",away:false}]);
+  for(const nav of ["reload","back_forward"]) {
+    const f=fixture("#partners","complete",nav,storage);f.window.scrollY=336;f.setRect(3175,1800);f.setHeading(3225);f.start();f.settle();
+    assert.equal(f.calls.length,1);f.settle();assert.equal(f.calls.length,1);
+  }
+});
+test("catalog section heading, not tall section extent, distinguishes deliberate away from anchored entry",()=>{
+  const storage=memoryStorage(),first=fixture("#partners","complete","navigate",storage);
+  first.window.scrollY=3391;first.setRect(120,3000);first.setHeading(170);first.start();first.settle();
+  first.emit("wheel");first.window.scrollY=4300;first.setRect(-790,3000);first.setHeading(-740);first.emit("pagehide");
+  assert.deepEqual(JSON.parse([...storage.values.values()][0]),[{key:"#partners:entry-1",away:true}]);
+  for(const nav of ["reload","back_forward"]) {
+    const f=fixture("#partners","complete",nav,storage);f.window.scrollY=336;f.setRect(3175,3000);f.setHeading(3225);f.start();f.settle();
+    assert.equal(f.calls.length,0);f.emit("pagehide");assert.equal(JSON.parse([...storage.values.values()][0])[0].away,true);
+  }
+});
+test("catalog initial recovery remains bounded and cancels if user interacts or heading is not ready",()=>{
+  const f=fixture("#partners","complete","reload");f.doc.documentElement.scrollHeight=1236;f.window.scrollY=336;f.setRect(0,0);f.start();f.settle();
+  assert.equal(f.calls.length,0);f.emit("wheel");f.setRect(3175,3000);f.setHeading(3225);f.fireTimer(60);f.settle();assert.equal(f.calls.length,0);
+  const ready=fixture("#partners","complete","reload");ready.doc.documentElement.scrollHeight=1236;ready.window.scrollY=336;ready.setRect(0,0);ready.start();ready.settle();
+  ready.doc.documentElement.scrollHeight=6794;ready.setRect(3175,3000);ready.setHeading(3225);ready.fireTimer(60);ready.settle();assert.equal(ready.calls.length,1);
 });
