@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { LineString } from "geojson";
 import { useDocumentInfo, useFormFields } from "@payloadcms/ui";
 import {
@@ -10,7 +10,6 @@ import {
   GEOMETRY_STATUS_LABELS,
 } from "@/lib/route-geometry/format";
 import { normalizeLineString } from "@/lib/route-geometry/coordinates";
-import { RouteGeometryMapEditor } from "./RouteGeometryMapEditor";
 
 type GeometryState = {
   activeSource?: string;
@@ -58,8 +57,10 @@ export function RouteGeometryPanel() {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [state, setState] = useState<ApiResponse | null>(null);
-  const [manualDraft, setManualDraft] = useState<LineString | null>(null);
   const [geoJsonText, setGeoJsonText] = useState("");
+  const [loadedId, setLoadedId] = useState<string | null>(null);
+  const request = useRef<AbortController | null>(null);
+  const canAct = Boolean(id && loadedId === String(id) && state?.ok === true && !loading);
 
   const publishedPoints = useMemo(
     () => {
@@ -81,27 +82,41 @@ export function RouteGeometryPanel() {
 
   const loadState = useCallback(async () => {
     if (!id) return;
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
+    setLoadedId(null);
+    setState(null);
+    setGeoJsonText("");
+    setMessage(null);
     setLoading(true);
     setError(null);
     try {
       const res = await fetch(`/api/admin/routes/${id}/geometry`, {
         credentials: "include",
+        signal: controller.signal,
       });
       const data = (await res.json()) as ApiResponse;
-      if (!res.ok || !data.ok) {
+      if (controller.signal.aborted || request.current !== controller) return;
+      if (!res.ok || data.ok !== true) {
+        if (res.status === 401 || res.status === 403) { setState(null); setLoadedId(null); }
         throw new Error(data.error ?? "Не удалось загрузить геометрию.");
       }
       setState(data);
+      setLoadedId(String(id));
       const manual =
         normalizeLineString(data.routeGeometry?.manualGeometry) ??
         normalizeLineString(data.routeGeometry?.apiGeometry) ??
         normalizeLineString(data.routeGeometry?.fallbackGeometry);
-      setManualDraft(manual);
       setGeoJsonText(manual ? JSON.stringify(manual, null, 2) : "");
     } catch (err) {
+      if (controller.signal.aborted || request.current !== controller) return;
       setError(err instanceof Error ? err.message : "Ошибка загрузки.");
     } finally {
-      setLoading(false);
+      if (request.current === controller && !controller.signal.aborted) {
+        request.current = null;
+        setLoading(false);
+      }
     }
   }, [id]);
 
@@ -109,50 +124,72 @@ export function RouteGeometryPanel() {
     const timer = window.setTimeout(() => {
       void loadState();
     }, 0);
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(timer);
+      request.current?.abort();
+    };
   }, [loadState]);
 
   const callAction = async (
     action: string,
     extra?: Record<string, unknown>
   ) => {
-    if (!id) return;
+    if (!id || !canAct || request.current) return;
+    const controller = new AbortController();
+    request.current = controller;
     setLoading(true);
     setError(null);
     setMessage(null);
     try {
       const res = await fetch(`/api/admin/routes/${id}/geometry`, {
         method: "POST",
+        signal: controller.signal,
         credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action, ...extra }),
       });
       const data = (await res.json()) as ApiResponse;
-      if (!res.ok || !data.ok) {
+      if (controller.signal.aborted || request.current !== controller) return;
+      if (!res.ok || data.ok !== true) {
+        if (res.status === 401 || res.status === 403) { setState(null); setLoadedId(null); }
         throw new Error(data.error ?? "Операция не выполнена.");
       }
       setState(data);
       setMessage(data.message ?? "Готово.");
       const manual = normalizeLineString(data.routeGeometry?.manualGeometry);
       if (manual) {
-        setManualDraft(manual);
         setGeoJsonText(JSON.stringify(manual, null, 2));
       }
     } catch (err) {
+      if (controller.signal.aborted || request.current !== controller) return;
       setError(err instanceof Error ? err.message : "Ошибка операции.");
     } finally {
-      setLoading(false);
+      if (request.current === controller && !controller.signal.aborted) {
+        request.current = null;
+        setLoading(false);
+      }
     }
   };
 
   if (!id) {
     return (
       <p style={hintStyle}>
-        Сохраните маршрут, чтобы настроить линию на карте.
+        Добавлять и сохранять остановки можно без линии. Эта дополнительная настройка доступна после сохранения маршрута.
       </p>
     );
   }
 
+  if (loadedId !== String(id) || state?.ok !== true) {
+    return (
+      <div style={panelStyle}>
+        <h4 style={titleStyle}>Геометрия маршрута</h4>
+        <p style={hintStyle}>Сохранение остановок не требует настройки линии.</p>
+        {error ? <p role="alert" style={errorStyle}>{error}</p> : null}
+        {!error && <p role="status" style={hintStyle}>Проверяем доступ к настройкам линии…</p>}
+        <ActionButton disabled={loading} onClick={() => void loadState()}>Повторить проверку</ActionButton>
+      </div>
+    );
+  }
   const publicGeo = state?.publicGeometry;
   const rg = state?.routeGeometry;
 
@@ -160,8 +197,7 @@ export function RouteGeometryPanel() {
     <div style={panelStyle}>
       <h4 style={titleStyle}>Геометрия маршрута</h4>
       <p style={hintStyle}>
-        Постройте пешеходную линию через Яндекс, отредактируйте вручную и
-        активируйте для публикации. Публичный сайт использует сохранённую линию.
+        Эта настройка не нужна для добавления и сохранения остановок. Здесь можно отдельно подготовить и активировать проверенную линию маршрута.
       </p>
 
       <div style={statsGrid}>
@@ -193,8 +229,9 @@ export function RouteGeometryPanel() {
 
       <div style={actionsRow}>
         <ActionButton
-          disabled={loading || publishedPoints.length < 2}
+          disabled={!canAct || state?.routerConfigured!==true || publishedPoints.length < 2}
           onClick={() => {
+            if (state?.routerConfigured!==true) return;
             if (
               !window.confirm(
                 "Построить пешеходный маршрут через API Яндекса? Это может расходовать лимит."
@@ -208,25 +245,25 @@ export function RouteGeometryPanel() {
           Построить через Яндекс
         </ActionButton>
         <ActionButton
-          disabled={loading}
+          disabled={!canAct}
           onClick={() => void callAction("activate_api")}
         >
           Использовать API-линию
         </ActionButton>
         <ActionButton
-          disabled={loading}
+          disabled={!canAct}
           onClick={() => void callAction("activate_manual")}
         >
           Использовать ручную линию
         </ActionButton>
         <ActionButton
-          disabled={loading}
+          disabled={!canAct}
           onClick={() => void callAction("activate_fallback")}
         >
           Показать fallback
         </ActionButton>
         <ActionButton
-          disabled={loading}
+          disabled={!canAct}
           onClick={() => void callAction("rebuild_fallback")}
         >
           Пересчитать fallback
@@ -239,17 +276,13 @@ export function RouteGeometryPanel() {
         </p>
       ) : null}
 
-      <RouteGeometryMapEditor
-        geometry={manualDraft}
-        points={publishedPoints}
-        onGeometryChange={(geometry) => {
-          setManualDraft(geometry);
-          if (geometry) setGeoJsonText(JSON.stringify(geometry, null, 2));
-        }}
-      />
+      <p style={hintStyle}>
+        Визуальный редактор линии Яндекс Карт здесь недоступен. Для остановок используйте карту выше. Ручная настройка линии через GeoJSON остаётся доступной.
+      </p>
 
       <label style={labelStyle}>GeoJSON LineString</label>
       <textarea
+        disabled={!canAct}
         value={geoJsonText}
         onChange={(e) => setGeoJsonText(e.target.value)}
         rows={8}
@@ -259,7 +292,7 @@ export function RouteGeometryPanel() {
 
       <div style={actionsRow}>
         <ActionButton
-          disabled={loading}
+          disabled={!canAct}
           onClick={() => {
             try {
               const geometry = normalizeLineString(JSON.parse(geoJsonText));
@@ -267,7 +300,6 @@ export function RouteGeometryPanel() {
                 setError("Некорректный GeoJSON LineString.");
                 return;
               }
-              setManualDraft(geometry);
               void callAction("save_manual", { geometry });
             } catch {
               setError("Не удалось разобрать GeoJSON.");
@@ -277,11 +309,10 @@ export function RouteGeometryPanel() {
           Сохранить ручную линию
         </ActionButton>
         <ActionButton
-          disabled={loading || !state?.routeGeometry?.apiGeometry}
+          disabled={!canAct || !state?.routeGeometry?.apiGeometry}
           onClick={() => {
             const api = normalizeLineString(state?.routeGeometry?.apiGeometry);
             if (!api) return;
-            setManualDraft(api);
             setGeoJsonText(JSON.stringify(api, null, 2));
             void callAction("save_manual", { geometry: api });
           }}
@@ -289,7 +320,7 @@ export function RouteGeometryPanel() {
           Скопировать API → ручную
         </ActionButton>
         <ActionButton
-          disabled={loading}
+          disabled={!canAct}
           onClick={() => void loadState()}
         >
           Обновить статус

@@ -372,6 +372,7 @@ export async function GET(
     });
 
     return Response.json({
+      ok: true,
       ...publicPayload({ ...doc, routeGeometry: rg }),
       pointsCount: points.length,
       routerConfigured: Boolean(

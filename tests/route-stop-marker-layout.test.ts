@@ -130,7 +130,9 @@ test("admin labels, anchor overlays and pending coordinate click are separated f
   assert.match(editor,/data-stop-marker-leader=\{id\}/);
   assert.match(editor,/data-stop-marker-label=\{row.id\}/);
   assert.match(editor,/disabled=\{Boolean\(pending\)\}/);
-  assert.match(editor,/const point=coordinateAtPixel\(x,y,viewport\)/);
+  assert.match(editor,/const point=tiles.ready\?coordinateAtPixel\(x,y,viewport\)\s*:localReady&&localRect&&event.currentTarget.contains\(localImageRef.current\)\?localStopMapCoordinateAtClientPoint\(localImageRef.current,event.clientX,event.clientY\):null/);
+  assert.match(editor,/candidatePixel=candidate\?projectStop\(candidate\):null/);
+  assert.match(editor,/id:row.id,\.\.\.projectStop\(row.coordinate\)/);
   assert.match(editor,/sharedAnchor&&/);
   assert.match(editor,/markerById.get\(chosen.id\)\?\.label===null/);
   assert.match(css,/\.surface \.stopMarker:disabled\s*\{[^}]*pointer-events: none/);

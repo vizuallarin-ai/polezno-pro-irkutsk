@@ -5,3 +5,54 @@
     display: none;
   }
 }
+
+/* The native breadcrumb is flexible; account and menu remain reachable at 320px. */
+@media (max-width: 480px) {
+  .app-header__wrapper {
+    min-width: 0;
+    gap: 4px;
+  }
+
+  .app-header__mobile-nav-toggler,
+  .app-header__account {
+    flex: 0 0 44px;
+    min-width: 44px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .app-header__step-nav-wrapper {
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+  }
+
+  .app-header__step-nav {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .app-header__step-nav > a:not(.step-nav__home),
+  .app-header__step-nav > span {
+    min-width: 0;
+  }
+
+  .app-header__step-nav > a:not(.step-nav__home) > span {
+    min-width: 0;
+    text-overflow: ellipsis;
+  }
+
+  .app-header__step-nav > .step-nav__home {
+    flex-shrink: 0;
+  }
+
+  .app-header__step-nav::after {
+    content: none;
+  }
+
+  .app-header__actions-wrapper:has(> .app-header__actions:empty) {
+    margin-right: 0;
+  }
+}

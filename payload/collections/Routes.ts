@@ -346,8 +346,8 @@ export const Routes: CollectionConfig = {
             },
             {
               type: "collapsible",
-              label: "Линия маршрута на карте",
-              admin: { initCollapsed: false },
+              label: "Дополнительно: линия маршрута на карте",
+              admin: { initCollapsed: true },
               fields: [
                 {
                   name: "routeGeometryPanel",
