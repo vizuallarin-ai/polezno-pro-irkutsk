@@ -26,7 +26,9 @@ test("external destinations retain targets, security and screen reader informati
  ["app/(site)/events/[slug]/page.tsx",/href=\{ticketUrl\} target="_blank" rel="noopener noreferrer"/u],
  ["app/(site)/souvenirs/[slug]/page.tsx",/href=\{product\.externalLink\}\s+target="_blank"\s+rel="noopener noreferrer"/u],
  ["components/ar-postcards/postcard-effect-player.tsx",/href=\{postcard\.effectUrl\}\s+target="_blank"\s+rel="noopener noreferrer"/u],
- ["components/passport/passport-experience.tsx",/href=\{directions\} onClick=\{\(\) => trackAnalyticsEvent\("passport_catalog", \{ cta: "directions" \}\)\} target="_blank" rel="noopener noreferrer"/u],
+ ["components/passport/passport-partner-card.tsx",/<NavigatorIconLinks yandex=\{directions\.yandex\} gis=\{directions\.gis\} label=\{p\.name\}/u],
+ ["components/visual/navigator-icon-links.tsx",/href=\{yandex\} target="_blank" rel="noopener noreferrer"\s+aria-label=/u],
+ ["components/visual/navigator-icon-links.tsx",/href=\{gis\} target="_blank" rel="noopener noreferrer"\s+aria-label=/u],
  ["components/layout/header.tsx",/href=\{link\.href\}\s+target="_blank"\s+rel="noopener noreferrer"/u],
  ["components/layout/header.tsx",/\{label\}<span className="sr-only">, [^<]+<\/span>/u],
  ["components/passport/passport-media.tsx",/href=\{item\.url\} target="_blank" rel="noopener noreferrer"/u],
@@ -34,8 +36,8 @@ test("external destinations retain targets, security and screen reader informati
  ["components/visual/editorial-card.tsx",/if\(external\)return <a href=\{href\} target="_blank" rel="noopener noreferrer"[^>]+aria-label=\{ariaLabel\}>\{children\}<\/a>/u],
  ];
  for(const [path,pattern] of cases)assert.match(read(path),pattern,path);
- // Horizontal action arrows and submenu chevrons are not diagonal/external glyphs.
- assert.match(read("components/visual/editorial-card.tsx"),/<ArrowRight size=\{14\} aria-hidden="true"\/>/u);
+ // Text actions no longer append decorative arrows; functional menu chevrons remain.
+ assert.doesNotMatch(read("components/visual/editorial-card.tsx"),/<ArrowRight\b/u);
  assert.match(read("components/layout/header.tsx"),/<ChevronDown\b/u);
  assert.match(read("components/ar-postcards/postcard-effect-player.tsx"),/<Play\b/u);
 });

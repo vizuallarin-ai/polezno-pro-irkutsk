@@ -1,6 +1,6 @@
 import { ManagedText } from "@/components/cms/managed-text";
 import Link from "next/link";
-import { ArrowRight, Lock } from "lucide-react";
+import { Lock } from "lucide-react";
 import type { Route } from "@/lib/data/routes";
 import { BOOSTY_URL } from "@/lib/site-links";
 import { CTA, routeContactHref, assistWalkHref } from "@/lib/cta-constants";
@@ -64,7 +64,6 @@ export function RouteSalesBlock({ route }: { route: Route }) {
           className="cta-label cta-label-wrap-sm inline-flex h-11 items-center justify-center gap-2 bg-foreground text-primary-foreground px-6 type-button hover:bg-foreground/90 transition-colors duration-200"
         >
           {CTA.guided.label}
-          <ArrowRight size={14} />
         </Link>
       </div>
     );
@@ -91,7 +90,6 @@ export function RouteSalesBlock({ route }: { route: Route }) {
           className="cta-label inline-flex h-11 items-center justify-center gap-2 bg-baikal text-white px-6 type-button hover:bg-baikal-light transition-colors duration-200"
         >
           Открыть закрытый маршрут
-          <ArrowRight size={14} />
         </a>
         {route.isGuidedAvailable !== false && <Link
           href={guidedHref}
@@ -121,7 +119,6 @@ export function RouteIndexCtaBlock() {
               className="cta-label cta-label-wrap-sm inline-flex h-11 items-center justify-center gap-2 bg-white text-baikal px-6 type-button hover:bg-white/90 transition-colors duration-200"
             >
               {CTA.assist.label}
-              <ArrowRight size={14} />
             </Link>
             <Link
               href={CTA.discovery.href}

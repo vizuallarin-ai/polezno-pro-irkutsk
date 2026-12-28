@@ -3,7 +3,7 @@ import { ManagedText } from "@/components/cms/managed-text";
 
 import Image from "next/image";
 import Link from "next/link";
-import { X, Clock, MapPin, ArrowRight, Lock, Headphones, CalendarDays, Users } from "lucide-react";
+import { X, Clock, MapPin, Lock, Headphones, CalendarDays, Users } from "lucide-react";
 import type { MapRoute, RouteCategory } from "@/types/map";
 import { ROUTE_CATEGORY_LABELS } from "@/types/map";
 import { Badge } from "@/components/ui/badge";
@@ -256,7 +256,6 @@ export function RouteSidebar({
                   className="inline-flex h-10 items-center justify-center gap-2 bg-foreground text-primary-foreground px-5 text-sm font-medium hover:bg-foreground/90 transition-colors duration-200"
                 >
                   Забронировать экскурсию
-                  <ArrowRight size={13} />
                 </Link>
               </>
             ) : (
@@ -270,7 +269,6 @@ export function RouteSidebar({
                   className="inline-flex h-10 items-center justify-center gap-2 bg-baikal text-white px-5 text-sm font-medium hover:bg-baikal-light transition-colors duration-200"
                 >
                   Купить маршрут - {activeRoute.price?.toLocaleString("ru-RU")} ₽
-                  <ArrowRight size={13} />
                 </Link>
               </>
             )}

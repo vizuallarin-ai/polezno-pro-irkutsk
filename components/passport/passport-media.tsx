@@ -28,7 +28,7 @@ export function PassportMediaSection({ enabled, items, mode="passport" }: { enab
     />;
    })}
   </div>
-  {mode==="home"&&<Link href="/press" className="sh-button sh-button--secondary mt-6">Все публикации СМИ →</Link>}
+  {mode==="home"&&<Link href="/press" className="sh-button sh-button--secondary mt-6">Все публикации СМИ</Link>}
  </section>;
  return <section aria-labelledby="passport-media-heading" className="mx-auto max-w-7xl px-6 py-12 lg:px-8 lg:py-16">
   {<h2 id="passport-media-heading" className="type-section-title">СМИ о нас</h2>}
@@ -46,6 +46,6 @@ export function PassportMediaSection({ enabled, items, mode="passport" }: { enab
     <a href={item.url} target="_blank" rel="noopener noreferrer" className="sh-button sh-button--secondary self-start mt-4 max-w-full">{item.type==="video"?"Смотреть сюжет":"Читать публикацию"}<span className="sr-only"> на внешнем сайте</span></a>
    </article>)}
   </div>
-  {<Link href="/press" className="sh-button sh-button--secondary mt-6">Все публикации СМИ →</Link>}
+  {<Link href="/press" className="sh-button sh-button--secondary mt-6">Все публикации СМИ</Link>}
  </section>;
 }

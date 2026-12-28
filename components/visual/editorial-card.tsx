@@ -1,7 +1,7 @@
 import type {ReactNode} from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {BookOpen,MapPinned,ArrowRight} from "lucide-react";
+import {BookOpen,MapPinned} from "lucide-react";
 import {sourceMarkImageStyle,type SourceMarkFrame} from "@/lib/press-source-mark-frame";
 import {cardPresentationForMedia,cardPresentationProps,type CardPresentation} from "@/lib/card-presentation";
 import {photoDayVisualMode,type PhotoDayFrame} from "@/lib/photo-day-card-framing";
@@ -66,5 +66,5 @@ export function EditorialCard({kind,label,title,headingLevel=3,id,dataKey,media,
 export function EditorialCardAction({href,children,ariaLabel,external=false,primary=false}:{href:string;children:ReactNode;ariaLabel?:string;external?:boolean;primary?:boolean}){
  const className=[styles.action,primary&&styles.actionPrimary].filter(Boolean).join(" ");
  if(external)return <a href={href} target="_blank" rel="noopener noreferrer" className={className} data-card-action={primary?"primary":"default"} aria-label={ariaLabel}>{children}</a>;
- return <Link href={href} className={className} data-card-action={primary?"primary":"default"} aria-label={ariaLabel}>{children}<ArrowRight size={14} aria-hidden="true"/></Link>;
+ return <Link href={href} className={className} data-card-action={primary?"primary":"default"} aria-label={ariaLabel}>{children}</Link>;
 }
