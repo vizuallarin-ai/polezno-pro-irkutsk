@@ -26,8 +26,9 @@ async function firstClick(page,desktop,label,href,inside=false){
  if(!desktop){await open.click();}
  const main=desktop?header.getByRole("navigation",{name:"Основная навигация"}):page.getByRole("dialog").getByRole("navigation",{name:"Основная навигация"});
  if(inside){
-  if(desktop)await main.getByRole("button",{name:"Иркутск",exact:true}).click();
-  else await main.locator("summary").filter({hasText:"Иркутск"}).click();
+  const group=typeof inside==="string"?inside:"Иркутск";
+  if(desktop)await main.getByRole("button",{name:group,exact:true}).click();
+  else await main.locator("summary").filter({hasText:group}).click();
  }
  await main.getByRole("link",{name:label,exact:true}).click();
  await page.waitForURL(url=>url.pathname+url.search+url.hash===new URL(href,base).pathname+new URL(href,base).search+new URL(href,base).hash,{timeout:30000});
@@ -47,6 +48,13 @@ try{
   if(desktop){
    const main=header.getByRole("navigation",{name:"Основная навигация"});
    assert.deepEqual(await main.locator(":scope > a, :scope > div > button").allTextContents(),names);
+   const passportTrigger=main.getByRole("button",{name:"Паспорт",exact:true});await passportTrigger.focus();await page.keyboard.press("Enter");
+   assert.equal(await passportTrigger.getAttribute("aria-expanded"),"true");
+   const passportPanel=page.locator("#site-mega-menu-passport");
+   await expectHref(passportPanel.getByRole("link",{name:"О паспорте",exact:true}),"/passport");
+   await expectHref(passportPanel.getByRole("link",{name:"Где поставить печать",exact:true}),"/passport#partners");
+   const passportBounds=await passportPanel.boundingBox();assert(passportBounds&&passportBounds.x>=0&&passportBounds.x+passportBounds.width<=width+1,"passport dropdown overflow "+width);
+   await page.keyboard.press("Escape");assert.equal(await passportTrigger.getAttribute("aria-expanded"),"false");assert(await passportTrigger.evaluate(el=>document.activeElement===el));
    const trigger=main.getByRole("button",{name:"Иркутск",exact:true});await trigger.focus();await page.keyboard.press("Enter");
    assert.equal(await trigger.getAttribute("aria-expanded"),"true");
    const panel=page.locator("#site-mega-menu-irkutsk");await verifyMenu(panel);
@@ -66,13 +74,16 @@ try{
    assert.deepEqual(await main.locator("[data-mobile-entry] > a,[data-mobile-entry] > details > summary").allTextContents(),names);
    await expectHref(dialog.getByRole("link",{name:"Мой Иркутск",exact:true}),"/my");await expectHref(dialog.getByRole("link",{name:"Поиск",exact:true}),"/search");
    await expectHref(dialog.getByRole("link",{name:"Связаться с Алёной",exact:true}),"/contact");
+   await main.locator("[data-mobile-entry=passport] summary").click();
+   await expectHref(main.getByRole("link",{name:"О паспорте",exact:true}),"/passport");
+   await expectHref(main.getByRole("link",{name:"Где поставить печать",exact:true}),"/passport#partners");
    await main.locator("summary").filter({hasText:"Иркутск"}).click();await verifyMenu(main);
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
    if(screenshotDir)await page.screenshot({path:screenshotDir+"/nav-irkutsk-"+width+".png"});
    await page.keyboard.press("Escape");await dialog.waitFor({state:"hidden"});assert(await opener.evaluate(el=>document.activeElement===el));assert(Math.abs(await page.evaluate(()=>window.scrollY)-scrollBefore)<=2,"drawer changed page scroll "+width);
   }
   if(width===1440||width===390){
-   for(const [label,href,inside] of [["Паспорт","/passport",false],["Экскурсии с гидом","/map?filter=guided",true],["Мероприятия","/events",true],["Готовые маршруты","/map?filter=self-guided",true],["Байкал","/contact?intent=baikal&sourceBlock=baikal#lead-form",false]])await firstClick(page,desktop,label,href,inside);
+   for(const [label,href,inside] of [["О паспорте","/passport","Паспорт"],["Где поставить печать","/passport#partners","Паспорт"],["Экскурсии с гидом","/map?filter=guided",true],["Мероприятия","/events",true],["Готовые маршруты","/map?filter=self-guided",true],["Байкал","/contact?intent=baikal&sourceBlock=baikal#lead-form",false]])await firstClick(page,desktop,label,href,inside);
    await firstClick(page,desktop,"Экскурсии с гидом","/map?filter=guided",true);
    const allFilter=page.getByRole("button",{name:"Все",exact:true});await allFilter.waitFor();await allFilter.click();await page.waitForURL(url=>url.pathname==="/map"&&url.searchParams.get("filter")==="all");assert.equal(await allFilter.getAttribute("aria-pressed"),"true");
   }

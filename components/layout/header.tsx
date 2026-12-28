@@ -144,7 +144,7 @@ function NavigationDropdown({ group }: { group: CompactNavigationGroup }) {
             exit={{ opacity: 0, y: 8 }}
             transition={{ duration: reducedMotion ? 0.01 : 0.2, ease: [0.2, 0.7, 0.2, 1] }}
             id={`site-mega-menu-${groupId}`}
-            className={cn("sh-mega-panel absolute left-0 top-full z-50 mt-3", groupId === "irkutsk" ? glass.compactPanel : "sh-mega-panel--single sh-mega-panel--edge-right")}
+            className={cn("sh-mega-panel absolute left-0 top-full z-50 mt-3", groupId === "irkutsk" ? glass.compactPanel : cn("sh-mega-panel--single", groupId === "keepsakes" && "sh-mega-panel--edge-right"))}
           >
             <nav aria-label={`${label}: разделы ИркПортала`} className={groupId === "irkutsk" ? glass.compactGrid : undefined}>
               {group.sections.map(section => (
