@@ -48,6 +48,14 @@ test("zoom levels use real buttons, fitted original aspect and bounded pointer o
  assert.match(s,/box\.scrollHeight-box\.clientHeight/);
  assert.match(s,/box\.scrollTo\(target.x,target.y\)/);
  assert.match(s,/pan.current\?\.scrollBy\(\.\.\.offset\)/);
+ assert.match(s,/Math\.abs\(box\.scrollWidth-width\*zoom\)<=2&&Math\.abs\(box\.scrollHeight-height\*zoom\)<=2/);
+ assert.match(s,/!ready&&\+\+frames<60/);
+ assert.match(s,/centerFrame.current=requestAnimationFrame\(center\)/);
+ assert.match(s,/cancelAnimationFrame\(centerFrame.current\)/);
+ assert.match(s,/cancelCenter\(\);e.preventDefault\(\);box.focus/);
+ assert.match(s,/if\(offset\)\{cancelCenter\(\)/);
+ assert.match(s,/scrollBehavior:"auto"/);
+ assert.match(s,/transitionProperty:"none"/);
  assert.match(s,/aspectRatio:ratio,width:`min\(100%, \$\{ratio\*58\}dvh, \$\{ratio\*800\}px\)`/);
  assert.match(s,/object-contain/);
  assert.match(s,/sizes=\{`\$\{zoom\*100\}vw`\}/);
