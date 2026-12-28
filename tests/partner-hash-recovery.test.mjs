@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { recoverInitialPartnerHash } from "../components/passport/partner-hash-recovery.ts";
 
-function fixture(hash = "#stamp-3", state = "complete", navType = "navigate") {
+function fixture(hash = "#stamp-3", state = "complete", navType = "navigate", storage, entryKey = "entry-1") {
   let seq = 0;
   let rect = { top: 4000, height: 300 };
   let match = true;
@@ -19,6 +19,8 @@ function fixture(hash = "#stamp-3", state = "complete", navType = "navigate") {
   const doc = { readyState: state, documentElement: { scrollHeight: 6794 }, getElementById: (id) => present && id === "stamp-3" ? target : null };
   const window = {
     location: { hash },
+    sessionStorage: storage,
+    navigation: { currentEntry: { key: entryKey } },
     document: doc,
     scrollY: 0,
     innerHeight: 900,
@@ -175,4 +177,69 @@ test("late layout recovery is bounded and cancels immediately on user interactio
     assert.equal(f.timers.size,0,cancellation);
     assert.equal(f.frames.size,0,cancellation);
   }
+});
+function memoryStorage() {
+  const values = new Map();
+  return { values, getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
+}
+
+test("a known anchored history entry recovers even when its collapsed layout preceded hydration", () => {
+  const storage=memoryStorage();
+  const first=fixture("#stamp-3","complete","navigate",storage);
+  first.window.scrollY=4215; first.setRect(160,300);
+  first.start();first.settle();first.emit("pagehide");
+  const entries=JSON.parse([...storage.values.values()][0]);
+  assert.deepEqual(entries,[{key:"#stamp-3:entry-1",away:false}]);
+  for (const navType of ["reload","back_forward"]) {
+    const f=fixture("#stamp-3","complete",navType,storage);
+    f.window.scrollY=336;f.setRect(4039,300);
+    f.start();f.settle();
+    assert.equal(f.calls.length,1);
+    f.settle();assert.equal(f.calls.length,1);
+  }
+  const different=fixture("#stamp-3","complete","back_forward",storage,"entry-2");
+  different.window.scrollY=336;different.start();different.settle();
+  assert.equal(different.calls.length,0);
+});
+
+test("deliberate away history position is never overridden even at the exact clamp limit", () => {
+  const storage=memoryStorage();
+  const first=fixture("#stamp-3","complete","navigate",storage);
+  first.window.scrollY=4215;first.setRect(160,300);
+  first.start();first.settle();
+  first.emit("wheel");
+  first.window.scrollY=336;first.setRect(4039,300);
+  first.emit("pagehide");
+  assert.deepEqual(JSON.parse([...storage.values.values()][0]),[{key:"#stamp-3:entry-1",away:true}]);
+  for (const navType of ["reload","back_forward"]) {
+    const f=fixture("#stamp-3","complete",navType,storage);
+    f.doc.documentElement.scrollHeight=1236;f.window.scrollY=336;f.setRect(0,0);
+    f.start();f.settle();
+    f.doc.documentElement.scrollHeight=6794;f.setRect(4039,300);
+    f.fireTimer(60);f.settle();
+    assert.equal(f.calls.length,0);
+    f.emit("pagehide");
+    assert.equal(JSON.parse([...storage.values.values()][0])[0].away,true);
+  }
+  // Following the link again is a new navigation, not a restored history entry.
+  const again=fixture("#stamp-3","complete","navigate",storage);
+  again.start();again.settle();
+  assert.equal(again.calls.length,1);
+});
+
+test("valid history storage remains bounded; unknown hashes never write any value", () => {
+  const storage=memoryStorage();
+  for(let i=0;i<20;i++) {
+    const f=fixture("#stamp-3","complete","navigate",storage,"entry-"+i);
+    f.start();f.settle();f.emit("pagehide");
+  }
+  const old=JSON.stringify([...storage.values]);
+  const records=JSON.parse([...storage.values.values()][0]);
+  assert.equal(records.length,16);
+  assert.equal(records[0].key,"#stamp-3:entry-4");
+  for (const hash of ["","#partners","#stamp-999","#stamp-03"]) {
+    const f=fixture(hash,"complete","navigate",storage);
+    f.start();f.settle();f.emit("pagehide");
+  }
+  assert.equal(JSON.stringify([...storage.values]),old);
 });

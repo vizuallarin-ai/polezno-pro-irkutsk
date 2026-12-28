@@ -1,7 +1,19 @@
+type HistoryIntent = { key: string; away: boolean };
+const INTENT_KEY = "irkportal:passport-stamp-history:v1";
+
+function readIntentRecords(storage: Storage): HistoryIntent[] {
+  try {
+    const value: unknown = JSON.parse(storage.getItem(INTENT_KEY) || "[]");
+    return Array.isArray(value) ? value.filter((row): row is HistoryIntent =>
+      !!row && typeof row.key === "string" && row.key.length <= 160 && typeof row.away === "boolean"
+    ).slice(-16) : [];
+  } catch { return []; }
+}
+
 /**
- * Native fragment navigation is the primary path. Recover only a missed
- * initial stamp jump, including when a browser clamps history restoration to
- * the bottom of the temporary, unstyled document before its layout expands.
+ * Native fragment navigation is primary. A cached stylesheet can arrive after
+ * the browser restores a history position against the temporary short page.
+ * Recover only exact initial stamp jumps, never subsequent scrolling.
  */
 export function recoverInitialPartnerHash(view: Window): (() => void) | undefined {
   const hash = view.location.hash;
@@ -10,22 +22,13 @@ export function recoverInitialPartnerHash(view: Window): (() => void) | undefine
   const doc = view.document;
   const nav = view.performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
   const historyNavigation = nav?.type === "reload" || nav?.type === "back_forward";
-  const cancelEvents = ["wheel", "touchstart", "pointerdown", "keydown", "hashchange", "pagehide"] as const;
+  const userEvents = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
   let frame: number | undefined;
   let retry: number | undefined;
   let deadline: number | undefined;
   let collapsedMaximum: number | undefined;
-  let ended = false;
-
-  function stop() {
-    if (ended) return;
-    ended = true;
-    if (frame !== undefined) view.cancelAnimationFrame(frame);
-    if (retry !== undefined) view.clearTimeout(retry);
-    if (deadline !== undefined) view.clearTimeout(deadline);
-    view.removeEventListener("load", ready);
-    for (const event of cancelEvents) view.removeEventListener(event, stop, true);
-  }
+  let pending = true;
+  let disposed = false;
 
   function targetCard() {
     const target = doc.getElementById(hash.slice(1));
@@ -37,20 +40,72 @@ export function recoverInitialPartnerHash(view: Window): (() => void) | undefine
       parseFloat(view.getComputedStyle(target).scrollMarginTop) > 0;
   }
 
+  // This state lives solely in this browser tab and distinguishes a native
+  // history entry we saw anchored from one the visitor deliberately left.
+  // No position, identity, analytics, URL query, cookie or server write.
+  const navigation = (view as Window & { navigation?: { currentEntry?: { key?: string } } }).navigation;
+  const entryKey = hash + ":" + (navigation?.currentEntry?.key || "");
+  let storage: Storage | undefined;
+  if (targetCard()) {
+    try { storage = view.sessionStorage; } catch { /* Storage is optional. */ }
+  }
+  const priorAway = historyNavigation && storage ?
+    readIntentRecords(storage).find(row => row.key === entryKey)?.away : undefined;
+  let interacted = priorAway === true;
+
+  function detach() {
+    for (const event of userEvents) view.removeEventListener(event, onIntent, true);
+    view.removeEventListener("hashchange", dispose, true);
+    view.removeEventListener("pagehide", onPageHide, true);
+  }
+
+  function stopRecovery() {
+    if (!pending) return;
+    pending = false;
+    if (frame !== undefined) view.cancelAnimationFrame(frame);
+    if (retry !== undefined) view.clearTimeout(retry);
+    if (deadline !== undefined) view.clearTimeout(deadline);
+    view.removeEventListener("load", ready);
+    if (!storage) detach();
+  }
+
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    stopRecovery();
+    detach();
+  }
+
+  function onIntent() {
+    interacted = true;
+    stopRecovery();
+  }
+
+  function onPageHide() {
+    stopRecovery();
+    const target = targetCard();
+    if (!storage || view.location.hash !== hash || !target) return;
+    const rect = target.getBoundingClientRect();
+    const away = interacted && (layoutReady(target) ?
+      (rect.top >= view.innerHeight || rect.bottom <= 0) : priorAway === true);
+    try {
+      const records = readIntentRecords(storage).filter(row => row.key !== entryKey);
+      storage.setItem(INTENT_KEY, JSON.stringify([...records.slice(-15), { key: entryKey, away }]));
+    } catch { /* Keep native behavior if storage is unavailable or full. */ }
+  }
+
   function rememberCollapsedMaximum() {
     const target = targetCard();
     if (!target || layoutReady(target)) return;
     const maximum = Math.max(0, doc.documentElement.scrollHeight - view.innerHeight);
-    // Keep an observed, positive clamp limit of the first-screen document,
-    // never infer clamping from an ordinary nonzero restored position alone.
     if (maximum > 2 && maximum <= view.innerHeight) collapsedMaximum = maximum;
   }
 
   function recover() {
-    if (ended) return;
-    if (view.location.hash !== hash) { stop(); return; }
+    if (!pending || disposed) return;
+    if (view.location.hash !== hash) { dispose(); return; }
     const target = targetCard();
-    if (!target) { stop(); return; }
+    if (!target) { stopRecovery(); return; }
     if (!layoutReady(target)) {
       rememberCollapsedMaximum();
       retry = view.setTimeout(schedule, 60);
@@ -58,32 +113,36 @@ export function recoverInitialPartnerHash(view: Window): (() => void) | undefine
     }
     const y = Math.abs(view.scrollY);
     const clamped = collapsedMaximum !== undefined && Math.abs(y - collapsedMaximum) <= 2;
+    const firstScreen = y <= view.innerHeight;
+    const knownAnchorRestore = historyNavigation && priorAway === false && firstScreen;
     const missedInitial = !historyNavigation && y <= 2;
-    stop();
-    if ((clamped || missedInitial) && target.getBoundingClientRect().top >= view.innerHeight) {
+    stopRecovery();
+    if (priorAway !== true && (clamped || missedInitial || knownAnchorRestore) &&
+      target.getBoundingClientRect().top >= view.innerHeight) {
       target.scrollIntoView({ block: "start", behavior: "instant" });
     }
   }
 
   function schedule() {
-    if (ended) return;
+    if (!pending || disposed) return;
     frame = view.requestAnimationFrame(() => {
-      if (!ended) frame = view.requestAnimationFrame(recover);
+      if (pending && !disposed) frame = view.requestAnimationFrame(recover);
     });
   }
 
   function ready() {
-    if (ended) return;
+    if (!pending || disposed) return;
     rememberCollapsedMaximum();
-    // Allow native fragment/restoration work to settle. If the stylesheet has
-    // not yet given the target its geometry, retry briefly, not indefinitely.
-    deadline = view.setTimeout(stop, 2500);
+    deadline = view.setTimeout(stopRecovery, 2500);
     schedule();
   }
 
-  for (const event of cancelEvents) view.addEventListener(event, stop, { capture: true, passive: true });
+  for (const event of userEvents) view.addEventListener(event, onIntent, { capture: true, passive: true });
+  view.addEventListener("hashchange", dispose, { capture: true, passive: true });
+  view.addEventListener("pagehide", onPageHide, { capture: true, passive: true });
   rememberCollapsedMaximum();
-  if (doc.readyState === "complete") ready();
+  if (priorAway === true) stopRecovery();
+  else if (doc.readyState === "complete") ready();
   else view.addEventListener("load", ready, { once: true });
-  return stop;
+  return dispose;
 }
