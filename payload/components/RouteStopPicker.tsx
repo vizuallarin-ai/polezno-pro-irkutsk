@@ -6,6 +6,7 @@ import styles from "./route-stop-picker.module.css";
 import {useStopTileLayer} from "./RouteStopTileLayer";
 import {R1_STATIC_ASSET,R1_STATIC_SOURCE,R1_STATIC_DATA_DATE} from "@/lib/route-geometry/r1-static-preview";
 import {LOCAL_STOP_MAP_CENTER,localStopMapRect,localStopMapContains} from "@/lib/route-geometry/local-stop-basemap";
+import {layoutStopMarkers} from "@/lib/route-geometry/stop-marker-layout";
 import type { FormState, UIFieldClientProps } from "payload";
 import { useDocumentInfo, useForm, useFormFields, useFormModified } from "@payloadcms/ui";
 import { coordinateAtPixel, fitStopViewport, moveArrayIndex, parseStopCoordinate, validStopCoordinate, viewportPoint, type StopCoordinate } from "@/lib/route-geometry/stop-picker";
@@ -108,6 +109,12 @@ export function RouteStopPicker({ readOnly }: UIFieldClientProps) {
   const localReady=localVisible&&localLoaded;
   const candidate=pending?parseStopCoordinate(pending.lat,pending.lng):null;
   const candidatePixel=candidate?viewportPoint(candidate,viewport):null;
+  const markerLayout=layoutStopMarkers(rows.flatMap(row=>row.coordinate?[{id:row.id,...viewportPoint(row.coordinate,viewport)}]:[]),viewport.width,viewport.height,{
+    selected,
+    avoid:tiles.ready&&tiles.logo?[{left:viewport.width-88,top:viewport.height-48,width:88,height:48}]:[],
+  });
+  const markerById=new Map(markerLayout.map(marker=>[marker.id,marker]));
+  const crowded=markerLayout.some(marker=>marker.label===null);
   function pan(dx:number,dy:number){const point=coordinateAtPixel(viewport.width/2+dx,viewport.height/2+dy,viewport);if(point)setCenter(point);}
   const controls={display:"flex",gap:8,flexWrap:"wrap" as const,alignItems:"center"};
   return <section className={styles.picker} aria-label="Редактор остановок" style={{border:"1px solid var(--theme-elevation-200)",borderRadius:8,padding:16,marginBottom:20}}>
@@ -134,13 +141,26 @@ export function RouteStopPicker({ readOnly }: UIFieldClientProps) {
         onLoad={()=>setLocalLoaded(true)} onError={()=>{setLocalFailed(true);setLocalLoaded(false)}}
         style={{position:"absolute",left:localRect.left,top:localRect.top,width:localRect.width,height:localRect.height,maxWidth:"none",pointerEvents:"none",outline:"1px dashed #54869c"}} />
         :<span style={{position:"absolute",top:8,left:8}}>Нет карты улиц · z{viewport.zoom}</span>}
-      {tiles.ready&&tiles.logo&&<a href="https://yandex.ru/maps/" target="_blank" rel="noopener noreferrer" aria-label="Яндекс Карты" onClick={event=>event.stopPropagation()} style={{position:"absolute",bottom:0,right:0,zIndex:4}}><img src={tiles.logo} alt="Яндекс Карты" style={{display:"block",width:88,height:48}} /></a>}
-      {candidatePixel&&candidatePixel.x>=0&&candidatePixel.x<=viewport.width&&candidatePixel.y>=0&&candidatePixel.y<=viewport.height&&<span aria-label="Предлагаемая координата" style={{position:"absolute",left:`${candidatePixel.x/viewport.width*100}%`,top:`${candidatePixel.y/viewport.height*100}%`,transform:"translate(-50%,-50%)",border:"2px solid #1c7299",background:"white",color:"#1c7299",borderRadius:24,padding:8,pointerEvents:"none"}}>+</span>}
+      {tiles.ready&&tiles.logo&&<a href="https://yandex.ru/maps/" target="_blank" rel="noopener noreferrer" aria-label="Яндекс Карты" onClick={event=>event.stopPropagation()} style={{position:"absolute",bottom:0,right:0,zIndex:6}}><img src={tiles.logo} alt="Яндекс Карты" style={{display:"block",width:88,height:48}} /></a>}
+      {candidatePixel&&candidatePixel.x>=0&&candidatePixel.x<=viewport.width&&candidatePixel.y>=0&&candidatePixel.y<=viewport.height&&<span aria-label="Предлагаемая координата" style={{position:"absolute",left:`${candidatePixel.x/viewport.width*100}%`,top:`${candidatePixel.y/viewport.height*100}%`,transform:"translate(-50%,-50%)",border:"2px solid #1c7299",background:"white",color:"#1c7299",borderRadius:24,padding:8,pointerEvents:"none",zIndex:4}}>+</span>}
+      <svg className={styles.markerLeaders} aria-hidden="true" focusable="false" viewBox={`0 0 ${viewport.width} ${viewport.height}`} preserveAspectRatio="none">
+        {markerLayout.map(({id,anchor,label})=>label&&(Math.abs(label.x-anchor.x)>0.01||Math.abs(label.y-anchor.y)>0.01)&&<g key={id} data-stop-marker-leader={id}>
+          <line x1={anchor.x} y1={anchor.y} x2={label.x} y2={label.y} stroke="white" strokeWidth={3.5} strokeLinecap="round" />
+          <line x1={anchor.x} y1={anchor.y} x2={label.x} y2={label.y} stroke={selected===id?"#1c7299":"#124962"} strokeWidth={1.5} strokeLinecap="round" />
+        </g>)}
+      </svg>
+      {markerLayout.map(({id,anchor})=><span key={id} aria-hidden="true" data-stop-marker-anchor={id} data-selected={selected===id}
+        className={styles.stopAnchor} style={{left:anchor.x,top:anchor.y}} />)}
       {rows.map(row=>{
-        if(!row.coordinate)return null;const p=viewportPoint(row.coordinate,viewport);if(p.x<0||p.x>viewport.width||p.y<0||p.y>viewport.height)return null;
-        return <button key={row.id} type="button" aria-label={row.title||"Остановка"} aria-pressed={selected===row.id} onClick={event=>{event.stopPropagation();setSelected(row.id);if(row.coordinate)setCenter(row.coordinate);setPending(null);}} style={{position:"absolute",left:`${p.x/viewport.width*100}%`,top:`${p.y/viewport.height*100}%`,transform:"translate(-50%,-50%)",minWidth:44,minHeight:44,borderRadius:24,background:selected===row.id?"#1c7299":"var(--theme-elevation-200)",color:selected===row.id?"white":"var(--theme-text)"}}>{row.order||row.index+1}</button>;
+        const placement=markerById.get(row.id);if(!placement?.label)return null;
+        const number=row.order||row.index+1;
+        return <button key={row.id} type="button" data-stop-marker-label={row.id} aria-label={`Остановка ${number}: ${row.title||"Без названия"}`} aria-pressed={selected===row.id}
+          className={styles.stopMarker} disabled={Boolean(pending)} onClick={event=>{event.stopPropagation();setSelected(row.id);if(row.coordinate)setCenter(row.coordinate);setPending(null);}}
+          style={{left:placement.label.x,top:placement.label.y}}><span className={styles.stopBadge} aria-hidden="true">{number}</span></button>;
       })}
     </div>
+    {crowded&&<p className={styles.markerHint}>Часть точек показана без номеров: увеличьте масштаб или выберите остановку в списке.</p>}
+    {pending&&<p className={styles.markerHint}>Сейчас выбираются координаты: нажмите на нужное место карты.</p>}
     {tiles.ready&&<div style={controls}><a href="https://yandex.ru/maps/" target="_blank" rel="noopener noreferrer">Открыть в Картах</a><a href="https://yandex.ru/legal/maps_termsofuse" target="_blank" rel="noopener noreferrer">Условия использования Яндекс Карт</a></div>}
     {!tiles.ready&&localVisible&&<div style={controls}><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a><span>Данные {R1_STATIC_DATA_DATE} · только сохранённая область</span><a href={R1_STATIC_SOURCE} download>Исходные данные</a></div>}
     {tiles.error&&<p role="status">Внешняя подложка недоступна. Координаты в форме не изменены.</p>}
