@@ -114,20 +114,21 @@ export default async function SoftHeritageHomePage() {
         <div data-home-section="baikal" className={styles.baikal}>
           <HomeTopicSection
             {...settings.homeTopics.baikal}
+            editorialLayout
             ctaLabel="Обсудить поездку на Байкал"
             href="/contact?intent=baikal&sourceBlock=baikal#lead-form"
           />
         </div>
 
-        <section data-home-section="business" className={styles.businessLinks} aria-label="Другие направления">
-          <p>Для особых задач</p>
+        <section data-home-section="business" className={styles.businessLinks} aria-labelledby="home-business-heading">
+          <h2 id="home-business-heading">Для особых задач</h2>
           <div><Link className="sh-button sh-button--secondary" href="/business?taskType=corporate_event&sourceBlock=home-business#business-form">Корпоративные программы</Link><Link className="sh-button sh-button--secondary" href="/contact?intent=walk&sourceBlock=home-birthday#lead-form">День рождения в Иркутске</Link><Link className="sh-button sh-button--secondary" href="/business?taskType=delegation&sourceBlock=home-business#business-form">Приём делегации</Link><Link className="sh-button sh-button--secondary" href="/business?taskType=consulting&sourceBlock=home-business#business-form">Консультация</Link><Link className="sh-button sh-button--secondary" href="/passport">Паспорт путешественника</Link></div>
         </section>
 
 
         <section data-home-section="contact" className={styles.finalCta} aria-labelledby="final-title">
-          <p className={styles.eyebrow}><ManagedText field="home_final_eyebrow" /></p><h2 id="final-title"><ManagedText field="home_final_heading" /></h2>
-          <div><ActionLink className={styles.finalPrimary} href={primaryHref} label="Выбрать экскурсию" /><ActionLink className={styles.finalSecondary} href="/contact" label="Связаться с Алёной" variant="secondary" /></div>
+          <div className={styles.finalInner}><div className={styles.finalCopy}><p className={styles.eyebrow}><ManagedText field="home_final_eyebrow" /></p><h2 id="final-title"><ManagedText field="home_final_heading" /></h2></div>
+          <div className={styles.finalActions}><ActionLink className={styles.finalPrimary} href={primaryHref} label="Выбрать экскурсию" /><ActionLink className={styles.finalSecondary} href="/contact" label="Связаться с Алёной" variant="secondary" /></div></div>
         </section>
       </div>
     </div>

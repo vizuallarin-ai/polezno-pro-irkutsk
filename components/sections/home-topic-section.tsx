@@ -7,6 +7,7 @@ import type { HomeTopic } from "@/lib/home-content";
 type HomeTopicSectionProps = HomeTopic & {
   href: string;
   external?: boolean;
+  editorialLayout?: boolean;
 };
 
 export function HomeTopicSection({
@@ -20,6 +21,7 @@ export function HomeTopicSection({
   relatedMaterials,
   href,
   external = false,
+  editorialLayout = false,
 }: HomeTopicSectionProps) {
   if (!visible || !href) return null;
 
@@ -41,17 +43,24 @@ export function HomeTopicSection({
     </Link>
   );
 
+  const extraBaikalCopy = id === "baikal" ? (
+          <div className="type-body mt-5 max-w-2xl space-y-3 text-pretty">
+            <p>{formatRussianText("Если хотите совместить знакомство с Иркутском и поездку к озеру, начните с дат. Сколько времени вы готовы провести в дороге, что важнее увидеть, будут ли с вами дети?")}</p>
+            <p>{formatRussianText("Укажите размер группы и пожелания в форме. Алёна свяжется с вами, чтобы обсудить программу и уточнить детали.")}</p>
+          </div>
+  ) : null;
+
   return (
     <section
       id={id}
-      data-layout={photo ? "split" : "centered"}
-      className={photo
+      data-layout={editorialLayout ? (photo ? "editorial-split" : "editorial-compact") : photo ? "split" : "centered"}
+      className={editorialLayout ? "home-topic-editorial" : photo
         ? "section-pad mx-auto grid max-w-7xl gap-8 px-6 text-left lg:grid-cols-[minmax(0,1fr)_minmax(20rem,0.9fr)] lg:items-center lg:gap-16 lg:px-8"
         : "section-pad mx-auto flex max-w-4xl flex-col items-center gap-6 px-6 text-center"
       }
       aria-labelledby={`${id}-heading`}
     >
-      <div className={photo ? "min-w-0" : "min-w-0 w-full max-w-3xl"}>
+      <div className={editorialLayout ? "min-w-0 home-topic-copy" : photo ? "min-w-0" : "min-w-0 w-full max-w-3xl"}>
         <h2 id={`${id}-heading`} className="type-section-title text-balance">
           {title}
         </h2>
@@ -63,18 +72,13 @@ export function HomeTopicSection({
             {body}
           </p>
         ) : null}
-        {id === "baikal" && (
-          <div className="type-body mt-5 max-w-2xl space-y-3 text-pretty">
-            <p>{formatRussianText("Если хотите совместить знакомство с Иркутском и поездку к озеру, начните с дат. Сколько времени вы готовы провести в дороге, что важнее увидеть, будут ли с вами дети?")}</p>
-            <p>{formatRussianText("Укажите размер группы и пожелания в форме. Алёна свяжется с вами, чтобы обсудить программу и уточнить детали.")}</p>
-          </div>
-        )}
+        {(!editorialLayout || photo) && extraBaikalCopy}
         {relatedMaterials.length > 0 ? (
-          <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 max-lg:justify-center">
+          <ul className={editorialLayout ? "mt-4 flex flex-wrap gap-2" : "mt-5 flex flex-wrap gap-x-5 gap-y-2 max-lg:justify-center"}>
             {relatedMaterials.map((material) => (
               <li key={`${material.type}:${material.href}`}>
                 <Link
-                  className="type-body-sm text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+                  className={editorialLayout ? "sh-button cta-on-dark-secondary" : "type-body-sm text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"}
                   href={material.href}
                 >
                   {material.title}
@@ -83,8 +87,9 @@ export function HomeTopicSection({
             ))}
           </ul>
         ) : null}
-        {action}
+        {(!editorialLayout || photo) && action}
       </div>
+      {editorialLayout && !photo && <div className="min-w-0 home-topic-support">{extraBaikalCopy}{action}</div>}
 
       {photo ? (
         <figure className="min-w-0">
