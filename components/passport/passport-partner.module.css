@@ -35,3 +35,7 @@
 .actions { margin-top: auto; }
 .actions > a, .directoryActions > a { min-height: 44px; }
 .actions .more { margin-top: 0; }
+
+.conditionFact { border-top: 1px solid var(--border, #d9e3e7); padding-block: .6rem; font-size: .8125rem; line-height: 1.5; overflow-wrap: anywhere; }
+.conditionFact dt { font-weight: 600; margin-bottom: .3rem; }
+.conditionFact dd { margin: 0; }

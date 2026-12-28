@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
-import { partnerDetailHref, selectPublishedPartner, shortStampTitles, passportPartnerPresentation, passportStampCountLabel, passportPartnerPage, passportDirectoryHref, passportPartnerReturnHref } from "../lib/passport-partner-presentation";
+import { partnerDetailHref, selectPublishedPartner, shortStampTitles, splitStampConditions, passportPartnerPresentation, passportStampCountLabel, passportPartnerPage, passportDirectoryHref, passportPartnerReturnHref } from "../lib/passport-partner-presentation";
 import { projectPublishedPartner } from "../lib/partner-public-projection";
 
 test("canonical numeric detail selects only the same published DTO", () => {
@@ -70,4 +70,15 @@ test("directory pagination and old stamp links remain bounded and exact for 100 
  assert.equal(passportPartnerReturnHref(partners,"7"),"/passport/partners#stamp-7");
  assert.equal(passportPartnerReturnHref(partners,"100"),"/passport/partners?page=9#stamp-100");
  assert.equal(passportDirectoryHref({query:"  тест ",category:"3",version:"adult",page:2}),"/passport/partners?q=%D1%82%D0%B5%D1%81%D1%82&category=3&version=adult&page=2");
+});
+
+
+test("stamp titles and conditions are separate without losing original visitor safety note",()=>{
+ const raw="Печать Дома архитектора\nУсловия получения печати уточняйте перед посещением.\nДля проставления печати необходимо подняться на третий этаж. Будьте осторожны: лестница старая, деревянная.";
+ const result=splitStampConditions(raw);
+ assert.deepEqual(result,{titles:["Печать Дома архитектора"],conditions:raw.split("\n").slice(1).join("\n"),structured:true});
+ const owner="Полезно.про.иркутск\nИРКУТСК\nУсловия получения печатей уточняйте у Алёны.";
+ assert.deepEqual(splitStampConditions(owner),{titles:["Полезно.про.иркутск","ИРКУТСК"],conditions:"Условия получения печатей уточняйте у Алёны.",structured:true});
+ assert.deepEqual(splitStampConditions("Свободный текст без структуры"),{titles:[],conditions:"Свободный текст без структуры",structured:false});
+ assert.deepEqual(splitStampConditions(""),{titles:[],conditions:"",structured:false});
 });

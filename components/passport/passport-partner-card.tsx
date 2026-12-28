@@ -7,7 +7,7 @@ import { navigatorPointLinks } from "@/lib/navigator-point-links";
 import type { PassportPartner } from "./passport-experience";
 import styles from "./passport-actions.module.css";
 import compact from "./passport-partner.module.css";
-import { partnerDetailHref, shortStampTitles, passportPartnerPresentation, passportStampCountLabel } from "@/lib/passport-partner-presentation";
+import { partnerDetailHref, splitStampConditions, passportPartnerPresentation, passportStampCountLabel } from "@/lib/passport-partner-presentation";
 
 function safeContactUrl(value: string) {
   if (value.startsWith("/") && !value.startsWith("//")) return value;
@@ -29,7 +29,7 @@ export function PassportPartnerCard({ partner: p, preview }: { partner: Passport
   const href = partnerDetailHref(p.id);
   if (preview || p.demo || p.status !== "published" || !href) return <PassportPartnerDetails partner={p} preview={preview} />;
   const directions = partnerDirections(p);
-  const titles = shortStampTitles(p.stampConditions);
+  const {titles,conditions,structured}=splitStampConditions(p.stampConditions);
   const presentation=passportPartnerPresentation(p);
   const stampCount=passportStampCountLabel(titles.length);
   const pendingBenefit = /уточня|не подтверж|разрабатыва/iu.test(p.benefitConditions);
@@ -44,12 +44,13 @@ export function PassportPartnerCard({ partner: p, preview }: { partner: Passport
     </div>
     <dl className={compact.facts}>
       <div className={compact.fact}>
-        <dt><Stamp size={16} aria-hidden="true" /><span className="sr-only">Печати</span></dt>
+        <dt><Stamp size={16} aria-hidden="true" /><span className="sr-only">Печати в паспорте</span></dt>
         <dd>
           {stampCount && <p className={compact.stampCount}>{stampCount}</p>}
           {titles.length > 0 ? <ul className={compact.stamps}>{titles.map((title, i) => <li key={i}>{title}</li>)}</ul> : <p>{p.stampConditions.trim() ? "Печати и условия — подробнее" : "Условия получения уточняются"}</p>}
         </dd>
       </div>
+      {conditions&&<div className={compact.conditionFact}><dt>{structured?"Условия получения":"Сведения о получении"}</dt><dd className="whitespace-pre-line">{conditions}</dd></div>}
       <div className={compact.fact}>
         <dt><MapPin size={16} aria-hidden="true" /><span className="sr-only">Местоположение</span></dt>
         <dd>
@@ -68,7 +69,7 @@ export function PassportPartnerDetails({ partner: p, preview = false, detail = f
   const directions = partnerDirections(p);
   const presentation=passportPartnerPresentation(p);
   const contact = presentation.contactHref || safeContactUrl(p.url);
-  const titles=shortStampTitles(p.stampConditions);
+  const {titles,conditions,structured}=splitStampConditions(p.stampConditions);
   const stampCount=passportStampCountLabel(titles.length);
   const benefits = p.benefits.trim();
   const pendingBenefit = /уточня|не подтверж|разрабатыва/iu.test(p.benefitConditions);
@@ -98,10 +99,14 @@ export function PassportPartnerDetails({ partner: p, preview = false, detail = f
         <dd className={styles.partnerStamp}>
           {p.stampImage && <Image src={p.stampImage} alt={`Печать «${p.name}»`} width={56} height={56} className={styles.partnerStampImage} />}
           <div className="min-w-0">
-            {stampCount&&<p className={compact.stampCount}>{stampCount}</p>}<p className="whitespace-pre-line">{p.stampConditions || "Условия получения уточняются"}</p>
+            {stampCount&&<p className={compact.stampCount}>{stampCount}</p>}{titles.length?<ul className={compact.stamps}>{titles.map((title,i)=><li key={i}>{title}</li>)}</ul>:<p>Название печати уточняется</p>}
             <p className={styles.partnerHint}>{p.adult && p.child ? "Обе версии паспорта" : p.adult ? "Общий паспорт" : p.child ? "Детский паспорт" : "Версия паспорта уточняется"}</p>
           </div>
         </dd>
+      </div>
+      <div className={styles.partnerFact}>
+        <dt>{structured?"Условия получения":"Сведения о получении"}</dt>
+        <dd className="whitespace-pre-line">{conditions||"Условия получения уточняются"}</dd>
       </div>
       <div className={styles.partnerFact}>
         <dt>Преимущества по паспорту</dt>

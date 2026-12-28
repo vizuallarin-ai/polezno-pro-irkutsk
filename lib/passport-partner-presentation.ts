@@ -11,13 +11,14 @@ export function selectPublishedPartner(partners: readonly PassportPartner[], id:
 }
 // Extract only explicit short title lines preceding the conditions heading.
 // Unstructured future content remains available in full on the detail page.
-export function shortStampTitles(value: string): string[] {
-  const lines = value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
-  const boundary = lines.findIndex(line => /^Условия\s+получения\s+печат(?:и|ей)(?:\s|[.:,]|$)/iu.test(line));
-  if (boundary < 1 || boundary > 4) return [];
-  const labels = lines.slice(0, boundary);
-  return labels.every(line => line.length <= 100) ? labels : [];
+export function splitStampConditions(value: string): { titles:string[]; conditions:string; structured:boolean } {
+  const lines=value.split(/\r?\n/);
+  const boundary=lines.findIndex(line=>/^условия\s+получения\s+печат(?:и|ей)(?:\s|[.:,]|$)/iu.test(line.trim()));
+  const labels=boundary>=0?lines.slice(0,boundary).map(line=>line.trim()).filter(Boolean):[];
+  if(labels.length<1||labels.length>4||!labels.every(line=>line.length<=100))return {titles:[],conditions:value.trim(),structured:false};
+  return {titles:labels,conditions:lines.slice(boundary).join("\n").trim(),structured:true};
 }
+export function shortStampTitles(value: string): string[] { return splitStampConditions(value).titles; }
 
 /** A verified owner presentation alias, never a changed native name. */
 export function passportPartnerPresentation(partner:PassportPartner){
