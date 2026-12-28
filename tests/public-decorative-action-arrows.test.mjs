@@ -42,3 +42,11 @@ test("photo detail removes action ornaments but retains breadcrumb structure; pl
   assert.match(place, /href=\{travelerMode\?"\/my\/places":"\/places"\}[^>]+>\u2190/u);
   assert.match(place, /travelerHref\(\{kind:"route",slug:place.sourceRoute.slug\}\)/u);
 });
+
+test("native traveler entry cards retain full internal link and label without ornamental trailing icon", () => {
+  const page = read("app/(traveler)/my/page.tsx");
+  assert.doesNotMatch(page, /ArrowRight/u);
+  assert.match(page, /<Link prefetch=\{false\} className=\{styles.cityEntry\} href="\/my\/places">\s*<MapPinned aria-hidden="true" size=\{28\}\/>\s*<div><h3>[^<]+<\/h3><p>[^<]+<\/p><\/div>\s*<\/Link>/u);
+  assert.match(page, /<Link prefetch=\{false\} className=\{styles.cityEntry\} href="\/my\/routes">\s*<Route aria-hidden="true" size=\{28\}\/>\s*<div><h3>[^<]+<\/h3><p>[^<]+<\/p><\/div>\s*<\/Link>/u);
+  assert.match(read("components/traveler/traveler.module.css"), /\.cityEntry \{ display: grid; grid-template-columns: auto minmax\(0,1fr\);/u);
+});

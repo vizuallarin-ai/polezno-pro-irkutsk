@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { MapPinned, Route, ArrowRight } from "lucide-react";
+import { MapPinned, Route } from "lucide-react";
 import { TravelerSections } from "@/components/traveler/traveler-sections";
 import { GuestSaved } from "@/components/traveler/guest-saved";
 import { TravelerCurrent } from "@/components/traveler/traveler-current";
@@ -38,12 +38,10 @@ export default async function GuestTravelerPage() {
             <Link prefetch={false} className={styles.cityEntry} href="/my/places">
               <MapPinned aria-hidden="true" size={28}/>
               <div><h3>Места Иркутска</h3><p>Достопримечательности и истории города</p></div>
-              <ArrowRight aria-hidden="true" size={20}/>
             </Link>
             <Link prefetch={false} className={styles.cityEntry} href="/my/routes">
               <Route aria-hidden="true" size={28}/>
               <div><h3>Самостоятельные маршруты</h3><p>Открывайте город в своём темпе</p></div>
-              <ArrowRight aria-hidden="true" size={20}/>
             </Link>
           </div>
         </section>
