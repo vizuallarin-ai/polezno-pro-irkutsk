@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { RelatedMaterialLink, RelatedMaterialLinks } from "@/components/design-system/related-material-links";
 import { PrelaunchState } from "@/components/prelaunch/prelaunch-state";
-import { ArrowRight, MapPin, Package, Users } from "lucide-react";
+import { MapPin, Package, Users } from "lucide-react";
 import { ProductCard } from "@/components/souvenirs/product-card";
 import { MakerCard } from "@/components/souvenirs/maker-card";
 import {
@@ -72,7 +72,6 @@ export default async function SouvenirsPage() {
               className="inline-flex h-11 min-h-[44px] items-center gap-2 bg-foreground text-primary-foreground px-6 text-sm font-medium hover:bg-foreground/90"
             >
               {formatRussianText(CTA.souvenirPrelaunch.label)}
-              <ArrowRight size={14} />
             </Link>
             <Link
               href="/souvenirs/submit-maker"

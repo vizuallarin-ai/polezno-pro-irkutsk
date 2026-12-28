@@ -5,7 +5,6 @@ import { formatRussianText } from "@/lib/typography/russian";
 
 import { Suspense } from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import type { PublicPhoto } from "@/types/photos";
 import { PhotoFiltersBar } from "./photo-filters";
 import { PhotoGallery } from "./photo-gallery";
@@ -44,7 +43,6 @@ export function PhotosPageClient({
                 className="inline-flex h-11 min-h-[44px] items-center justify-center gap-2 bg-foreground text-primary-foreground px-6 text-sm font-medium hover:bg-foreground/90 transition-colors"
               >
                 Предложить фото
-                <ArrowRight size={14} />
               </Link>
               <Link
                 href="/explore"

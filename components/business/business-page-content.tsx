@@ -3,7 +3,6 @@ import { ManagedText } from "@/components/cms/managed-text";
 import { formatRussianText } from "@/lib/typography/russian";
 import type { SiteContacts } from "@/lib/site-settings";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { CityImage } from "@/components/visual/city-image";
 import { resolveVisualImage } from "@/lib/visual-assets";
 import type { Route } from "@/lib/data/routes";
@@ -87,10 +86,6 @@ export function BusinessPageContent({
                 className="cta-primary type-button group"
               >
                 Обсудить программу
-                <ArrowRight
-                  size={14}
-                  className="transition-transform duration-200 group-hover:translate-x-1"
-                />
               </Link>
             </div>
             <div className="sh-business-hero-panel" role="img" aria-label="Деловые программы в Иркутске: гости и делегации, сопровождение проектов, обучение команд">
@@ -166,10 +161,6 @@ export function BusinessPageContent({
                       className="sh-button sh-button--secondary group w-fit max-w-full mt-2"
                     >
                       Обсудить это направление
-                      <ArrowRight
-                        size={14}
-                        className="transition-transform group-hover:translate-x-1" data-ui-icon aria-hidden="true"
-                      />
                     </Link>
                   </div>
                   <div className="sh-business-examples flex flex-col gap-3 border border-border bg-card p-6 lg:p-8">
@@ -330,10 +321,6 @@ export function BusinessPageContent({
                 className="sh-button sh-button--secondary group w-fit max-w-full"
               >
                 Все маршруты
-                <ArrowRight
-                  size={14}
-                  className="transition-transform group-hover:translate-x-1" data-ui-icon aria-hidden="true"
-                />
               </Link>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-6">
@@ -430,10 +417,6 @@ export function BusinessPageContent({
                     </p>
                     <span className="inline-flex items-center gap-2 text-sm font-medium mt-2">
                       Читать
-                      <ArrowRight
-                        size={13}
-                        className="transition-transform group-hover:translate-x-1"
-                      />
                     </span>
                   </div>
                 </Link>
@@ -444,10 +427,6 @@ export function BusinessPageContent({
               className="inline-flex items-center gap-2 text-sm font-medium text-foreground mt-8 group"
             >
               Все материалы для бизнеса
-              <ArrowRight
-                size={14}
-                className="transition-transform group-hover:translate-x-1"
-              />
             </Link>
           </div>
         </section>
@@ -519,7 +498,6 @@ function CorporateRouteCard({ route }: { route: Route }) {
             className="inline-flex h-10 items-center justify-center gap-2 bg-foreground text-primary-foreground px-4 text-sm font-medium hover:bg-foreground/90 transition-colors"
           >
             Открыть маршрут
-            <ArrowRight size={13} />
           </Link>
           <Link
             href={`/business?${params.toString()}#business-form`}

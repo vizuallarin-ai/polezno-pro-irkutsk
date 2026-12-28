@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { getSiteUrl } from "@/lib/site-url";
 import "./globals.css";
 
@@ -38,7 +37,6 @@ export default function GlobalNotFound() {
               className="rounded-[var(--sh-radius-control)] inline-flex min-h-11 items-center justify-center gap-2 bg-foreground text-primary-foreground px-6 text-sm font-medium"
             >
               На главную
-              <ArrowRight size={14} />
             </Link>
             <Link
               href="/map"

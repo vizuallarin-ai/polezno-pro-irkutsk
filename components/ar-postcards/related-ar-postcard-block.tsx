@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import type { PublicArPostcard } from "@/types/ar-postcards";
 
 interface RelatedArPostcardBlockProps {
@@ -54,10 +54,6 @@ export function RelatedArPostcardBlock({
             Отсканируйте QR-код на открытке или откройте цифровую версию
           </p>
         </div>
-        <ArrowRight
-          size={14}
-          className="shrink-0 text-muted-foreground group-hover:text-baikal mt-1"
-        />
       </Link>
     </aside>
   );

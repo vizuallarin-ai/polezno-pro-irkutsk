@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { getFeaturedExploreMaterials } from "@/lib/explore";
 import { ExploreMaterialCard } from "@/components/explore/explore-material-card";
 import { CTA } from "@/lib/cta-constants";
@@ -46,7 +45,6 @@ export async function ExplorePreviewSection({
             className="cta-ghost type-button mt-3 inline-flex items-center justify-center self-center"
           >
             {copy.exploreCtaLabel || CTA.mapExplore.label}
-            <ArrowRight size={14} />
           </Link>
         </div>
 

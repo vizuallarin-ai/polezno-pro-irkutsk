@@ -1,7 +1,7 @@
 import { ManagedText } from "@/components/cms/managed-text";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, MapPin, Compass } from "lucide-react";
+import { MapPin, Compass } from "lucide-react";
 import { resolveExploreCommercialHref } from "@/lib/cta-constants";
 
 type RouteRef = {
@@ -55,10 +55,6 @@ export function RelatedRouteBlock({ route, intro }: { route: RouteRef; intro?: s
             </p>
           )}
         </div>
-        <ArrowRight
-          size={14}
-          className="shrink-0 text-muted-foreground group-hover:text-baikal mt-1"
-        />
       </Link>
     </aside>
   );
@@ -104,10 +100,6 @@ export function RelatedExcursionBlock({
             </p>
           )}
         </div>
-        <ArrowRight
-          size={14}
-          className="shrink-0 text-muted-foreground group-hover:text-baikal mt-1"
-        />
       </Link>
     </aside>
   );
@@ -170,7 +162,6 @@ export function ArticleCtaBlock({
           className="inline-flex h-10 items-center justify-center gap-2 bg-foreground text-primary-foreground px-6 text-sm font-medium hover:bg-foreground/90 transition-colors duration-200"
         >
           {resolved.label}
-          <ArrowRight size={14} />
         </Link>
       </div>
     </div>

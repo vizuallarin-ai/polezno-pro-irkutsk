@@ -1,6 +1,5 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { MAKER_CRAFT_LABELS } from "@/lib/content-labels";
 import type { SouvenirMaker } from "@/lib/souvenirs-types";
@@ -46,7 +45,6 @@ export function MakerCard({ maker }: { maker: SouvenirMaker }) {
       </p>
       <span className="inline-flex items-center gap-1 text-xs uppercase tracking-widest text-muted-foreground group-hover:text-foreground">
         Смотреть
-        <ArrowRight size={12} />
       </span>
     </Link>
   );

@@ -2,7 +2,6 @@ import { ManagedText } from "@/components/cms/managed-text";
 import type { EditorialCrop } from "@/lib/editorial-crop";
 import type { OwnerPhotoAttribution } from "@/lib/reviewed-owner-photo-info";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { CityImage } from "./city-image";
 import { resolveVisualImage } from "@/lib/visual-assets";
 import { BRAND } from "@/lib/brand-constants";
@@ -83,10 +82,6 @@ export function AuthorVisualBlock({
                 className="cta-primary type-button group"
               >
                 О проекте
-                <ArrowRight
-                  size={14}
-                  className="transition-transform duration-200 group-hover:translate-x-1"
-                />
               </Link>
               <Link
                 href={assistWalkHref("author-visual")}

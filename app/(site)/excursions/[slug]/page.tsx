@@ -8,7 +8,7 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import { CatalogBackLink } from "@/components/routes/catalog-back-link";
 import Link from "next/link";
-import { ArrowRight, Clock } from "lucide-react";
+import { Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { RelatedRouteBlock } from "@/components/cms/related-blocks";
 import { PublicPageFrame } from "@/components/layout/public-page-frame";
@@ -170,7 +170,6 @@ export default async function ExcursionDetailPage({ params }: PageProps) {
             className="sh-button sh-button--primary"
           >
             {excursion.bookingCta || CTA.excursionRequest.label}
-            <ArrowRight size={14} />
           </Link>
           {!isEnabled && <div className="mt-3"><ShareButton kind="excursion" slug={excursion.slug} title={excursion.title} /></div>}
         </div>

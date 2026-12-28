@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { getFeaturedPhotos } from "@/lib/photos";
 import { EditorialPhotoGrid } from "@/components/visual/editorial-photo-grid";
 import { PrelaunchState } from "@/components/prelaunch/prelaunch-state";
@@ -35,7 +34,6 @@ export async function PhotosPreviewSection({
             className="sh-button sh-button--secondary mt-2 inline-flex min-h-12 items-center gap-2 px-6 text-sm font-medium transition-colors"
           >
             {copy.photosCtaLabel}
-            <ArrowRight size={14} />
           </Link>
         </div>
         {photos.length >= 1 ? (

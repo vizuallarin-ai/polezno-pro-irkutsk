@@ -27,7 +27,7 @@ export async function PlaceLinks({ kind, slug, presentation = "default" }: {
       <h2 className="type-eyebrow text-muted-foreground"><ManagedText field="explore_placelinks_01" /></h2>
       {matches.slice(0, 3).map(({ place }) => (
         <Link key={place.id} href={`/places/${place.slug}`} className="type-editorial mt-3 block py-2 hover:underline">
-          {formatRussianText(place.title)} →
+          {formatRussianText(place.title)}
         </Link>
       ))}
     </aside>

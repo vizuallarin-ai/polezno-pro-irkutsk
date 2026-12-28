@@ -3,7 +3,6 @@ import { formatRussianText } from "@/lib/typography/russian";
 import { sectionMetadata } from "@/lib/seo-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { CityImage } from "@/components/visual/city-image";
 import { CityDetailCard } from "@/components/visual/city-detail-card";
 import { VisualQuoteBlock } from "@/components/visual/visual-quote-block";
@@ -156,10 +155,6 @@ export default async function AboutPage() {
                   className="inline-flex h-12 items-center justify-center gap-2 bg-foreground text-primary-foreground px-8 type-button hover:bg-foreground/90 transition-colors duration-200 group"
                 >
                   {formatRussianText(CTA.assist.label)}
-                  <ArrowRight
-                    size={14}
-                    className="transition-transform duration-200 group-hover:translate-x-1"
-                  />
                 </Link>
                 <Link
                   href={CTA.b2bNav.href}
@@ -196,7 +191,6 @@ export default async function AboutPage() {
                 className="inline-flex items-center gap-2 text-sm font-medium hover:opacity-80"
               >
                 Все материалы
-                <ArrowRight size={14} />
               </Link>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">

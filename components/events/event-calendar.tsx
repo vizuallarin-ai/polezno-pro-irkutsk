@@ -23,7 +23,7 @@ function EventItem({event,day,showRange=false}:{event:CalendarEvent;day:string;s
    <span className="font-medium text-base text-foreground">{event.title}</span>
    {(event.venue||event.address)&&<span className="text-sm text-muted-foreground inline-flex items-start gap-1.5"><MapPin size={14} className="shrink-0 mt-0.5" aria-hidden="true"/>{[event.venue,event.address].filter(Boolean).join(", ")}</span>}
    {event.price&&<span className="text-sm font-medium">{event.price}</span>}
-   <span className={styles.details}>Подробнее <ArrowRight size={14} aria-hidden="true"/></span>
+   <span className={styles.details}>Подробнее</span>
   </Link>
  </li>;
 }

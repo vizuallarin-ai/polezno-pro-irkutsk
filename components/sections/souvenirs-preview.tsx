@@ -1,6 +1,5 @@
 import { ManagedText } from "@/components/cms/managed-text";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { ProductCard } from "@/components/souvenirs/product-card";
 import { getFeaturedProducts } from "@/lib/souvenirs";
 import { PrelaunchState } from "@/components/prelaunch/prelaunch-state";
@@ -36,7 +35,6 @@ export async function SouvenirsPreviewSection({
               className="sh-button sh-button--secondary mt-2 inline-flex min-h-12 items-center gap-2 px-6 text-sm font-medium transition-colors"
           >
             {copy.souvenirsCtaLabel}
-            <ArrowRight size={14} />
           </Link>
         </div>
         {products.length >= 1 ? (

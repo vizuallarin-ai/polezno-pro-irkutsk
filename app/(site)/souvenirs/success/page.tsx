@@ -2,7 +2,7 @@ import { ManagedText } from "@/components/cms/managed-text";
 import { sectionMetadata } from "@/lib/seo-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Check, ArrowRight } from "lucide-react";
+import { Check } from "lucide-react";
 
 export const metadata: Metadata = sectionMetadata("/souvenirs/success", {
   title: "Заказ оформлен - спасибо!",
@@ -32,10 +32,6 @@ export default function SouvenirsSuccessPage() {
           className="inline-flex h-11 items-center gap-2 bg-foreground text-primary-foreground px-7 text-sm font-medium hover:bg-foreground/90 transition-colors duration-200 group"
         >
           Вернуться в каталог
-          <ArrowRight
-            size={14}
-            className="transition-transform duration-200 group-hover:translate-x-1"
-          />
         </Link>
         <Link
           href="/map"

@@ -1,7 +1,6 @@
 import { ManagedText } from "@/components/cms/managed-text";
 import { formatRussianText } from "@/lib/typography/russian";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { getFeaturedPhotos } from "@/lib/photos";
 import { EditorialPhotoGrid } from "@/components/visual/editorial-photo-grid";
 import { buildContactHref } from "@/lib/cta-constants";
@@ -35,7 +34,6 @@ export async function ExplorePhotoSection() {
             className="inline-flex items-center gap-2 text-sm font-medium text-foreground hover:opacity-80 transition-opacity shrink-0"
           >
             Смотреть фото
-            <ArrowRight size={14} />
           </Link>
         </div>
         <EditorialPhotoGrid photos={photos} columns={3} priorityCount={0} />
@@ -69,7 +67,6 @@ export function ExplorePhotoPlaceholder() {
         className="inline-flex items-center gap-2 text-sm font-medium text-foreground hover:opacity-80 transition-opacity"
       >
         Смотреть фото
-        <ArrowRight size={14} />
       </Link>
     </section>
   );
@@ -100,7 +97,6 @@ export function ExploreBottomCta() {
         className="inline-flex h-11 items-center gap-2 bg-foreground text-primary-foreground px-6 text-sm font-medium hover:bg-foreground/90 transition-colors shrink-0"
       >
         Подобрать мне прогулку
-        <ArrowRight size={14} />
       </Link>
     </section>
   );

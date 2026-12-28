@@ -1,6 +1,6 @@
 import { RecommendationMark } from "@/components/visual/recommendation-mark";
 import Link from "next/link";
-import { Clock, ArrowRight } from "lucide-react";
+import { Clock } from "lucide-react";
 import type { Route } from "@/lib/data/routes";
 import {
   ROUTE_DIFFICULTY_LABELS,
@@ -84,10 +84,6 @@ export function RouteVisualCard({ route, className }: RouteVisualCardProps) {
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1">
           <Link href={`/map/${route.slug}`} className="cta-ghost type-ui-label">
             Открыть маршрут
-            <ArrowRight
-              size={14}
-              className="transition-transform duration-200 group-hover:translate-x-0.5"
-            />
           </Link>
           {route.isGuidedAvailable !== false && <Link
             href={routeContactHref(route.slug, "route-card")}

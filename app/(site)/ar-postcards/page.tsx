@@ -4,7 +4,7 @@ import { formatRussianText } from "@/lib/typography/russian";
 import { sectionMetadata } from "@/lib/seo-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, MapPin, QrCode, Sparkles } from "lucide-react";
+import { MapPin, QrCode, Sparkles } from "lucide-react";
 import { CityHeroVisual } from "@/components/visual/city-hero-visual";
 import { PrelaunchState } from "@/components/prelaunch/prelaunch-state";
 import { PostcardCard } from "@/components/ar-postcards/postcard-card";
@@ -233,7 +233,6 @@ export default async function ArPostcardsLandingPage() {
               className="inline-flex h-11 items-center gap-2 bg-foreground text-primary-foreground px-6 text-sm font-medium hover:bg-foreground/90"
             >
               Каталог открыток
-              <ArrowRight size={14} />
             </Link>
             <Link
               href="/souvenirs"

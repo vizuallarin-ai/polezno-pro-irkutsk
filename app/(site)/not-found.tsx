@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 
 export const metadata: Metadata = {
   title: {
@@ -28,10 +27,6 @@ export default function NotFound() {
           className="cta-primary type-button group"
         >
           На главную
-          <ArrowRight
-            size={14}
-            className="transition-transform duration-200 group-hover:translate-x-1"
-          />
         </Link>
         <Link
           href="/map"

@@ -1,6 +1,5 @@
 import { ManagedText } from "@/components/cms/managed-text";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { CTA, assistWalkHref } from "@/lib/cta-constants";
 
 type ContentContinueProps = {
@@ -51,10 +50,6 @@ export function ContentContinue({
                 Другие материалы о городе
               </p>
             </div>
-            <ArrowRight
-              size={14}
-              className="shrink-0 text-muted-foreground mt-1 group-hover:text-baikal"
-            />
           </Link>
         </li>
         <li>
@@ -70,10 +65,6 @@ export function ContentContinue({
                 Как Алёна показывает Иркутск
               </p>
             </div>
-            <ArrowRight
-              size={14}
-              className="shrink-0 text-muted-foreground mt-1 group-hover:text-baikal"
-            />
           </Link>
         </li>
         {hasExperiences && showDiscovery ? (
@@ -90,10 +81,6 @@ export function ContentContinue({
                   {CTA.discovery.label}
                 </p>
               </div>
-              <ArrowRight
-                size={14}
-                className="shrink-0 text-muted-foreground mt-1 group-hover:text-baikal"
-              />
             </Link>
           </li>
         ) : null}
@@ -111,10 +98,6 @@ export function ContentContinue({
                   {CTA.assist.label}
                 </p>
               </div>
-              <ArrowRight
-                size={14}
-                className="shrink-0 text-muted-foreground mt-1 group-hover:text-baikal"
-              />
             </Link>
           </li>
         ) : null}
