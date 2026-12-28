@@ -99,15 +99,30 @@ export async function getPublishedPassportData(): Promise<PassportData | null> {
 
 /** Same status-filtered source as the public passport catalogue. */
 export async function getPublishedPartners(): Promise<PassportPartner[]> {
-  if (!process.env.DATABASE_URL) return [];
+  return (await readPublishedPartnerBatch()).partners;
+}
+
+/** Bounded, text-only native public DTO feed for site search. Never load private media. */
+export async function getPublishedPartnersForSearch(limit: number): Promise<{ partners: PassportPartner[]; limited: boolean }> {
+  if (!Number.isSafeInteger(limit) || limit < 1 || limit > 256) throw new RangeError("Invalid partner search limit");
+  return readPublishedPartnerBatch(limit);
+}
+
+async function readPublishedPartnerBatch(limit?: number): Promise<{ partners: PassportPartner[]; limited: boolean }> {
+  if (!process.env.DATABASE_URL) return { partners: [], limited: false };
   const payload = await getPayloadClient();
   const [partnerResult, categoryResult, pageResult] = await Promise.all([
-    payload.find({ collection: "partners", where: { status: { equals: "published" } }, draft: false, depth: 1, pagination: false, sort: ["order", "name", "id"], overrideAccess: true }),
+    limit === undefined
+      ? payload.find({ collection: "partners", where: { status: { equals: "published" } }, draft: false, depth: 1, pagination: false, sort: ["order", "name", "id"], overrideAccess: true })
+      : payload.find({ collection: "partners", where: { status: { equals: "published" } }, draft: false, depth: 0, pagination: true, limit, sort: ["order", "name", "id"], overrideAccess: true, select: { id: true, status: true, name: true, category: true, description: true, address: true, adult: true, child: true, stampConditions: true, stampLocation: true } }),
     payload.find({ collection: "passport-categories", where: { status: { equals: "published" } }, draft: false, depth: 0, limit: 100, overrideAccess: true }),
     payload.find({ collection: "passport-pages", where: { status: { equals: "published" } }, draft: false, depth: 0, limit: 10, select: { key: true, status: true }, overrideAccess: true }),
   ]);
   const keys = new Set(rows(pageResult.docs).filter(row => row.status === "published").map(row => row.key));
-  if (!["project", "adult", "child"].every(key => keys.has(key))) return [];
+  if (!["project", "adult", "child"].every(key => keys.has(key))) return { partners: [], limited: false };
   const categories = new Map(rows(categoryResult.docs).filter(row => row.status === "published").map(row => [String(row.id), text(row.name)]));
-  return rows(partnerResult.docs).map(row => projectPublishedPartner(row, categories)).filter((row): row is PassportPartner => row !== null);
+  const limited = limit !== undefined && Boolean(partnerResult.hasNextPage || categoryResult.hasNextPage || partnerResult.docs.length > limit);
+  const partnerRows = rows(partnerResult.docs);
+  const partners = (limit === undefined ? partnerRows : partnerRows.slice(0, limit)).map(row => projectPublishedPartner(row, categories)).filter((row): row is PassportPartner => row !== null);
+  return { partners, limited };
 }

@@ -1,0 +1,41 @@
+/* Only the public compact catalog; preview and full partner details are unchanged. */
+:global(#partners) :has(> .compactCard), .directoryGrid {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 1rem;
+}
+@media (min-width: 768px) {
+  :global(#partners) :has(> .compactCard), .directoryGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1200px) {
+  :global(#partners) :has(> .compactCard), .directoryGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.compactCard.compactCard { display: flex; flex-direction: column; gap: .75rem; padding: clamp(1rem, 1.6vw, 1.25rem); }
+.compactCard h3 { font-size: clamp(1.15rem, 1.6vw, 1.35rem); }
+.facts { margin: 0; min-width: 0; }
+.fact { display: grid; grid-template-columns: 1rem minmax(0, 1fr); align-items: start; gap: .55rem; padding-block: .6rem; border-top: 1px solid var(--border, #d9e3e7); }
+.fact dt { color: var(--muted-foreground); margin-top: .15rem; }
+.fact dd { margin: 0; min-width: 0; overflow-wrap: anywhere; font-size: .875rem; line-height: 1.5; }
+.stamps { margin: 0; padding: 0; list-style: none; }
+.stamps li + li { margin-top: .25rem; }
+.more { align-self: flex-start; margin-top: auto; min-height: 44px; }
+.detailPage { max-width: 58rem; margin-inline: auto; padding: 2rem 1rem 4rem; display: grid; gap: 1.25rem; }
+.detailHeading { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.2; overflow-wrap: anywhere; }
+
+.directoryPage { max-width: 80rem; margin-inline: auto; padding: 2rem clamp(1rem, 3vw, 2rem) 4rem; display: grid; gap: 1.25rem; }
+.directoryGrid { display: grid; }
+.directoryGrid .compactCard:target { outline: 3px solid var(--primary, #1c7299); outline-offset: 3px; }
+.directoryFilters { display: grid; gap: .75rem; align-items: end; }
+.directoryFilters label { display: grid; gap: .35rem; min-width: 0; font-size: .875rem; }
+.directoryFilters input, .directoryFilters select { min-height: 44px; width: 100%; padding: .5rem .75rem; border: 1px solid var(--border, #d9e3e7); border-radius: .5rem; background: var(--card, #fff); color: var(--foreground, #17242c); }
+@media (min-width: 768px) { .directoryFilters { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto; } }
+.stampCount { font-weight: 600; margin-bottom: .35rem; font-size: .8125rem; }
+.benefit { font-size: .875rem; line-height: 1.5; color: var(--foreground); overflow-wrap: anywhere; }
+.actions, .directoryActions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
+.actions { margin-top: auto; }
+.actions > a, .directoryActions > a { min-height: 44px; }
+.actions .more { margin-top: 0; }
+
+.conditionFact { border-top: 1px solid var(--border, #d9e3e7); padding-block: .6rem; font-size: .8125rem; line-height: 1.5; overflow-wrap: anywhere; }
+.conditionFact dt { font-weight: 600; margin-bottom: .3rem; }
+.conditionFact dd { margin: 0; }

@@ -40,17 +40,15 @@
   margin-top: var(--space-4, 1rem);
   padding-top: .75rem;
 }
-/* On larger screens the index keeps its original sticky behavior, moving
-   flush to the top when the main navigation is out of the way. */
+/* The index follows the primary header edge, including the actual transform.
+   No independent top animation; mobile's non-sticky index stays unchanged. */
 @media (min-width: 768px) {
   :global(.sh-public) .atlas .sectionNav:global(.passport-section-nav) {
-    top: calc(var(--sh-header-panel-height, 5.5rem) + 1px + env(safe-area-inset-top, 0px));
-    transition: top .28s cubic-bezier(.22,.68,.2,1);
-  }
-  :global(body:has(.sh-site-header[data-hidden="true"]:not(:focus-within))) .atlas .sectionNav {
-    top: env(safe-area-inset-top, 0px);
+    top: max(env(safe-area-inset-top, 0px), var(--passport-header-edge, calc(var(--sh-header-panel-height, 5.5rem) + 1px + env(safe-area-inset-top, 0px))));
+    transition: none;
   }
 }
+.atlas > :is(:global(#about), :global(#inside), :global(#how), :global(#versions), :global(#partners), :global(#route), :global(#buy)) { text-align: left; }
 
 /* Match the page's actual content grid, not the legacy 16px full-width
    inner wrappers. The section background still extends to both edges. */
@@ -78,6 +76,10 @@
 }
 
 /* Catalogue rows have a common editorial rhythm independent of logo or stamp images. */
+/* Only the native partner catalog anchor: clear both sticky bars just as a stamp card does. */
+:global(.sh-public) .atlas .partnerCatalogSection {
+  scroll-margin-top: calc(var(--sh-header-panel-height, 5.5rem) + 4.5rem);
+}
 .partnerGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

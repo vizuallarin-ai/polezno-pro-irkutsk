@@ -9,6 +9,11 @@ const flattened=(entries:ReturnType<typeof buildTopNavigationEntries>)=>entries.
 test("approved four top entries and three Irkutsk sections retain real distinct destinations",()=>{
  const entries=buildTopNavigationEntries(all());
  assert.deepEqual(entries.map(e=>e.kind==="link"?e.link.label:e.group.label),["Паспорт","Иркутск","Байкал","На память"]);
+ const passport=entries[0];assert(passport.kind==="group");
+ assert.equal(passport.group.id,"passport");
+ assert.deepEqual(passport.group.sections.flatMap(s=>s.items.map(x=>[x.label,x.href])),[["О паспорте","/passport"],["Где поставить печать","/passport#partners"]]);
+ assert.equal(all().find(x=>x.id==="passport")?.href,"/passport");
+ assert(!all().some(x=>x.id==="passport-partners"));
  const irkutsk=entries[1];assert(irkutsk.kind==="group");
  assert.deepEqual(irkutsk.group.sections.map(s=>s.label),["Куда пойти","Самостоятельно","Жителям и гостям"]);
  assert.deepEqual(irkutsk.group.sections[0].items.map(x=>[x.label,x.href]),[["Экскурсии с гидом","/map?filter=guided"],["Мероприятия","/events"]]);
@@ -43,6 +48,8 @@ test("places native navigation and legacy administrative rows remain consistent"
 });
 test("map filters and contact intents never all claim current page; anchor is not duplicate active state",()=>{
  const flat=flattened(buildTopNavigationEntries(all()));
+ assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/passport",null,null)).map(x=>x.id),["passport"]);
+ assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/passport/partners/12",null,null)).map(x=>x.id),["passport-partners"]);
  assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/map","all",null)).map(x=>x.href),[]);
  assert.equal(flat.some(x=>x.href==="/map?filter=all"),false);
  for(const filter of ["guided","self-guided"]) assert.deepEqual(flat.filter(x=>isCompactNavLinkActive(x,"/map",filter,null)).map(x=>x.href),["/map?filter="+filter]);

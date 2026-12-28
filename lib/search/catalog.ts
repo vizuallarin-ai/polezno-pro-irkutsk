@@ -7,6 +7,9 @@ import {
 import { hasCompletePublishedPassportSet } from "@/lib/sitemap-contract";
 import { ALL_NAV_LINKS } from "@/lib/navigation-constants";
 import { buildTopNavigationEntries, MY_IRKUTSK_LINK } from "@/lib/navigation-presentation";
+import type { PassportPartner } from "@/components/passport/passport-experience";
+import { partnerDetailHref, shortStampTitles } from "@/lib/passport-partner-presentation";
+import { PARTNER_SEARCH_LIMIT } from "./partners";
 
 export const kinds = {
   place: "Места",
@@ -15,6 +18,7 @@ export const kinds = {
   route: "Маршруты",
   photo: "Фотографии",
   passport: "Паспорт",
+  partner: "Партнёр паспорта",
   event: "События",
   service: "Для компаний",
   guide: "Гиды",
@@ -34,7 +38,7 @@ export type Entry = {
   tags: string;
   related: string[];
 };
-export type Source = { kind: Exclude<Kind, "section">; rows: Row[] };
+export type Source = { kind: Exclude<Kind, "section" | "partner">; rows: Row[] };
 export const QUERY_LIMIT = 96;
 export const PAGE_SIZE = 12;
 const plain = (v: unknown, limit = 280) =>
@@ -182,7 +186,7 @@ const tagsOf = (r: Row) =>
     .slice(0, 420);
 
 // Edges are relation IDs, never guesses based on nearby coordinates, names or text.
-export function buildCatalog(feeds: Source[]): Entry[] {
+export function buildCatalog(feeds: Source[], partners: readonly PassportPartner[] = []): Entry[] {
   const all: Entry[] = sections.map((e) => ({ ...e, related: [] }));
   // The target photo/cover must be the same permitted media record, not a similar title.
   const mediaGroups = new Map<
@@ -296,6 +300,25 @@ export function buildCatalog(feeds: Source[]): Entry[] {
           tags: "штамп отметка паспорта",
           related: [kind + ":" + id],
         });
+    }
+  }
+  // Separate typed native DTO input: no raw Partner payload is accepted as a Source.
+  if (feeds.some(feed => feed.kind === "passport" && hasCompletePublishedPassportSet(feed.rows))) {
+    const published = partners.slice(0, PARTNER_SEARCH_LIMIT).filter(p => p.status === "published" && !p.demo);
+    const counts = new Map<string, number>();
+    for (const p of published) counts.set(p.id, (counts.get(p.id) || 0) + 1);
+    for (const p of published) {
+      const href = partnerDetailHref(p.id);
+      const title = plain(p.name, 180);
+      if (!href || !title || counts.get(p.id) !== 1 || isDemoPublicMarker(title) || isDemoPublicMarker(plain(p.description))) continue;
+      const description = searchExcerpt(p.description || p.stampConditions);
+      const tags = [
+        ...shortStampTitles(p.stampConditions),
+        "партнёр паспорт штамп печать",
+        p.categoryName, p.address, p.stampLocation,
+        p.stampConditions,
+      ].map(value => plain(value, 120)).filter(Boolean).join(" ").slice(0, 420);
+      all.push({ kind: "partner", id: "partner:" + p.id, href, title, description, tags, related: ["passport:stamps"] });
     }
   }
   const byId = new Map<string, Entry>(),
@@ -432,6 +455,10 @@ const intents: Record<string, Kind> = {
   экскурсия: "excursion",
   экскурсии: "excursion",
   место: "place",
+  партнер: "partner",
+  партнеры: "partner",
+  печать: "partner",
+  штамп: "partner",
 };
 export function rankCatalog(
   entries: Entry[],

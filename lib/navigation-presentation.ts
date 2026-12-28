@@ -50,7 +50,7 @@ export type MoreNavigationPresentation = {
   baikal?: NavItem;
 };
 
-export type CompactNavigationGroupId = "irkutsk" | "keepsakes";
+export type CompactNavigationGroupId = "passport" | "irkutsk" | "keepsakes";
 export type CompactNavigationSection = { id: string; label?: string; items: NavItem[] };
 export type CompactNavigationGroup = {
   id: CompactNavigationGroupId;
@@ -81,6 +81,15 @@ export function buildTopNavigationEntries(input: NavItem[]): TopNavigationEntry[
   const independentRoutes: NavItem[] = fullCatalog?.href === "/map?filter=all" ? [
     { ...fullCatalog, id: "self-guided-routes", href: "/map?filter=self-guided", label: "Готовые маршруты" },
   ] : [];
+  const passportItem = byId.get("passport");
+  const passport: CompactNavigationGroup = {
+    id: "passport",
+    label: "Паспорт",
+    sections: [{ id: "passport-items", items: passportItem?.href === "/passport" ? [
+      { ...passportItem, label: "О паспорте" },
+      { ...passportItem, id: "passport-partners", href: "/passport#partners", label: "Где поставить печать" },
+    ] : [] }],
+  };
   const irkutsk: CompactNavigationGroup = {
     id: "irkutsk",
     label: "Иркутск",
@@ -96,7 +105,7 @@ export function buildTopNavigationEntries(input: NavItem[]): TopNavigationEntry[
     sections: [{ id: "keepsakes-items", items: [...select("souvenirs","Иркутский мерч и сувениры"), ...select("ar-postcards","AR-открытки")] }],
   };
   return [
-    ...select("passport","Паспорт").map(link=>({kind:"link" as const,link})),
+    ...(passport.sections[0].items.length ? [{kind:"group" as const,group:passport}] : []),
     ...(irkutsk.sections.length ? [{kind:"group" as const,group:irkutsk}] : []),
     ...select("baikal","Байкал").map(link=>({kind:"link" as const,link})),
     ...(keepsakes.sections[0].items.length ? [{kind:"group" as const,group:keepsakes}] : []),
@@ -109,6 +118,8 @@ export function isCompactNavLinkActive(link: NavItem, pathname: string, filter: 
   const url = new URL(link.href,"https://irkportal.invalid");
   if (url.pathname === "/map") return pathname === "/map" && (filter || "all") === (url.searchParams.get("filter") || "all");
   if (url.pathname === "/contact") return pathname === "/contact" && (link.id === "baikal" ? intent === "baikal" : intent !== "baikal");
+  if (link.id === "passport-partners") return pathname.startsWith("/passport/partners/");
+  if (link.id === "passport") return pathname === "/passport";
   if (url.hash) return false;
   if (link.id === "articles" && url.pathname === CITY_STORIES_PATH) {
     return pathname === CITY_STORIES_PATH || (pathname.startsWith("/explore/") &&

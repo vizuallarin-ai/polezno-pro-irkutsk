@@ -6,6 +6,8 @@ import { NavigatorIconLinks } from "@/components/visual/navigator-icon-links";
 import { navigatorPointLinks } from "@/lib/navigator-point-links";
 import type { PassportPartner } from "./passport-experience";
 import styles from "./passport-actions.module.css";
+import compact from "./passport-partner.module.css";
+import { partnerDetailHref, splitStampConditions, passportPartnerPresentation, passportStampCountLabel } from "@/lib/passport-partner-presentation";
 
 function safeContactUrl(value: string) {
   if (value.startsWith("/") && !value.startsWith("//")) return value;
@@ -15,23 +17,70 @@ function safeContactUrl(value: string) {
   } catch { return null; }
 }
 
-export function PassportPartnerCard({ partner: p, preview }: { partner: PassportPartner; preview: boolean }) {
+function partnerDirections(p: PassportPartner) {
   // A published physical address is the prerequisite for external place search.
   // Never send a mobile partner, incomplete location or demonstration as a physical point.
   const isExactAreal = p.name.trim() === "Ареал" && p.address.replace(/\s+/gu, " ").trim() === "Иркутск, Пионерский переулок, 3";
-  const directions = p.status === "published" && !p.demo && p.address.trim()
+  return p.status === "published" && !p.demo && p.address.trim()
     ? (isExactAreal ? { yandex: "https://yandex.ru/maps/-/CXh6NLOt", gis: "https://2gis.ru/irkutsk/firm/70000001074553978" } : navigatorPointLinks({ address: p.address, title: p.name }))
     : null;
-  const contact = safeContactUrl(p.url);
+}
+export function PassportPartnerCard({ partner: p, preview }: { partner: PassportPartner; preview: boolean }) {
+  const href = partnerDetailHref(p.id);
+  if (preview || p.demo || p.status !== "published" || !href) return <PassportPartnerDetails partner={p} preview={preview} />;
+  const directions = partnerDirections(p);
+  const {titles,conditions,structured}=splitStampConditions(p.stampConditions);
+  const presentation=passportPartnerPresentation(p);
+  const stampCount=passportStampCountLabel(titles.length);
+  const pendingBenefit = /уточня|не подтверж|разрабатыва/iu.test(p.benefitConditions);
+  return <article id={`stamp-${p.id}`} className={`${styles.partnerCard} ${compact.compactCard}`} data-partner-catalog-card>
+    <div className={styles.partnerHeading}>
+      {p.logo && <Image src={p.logo} alt="" width={52} height={52} className={styles.partnerLogo} />}
+      <div className="min-w-0">
+        {p.categoryName && <p className={styles.partnerCategory}>{p.categoryName}</p>}
+        <h3 className="type-editorial [overflow-wrap:anywhere]">{presentation.title}</h3>{presentation.byline&&<p className={styles.partnerHint}>{presentation.byline}</p>}
+        {p.description.trim() && p.description.trim().length <= 120 && <p className={styles.partnerCopy}>{p.description}</p>}
+      </div>
+    </div>
+    <dl className={compact.facts}>
+      <div className={compact.fact}>
+        <dt><Stamp size={16} aria-hidden="true" /><span className="sr-only">Печати в паспорте</span></dt>
+        <dd>
+          {stampCount && <p className={compact.stampCount}>{stampCount}</p>}
+          {titles.length > 0 ? <ul className={compact.stamps}>{titles.map((title, i) => <li key={i}>{title}</li>)}</ul> : <p>Название печати уточняется</p>}
+        </dd>
+      </div>
+      <div className={compact.conditionFact}><dt>{structured||!conditions?"Условия получения":"Сведения о получении"}</dt><dd className="whitespace-pre-line">{conditions||"Условия получения уточняются"}</dd></div>
+      <div className={compact.fact}>
+        <dt><MapPin size={16} aria-hidden="true" /><span className="sr-only">Местоположение</span></dt>
+        <dd>
+          <p>{p.address || p.stampLocation || "Местоположение уточняется"}</p>
+          {p.openingHours && <p className={styles.partnerHint}>{p.openingHours}</p>}
+          {directions && <NavigatorIconLinks yandex={directions.yandex} gis={directions.gis} label={p.name} className={styles.partnerNavigators} />}
+        </dd>
+      </div>
+    </dl>
+    {p.benefits.trim()&&p.benefits.trim().length<=100&&!/^(?:[-–—]|Уточняется)$/iu.test(p.benefits.trim())&&<p className={compact.benefit}>{p.benefits}{pendingBenefit&&<span className={styles.partnerHint}> · Условия уточняются</span>}</p>}
+    <div className={compact.actions}>{presentation.contactHref&&<Link className="sh-button sh-button--secondary" href={presentation.contactHref}>Связаться с Алёной</Link>}
+    <Link href={href} prefetch={false} aria-label={`Подробнее: ${p.name}`} className={`sh-button sh-button--secondary ${compact.more}`}>Подробнее</Link></div>
+  </article>;
+}
+export function PassportPartnerDetails({ partner: p, preview = false, detail = false }: { partner: PassportPartner; preview?: boolean; detail?: boolean }) {
+  const directions = partnerDirections(p);
+  const presentation=passportPartnerPresentation(p);
+  const contact = presentation.contactHref || safeContactUrl(p.url);
+  const {titles,conditions,structured}=splitStampConditions(p.stampConditions);
+  const stampCount=passportStampCountLabel(titles.length);
   const benefits = p.benefits.trim();
   const pendingBenefit = /уточня|не подтверж|разрабатыва/iu.test(p.benefitConditions);
-  return <article id={`stamp-${p.id}`} className={styles.partnerCard} data-partner-catalog-card>
+  return <article id={detail ? undefined : `stamp-${p.id}`} className={styles.partnerCard} data-partner-catalog-card={detail ? undefined : true} data-partner-detail={detail || undefined}>
     <div className={styles.partnerHeading}>
       {p.logo && <Image src={p.logo} alt="" width={52} height={52} className={styles.partnerLogo} />}
       <div className="min-w-0">
         {p.categoryName && <p className={styles.partnerCategory}>{p.categoryName}</p>}
         {preview && (p.demo || p.status !== "published") && <p className={styles.partnerCategory}>{p.demo ? "Демонстрация" : "Черновик"}</p>}
-        <h3 className="type-editorial [overflow-wrap:anywhere]">{p.name}</h3>
+        {detail ? <h1 className={`type-editorial ${compact.detailHeading}`}>{presentation.title}</h1> : <h3 className="type-editorial [overflow-wrap:anywhere]">{presentation.title}</h3>}
+        {presentation.byline && <p className={styles.partnerHint}>{presentation.byline}</p>}
         {p.description && <p className={styles.partnerCopy}>{p.description}</p>}
       </div>
     </div>
@@ -50,10 +99,14 @@ export function PassportPartnerCard({ partner: p, preview }: { partner: Passport
         <dd className={styles.partnerStamp}>
           {p.stampImage && <Image src={p.stampImage} alt={`Печать «${p.name}»`} width={56} height={56} className={styles.partnerStampImage} />}
           <div className="min-w-0">
-            <p className="whitespace-pre-line">{p.stampConditions || "Условия получения уточняются"}</p>
+            {stampCount&&<p className={compact.stampCount}>{stampCount}</p>}{titles.length?<ul className={compact.stamps}>{titles.map((title,i)=><li key={i}>{title}</li>)}</ul>:<p>Название печати уточняется</p>}
             <p className={styles.partnerHint}>{p.adult && p.child ? "Обе версии паспорта" : p.adult ? "Общий паспорт" : p.child ? "Детский паспорт" : "Версия паспорта уточняется"}</p>
           </div>
         </dd>
+      </div>
+      <div className={styles.partnerFact}>
+        <dt>{structured?"Условия получения":"Сведения о получении"}</dt>
+        <dd className="whitespace-pre-line">{conditions||"Условия получения уточняются"}</dd>
       </div>
       <div className={styles.partnerFact}>
         <dt>Преимущества по паспорту</dt>
@@ -65,6 +118,6 @@ export function PassportPartnerCard({ partner: p, preview }: { partner: Passport
       </div>
     </dl>
     {p.routeHref && p.routeTitle && <Link className="sh-button sh-button--secondary self-start" href={p.routeHref}>В маршруте «{p.routeTitle}»</Link>}
-    {contact && <a className="sh-button sh-button--secondary self-start" href={contact} target={contact.startsWith("/") ? undefined : "_blank"} rel="noopener noreferrer">Сайт партнёра</a>}
+    {contact && <a className="sh-button sh-button--secondary self-start" href={contact} target={contact.startsWith("/") ? undefined : "_blank"} rel="noopener noreferrer">{presentation.contactHref?"Связаться с Алёной":"Сайт партнёра"}</a>}
   </article>;
 }
