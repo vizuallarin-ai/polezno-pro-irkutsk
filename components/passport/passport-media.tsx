@@ -1,3 +1,4 @@
+import travelerStyles from "@/components/traveler/traveler-directory.module.css";
 import { pressArchiveAnchor } from "@/lib/press-archive-anchor";
 import { formatRussianText } from "@/lib/typography/russian";
 import Image from "next/image";
@@ -8,15 +9,15 @@ import { EditorialCard, EditorialCardAction } from "@/components/visual/editoria
 
 import { publishedPassportMedia,latestPress,passportPress,pressPublicationDate,pressCivilDay,sortPress } from "@/lib/passport-media";
 
-export function PassportMediaSection({ enabled, items, mode="passport" }: { enabled: boolean; items: PassportMedia[]; mode?:"passport"|"home"|"all" }) {
+export function PassportMediaSection({ enabled, items, mode="passport", travelerMode=false }: { enabled: boolean; items: PassportMedia[]; mode?:"passport"|"home"|"all"; travelerMode?:boolean }) {
  const rows=publishedPassportMedia(enabled,items);
  const publications=mode==="passport"?latestPress(passportPress(rows)):mode==="home"?latestPress(rows):sortPress(rows);
  if(!publications.length)return null;
  // The source catalogue and the remaining homepage press cards use the shared
  // editorial list family. The Passport detail section retains its existing layout.
- if(mode!=="passport")return <section aria-labelledby="passport-media-heading" className="mx-auto max-w-7xl px-6 py-12 lg:px-8 lg:py-16">
+ if(mode!=="passport")return <section aria-labelledby="passport-media-heading" className={travelerMode?"py-2":"mx-auto max-w-7xl px-6 py-12 lg:px-8 lg:py-16"}>
   <h2 id="passport-media-heading" className={mode==="all"?"sr-only":"type-section-title"}>{mode==="all"?"Публикации СМИ":"СМИ о нас"}</h2>
-  <div className="mt-7 grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
+  <div className={travelerMode?travelerStyles.grid:"mt-7 grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3"}>
    {publications.map((item,index)=>{
     const day=pressCivilDay(item.publishedAt),date=pressPublicationDate(item.publishedAt);
     return <EditorialCard key={item.url+index} id={mode==="all"&&publications.findIndex(row=>row.url===item.url)===index?pressArchiveAnchor(item.url):undefined}
@@ -24,7 +25,7 @@ export function PassportMediaSection({ enabled, items, mode="passport" }: { enab
       sourceName={item.outlet} sourceMark={item.sourceMark} sourceMarkFrame={item.sourceMarkFrame}
       editorialDate={day&&date?<time dateTime={day}>{date}</time>:undefined}
       summary={item.description?formatRussianText(item.description):undefined}
-      actions={<EditorialCardAction href={item.url} external ariaLabel={(item.type==="video"?"Смотреть сюжет: ":"Читать публикацию: ")+(item.title||item.outlet)+" (внешний сайт)"}>{item.type==="video"?"Смотреть сюжет":"Читать публикацию"}</EditorialCardAction>}
+      actions={<EditorialCardAction href={item.url} external ariaLabel={(item.type==="video"?"Смотреть сюжет: ":"Читать публикацию: ")+(item.title||item.outlet)+" (внешний сайт)"}>{(item.type==="video"?"Смотреть сюжет":"Читать публикацию")+(travelerMode?" на внешнем сайте":"")}</EditorialCardAction>}
     />;
    })}
   </div>

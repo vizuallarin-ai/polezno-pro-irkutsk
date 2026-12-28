@@ -2,14 +2,17 @@ import type {Where} from "payload";
 import {cache} from "react";
 import {PHOTO_PUBLISHED_WHERE} from "@/lib/cms-filters";
 import {irkutskDay,irkutskMidnight,addCalendarDays} from "@/lib/events/calendar";
+import {isValidSlug} from "@/lib/slug";
+import type {PublicPhoto} from "@/types/photos";
 import type {PhotoDoc} from "@/lib/photo-adapter";
-import {photoDayBounds,photoDayFor,photoDayKey,projectPhotoDay,validPhotoDay,PHOTO_DAY_LIMIT,type PhotoDayResult} from "./photo-day";
+import {photoDayBounds,photoDayFor,photoDayKey,projectPhotoDay,projectPublishedPhoto,validPhotoDay,PHOTO_DAY_LIMIT,type PhotoDayResult} from "./photo-day";
 import {compareUpdateKey,type UpdateCandidate,type UpdateCursor} from "./feed-policy";
 import type {FreshSource} from "./policy";
 import {readPhotoDayGeometry} from "./photo-day-geometry.server";
 type Client=Awaited<ReturnType<typeof import("@/lib/payload").getPayloadClient>>;
 const and=(...clauses:Where[]):Where=>({and:clauses});
 const eligibleWhere=and(PHOTO_PUBLISHED_WHERE,{permissionConfirmed:{equals:true}},{rightsType:{in:["own_photo","user_permission","public_domain","licensed"]}});
+const photoSelect={status:true,moderationStatus:true,permissionConfirmed:true,rightsType:true,publishedAt:true,title:true,slug:true,description:true,category:true,photoType:true,year:true,period:true,street:true,place:true,district:true,authorName:true,sourceName:true,sourceUrl:true,licenseText:true,imageAlt:true,image:true} as const;
 const unavailable=():PhotoDayResult=>({state:"unavailable",photos:[]});
 async function readDay(payload:Client,day:string,now:Date):Promise<PhotoDayResult>{
  if(!validPhotoDay(day)||day>irkutskDay(now))return {state:"ready",photos:[]};
@@ -17,7 +20,7 @@ async function readDay(payload:Client,day:string,now:Date):Promise<PhotoDayResul
   const {start,end}=photoDayBounds(day);
   const result=await payload.find({collection:"photos",where:and(eligibleWhere,{publishedAt:{greater_than_equal:start,less_than:end,less_than_equal:now.toISOString()}}),
    depth:1,draft:false,overrideAccess:false,limit:PHOTO_DAY_LIMIT,page:1,sort:["slug","id"],
-   select:{status:true,moderationStatus:true,permissionConfirmed:true,rightsType:true,publishedAt:true,title:true,slug:true,description:true,category:true,photoType:true,year:true,period:true,street:true,place:true,district:true,authorName:true,sourceName:true,sourceUrl:true,licenseText:true,imageAlt:true,image:true}});
+   select:photoSelect});
   const complete=Array.isArray(result.docs)&&(result.page==null||result.page===1)&&result.hasNextPage===false&&Number.isSafeInteger(result.totalDocs)&&result.totalDocs===result.docs.length;
   const docs=Array.isArray(result.docs)?result.docs as PhotoDoc[]:[];
   const initial=projectPhotoDay(day,docs,complete,now);
@@ -30,6 +33,32 @@ async function readDay(payload:Client,day:string,now:Date):Promise<PhotoDayResul
 export const readPublishedPhotoDay=cache(async(day:string,now:Date):Promise<PhotoDayResult>=>{
  if(!process.env.DATABASE_URL)return unavailable();
  try{const {getPayloadClient}=await import("@/lib/payload");return readDay(await getPayloadClient(),day,now);}catch{return unavailable();}
+});
+/** Native detail is the same admitted original as the exact publication-day
+ * album. No fallback, unverified derivative or nested relation crosses it. */
+export type PhotoDayDetailResult=
+ {state:"ready";photo:PublicPhoto;day:string}|{state:"missing"|"unavailable"};
+export async function readPhotoDayDetail(payload:Client,slug:string,now:Date):Promise<PhotoDayDetailResult>{
+ if(!isValidSlug(slug)||slug.length>160)return {state:"missing"};
+ if(!Number.isFinite(now.getTime()))return {state:"unavailable"};
+ try{
+  const result=await payload.find({collection:"photos",where:and(eligibleWhere,{slug:{equals:slug}},{publishedAt:{less_than_equal:now.toISOString()}}),
+   depth:1,draft:false,overrideAccess:false,limit:2,page:1,select:photoSelect});
+  const docs=result.docs;
+  if(!Array.isArray(docs)||(result.page!=null&&result.page!==1)||result.hasNextPage!==false||
+   !Number.isSafeInteger(result.totalDocs)||result.totalDocs!==docs.length||docs.length>1)return {state:"unavailable"};
+  if(!docs.length)return {state:"missing"};
+  const doc=docs[0] as unknown as PhotoDoc;
+  if(!doc||typeof doc.id!=="number"||!Number.isSafeInteger(doc.id)||doc.id<=0||doc.slug!==slug)return {state:"unavailable"};
+  const day=photoDayFor(doc.publishedAt,now);
+  const admitted=day&&projectPublishedPhoto(doc,day,now);
+  return admitted?{state:"ready",photo:admitted.photo,day}:{state:"missing"};
+ }catch{return {state:"unavailable"};}
+}
+export const readPublishedPhotoDayDetail=cache(async(slug:string,now:Date):Promise<PhotoDayDetailResult>=>{
+ if(!isValidSlug(slug)||slug.length>160)return {state:"missing"};
+ if(!process.env.DATABASE_URL)return {state:"unavailable"};
+ try{const {getPayloadClient}=await import("@/lib/payload");return readPhotoDayDetail(await getPayloadClient(),slug,now);}catch{return {state:"unavailable"};}
 });
 export async function getHomePhotoDays(now:Date):Promise<FreshSource>{
  const kind="photo-day" as const;

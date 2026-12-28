@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
+import {PhotoCredit} from "@/components/visual/photo-credit";
 import { PHOTO_TYPE_BADGE } from "@/lib/photo-constants";
 import { formatPhotoPlaceLabel, formatPhotoYearLabel } from "@/lib/photo-adapter";
 import { PHOTO_CATEGORY_LABELS } from "@/lib/content-labels";
@@ -12,12 +14,27 @@ interface PhotoCardProps {
   photo: PublicPhoto;
   className?: string;
   priority?: boolean;
+  travelerMode?: boolean;
 }
 
-export function PhotoCard({ photo, className, priority }: PhotoCardProps) {
+export function PhotoCard({ photo, className, priority, travelerMode=false }: PhotoCardProps) {
   const yearLabel = formatPhotoYearLabel(photo);
   const placeLabel = formatPhotoPlaceLabel(photo);
 
+  if(travelerMode)return <article className={cn("sh-archive-photo group flex flex-col overflow-hidden rounded-[var(--sh-radius-card-a)] border border-border bg-card",className)}>
+    <div className="relative aspect-video overflow-hidden bg-muted">
+      <Image src={photo.originalImageUrl||photo.imageUrl} alt={photo.imageAlt} fill className="object-contain" sizes="(max-width:680px) 100vw, (max-width:960px) 50vw, 33vw" priority={priority}/>
+      <PhotoCredit className="photo-credit-overlay" author={photo.authorName} sourceLabel={photo.sourceName} sourceUrl={photo.sourceUrl}
+        license={photo.licenseText} photoTitle={photo.artifactAttribution?.sourceTitle||photo.title} modification={photo.artifactAttribution?.modificationNote}
+        reviewedOwnerPhoto={photo.reviewedOwnerPhotoId?{assetId:photo.reviewedOwnerPhotoId,imageSrc:photo.originalImageUrl||photo.imageUrl}:undefined}/>
+    </div>
+    <div className="p-4 flex flex-1 flex-col gap-3">
+      <p className="type-meta">{PHOTO_TYPE_BADGE[photo.photoType]??"Фото"}</p>
+      <h2 className="font-medium leading-snug break-words">{photo.title}</h2>
+      {(yearLabel||placeLabel)&&<p className="type-meta text-muted-foreground break-words">{[yearLabel,placeLabel].filter(Boolean).join(" · ")}</p>}
+      <Link href={"/my/photos/"+encodeURIComponent(photo.slug)} className="sh-button sh-button--secondary mt-auto self-start" aria-label={"Открыть фотографию: "+photo.title}>Открыть фотографию</Link>
+    </div>
+  </article>;
   return (
     <article
       className={cn(

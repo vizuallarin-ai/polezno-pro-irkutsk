@@ -27,17 +27,23 @@ interface PhotoDetailClientProps {
   similar: PublicPhoto[];
   arPostcard?: PublicArPostcard | null;
   artifactAttribution?: { sourceTitle?: string; modificationNote?: string };
+  /** Strict native photo-day projection; keep navigation inside the traveler app. */
+  travelerDay?: string;
 }
 
-export function PhotoDetailClient({ photo, similar, arPostcard, artifactAttribution }: PhotoDetailClientProps) {
+export function PhotoDetailClient({ photo, similar, arPostcard, artifactAttribution, travelerDay }: PhotoDetailClientProps) {
+  const travelerMode=!!travelerDay;
   const relatedRoute = photo.relatedRoutes[0];
   const photoYearLabel = formatPhotoYearLabel(photo);
 
   return (
     <article>
-      <section className="border-b border-border bg-background pt-24 lg:pt-28">
+      <section className={travelerMode?"border-b border-border bg-background":"border-b border-border bg-background pt-24 lg:pt-28"}>
         <div className="mx-auto max-w-7xl px-6 lg:px-8 py-8 lg:py-12">
-          <nav className="text-sm text-muted-foreground mb-6" aria-label="Хлебные крошки">
+          {travelerMode?<nav className="flex flex-wrap gap-3 mb-6" aria-label="Фотоархив">
+            <Link href="/my/updates?type=photos" className="sh-button sh-button--secondary" prefetch={false}>К подборкам</Link>
+            <Link href={"/my/photos?publishedDay="+encodeURIComponent(travelerDay!)} className="sh-button sh-button--secondary" prefetch={false}>К фотографиям за эту дату</Link>
+          </nav>:<nav className="text-sm text-muted-foreground mb-6" aria-label="Хлебные крошки">
             <ol className="flex flex-wrap gap-2">
               <li>
                 <Link href="/" className="hover:text-foreground">
@@ -59,13 +65,13 @@ export function PhotoDetailClient({ photo, similar, arPostcard, artifactAttribut
               <li aria-hidden>→</li>
               <li className="text-foreground">{photo.title}</li>
             </ol>
-          </nav>
+          </nav>}
 
           <h1 className="text-2xl lg:text-3xl font-medium mb-6 max-w-3xl">
             {photo.title}
           </h1>
 
-          {photo.pairedPhoto ? (
+          {!travelerMode&&photo.pairedPhoto ? (
             <BeforeAfterPhotoBlock photo={photo} paired={photo.pairedPhoto} />
           ) : (
             <div className="e5-photo-viewer relative bg-muted overflow-hidden border border-border rounded-[var(--sh-radius-media)]">
@@ -94,8 +100,8 @@ export function PhotoDetailClient({ photo, similar, arPostcard, artifactAttribut
 
           {(photo.sourceUrl || photo.licenseText || artifactAttribution?.modificationNote) && <details className="mt-5 text-sm text-muted-foreground"><summary className="sh-button sh-button--secondary min-h-11 cursor-pointer">Источник и лицензия фотографии</summary>
             {(photo.sourceUrl || photo.licenseText) && <p className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
-              {photo.sourceUrl && <a href={photo.sourceUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2">{artifactAttribution?.sourceTitle ? `Исходное изображение: ${artifactAttribution.sourceTitle}` : "Страница оригинала на Wikimedia Commons"}</a>}
-              {photo.licenseText && (getPhotoLicenseHref(photo.licenseText) ? <a href={getPhotoLicenseHref(photo.licenseText)} target="_blank" rel="license noreferrer" className="underline underline-offset-2">{photo.licenseText}</a> : <span>{photo.licenseText}</span>)}
+              {photo.sourceUrl && <a href={photo.sourceUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2">{artifactAttribution?.sourceTitle ? `Исходное изображение: ${artifactAttribution.sourceTitle}` : travelerMode?"Страница оригинала":"Страница оригинала на Wikimedia Commons"}{travelerMode?" (внешний сайт)":null}</a>}
+              {photo.licenseText && (getPhotoLicenseHref(photo.licenseText) ? <a href={getPhotoLicenseHref(photo.licenseText)} target="_blank" rel="license noreferrer" className="underline underline-offset-2">{photo.licenseText}{travelerMode?" (внешний сайт)":null}</a> : <span>{photo.licenseText}</span>)}
             </p>}
 
           {artifactAttribution?.modificationNote ? (
@@ -116,7 +122,7 @@ export function PhotoDetailClient({ photo, similar, arPostcard, artifactAttribut
             </div>
           ) : null}
 
-          <div className="mt-8 flex flex-col sm:flex-row gap-3">
+          {!travelerMode&&<div className="mt-8 flex flex-col sm:flex-row gap-3">
             {relatedRoute ? (
               <Link
                 href={`/map/${relatedRoute.slug}`}
@@ -150,11 +156,11 @@ export function PhotoDetailClient({ photo, similar, arPostcard, artifactAttribut
             >
               Подобрать мне прогулку
             </Link>
-          </div>
+          </div>}
         </div>
       </section>
 
-      {photo.relatedArticles.length > 0 ? (
+      {!travelerMode&&photo.relatedArticles.length > 0 ? (
         <section className="border-b border-border">
           <div className="mx-auto max-w-7xl px-6 lg:px-8 py-10">
             <h2 className="text-lg font-medium mb-4"><ManagedText field="photos_photodetailcli_03" /></h2>
@@ -167,7 +173,7 @@ export function PhotoDetailClient({ photo, similar, arPostcard, artifactAttribut
         </section>
       ) : null}
 
-      {arPostcard ? (
+      {!travelerMode&&arPostcard ? (
         <section className="border-b border-border">
           <div className="mx-auto max-w-7xl px-6 lg:px-8 py-10">
             <RelatedArPostcardBlock postcard={arPostcard} variant="photo" />
@@ -175,13 +181,13 @@ export function PhotoDetailClient({ photo, similar, arPostcard, artifactAttribut
         </section>
       ) : null}
 
-      <section className="border-b border-border">
+      {!travelerMode&&<section className="border-b border-border">
         <div className="mx-auto max-w-7xl px-6 lg:px-8 py-10">
           <SouvenirsCtaLink />
         </div>
-      </section>
+      </section>}
 
-      {similar.length > 0 ? (
+      {!travelerMode&&similar.length > 0 ? (
         <section>
           <div className="mx-auto max-w-7xl px-6 lg:px-8 py-10 lg:py-14">
             <h2 className="text-lg font-medium mb-6"><ManagedText field="photos_photodetailcli_04" /></h2>

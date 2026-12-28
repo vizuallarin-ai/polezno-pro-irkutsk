@@ -1,3 +1,4 @@
+import styles from "@/components/traveler/traveler-directory.module.css";
 import type { PublicPhoto } from "@/types/photos";
 import { PhotoCard } from "./photo-card";
 import { VisualEmptyState } from "@/components/visual/visual-empty-state";
@@ -5,6 +6,7 @@ import { VISUAL_EMPTY_COPY } from "@/lib/visual-assets";
 
 interface PhotoGalleryProps {
   photos: PublicPhoto[];
+  travelerMode?: boolean;
 }
 
 function PhotoGallerySkeleton() {
@@ -20,21 +22,21 @@ function PhotoGallerySkeleton() {
   );
 }
 
-export function PhotoGallery({ photos }: PhotoGalleryProps) {
+export function PhotoGallery({ photos, travelerMode=false }: PhotoGalleryProps) {
   if (photos.length === 0) {
     return (
       <VisualEmptyState
         message={VISUAL_EMPTY_COPY.photosFiltered}
         actionLabel="Сбросить фильтры"
-        actionHref="/explore/photos"
+        actionHref={travelerMode?"/my/updates?type=photos":"/explore/photos"}
       />
     );
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div className={travelerMode?styles.grid:"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"}>
       {photos.map((photo, index) => (
-        <PhotoCard key={photo.id} photo={photo} priority={index < 3} />
+        <PhotoCard key={photo.id} photo={photo} priority={index < 3} travelerMode={travelerMode} />
       ))}
     </div>
   );
