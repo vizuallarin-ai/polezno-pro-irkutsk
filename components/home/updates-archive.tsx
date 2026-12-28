@@ -38,9 +38,10 @@ function Cards({items,level=2,scope}:{items:readonly UpdateItem[];level?:2|3;sco
 }
 function FeedState({page,filter,cursor,scope}:{page:UpdatePage;filter:UpdatesFilter;cursor?:string;scope:UpdatesScope}){
  const href=(next:UpdatesFilter,cursor?:string)=>archiveHref(scope,next,cursor);
+ const Retry=scope==="traveler"?"a":Link;
  if(page.invalidCursor)return <div className={styles.notice} role="status"><p>Эта страница обновлений больше не доступна по данной ссылке.</p><Link className="sh-button sh-button--secondary" href={href(filter)}>Вернуться к началу списка</Link></div>;
- if(page.completeness==="unavailable")return <div className={styles.notice} role="status"><p>Материалы временно недоступны. Попробуйте ещё раз.</p><Link className="sh-button sh-button--secondary" href={href(filter,cursor)}>Повторить</Link></div>;
- if(page.completeness==="partial")return <div className={styles.notice} role="status"><p>Некоторые материалы временно недоступны. Показаны только подтверждённые обновления.</p><Link className="sh-button sh-button--secondary" href={href(filter,cursor)}>Повторить</Link></div>;
+ if(page.completeness==="unavailable")return <div className={styles.notice} role="status"><p>Материалы временно недоступны. Попробуйте ещё раз.</p><Retry className="sh-button sh-button--secondary" href={href(filter,cursor)}>Повторить</Retry></div>;
+ if(page.completeness==="partial")return <div className={styles.notice} role="status"><p>Некоторые материалы временно недоступны. Показаны только подтверждённые обновления.</p><Retry className="sh-button sh-button--secondary" href={href(filter,cursor)}>Повторить</Retry></div>;
  if(!page.items.length)return <div className={styles.notice} role="status"><p>{filter.view==="upcoming"?"Предстоящих мероприятий по выбранным условиям пока нет.":"По выбранным условиям пока нет подтверждённых публикаций."}</p><Link className="sh-button sh-button--secondary" href={filter.view==="upcoming"&&scope==="site"?"/events":archiveHref(scope,parseUpdatesFilter())}>{filter.view==="upcoming"&&scope==="site"?"Открыть календарь событий":"Все обновления"}</Link></div>;
  return null;
 }

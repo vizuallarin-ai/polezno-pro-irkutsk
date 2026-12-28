@@ -36,7 +36,7 @@ test("only supported app hashes resolve; normal click uses stable panel and nati
  assert.match(current,/id="current"/);assert.match(page,/id="city"/);assert.match(saved,/id="saved"/);
  assert.match(css,/sectionPanel\[hidden\]/);assert.match(css,/:has\(\[data-section-panel="saved"\] > :target\)/);
  assert.match(css,/word-break: normal/);assert.match(css,/transition-property: none !important/);
- assert.match(css,/\.currentGrid li > \[data-card-layout="text"\] \{ min-block-size:0/);
+ assert.match(css,/\.currentGrid \{ align-items:stretch/);assert.match(css,/@media \(max-width:680px\) \{ \.currentGrid li > \[data-card-layout="text"\] \{ min-block-size:0/);
  assert.match(css,/\.saveControl \.myAction:hover/);assert.doesNotMatch(css,/activityNav/);
 });
 

@@ -5,5 +5,5 @@ export function TravelerDirectoryFrame({title,back="/my#city",backLabel="Кар�
  return <main className={styles.page}><Link className="sh-button sh-button--secondary" href={back} prefetch={false}>{backLabel}</Link><header className={styles.header}><h1 className="type-page-title">{title}</h1>{description&&<p className="type-body">{description}</p>}</header>{children}</main>;
 }
 export function TravelerDirectoryUnavailable({href}:{href:"/my/places"|"/my/routes"}){
- return <div role="status"><p>Не удалось загрузить каталог. Попробуйте снова при наличии связи.</p><Link className="sh-button sh-button--secondary" href={href} prefetch={false}>Повторить</Link></div>;
+ return <div role="status"><p>Не удалось загрузить каталог. Попробуйте снова при наличии связи.</p><a className="sh-button sh-button--secondary" href={href}>Повторить</a></div>;
 }

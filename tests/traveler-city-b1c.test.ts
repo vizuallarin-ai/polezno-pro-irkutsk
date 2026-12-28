@@ -3,7 +3,7 @@ import {test} from "node:test";
 import {readFileSync} from "node:fs";
 import React from "react";
 import "./register-css-module-stub.mjs";
-import {publicHref,travelerHref} from "../lib/traveler/guest";
+import {publicHref,travelerHref,isCatalogSlug,parseCatalog} from "../lib/traveler/guest";
 import type {FreshCard} from "../lib/home-freshness/policy";
 import type {PublicPlace} from "../lib/route-place-source";
 Object.assign(globalThis,{React});
@@ -38,7 +38,18 @@ test("native city queries reject incomplete results, keep public readiness and a
  assert.match(source,/publicRouteFromRecord/);assert.doesNotMatch(source,/getDemoRoute|allowDemoFallback/);
  const route=read("app/(traveler)/my/routes/[slug]/page.tsx"),place=read("app/(traveler)/my/places/[slug]/page.tsx");
  assert.match(route,/R1RouteExplorer route=\{route\} travelerMode/);assert.match(route,/LandmarkScheme points=\{route.points\}/);assert.match(route,/SaveControl target=\{\{kind:"route"/);assert.doesNotMatch(route,/loadYandexMaps|<RouteMap/);
- assert.match(place,/travelerPlaces\(\)/);assert.match(place,/PlaceDetail slug=\{slug\} travelerMode/);
+ assert.match(place,/travelerPlaces\(\)/);assert.match(place,/PlaceDetail slug=\{slug\} travelerMode admittedPlaces=\{admitted\}/);
  const site=read("app/(site)/places/[slug]/page.tsx"),shared=read("components/places/place-detail.tsx");
  assert.match(site,/PlaceDetail slug=\{slug\}/);assert.match(shared,/place.descriptionVerbatim \? place.description : ru\(place.description\)/);assert.match(shared,/place.sourceStory/);assert.match(shared,/travelerHref\(\{kind:"route"/);
+});
+
+test("legacy public slugs, exact admitted place projection and app shell remain coherent",()=>{
+ const slug="старый_музей";assert(isCatalogSlug(slug));assert.equal(parseCatalog([{kind:"place",id:"1",title:"Музей",slug}])[0].slug,slug);
+ assert.equal(travelerHref({kind:"place",slug}),"/my/places/"+encodeURIComponent(slug));
+ for(const bad of [".","..","a/b","a?request","a#fragment","a\\b",""])assert(!isCatalogSlug(bad));
+ const discovery=read("lib/discovery.ts"),detail=read("components/places/place-detail.tsx"),layout=read("app/(traveler)/layout.tsx"),shell=read("components/traveler/traveler-shell-header.tsx");
+ assert.match(discovery,/readDiscoveryForPlaces\(places:PublicPlace\[\], strict=false\)/);assert.match(discovery,/strict\?\{overrideAccess:false,draft:false\}/);assert.match(discovery,/!strict\|\|point.published===true/);
+ assert.match(detail,/readDiscoveryForPlaces\(admittedPlaces!,true\)/);assert.match(layout,/getPublicHeadings\(\)/);assert.match(layout,/ManagedHeadingsProvider values=\{headings\}/);
+ assert.match(shell,/path!=="\/my"/);assert.match(shell,/href="\/my#saved"/);assert.match(shell,/className=\{"sh-wordmark "\+styles.brand\}/);
+ assert.match(read("app/(traveler)/my/not-found.tsx"),/href="\/my#saved"/);
 });

@@ -22,3 +22,4 @@
 .travelerPage{padding-top:clamp(1.25rem,3vw,2.5rem);max-width:71rem}
 .travelerPage .grid>li:has(> :global(article[data-card-layout="text"])){align-self:stretch}
 .travelerPage .grid>li>:global(article[data-card-layout="text"]){height:auto;min-block-size:0}
+@media(max-width:680px){.travelerPage .grid{grid-template-columns:minmax(0,1fr)}}

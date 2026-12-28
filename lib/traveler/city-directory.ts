@@ -5,8 +5,7 @@ import {isDemoPublicMarker} from "@/lib/content-readiness";
 import {PUBLISHED_STATUS_WHERE} from "@/lib/cms-filters";
 import {publicRouteFromRecord} from "@/lib/routes";
 import {isR1PassportRoute,attachR1PassportStamps} from "@/lib/route-passport-stamps";
-import {isValidSlug} from "@/lib/slug";
-import {assertCompleteCatalogPage,MAX_CATALOG_PER_KIND} from "./guest";
+import {assertCompleteCatalogPage,MAX_CATALOG_PER_KIND,isCatalogSlug} from "./guest";
 import type {Route} from "@/lib/data/routes";
 
 /** Exact same anonymous CMS admission gates as canonical public pages. No demo
@@ -22,7 +21,7 @@ export const travelerRoutes=cache(async()=>{
  return result.docs.map(publicRouteFromRecord).filter((route):route is Route=>route!==null);
 });
 export const travelerRouteDetail=cache(async(slug:string)=>{
- if(!isValidSlug(slug))return null;
+ if(!isCatalogSlug(slug))return null;
  if(!process.env.DATABASE_URL)throw Error("catalog unavailable");
  const payload=await getPayloadClient();
  const result=await payload.find({collection:"routes",where:{and:[PUBLISHED_STATUS_WHERE,{slug:{equals:slug}}]},draft:false,overrideAccess:false,depth:2,limit:2});

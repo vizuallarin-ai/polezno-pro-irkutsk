@@ -8,24 +8,23 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { normalizePublicHttpsUrl } from "@/lib/contact-display";
-import { discovery, eventsAtPlace } from "@/lib/discovery";
+import { discovery, eventsAtPlace,readDiscoveryForPlaces } from "@/lib/discovery";
 import { formatRussianText as ru } from "@/lib/typography/russian";
 import { groupPlaceRelatedLinks, type PlaceRelatedLink } from "@/lib/place-detail-presentation";
 
+import type {PublicPlace} from "@/lib/route-place-source";
 import {travelerHref} from "@/lib/traveler/guest";
-function relatedAppHref(href:string){
- if(href.startsWith("/places/"))return "/my"+href;
- if(href.startsWith("/map/"))return "/my/routes/"+href.slice(5);
- return href;
-}
-export async function PlaceDetail({slug,travelerMode=false}:{slug:string;travelerMode?:boolean}) {
-  const all = await discovery();
+import {travelerContentHref} from "@/lib/traveler/content-navigation";
+const relatedAppHref=(href:string)=>travelerContentHref(href)||href;
+export async function PlaceDetail({slug,travelerMode=false,admittedPlaces}:{slug:string;travelerMode?:boolean;admittedPlaces?:PublicPlace[]}) {
+  if(travelerMode&&!admittedPlaces)throw Error("missing public selection");
+  const all = travelerMode?await readDiscoveryForPlaces(admittedPlaces!,true):await discovery();
   const item = all.find(row => row.place.slug === slug);
   if (!item) notFound();
   const { place, photos, articles, excursions, walks, versions } = item;
   const { lat, lng } = place.coordinates;
   const website = normalizePublicHttpsUrl(place.website);
-  const events = await eventsAtPlace(place);
+  const events = await eventsAtPlace(place,travelerMode);
   const nearby = all.filter(other => other !== item && other.articles.some(a => articles.includes(a)));
   const links: PlaceRelatedLink[] = [
     ...articles.slice(0, 2).map(a => ({group:"history" as const, kind:"Читать историю", title:a.title, href:"/explore/" + a.slug})),
@@ -67,7 +66,7 @@ export async function PlaceDetail({slug,travelerMode=false}:{slug:string;travele
           {website && <a className="sh-button sh-button--secondary" href={website} target="_blank" rel="noopener noreferrer">Сайт места</a>}
         </div>}
         <SaveControl
-          target={{kind:"place",id:String(place.id)}}
+          target={{kind:"place",id:String(place.id)}} myLabel={travelerMode?"Мои сохранённые":undefined}
           extraAction={<ShareButton kind="place" slug={place.slug} title={place.title} />}
         />
       </div>
@@ -95,7 +94,7 @@ export async function PlaceDetail({slug,travelerMode=false}:{slug:string;travele
             return <figure key={image.id}>
               <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--sh-radius-card-a)] shadow-[var(--sh-shadow-card)]">
                 <Image src={image.url} alt={image.alt || place.title} fill sizes="(min-width: 1280px) 654px, (min-width: 1024px) 54vw, calc(100vw - 48px)" className="object-cover" />
-                {photo && <Link className="photo-credit-overlay" aria-label={travelerMode?"Сведения о фотографии на сайте":undefined} href={`/explore/photos/${photo.slug}`}><PhotoCredit author={photo.authorName} linked /></Link>}
+                {photo && <Link className="photo-credit-overlay" aria-label={travelerMode?("Сведения о фотографии"+(photo.authorName?", автор "+photo.authorName:"")):undefined} href={travelerMode?`/my/photos/${photo.slug}`:`/explore/photos/${photo.slug}`}><PhotoCredit author={photo.authorName} linked /></Link>}
               </div>
               <figcaption className="mt-3 text-sm leading-relaxed text-muted-foreground">
                 {caption?.trim() && <p>{ru(caption)}</p>}

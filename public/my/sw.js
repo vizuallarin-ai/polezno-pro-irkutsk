@@ -45,12 +45,19 @@ function travelerDocumentUrl(value) {
   try {
     const url = new URL(value);
     if (url.origin !== ORIGIN) return false;
-    if (/^\/my\/(places|routes)\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(url.pathname)) {
-      return url.pathname.length<=180 && !url.search;
+    const cityDetail=/^\/my\/(places|routes)\/([^/]+)$/.exec(url.pathname);
+    if(cityDetail){
+      const slug=decodeURIComponent(cityDetail[2]);
+      return !url.search && !!slug.trim() && !/[/#?\\\u0000-\u001f\u007f]/u.test(slug) && slug!=="." && slug!=="..";
     }
     if (url.pathname === "/my/places" || url.pathname === "/my/routes") {
       const pairs=[...url.searchParams];
       return pairs.length===0 || pairs.length===1 && pairs[0][0]==="page" && /^[1-9]\d{0,8}$/.test(pairs[0][1]);
+    }
+    if (/^\/my\/(articles|events|photos)\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(url.pathname)) return !url.search;
+    if(url.pathname==="/my/press")return !url.search;
+    if(url.pathname==="/my/photos"){
+      const pairs=[...url.searchParams];return pairs.length===0||pairs.length===1&&pairs[0][0]==="publishedDay"&&/^\d{4}-\d{2}-\d{2}$/.test(pairs[0][1]);
     }
     if (url.pathname !== "/my/updates") return false;
     const seen = new Set();

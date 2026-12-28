@@ -3,6 +3,7 @@ import {test} from "node:test";
 import {readFileSync} from "node:fs";
 import React from "react";
 import "./register-css-module-stub.mjs";
+import {travelerContentHref} from "../lib/traveler/content-navigation";
 import {archiveHref} from "../lib/traveler/updates-navigation";
 import {parseUpdatesFilter,UPDATE_TYPES,UPDATE_TOPICS} from "../lib/home-freshness/feed-policy";
 Object.assign(globalThis,{React});
@@ -34,4 +35,10 @@ test("intermediate app links explicitly disclose site destination without changi
  const item=freshArticle({id:9,slug:"qa-story",title:"История",status:"published",_status:"published",publishedAt:"2026-12-24T04:00:00Z"},new Date("2026-12-25T04:00:00Z"));
  assert(item?.articlePresentation);const card=MaterialVisualCard({material:item.articlePresentation,siteDisclosure:true});
  assert.equal(card.props.title,"История");assert.equal(card.props.actions.props.children,"Читать на сайте");
+});
+
+test("native content routing admits only known public card destinations",()=>{
+ const cases=[["/map/qa-route","/my/routes/qa-route"],["/places/qa-place","/my/places/qa-place"],["/explore/qa-story","/my/articles/qa-story"],["/events/qa-event","/my/events/qa-event"],["/explore/photos/qa-photo","/my/photos/qa-photo"],["/explore/photos?publishedDay=2026-12-27","/my/photos?publishedDay=2026-12-27"],["/press#press-0123456789abcdef01234567","/my/press#press-0123456789abcdef01234567"]];
+ for(const [input,want] of cases)assert.equal(travelerContentHref(input),want);
+ for(const bad of ["https://example.org/map/qa-route","//map/qa-route","/map/a%2Fb?secret=1","/explore/photos?publishedDay=2026-02-31","/explore/photos","/admin/collections","/press#wrong"])assert.equal(travelerContentHref(bad),null,bad);
 });

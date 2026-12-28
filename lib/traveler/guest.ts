@@ -69,6 +69,10 @@ const WIRE_KEYS = new Set(["kind", "id", "title", "slug"]);
 export function assertCompleteCatalogPage(rowCount:number,total:unknown,hasNext:unknown,limit:number){
  if(hasNext!==false||typeof total!=="number"||!Number.isSafeInteger(total)||total!==rowCount||rowCount>limit)throw Error("incomplete directory");
 }
+/** Exactly the existing v1 slug contract, including legacy non-ASCII names. */
+export function isCatalogSlug(value:unknown):value is string {
+ return typeof value==="string"&&!!value.trim()&&!/[/#?\\\u0000-\u001f\u007f]/u.test(value)&&value!=="."&&value!=="..";
+}
 export function parseCatalog(raw: unknown): CatalogItem[] {
   if (!Array.isArray(raw) || raw.length > MAX_CATALOG_ITEMS) throw Error("catalog");
   const refs = new Set<string>(), hrefs = new Set<string>();
@@ -82,7 +86,7 @@ export function parseCatalog(raw: unknown): CatalogItem[] {
       !("title" in r) || !("slug" in r) ||
       typeof r.title !== "string" || !r.title.trim() ||
       /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(r.title) ||
-      typeof r.slug !== "string" || !r.slug.trim() || /[/#?\\\u0000-\u001f\u007f]/u.test(r.slug) || r.slug === "." || r.slug === ".."
+      !isCatalogSlug(r.slug)
     ) throw Error("catalog");
     const refKey = r.kind + ":" + r.id, hrefKey = r.kind + ":" + r.slug;
     if (refs.has(refKey) || hrefs.has(hrefKey) || ++counts[r.kind] > MAX_CATALOG_PER_KIND) throw Error("catalog");

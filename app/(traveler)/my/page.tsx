@@ -18,14 +18,7 @@ export const metadata: Metadata = {
 export default async function GuestTravelerPage() {
   const freshness = await getHomeFreshness();
   return (
-    <div className={styles.page}>
-      <a className={styles.skip} href="#current">К актуальному</a>
-      <header className={styles.header}>
-        <div className={styles.headerInner}>
-          <Link href="/" prefetch={false} className={styles.brand}>Полезно про Иркутск</Link>
-          <span className={styles.guest}>Гостевой режим</span>
-        </div>
-      </header>
+    <>
       <main className={styles.main}>
         <div className={styles.intro}>
           <span className={styles.kicker}>Личный путеводитель</span>
@@ -55,8 +48,8 @@ export default async function GuestTravelerPage() {
           </div>
         </section>
         }/>
-        <Link href="/" prefetch={false} className={styles.back}>← На главную</Link>
+        <Link href="/" prefetch={false} className={styles.back}>Открыть сайт проекта</Link>
       </main>
-    </div>
+    </>
   );
 }

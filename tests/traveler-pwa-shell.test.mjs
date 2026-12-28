@@ -41,7 +41,7 @@ test("only neutral offline static asset is installed; update waits and previous 
 });
 test("only exact canonical GET document navigation is intercepted, no API/RSC/media/cache bleed",()=>{
  const h=harness();const negatives=[
-  request("/"),request("/my/"),request("/my-other"),request("/my?tab=saved"),request("/my/offline.html"),request("/my/updates/"),request("/my/updates-other"),request("/my/updates?token=private"),request("/my/updates?type=routes&type=events"),request("/my/updates?cursor=../../x"),request("/my/updates?topic=other"),request("/my/updates?view=wrong"),request("/my/places/"),request("/my/routes/qa-route?secret=x"),request("/my/routes?page=0"),request("/my/places?page=1&page=2"),request("/my/places/qa/x"),request("/my/routes/qa%2Froute"),
+  request("/"),request("/my/"),request("/my-other"),request("/my?tab=saved"),request("/my/offline.html"),request("/my/updates/"),request("/my/updates-other"),request("/my/updates?token=private"),request("/my/updates?type=routes&type=events"),request("/my/updates?cursor=../../x"),request("/my/updates?topic=other"),request("/my/updates?view=wrong"),request("/my/places/"),request("/my/routes/qa-route?secret=x"),request("/my/routes?page=0"),request("/my/places?page=1&page=2"),request("/my/places/qa/x"),request("/my/routes/qa%2Froute"),request("/my/articles/qa-story?token=private"),request("/my/photos?publishedDay=bad"),request("/my/photos?publishedDay=2026-12-27&author=x"),request("/my/press?unknown=1"),
   request("/my/manifest.webmanifest"),request("/owner-control/inbox"),request("/admin"),request("/api/public/traveler-catalog"),
   request("/api/public/leads",{method:"POST"}),request("/my",{method:"POST"}),request("/my",{destination:"script",mode:"cors"}),
   request("/my",{headers:new Headers({RSC:"1"})}),request("/my",{headers:new Headers({"Next-Router-Prefetch":"1"})}),
@@ -53,7 +53,7 @@ test("only exact canonical GET document navigation is intercepted, no API/RSC/me
 });
 test("native archive supports only exact internal public filter navigation, never caches live HTML",async()=>{
  const h=harness();const live={status:200};h.setNetwork(async()=>live);
- for(const url of ["/my/updates","/my/updates?type=routes&topic=history","/my/updates?type=events&view=announced","/my/updates?cursor=YWJjZA","/my/places","/my/routes?page=2","/my/places/qa-place","/my/routes/qa-route"]){
+ for(const url of ["/my/updates","/my/updates?type=routes&topic=history","/my/updates?type=events&view=announced","/my/updates?cursor=YWJjZA","/my/places","/my/routes?page=2","/my/places/qa-place","/my/routes/qa-route","/my/places/"+encodeURIComponent("старый_адрес"),"/my/articles/qa-story","/my/events/qa-event","/my/photos/qa-photo","/my/photos?publishedDay=2026-12-27","/my/press"]){
   const req=request(url);assert.equal(await h.dispatch("fetch",{request:req}),live,url);
   assert.equal(h.logs.fetch.at(-1)[1].cache,"no-store");
  }
@@ -77,6 +77,6 @@ test("activation message is accepted only from exact same-origin traveler window
 });
 test("offline document is self contained, does not imply offline route or request external resources",()=>{
  const html=readFileSync(new URL("../public/my/offline.html",import.meta.url),"utf8");
- assert.match(html,/Нет связи/u);assert.match(html,/href="\/my">Попробовать снова/u);assert.match(html,/Маршруты и места сейчас недоступны/u);
+ assert.match(html,/Нет связи/u);assert.match(html,/href="\/my">Вернуться в Мой Иркутск/u);assert.match(html,/Маршруты и места сейчас недоступны/u);
  assert(!/<script\b|<img\b|<iframe\b|https?:\/\//iu.test(html));
 });

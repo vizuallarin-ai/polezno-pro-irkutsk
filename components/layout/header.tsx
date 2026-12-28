@@ -15,6 +15,7 @@ import {
   MORE_NAV_LINKS,
 } from "@/lib/navigation-constants";
 import { formatRussianText } from "@/lib/typography/russian";
+import { ProjectWordmarkText } from "@/components/visual/project-wordmark";
 import { buildTopNavigationEntries, isCompactNavLinkActive, MY_IRKUTSK_LINK, type CompactNavigationGroup } from "@/lib/navigation-presentation";
 
 function isExternalHref(href: string) {
@@ -285,7 +286,7 @@ export function Header({
                 href="/"
                 className="sh-wordmark shrink-0 text-foreground hover:text-baikal transition-colors duration-200 whitespace-nowrap"
               >
-                {projectName.toLowerCase().trim() === "полезно про иркутск" ? <><span className="e5-brand-eyebrow">Полезно про</span>{" "}<span>Иркутск</span></> : formatRussianText(projectName)}<span className="sr-only">, на главную</span>
+                <ProjectWordmarkText projectName={projectName}/><span className="sr-only">, на главную</span>
               </Link>
               <p className="mt-0 text-[11px] md:text-xs text-muted-foreground leading-snug max-w-[19rem] text-pretty">
                 {formatRussianText(descriptor)}

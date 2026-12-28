@@ -122,7 +122,7 @@ export function GuestSaved() {
                     Найти место
                   </Link>
                   <Link prefetch={false} className={styles.secondary} href="/my/routes">
-                    Открыть каталог
+                    Выбрать маршрут
                   </Link>
                 </div>
               </div>

@@ -5,7 +5,8 @@ import { getPayloadClient } from "@/lib/payload";
 import { upcomingEventsWhere, PUBLISHED_STATUS_WHERE, ARTICLE_PUBLISHED_WHERE, PHOTO_PUBLISHED_WHERE } from "@/lib/cms-filters";
 import { isCmsDocPublicReady } from "@/lib/content-readiness";
 import type { Place } from "@/payload-types";
-import { projectSelectedPlaces, sourceKey } from "@/lib/route-place-source";
+import { isReadyRouteDoc } from "@/lib/routes";
+import { projectSelectedPlaces, sourceKey,type PublicPlace } from "@/lib/route-place-source";
 
 const id = (v: number | { id: number } | null | undefined) => typeof v === "number" ? v : v?.id;
 
@@ -52,28 +53,28 @@ export const publicPlaces = cache(()=>loadPublicPlaces());
 /** Guest only: incomplete native reads must fail, not look like deletion. */
 export const completePublicPlaces = cache(()=>loadPublicPlaces(true));
 
-export const discovery = cache(async () => {
-  const places = await publicPlaces();
+export async function readDiscoveryForPlaces(places:PublicPlace[], strict=false) {
   if (!places.length) return [];
   const payload = await getPayloadClient();
   const media = places.flatMap(p => p.photos?.map(f => id(f.image)) ?? []).filter(Boolean);
+  const anonymous=strict?{overrideAccess:false,draft:false}:{};
   const [stories, images, editions, routes] = await Promise.all([
-    payload.find({ collection: "articles", depth: 0, draft: false, limit: 100,
+    payload.find({ collection: "articles", depth: 0, draft: false, limit: 100,...anonymous,
       where: { and: [ARTICLE_PUBLISHED_WHERE, { or: [
         { relatedPlaces: { in: places.map(p => p.id) } },
         ...(media.length ? [{ coverImage: { in: media } }] : []),
       ] }] },
       select: { slug: true, title: true, subtitle: true, relatedPlaces: true, coverImage: true, status: true, _status: true, relatedRoute: true, relatedExcursion: true } }),
-    media.length ? payload.find({ collection: "photos", depth: 0, limit: media.length,
+    media.length ? payload.find({ collection: "photos", depth: 0, limit: media.length,...anonymous,
       where: { and: [PHOTO_PUBLISHED_WHERE, { permissionConfirmed: { equals: true } }, { image: { in: media } }] },
       select: { image: true, title: true, slug: true, authorName: true, sourceUrl: true, licenseText: true } }) : { docs: [] },
-    payload.find({ collection: "passport-pages", depth: 0, limit: 3, where: { status: { equals: "published" } }, select: { key: true, places: true } }),
-    payload.find({ collection: "routes", depth: 0, draft: false, limit: 100, where: PUBLISHED_STATUS_WHERE,
-      select: { title: true, slug: true, routePoints: true, status: true, description: true } }),
+    payload.find({ collection: "passport-pages", depth: 0, limit: 3,...(strict?{draft:false,overrideAccess:true}:{}), where: { status: { equals: "published" } }, select: { key: true, places: true } }),
+    payload.find({ collection: "routes", depth: strict?1:0, draft: false, limit: 100, where: PUBLISHED_STATUS_WHERE,...anonymous,
+      select: { title: true, slug: true, routePoints: strict?{title:true,lat:true,lng:true,published:true}:true, status: true, description: true,...(strict?{cover:true,coverUrl:true,seo:true}: {}) } }),
   ]);
   const articles = stories.docs.filter(a => isCmsDocPublicReady("article", a));
   const excursionIds = articles.map(a => id(a.relatedExcursion)).filter(Boolean);
-  const tours = excursionIds.length ? (await payload.find({ collection: "excursions", depth: 0,
+  const tours = excursionIds.length ? (await payload.find({ collection: "excursions", depth: 0,...anonymous,
     where: { and: [{ status: { equals: "published" } }, { id: { in: excursionIds } }] }, limit: excursionIds.length
   })).docs.filter(e => isCmsDocPublicReady("excursion", e)) : [];
   return places.map(place => {
@@ -82,16 +83,17 @@ export const discovery = cache(async () => {
     const linked = [...articles.filter(matches), ...articles.filter(a => !a.relatedPlaces?.length &&
       place.photos?.some(f => id(f.image) === id(a.coverImage)))];
     const photos = images.docs.filter(photo => place.photos?.some(f => id(f.image) === id(photo.image)));
-    const walks = routes.docs.filter(r => isCmsDocPublicReady("route", r) && (
+    const walks = routes.docs.filter(r => (strict?isReadyRouteDoc(r):isCmsDocPublicReady("route", r)) && (
       linked.some(a => id(a.relatedRoute) === r.id) || r.routePoints?.some(point =>
-        point.title === place.title && Math.abs(point.lat - place.coordinates.lat) < 0.001 &&
+        (!strict||point.published===true) && point.title === place.title && Math.abs(point.lat - place.coordinates.lat) < 0.001 &&
         Math.abs(point.lng - place.coordinates.lng) < 0.001)));
     const excursions = tours.filter(e => linked.some(a => id(a.relatedExcursion) === e.id));
     const versions = editions.docs.length === 3 ? editions.docs.filter(e =>
       e.key !== "project" && e.places?.some(p => id(p) === place.id)).map(e => e.key) : [];
     return { place, photos, articles: linked, walks, excursions, versions };
   });
-});
+}
+export const discovery=cache(async()=>readDiscoveryForPlaces(await publicPlaces()));
 
 // A shared street address alone does not identify a venue.
 export function sameVenue(title: string, venue: string) {
@@ -99,10 +101,10 @@ export function sameVenue(title: string, venue: string) {
   return !!title.trim() && normalize(title) === normalize(venue);
 }
 
-export async function eventsAtPlace(place: Pick<Place, "title">) {
+export async function eventsAtPlace(place: Pick<Place, "title">,strict=false) {
   const payload = await getPayloadClient();
   const result = await payload.find({
-    collection: "events", depth: 0, where: upcomingEventsWhere(), sort: "startDate", limit: 100,
+    collection: "events", depth: 0, where: upcomingEventsWhere(), sort: "startDate", limit: 100,...(strict?{overrideAccess:false,draft:false}:{}),
   });
   return result.docs.filter(event => sameVenue(place.title, event.venue) &&
     isCmsDocPublicReady("event", event)).slice(0, 2);

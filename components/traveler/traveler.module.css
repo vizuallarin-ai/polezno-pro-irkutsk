@@ -25,11 +25,10 @@
   justify-content: space-between;
 }
 .brand {
-  font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: -0.045em;
-  font-size: clamp(18px, 2.1vw, 27px);
+  min-width: 0;
+  color: var(--foreground, var(--brand-ink));
   text-decoration: none;
+  padding-block: 4px;
 }
 .guest,
 .count {
@@ -342,7 +341,7 @@
 .cityEntry p { font-size: .9rem; color: var(--brand-muted-strong); line-height: 1.4; overflow-wrap: anywhere; }
 .appSection .grid { margin-top: 0; }
 .sectionHead { flex-wrap: wrap; }
-@media (max-width: 960px) { .currentGrid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 1000px) { .currentGrid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 680px) {
   .headerInner, .main { width: calc(100% - 32px); }
   .main { padding-top: 24px; }
@@ -398,7 +397,10 @@
 }
 
 
-/* The shared editorial card contract remains intact; short text cards have natural height in this app grid. */
-.currentGrid { align-items:start; }
-.currentGrid li > [data-card-layout="text"] { min-block-size:0; }
+/* Shared editorial cards align per row on desktop without fixed height. */
+.currentGrid { align-items:stretch; }
+.currentGrid li > [data-editorial-card] { width:100%; min-width:0; }
+@media (max-width:680px) { .currentGrid li > [data-card-layout="text"] { min-block-size:0; } }
 .savedDescription { color:var(--brand-muted-strong);font-size:.92rem;line-height:1.55;margin:0 0 16px; }
+
+.nestedNav{width:min(calc(100% - 2rem),71rem);margin-inline:auto;margin-block:1rem 0}
