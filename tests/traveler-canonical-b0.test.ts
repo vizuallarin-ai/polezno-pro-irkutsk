@@ -11,7 +11,7 @@ test("guest PWA shell delegates to canonical native current and saved sources an
  assert.match(page,/<TravelerInstall\/>/);assert.equal((page.match(/<TravelerInstall\/>/g)||[]).length,1);
  assert.match(page,/<TravelerSections current=\{<TravelerCurrent freshness=\{freshness\}/);
  assert.match(page,/saved=\{<GuestSaved\/>\}/);
- assert.match(page,/href="\/discover\/guest#places"/);assert.match(page,/href="\/map\?filter=self-guided"/);
+ assert.match(page,/href="\/my\/places"/);assert.match(page,/href="\/my\/routes"/);
  assert.match(page,/robots: \{ index: false, follow: false \}/);
  assert.match(current,/\{ FreshnessCard \} from "@\/components\/home\/home-freshness"/);
  assert.match(current,/<FreshnessCard item=\{item\} dataKey=\{item.key\} siteDisclosure\/>/);
@@ -44,7 +44,7 @@ test("existing local guest namespace, public anonymous catalog and direct saved 
  const g=read("lib/traveler/guest.ts"),use=read("components/traveler/use-saved.ts"),api=read("app/api/public/traveler-catalog/route.ts");
  assert.match(g,/GUEST_KEY = "irkportal:guest-saved:v1"/);assert.match(g,/MAX_SAVED = 120/);
  assert.match(use,/fetch\("\/api\/public\/traveler-catalog"/);assert.match(use,/credentials: "omit"/);assert.match(use,/cache: "no-store"/);assert.doesNotMatch(use,/same-origin|preview\./);
- assert.match(saved,/useSaved\(\)/);assert.match(saved,/fetchPublicCatalog\(req.signal\)/);assert.match(saved,/projectSaved\(refs, catalog.items\)/);assert.match(saved,/publicHref\(item\)/);
+ assert.match(saved,/useSaved\(\)/);assert.match(saved,/fetchPublicCatalog\(req.signal\)/);assert.match(saved,/projectSaved\(refs, catalog.items\)/);assert.match(saved,/travelerHref\(item\)/);
  assert.match(saved,/change\(ref, false\)/);assert.match(saved,/clear\(\)/);assert.match(saved,/На другом устройстве он не/);
  assert.match(saveControl,/<a href="\/my#saved" className=/);assert.match(saveControl,/extraAction/);
  assert.match(api,/Cache-Control": "no-store"/);assert.doesNotMatch(api,/export async function POST|req\.user/);

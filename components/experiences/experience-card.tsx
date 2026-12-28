@@ -38,7 +38,7 @@ function formatLine(item:ExperienceItem){
  if(item.isCorporateAvailable)parts.push("Для компании");
  return parts.join(" · ");
 }
-interface ExperienceCardProps{experience:ExperienceItem;className?:string;headingLevel?:2|3;}
+interface ExperienceCardProps{experience:ExperienceItem;className?:string;headingLevel?:2|3;travelerMode?:boolean;}
 const APPROVED_ROUTE_VISUALS:Record<string,{src:string;alt:string;credit:string}>={
  "irkutsk-first-morning":{src:"/media/irkutsk-ornate-building-ilya-kiselev-800x600.webp",alt:"Декоративные детали фасада в Иркутске",credit:"Фото: Илья Киселёв"},
  "wooden-irkutsk":{src:"/media/irkutsk-alena-wooden-street-anna-samoilova-800x600.webp",alt:"Алёна Ямщикова у деревянного фасада в Иркутске",credit:"Фото: Анна Самойлова"},
@@ -47,10 +47,10 @@ const APPROVED_ROUTE_VISUALS:Record<string,{src:string;alt:string;credit:string}
 const ROUTE_VISUAL_LABELS:Record<string,string>={
  "irkutsk-first-morning":"Иркутск · утро","wooden-irkutsk":"Деревянное зодчество","not-for-postcards":"Городские детали","gastro-center":"Городские вкусы","irkutsk-to-baikal":"Иркутск → Байкал"
 };
-export function ExperienceCard({experience,className,headingLevel=2}:ExperienceCardProps){
+export function ExperienceCard({experience,className,headingLevel=2,travelerMode=false}:ExperienceCardProps){
  const primaryLabel=experience.kind==="route"?"Открыть маршрут":"Подробнее";
  const guidedLabel=experience.bookingCta?.trim()||CTA.guided.label;
- const showGuided=experience.isGuidedAvailable||experience.kind==="excursion";
+ const showGuided=!travelerMode&&(experience.isGuidedAvailable||experience.kind==="excursion");
  const placeholder=experience.cover?.includes("map-preview.svg")??false;
  const approvedVisual=experience.kind==="route"&&(!experience.cover||placeholder)?APPROVED_ROUTE_VISUALS[experience.slug]:undefined;
  const cover=catalogCardImageUrl((!placeholder&&experience.cover)||approvedVisual?.src);

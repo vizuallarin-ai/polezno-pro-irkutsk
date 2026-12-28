@@ -20,9 +20,9 @@ test("public routes and shared controls no longer render decorative diagonal/ext
 
 test("external destinations retain targets, security and screen reader information",()=>{
  const cases=[
- ["app/(site)/places/[slug]/page.tsx",/href=\{\x60https:\/\/yandex\.ru\/maps\/\?pt=\$\{lng\},\$\{lat\}&z=17&l=map\x60\}/u],
- ["app/(site)/places/[slug]/page.tsx",/href=\{website\} target="_blank" rel="noopener noreferrer"/u],
- ["app/(site)/places/[slug]/page.tsx",/href=\{place\.editorialNoteSource\} target="_blank" rel="noopener noreferrer"/u],
+ ["components/places/place-detail.tsx",/href=\{\x60https:\/\/yandex\.ru\/maps\/\?pt=\$\{lng\},\$\{lat\}&z=17&l=map\x60\}/u],
+ ["components/places/place-detail.tsx",/href=\{website\} target="_blank" rel="noopener noreferrer"/u],
+ ["components/places/place-detail.tsx",/href=\{place\.editorialNoteSource\} target="_blank" rel="noopener noreferrer"/u],
  ["app/(site)/events/[slug]/page.tsx",/href=\{ticketUrl\} target="_blank" rel="noopener noreferrer"/u],
  ["app/(site)/souvenirs/[slug]/page.tsx",/href=\{product\.externalLink\}\s+target="_blank"\s+rel="noopener noreferrer"/u],
  ["components/ar-postcards/postcard-effect-player.tsx",/href=\{postcard\.effectUrl\}\s+target="_blank"\s+rel="noopener noreferrer"/u],

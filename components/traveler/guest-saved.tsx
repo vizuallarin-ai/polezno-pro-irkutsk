@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   projectSaved,
-  publicHref,
+  travelerHref,
   type CatalogItem,
 } from "@/lib/traveler/guest";
 import { fetchPublicCatalog, useSaved } from "./use-saved";
@@ -118,10 +118,10 @@ export function GuestSaved() {
                   Здесь появится ваша первая запись.
                 </p>
                 <div className={styles.actions}>
-                  <Link prefetch={false} className={styles.primary} href="/discover/guest#places">
+                  <Link prefetch={false} className={styles.primary} href="/my/places">
                     Найти место
                   </Link>
-                  <Link prefetch={false} className={styles.secondary} href="/map?filter=self-guided">
+                  <Link prefetch={false} className={styles.secondary} href="/my/routes">
                     Открыть каталог
                   </Link>
                 </div>
@@ -157,7 +157,7 @@ export function GuestSaved() {
                       </small>
                       {item ? (
                         <Link
-                          href={publicHref(item)}
+                          href={travelerHref(item)}
                           prefetch={false}
                           className={styles.itemTitle}
                         >

@@ -41,7 +41,7 @@ test("only neutral offline static asset is installed; update waits and previous 
 });
 test("only exact canonical GET document navigation is intercepted, no API/RSC/media/cache bleed",()=>{
  const h=harness();const negatives=[
-  request("/"),request("/my/"),request("/my-other"),request("/my?tab=saved"),request("/my/offline.html"),request("/my/updates/"),request("/my/updates-other"),request("/my/updates?token=private"),request("/my/updates?type=routes&type=events"),request("/my/updates?cursor=../../x"),request("/my/updates?topic=other"),request("/my/updates?view=wrong"),
+  request("/"),request("/my/"),request("/my-other"),request("/my?tab=saved"),request("/my/offline.html"),request("/my/updates/"),request("/my/updates-other"),request("/my/updates?token=private"),request("/my/updates?type=routes&type=events"),request("/my/updates?cursor=../../x"),request("/my/updates?topic=other"),request("/my/updates?view=wrong"),request("/my/places/"),request("/my/routes/qa-route?secret=x"),request("/my/routes?page=0"),request("/my/places?page=1&page=2"),request("/my/places/qa/x"),request("/my/routes/qa%2Froute"),
   request("/my/manifest.webmanifest"),request("/owner-control/inbox"),request("/admin"),request("/api/public/traveler-catalog"),
   request("/api/public/leads",{method:"POST"}),request("/my",{method:"POST"}),request("/my",{destination:"script",mode:"cors"}),
   request("/my",{headers:new Headers({RSC:"1"})}),request("/my",{headers:new Headers({"Next-Router-Prefetch":"1"})}),
@@ -53,7 +53,7 @@ test("only exact canonical GET document navigation is intercepted, no API/RSC/me
 });
 test("native archive supports only exact internal public filter navigation, never caches live HTML",async()=>{
  const h=harness();const live={status:200};h.setNetwork(async()=>live);
- for(const url of ["/my/updates","/my/updates?type=routes&topic=history","/my/updates?type=events&view=announced","/my/updates?cursor=YWJjZA"]){
+ for(const url of ["/my/updates","/my/updates?type=routes&topic=history","/my/updates?type=events&view=announced","/my/updates?cursor=YWJjZA","/my/places","/my/routes?page=2","/my/places/qa-place","/my/routes/qa-route"]){
   const req=request(url);assert.equal(await h.dispatch("fetch",{request:req}),live,url);
   assert.equal(h.logs.fetch.at(-1)[1].cache,"no-store");
  }

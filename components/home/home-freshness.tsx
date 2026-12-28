@@ -4,6 +4,8 @@ import { ManagedText } from "@/components/cms/managed-text";
 import { formatEventCivilRange, calendarDateLabel, irkutskDay, parseEventInstant } from "@/lib/events/calendar";
 
 import { formatEventPrice } from "@/lib/events/editorial";
+import {travelerHref} from "@/lib/traveler/guest";
+import {isValidSlug} from "@/lib/slug";
 import type { FreshCard } from "@/lib/home-freshness/policy";
 import type { UpdateItem } from "@/lib/home-freshness/feed-policy";
 import { formatRussianText } from "@/lib/typography/russian";
@@ -42,6 +44,9 @@ export function FreshnessCard({item,headingLevel=3,dataKey,siteDisclosure=false}
  const editorial=item.dateKind!=="event"?{date:item.date,kind:item.dateKind}
   :item.announcementAt?{date:item.announcementAt,kind:"announcement" as const}
   :"editorial" in item?item.editorial:undefined;
+ const nativeRouteSlug=siteDisclosure&&item.kind==="route"&&item.canonicalHref.startsWith("/map/")?item.canonicalHref.slice(5):"";
+ const appRoute=nativeRouteSlug&&isValidSlug(nativeRouteSlug)?travelerHref({kind:"route",slug:nativeRouteSlug}):null;
+ const actionHref=appRoute||item.canonicalHref;const leavesApp=siteDisclosure&&!appRoute;
  const actualSchedule=item.kind==="event"?("schedule" in item&&item.schedule?item.schedule:item.dateKind==="event"?{start:item.date,end:"eventEnd" in item?item.eventEnd:undefined}:undefined):undefined;
  return <EditorialCard kind={item.kind} label={labels[item.kind]} title={formatRussianText(item.title)} headingLevel={headingLevel} dataKey={dataKey}
   routeSlug={item.kind==="route"&&item.canonicalHref.startsWith("/map/")?item.canonicalHref.slice(5):undefined} media={item.kind==="event"||item.kind==="press"||item.kind==="article"||item.kind==="photo-day"&&!item.photoCredit?undefined:item.media} sourceName={item.sourceName} sourceMark={item.sourceMark} sourceMarkFrame={item.sourceMarkFrame} credit={item.kind==="photo-day"&&item.media&&item.photoCredit?<PhotoCredit {...item.photoCredit}/>:undefined}
@@ -50,7 +55,7 @@ export function FreshnessCard({item,headingLevel=3,dataKey,siteDisclosure=false}
   schedule={actualSchedule?<EventSchedule {...actualSchedule}/>:undefined}
   subtitle={item.subtitle?formatRussianText(item.subtitle):undefined} summary={item.summary?formatRussianText(item.summary):undefined}
   facts={item.venue||item.address||item.price?<>{(item.venue||item.address)&&<p>{formatRussianText([item.venue,item.address].filter(Boolean).join(" · "))}</p>}{item.price&&<strong>{formatRussianText(item.kind==="event"?formatEventPrice(item.price):item.price)}</strong>}</>:undefined}
-  actions={item.kind==="event"?<EventCardActions href={item.canonicalHref} title={item.title} registrationAvailable={item.registrationAvailable} siteDisclosure={siteDisclosure}/>:<EditorialCardAction href={item.canonicalHref} ariaLabel={siteDisclosure?actionLabel(item)+" на сайте":actionLabel(item)}>{siteDisclosure?action[item.kind]+" на сайте":action[item.kind]}</EditorialCardAction>}
+  actions={item.kind==="event"?<EventCardActions href={item.canonicalHref} title={item.title} registrationAvailable={item.registrationAvailable} siteDisclosure={siteDisclosure}/>:<EditorialCardAction href={actionHref} ariaLabel={leavesApp?actionLabel(item)+" на сайте":actionLabel(item)}>{leavesApp?action[item.kind]+" на сайте":action[item.kind]}</EditorialCardAction>}
  />;
 }
 export function HomeFreshness({cards}:{cards:readonly FreshCard[]}) {

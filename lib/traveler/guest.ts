@@ -57,6 +57,9 @@ export function projectSaved(refs: Ref[], catalog: CatalogItem[]) {
 export const publicHref = (item: CatalogItem) =>
   (item.kind === "place" ? "/places/" : "/map/") +
   encodeURIComponent(item.slug);
+/** Same public projection, but the app detail stays inside its own scope. */
+export const travelerHref = (item: Pick<CatalogItem,"kind"|"slug">) =>
+  (item.kind === "place" ? "/my/places/" : "/my/routes/") + encodeURIComponent(item.slug);
 /** Exact complete v1 wire snapshot. A malformed/partial response is an
  * error, never a successful absence that could make saved items look removed. */
 export const MAX_CATALOG_PER_KIND = 500;

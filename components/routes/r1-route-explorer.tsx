@@ -23,14 +23,14 @@ const desktopQuery="(min-width:841px)";
  * After hydration the same details become a controlled, single-open accordion. */
 type SelfGuidedPassage = "heading" | "compact";
 
-export function R1RouteExplorer({route,selfGuidedPassage}:{route:Route;selfGuidedPassage?:SelfGuidedPassage}) {
+export function R1RouteExplorer({route,selfGuidedPassage,travelerMode=false}:{route:Route;selfGuidedPassage?:SelfGuidedPassage;travelerMode?:boolean}) {
   const points=useMemo(()=>[...route.points].sort((a,b)=>a.order-b.order),[route.points]);
   if(!points.length)return <p className="text-sm text-muted-foreground">Остановки маршрута пока не опубликованы.</p>;
   if(new Set(points.map(point=>point.id)).size!==points.length)return <RoutePointsList points={points}/>;
-  return <Explorer key={route.id} route={route} points={points} selfGuidedPassage={selfGuidedPassage}/>;
+  return <Explorer key={route.id} route={route} points={points} selfGuidedPassage={selfGuidedPassage} travelerMode={travelerMode}/>;
 }
 
-function Explorer({route,points,selfGuidedPassage}:{route:Route;points:RoutePoint[];selfGuidedPassage?:SelfGuidedPassage}) {
+function Explorer({route,points,selfGuidedPassage,travelerMode}:{route:Route;points:RoutePoint[];selfGuidedPassage?:SelfGuidedPassage;travelerMode:boolean}) {
   const enhanced=useSyncExternalStore(subscribe,clientSnapshot,serverSnapshot);
   const [selectedId,setSelectedId]=useState(points[0].id);
   const [composing,setComposing]=useState(false);
@@ -158,7 +158,7 @@ function Explorer({route,points,selfGuidedPassage}:{route:Route;points:RoutePoin
               {point.passportStamp&&<aside data-route-passport-stamp className={styles.stampNotice}>
                 <div className={styles.stampHeading}><Stamp size={18} aria-hidden="true"/><strong>Печать в Паспорт путешественника</strong></div>
                 <p className="whitespace-pre-line">{point.passportStamp.stampConditions}</p>
-                <a className="sh-button sh-button--secondary min-h-[44px] no-underline" href={passportStampHref(point.passportStamp)}>Условия получения печати</a>
+                <a className="sh-button sh-button--secondary min-h-[44px] no-underline" href={passportStampHref(point.passportStamp)}>{travelerMode?"Условия получения печати на сайте":"Условия получения печати"}</a>
               </aside>}
               {!enhanced&&<NavigatorIconLinks {...navigatorPointLinks({coordinates:point.coordinates})} label={point.title} routeStop/>}
             </div>

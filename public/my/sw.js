@@ -44,7 +44,15 @@ function travelerDocumentUrl(value) {
   if (exactTravelerUrl(value)) return true;
   try {
     const url = new URL(value);
-    if (url.origin !== ORIGIN || url.pathname !== "/my/updates") return false;
+    if (url.origin !== ORIGIN) return false;
+    if (/^\/my\/(places|routes)\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(url.pathname)) {
+      return url.pathname.length<=180 && !url.search;
+    }
+    if (url.pathname === "/my/places" || url.pathname === "/my/routes") {
+      const pairs=[...url.searchParams];
+      return pairs.length===0 || pairs.length===1 && pairs[0][0]==="page" && /^[1-9]\d{0,8}$/.test(pairs[0][1]);
+    }
+    if (url.pathname !== "/my/updates") return false;
     const seen = new Set();
     for (const [key, val] of url.searchParams) {
       if (seen.has(key)) return false;
