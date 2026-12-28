@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { partnerDetailHref, selectPublishedPartner, shortStampTitles } from "../lib/passport-partner-presentation";
 import { projectPublishedPartner } from "../lib/partner-public-projection";
 
@@ -34,7 +34,7 @@ test("explicit stamp title lines are preserved; unstructured content stays in de
 });
 test("detail and compact card retain catalog anchor, original details, route and safe public source", () => {
   const card = readFileSync("components/passport/passport-partner-card.tsx", "utf8");
-  const page = readFileSync("app/(site)/passport/partners/[id]/page.tsx", "utf8");
+  const page = readFileSync("app/(partner-detail)/passport/partners/[id]/page.tsx", "utf8");
   assert.match(page, /getPublishedPassportData\(\)/);
   assert.match(page, /selectPublishedPartner\(data\.partners, id\)/);
   assert.match(page, /if \(!partner\) notFound\(\)/);
@@ -43,4 +43,13 @@ test("detail and compact card retain catalog anchor, original details, route and
   assert.match(card, /preview \|\| p\.demo \|\| p\.status !== "published"/);
   for (const field of ["description", "stampConditions", "benefits", "benefitConditions", "openingHours", "routeHref", "routeTitle"]) assert.ok(card.includes("p."+field));
   assert.match(card, /NavigatorIconLinks/);
+});
+
+test("partner detail alone uses established non-streamed public group to allow true HTTP 404", () => {
+  const layout = readFileSync("app/(partner-detail)/layout.tsx", "utf8");
+  const missing = readFileSync("app/(partner-detail)/not-found.tsx", "utf8");
+  assert.match(layout, /export \{ default, generateMetadata, viewport \} from "@\/app\/\(site\)\/layout"/);
+  assert.match(missing, /export \{ default, metadata \} from "@\/app\/\(site\)\/not-found"/);
+  for (const path of ["app/(partner-detail)/loading.tsx", "app/(partner-detail)/passport/loading.tsx", "app/(partner-detail)/passport/partners/loading.tsx", "app/(partner-detail)/passport/partners/[id]/loading.tsx", "app/(site)/passport/partners/[id]/page.tsx"]) assert.equal(existsSync(path), false, path);
+  assert.equal(existsSync("app/(site)/loading.tsx"), true, "unrelated site loading stays intact");
 });
