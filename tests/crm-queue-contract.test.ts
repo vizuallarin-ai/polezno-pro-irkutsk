@@ -6,10 +6,11 @@ test("queue and detail defaults remain compatible with existing C1 callers",()=>
  assert.deepEqual(parse(""),{mode:"queue",filters:DEFAULT_CRM_FILTERS});
  assert.deepEqual(parse("leadId=42","coordinator"),{mode:"detail",leadId:42,historyPage:1});
  assert.deepEqual(parse("leadId=42&historyPage=2"),{mode:"detail",leadId:42,historyPage:2});
+ assert.deepEqual(parse("leadId=2147483647"),{mode:"detail",leadId:2147483647,historyPage:1});
  assert.deepEqual(parse(crmQueueParams({...DEFAULT_CRM_FILTERS,bucket:"overdue",requestType:"event_interest",period:"7",assignee:"unassigned",page:3})),{mode:"queue",filters:{...DEFAULT_CRM_FILTERS,bucket:"overdue",requestType:"event_interest",period:"7",assignee:"unassigned",page:3}});
 });
 test("unknown, duplicate, ambiguous, or oversized query inputs fail closed",()=>{
- for(const q of ["page=0","page=-1","page=1.2","page=1e2","page=10001","page=1&page=2","leadId=0","leadId=2.2","leadId=2&bucket=all","historyPage=2","bucket=unknown","period=6","source=sql","assignee=0","requestType=garbage","field=anything"])assert.equal(parse(q),null,q);
+ for(const q of ["page=0","page=-1","page=1.2","page=1e2","page=10001","page=1&page=2","leadId=0","leadId=01","leadId=1%20","leadId=%201","leadId=1%0A","leadId=2147483648","leadId=9007199254740991","leadId=1&leadId=2","leadId=2.2","leadId=2&bucket=all","historyPage=2","bucket=unknown","period=6","source=sql","assignee=0","requestType=garbage","field=anything"])assert.equal(parse(q),null,q);
 });
 test("coordinator filters cannot select another coordinator or owner-only source",()=>{
  for(const q of ["assignee=44","source=direct","source=unknown"])assert.equal(parse(q,"coordinator"),null,q);

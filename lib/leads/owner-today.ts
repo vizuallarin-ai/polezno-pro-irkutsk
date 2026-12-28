@@ -1,3 +1,5 @@
+import {isNativeLeadId,parseNativeLeadId} from "./native-id";
+
 /** OP1 presents independent existing CRM counters, never their sum. */
 export const OWNER_TODAY_BUCKETS = [
   { bucket: "overdue", label: "Просрочено", detail: "Следующий контакт уже прошёл" },
@@ -15,12 +17,16 @@ export function ownerLeadHref(bucket: OwnerLeadBucket = "all") {
 }
 /** Only a canonical positive integer from a private link; arrays and coercions are invalid. */
 export function ownerLeadId(value: unknown): number | undefined {
-  if (typeof value !== "string" || !/^[1-9][0-9]{0,15}$/u.test(value)) return undefined;
-  const id = Number(value);
-  return Number.isSafeInteger(id) && String(id) === value ? id : undefined;
+  return parseNativeLeadId(value);
+}
+/** Browser history can restore older server props; only the current URL may auto-open. */
+export function ownerLeadFromLocation(url:URL):number|undefined {
+ const views=url.searchParams.getAll("view"),ids=url.searchParams.getAll("leadId");
+ return url.pathname==="/owner-control/inbox"&&views.length===1&&views[0]==="leads"&&ids.length===1
+  ? ownerLeadId(ids[0]) : undefined;
 }
 export function ownerInboxLeadHref(id: unknown): string {
-  return typeof id === "number" && Number.isSafeInteger(id) && id > 0
+  return isNativeLeadId(id)
     ? ownerLeadHref() + "&leadId=" + id
     : ownerLeadHref();
 }
