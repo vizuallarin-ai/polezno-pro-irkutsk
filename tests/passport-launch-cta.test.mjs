@@ -12,11 +12,11 @@ test("passport opening gives buyers and stamp collectors direct anchors without 
   const heroActions = view.match(/<div className="passport-hero-actions[^\"]*">([^]*?)<\/div>/)?.[1];
   assert.ok(heroActions);
   assert.deepEqual([...heroActions.matchAll(/<a href="(#[a-z]+)" className="(sh-button sh-button--(?:primary|secondary))">([^<]+)<\/a>/g)].map(match => match.slice(1)), [
-    ["#buy", "sh-button sh-button--primary", "Где купить паспорт"],
+    ["#buy", "sh-button sh-button--primary", "Где купить Паспорт"],
     ["#partners", "sh-button sh-button--secondary", "Где поставить печать"],
   ]);
   assert.equal((heroActions.match(/<a\b/g) || []).length, 2);
-  assert.match(view, /<nav aria-label="Разделы паспорта"[^]*?href="#versions">Выбрать паспорт<\/a>/);
+  assert.match(view, /<nav aria-label="Разделы Паспорта"[^]*?href="#versions">Выбрать Паспорт<\/a>/);
   assert.match(view, /<section id="versions"/);
   assert.match(view, /<section id="partners"/);
   assert.match(view, /<section id="buy"/);
@@ -25,8 +25,8 @@ test("passport opening gives buyers and stamp collectors direct anchors without 
 
 test("buy anchor preserves existing adult-only enquiry and prelaunch child state", () => {
   assert.match(view, /`\/contact\?intent=passport&passport=\$\{version\}&sourceBlock=\$\{preview \? "passport-preview" : "passport"\}#lead-form`/);
-  assert.match(view, /version === "adult" && <Link href=\{contact\} className=\{primaryAction\}>Узнать, как приобрести паспорт/);
-  assert.match(view, /version === "child" \? "Детский паспорт готовится к выпуску\./);
+  assert.match(view, /version === "adult" && <Link href=\{contact\} className=\{primaryAction\}>Узнать, как приобрести Паспорт/);
+  assert.match(view, /version === "child" \? "Детский Паспорт готовится к выпуску\./);
 });
 
 test("edition places keep linked titles as shared secondary buttons while non-public details remain plain text", () => {

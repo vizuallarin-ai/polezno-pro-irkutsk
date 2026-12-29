@@ -18,7 +18,7 @@ export const kinds = {
   route: "Маршруты",
   photo: "Фотографии",
   passport: "Паспорт",
-  partner: "Партнёр паспорта",
+  partner: "Партнёр Паспорта",
   event: "События",
   service: "Для компаний",
   guide: "Гиды",

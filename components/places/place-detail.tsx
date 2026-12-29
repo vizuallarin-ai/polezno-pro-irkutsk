@@ -32,7 +32,7 @@ export async function PlaceDetail({slug,travelerMode=false,admittedPlaces}:{slug
     ...walks.filter(r => r.slug !== place.sourceRoute?.slug).slice(0, 2).map(r => ({group:"visit" as const, kind:"Маршрут", title:r.title, href:"/map/" + r.slug})),
     ...excursions.slice(0, 2).map(e => ({group:"visit" as const, kind:"Экскурсия с Алёной", title:e.title, href:"/excursions/" + e.slug})),
     ...nearby.slice(0, 2).map(({place:p}) => ({group:"more" as const, kind:"Из той же истории", title:p.title, href:"/places/" + p.slug})),
-    ...versions.map(v => ({group:"more" as const, kind:"Паспорт путешественника", title:v === "child" ? "Детский паспорт" : "Взрослый паспорт", href:"/passport?version=" + v + "#route"})),
+    ...versions.map(v => ({group:"more" as const, kind:"Паспорт путешественника", title:v === "child" ? "Детский Паспорт" : "Взрослый Паспорт", href:"/passport?version=" + v + "#route"})),
   ];
   const relatedGroups = groupPlaceRelatedLinks(links, place.sourceRoute ? "/map/" + place.sourceRoute.slug : undefined);
   const relatedSections = [

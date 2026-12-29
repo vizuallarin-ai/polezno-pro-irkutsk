@@ -88,8 +88,8 @@ try {
   assert.match(response.headers()["cache-control"], /no-store/);
   assert.match(await page.locator("main img").first().getAttribute("alt"), /Набережная Ангары/);
   assert.deepEqual(await waitForImages(page), [], "Passport preview contains images that failed to load.");
-  const adultButton = page.getByRole("button", { name: "Взрослый паспорт", exact: true });
-  const childButton = page.getByRole("button", { name: "Детский паспорт", exact: true });
+  const adultButton = page.getByRole("button", { name: "Взрослый Паспорт", exact: true });
+  const childButton = page.getByRole("button", { name: "Детский Паспорт", exact: true });
   assert.equal(await adultButton.getAttribute("aria-pressed"), "true");
   if (screenshotDir) {
     await captureFullPage(page, "phase-b1-passport-desktop.png");
@@ -97,13 +97,13 @@ try {
   }
   await adultButton.focus();
   await page.keyboard.press("Tab");
-  assert.match(await page.evaluate(() => document.activeElement?.textContent || ""), /Детский паспорт/);
+  assert.match(await page.evaluate(() => document.activeElement?.textContent || ""), /Детский Паспорт/);
   await page.keyboard.press("Enter");
   assert.equal(await childButton.getAttribute("aria-pressed"), "true", "Keyboard activation switches to the child version.");
   if (screenshotDir) await captureFullPage(page, "phase-b1-child-passport.png");
   await childButton.focus();
   await page.keyboard.press("Shift+Tab");
-  assert.match(await page.evaluate(() => document.activeElement?.textContent || ""), /Взрослый паспорт/);
+  assert.match(await page.evaluate(() => document.activeElement?.textContent || ""), /Взрослый Паспорт/);
   await page.keyboard.press("Space");
   assert.equal(await adultButton.getAttribute("aria-pressed"), "true", "Space activates the adult version by keyboard.");
 
@@ -117,7 +117,7 @@ try {
 
   await page.getByRole("link", { name: "Написать о паспорте" }).click();
   await page.waitForURL("**/contact?intent=passport**");
-  assert.match(await page.locator("h1").innerText(), /приобретении паспорта/);
+  assert.match(await page.locator("h1").innerText(), /приобретении Паспорта/);
   assert.match(await page.locator("textarea").first().inputValue(), /паспорте путешественника: цена, наличие и как приобрести/);
   await page.goto(`${base}/passport-preview`, { waitUntil: "domcontentloaded" });
 

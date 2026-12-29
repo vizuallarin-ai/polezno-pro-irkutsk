@@ -53,7 +53,7 @@ export default async function DiscoverPage({ params, searchParams }: Props) {
   const club = nav.allLinks.find(item => item.id === "club");
   const ideas: DiscoverIdea[] = [
     { href: "/events", label: "Афиша и предложения событий", kind: "events" },
-    { href: "/passport?version=child#versions", label: "С детьми · детский паспорт", kind: "children" },
+    { href: "/passport?version=child#versions", label: "С детьми · детский Паспорт", kind: "children" },
     { href: "/passport#route", label: "Паспорт путешественника", kind: "passport" },
   ];
   if (local) {

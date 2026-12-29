@@ -9,5 +9,5 @@ export async function generateMetadata():Promise<Metadata>{
 }
 export default async function PressPage(){
  const {items,unavailable}=await getPublicPress();
- return <div className="pt-24 sh-template"><header className="mx-auto max-w-7xl px-6 pt-10 lg:px-8"><h1 className="type-page-title">СМИ о нас</h1><p className="type-lead mt-5 max-w-3xl text-muted-foreground">Публикации и сюжеты о нашем проекте, городских прогулках и паспорте путешественника.</p>{unavailable?<p role="status" className="py-12 text-muted-foreground">Не удалось загрузить публикации. Попробуйте позже.</p>:!items.length&&<p className="py-12 text-muted-foreground">Публикации пока не добавлены.</p>}</header><PassportMediaSection enabled items={items} mode="all"/></div>;
+ return <div className="pt-24 sh-template"><header className="mx-auto max-w-7xl px-6 pt-10 lg:px-8"><h1 className="type-page-title">СМИ о нас</h1><p className="type-lead mt-5 max-w-3xl text-muted-foreground">Публикации и сюжеты о нашем проекте, городских прогулках и Паспорте путешественника.</p>{unavailable?<p role="status" className="py-12 text-muted-foreground">Не удалось загрузить публикации. Попробуйте позже.</p>:!items.length&&<p className="py-12 text-muted-foreground">Публикации пока не добавлены.</p>}</header><PassportMediaSection enabled items={items} mode="all"/></div>;
 }

@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!partner) return { robots: { index: false, follow: false } };
   return sectionMetadata(partnerDetailHref(id)!, {
     title: partner.name + " | Паспорт путешественника",
-    description: partner.description || "Партнёр паспорта путешественника в Иркутске",
+    description: partner.description || "Партнёр Паспорта путешественника в Иркутске",
     robots: { index: true, follow: true },
   });
 }
@@ -32,7 +32,7 @@ export default async function PartnerPage({ params }: Props) {
   if (!partner || !data) notFound();
   return <div className="pt-24 sh-template" data-sh-template="passport">
     <section className={styles.detailPage}>
-      <a className="sh-button sh-button--secondary self-start justify-self-start" href={passportPartnerReturnHref(data.partners,id)}>К партнёрам паспорта</a>
+      <a className="sh-button sh-button--secondary self-start justify-self-start" href={passportPartnerReturnHref(data.partners,id)}>К партнёрам Паспорта</a>
       <PassportPartnerDetails partner={formatPublicTextFields(partner)} detail />
     </section>
   </div>;

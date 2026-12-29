@@ -109,7 +109,7 @@ export default async function SoftHeritageHomePage() {
 
         {freshness&&<HomeFreshness cards={freshness.cards}/>}
 
-        <section data-home-section="passport" className={styles.passport} aria-label="Паспорт путешественника"><p className={styles.eyebrow}><ManagedText field="home_passport_eyebrow" /></p><h2><ManagedText field="home_passport_heading" /></h2><ActionLink className={styles.passportAction} href="/passport" label="Открыть паспорт" /></section>
+        <section data-home-section="passport" className={styles.passport} aria-label="Паспорт путешественника"><p className={styles.eyebrow}><ManagedText field="home_passport_eyebrow" /></p><h2><ManagedText field="home_passport_heading" /></h2><ActionLink className={styles.passportAction} href="/passport" label="Открыть Паспорт" /></section>
 
         <div data-home-section="baikal" className={styles.baikal}>
           <HomeTopicSection

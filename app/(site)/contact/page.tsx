@@ -90,10 +90,10 @@ function resolveContactChrome(input: {
     const versionLabel = passportVersion === "child" ? "детском" : "взрослом";
     return {
       eyebrow: "Паспорт путешественника",
-      title: sourceBlock === "passport-stamps" ? "Уточнить, где поставить печать" : "Узнать о приобретении паспорта",
-      description: sourceBlock === "passport-stamps" ? `Оставьте контакт, чтобы уточнить у Алёны, где поставить печать в ${versionLabel} паспорте путешественника.` : `Оставьте контакт и расскажите, что хотите узнать о ${versionLabel} паспорте путешественника. Алёна ответит лично; цены и наличие уточняются у неё.`,
+      title: sourceBlock === "passport-stamps" ? "Уточнить, где поставить печать" : "Узнать о приобретении Паспорта",
+      description: sourceBlock === "passport-stamps" ? `Оставьте контакт, чтобы уточнить у Алёны, где поставить печать в ${versionLabel} Паспорте путешественника.` : `Оставьте контакт и расскажите, что хотите узнать о ${versionLabel} Паспорте путешественника. Алёна ответит лично; цены и наличие уточняются у неё.`,
       requestType: "product_question",
-      submitLabel: "Спросить о паспорте",
+      submitLabel: "Спросить о Паспорте",
       showDate: false,
       showPeople: false,
       showFormat: false,

@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
   if (!data) {
     return sectionMetadata("/passport", {
       title: "Паспорт путешественника - в разработке",
-      description: "Физический паспорт и городской путеводитель по Иркутску готовятся к запуску.",
+      description: "Физический Паспорт и городской путеводитель по Иркутску готовятся к запуску.",
       alternates: { canonical: "/passport" },
       robots: { index: false, follow: false },
     });
