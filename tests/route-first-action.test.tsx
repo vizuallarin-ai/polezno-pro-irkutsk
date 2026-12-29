@@ -37,3 +37,15 @@ test("My route only exposes one jump for self-guided nonempty stops, with honest
  assert.match(s,/route\.points\.length>0\?<section id="route-points" tabIndex=\{-1\} className="scroll-mt-24"/);
  assert.match(s,/hasExplorer\?<R1RouteExplorer route=\{route\} travelerMode/);
 });
+
+test("the one offline action is inside the exact anchor target, not above the jump",()=>{
+ for(const file of ["../components/routes/route-detail-client.tsx","../app/(traveler)/my/routes/[slug]/page.tsx"]){
+  const s=source(file);
+  const target=s.indexOf('<section id="route-points"');
+  const download=s.indexOf("<OfflineRouteDownload sheet={offlineSheet}/>");
+  const explorer=s.indexOf("<R1RouteExplorer",target);
+  assert(target>=0&&download>target&&explorer>download);
+  assert.equal((s.match(/<OfflineRouteDownload /g)||[]).length,1);
+  assert.match(s,/offlineSheet\s*&&\s*<div className="mb-4"><OfflineRouteDownload sheet=\{offlineSheet\}\/>/u);
+ }
+});

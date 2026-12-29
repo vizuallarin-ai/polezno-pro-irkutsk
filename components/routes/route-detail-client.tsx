@@ -264,7 +264,6 @@ export function RouteDetailClient({
             ? <div className="mb-4"><SaveControl target={{kind:"route",id:String(route.id)}} myLabel="Мои сохранённые" extraAction={<ShareButton kind="route" slug={route.slug} title={route.title} />}/></div>
             : <><SaveControl target={{kind:"route",id:String(route.id)}} />
               <div className="mb-4"><ShareButton kind="route" slug={route.slug} title={route.title} /></div></>)}
-          {offlineSheet && <div className="mb-4"><OfflineRouteDownload sheet={offlineSheet}/></div>}
           <div className="flex flex-col sm:flex-row gap-3">
             {route.isGuidedAvailable !== false && (
               guideHref.startsWith("#") ? (
@@ -299,6 +298,7 @@ export function RouteDetailClient({
       <section id="route-points" tabIndex={explorerPilot?-1:undefined} className={"border-b border-border"+(explorerPilot?" scroll-mt-24":"")}>
         <div className="mx-auto max-w-7xl px-6 lg:px-8 py-8 lg:py-12">
           <h2 className="type-section-title mb-6"><ManagedText field="walks_routedetailcli_01" /></h2>
+          {offlineSheet && <div className="mb-4"><OfflineRouteDownload sheet={offlineSheet}/></div>}
           {explorerPilot?<R1RouteExplorer route={route} selfGuidedPassage={passagePlacement.integrated ? (passagePlacement.showIntegratedHeading ? "heading" : "compact") : undefined}/>:<>
             {route.points.length > 0 && (
               <div className="mb-6">
