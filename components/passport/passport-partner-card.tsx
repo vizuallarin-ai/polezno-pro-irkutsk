@@ -26,7 +26,7 @@ function partnerDirections(p: PassportPartner) {
     ? (isExactAreal ? { yandex: "https://yandex.ru/maps/-/CXh6NLOt", gis: "https://2gis.ru/irkutsk/firm/70000001074553978" } : navigatorPointLinks({ address: p.address, title: p.name }))
     : null;
 }
-export function PassportPartnerCard({ partner: p, preview }: { partner: PassportPartner; preview: boolean }) {
+export function PassportPartnerCard({ partner: p, preview, headingLevel = 3 }: { partner: PassportPartner; preview: boolean; headingLevel?: 2 | 3 }) {
   const href = partnerDetailHref(p.id);
   if (preview || p.demo || p.status !== "published" || !href) return preview ? <PassportPartnerDetails partner={p} preview /> : null;
   const directions = partnerDirections(p);
@@ -36,7 +36,7 @@ export function PassportPartnerCard({ partner: p, preview }: { partner: Passport
   const presentation=passportPartnerPresentation(p);
   const stampCount=passportStampCountLabel(titles.length);
   const pendingBenefit = /уточня|не подтверж|разрабатыва/iu.test(p.benefitConditions);
-  return <EditorialCard kind="partner" id={`stamp-${p.id}`} partnerCatalogCard className={compact.compactCard}
+  return <EditorialCard kind="partner" headingLevel={headingLevel} id={`stamp-${p.id}`} partnerCatalogCard className={compact.compactCard}
     label="Партнёр Паспорта" meta={p.categoryName?<span>{p.categoryName}</span>:undefined}
     title={p.logo?<span className={compact.titleLine}><Image src={p.logo} alt="" width={52} height={52} className={styles.partnerLogo} /><span>{presentation.title}</span></span>:presentation.title}
     subtitle={presentation.byline||undefined}

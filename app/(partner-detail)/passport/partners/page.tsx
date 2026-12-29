@@ -38,7 +38,7 @@ export default async function PartnerDirectory({searchParams}: {searchParams:Pro
     <button className="sh-button sh-button--primary" type="submit">Найти</button>
    </form>
    <div className={styles.directoryActions}><p role="status">Найдено: {results.length}</p>{(query||category!=="all"||version!=="all")&&<Link className="sh-button sh-button--secondary" href="/passport/partners">Сбросить фильтры</Link>}</div>
-   {results.length?<div className={styles.directoryGrid}>{results.slice(start,end).map(p=><PassportPartnerCard partner={p} preview={false} key={p.id}/>)}</div>:<p>По выбранным параметрам партнёры не найдены.{version!=="all"&&" Версии паспорта у некоторых партнёров ещё уточняются."}</p>}
+   {results.length?<div className={styles.directoryGrid}>{results.slice(start,end).map(p=><PassportPartnerCard partner={p} preview={false} headingLevel={2} key={p.id}/>)}</div>:<p>По выбранным параметрам партнёры не найдены.{version!=="all"&&" Версии паспорта у некоторых партнёров ещё уточняются."}</p>}
    {pages>1&&<nav aria-label="Страницы каталога" className={styles.directoryActions}>{page>1&&<Link className="sh-button sh-button--secondary" href={pageHref(page-1)}>Назад</Link>}<span>Страница {page} из {pages}</span>{page<pages&&<Link className="sh-button sh-button--secondary" href={pageHref(page+1)}>Далее</Link>}</nav>}
   </section>
  </div>;
