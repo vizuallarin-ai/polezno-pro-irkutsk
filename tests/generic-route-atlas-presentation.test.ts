@@ -119,7 +119,8 @@ test("coordinate scheme is explicit, never a partial licensed street map for mix
 test("site, My and map share one eligibility policy; local atlas never consumes a route line/provider",()=>{
  const detail=source("components/routes/route-detail-client.tsx"),my=source("app/(traveler)/my/routes/[slug]/page.tsx"),map=source("components/routes/route-map.tsx"),atlas=source("components/routes/r1-interactive-atlas.tsx");
  assert.match(detail,/const explorerPilot=hasRouteAtlasExplorer\(route\)/u);
- assert.match(my,/selfGuided&&hasRouteAtlasExplorer\(route\)\?<R1RouteExplorer/u);
+ assert.match(my,/const hasExplorer=selfGuided&&hasRouteAtlasExplorer\(route\);/u);
+ assert.match(my,/\{hasExplorer\?<R1RouteExplorer/u);
  assert.match(my,/<LandmarkScheme points=\{route.points\} mapUnavailable\/>/u);
  assert.match(map,/const localAtlas=Boolean\(detailRoute&&hasRouteAtlasExplorer\(detailRoute\)\)/u);
  assert.match(map,/detailRoute&&!localAtlas\s*\? \[routeToMapRoute\(detailRoute\)\]/u);

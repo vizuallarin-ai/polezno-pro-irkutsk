@@ -220,6 +220,9 @@ export function RouteDetailClient({
           <h1 className="text-3xl lg:text-4xl font-medium text-foreground mb-4 max-w-3xl">
             {route.title}
           </h1>
+          {explorerPilot&&<div className="flex flex-wrap gap-3 mb-4">
+            <a href="#route-points" className="sh-button sh-button--primary min-h-[44px]">К карте и остановкам</a>
+          </div>}
           <p className="text-muted-foreground text-sm lg:text-base max-w-2xl leading-relaxed whitespace-pre-line mb-8">
             {routePassportIntro(route)}
           </p>
@@ -254,9 +257,6 @@ export function RouteDetailClient({
             </div>
           </dl>
 
-          {explorerPilot&&<div className="flex flex-wrap gap-3 mb-4">
-            <a href="#route-points" className="sh-button sh-button--primary min-h-[44px]">К карте и остановкам</a>
-          </div>}
           {savePublicRoute && (explorerPilot
             ? <div className="mb-4"><SaveControl target={{kind:"route",id:String(route.id)}} myLabel="Мои сохранённые" extraAction={<ShareButton kind="route" slug={route.slug} title={route.title} />}/></div>
             : <><SaveControl target={{kind:"route",id:String(route.id)}} />
@@ -292,7 +292,7 @@ export function RouteDetailClient({
         </div>
       </section>
 
-      <section id="route-points" className={"border-b border-border"+(explorerPilot?" scroll-mt-24":"")}>
+      <section id="route-points" tabIndex={explorerPilot?-1:undefined} className={"border-b border-border"+(explorerPilot?" scroll-mt-24":"")}>
         <div className="mx-auto max-w-7xl px-6 lg:px-8 py-8 lg:py-12">
           <h2 className="type-section-title mb-6"><ManagedText field="walks_routedetailcli_01" /></h2>
           {explorerPilot?<R1RouteExplorer route={route} selfGuidedPassage={passagePlacement.integrated ? (passagePlacement.showIntegratedHeading ? "heading" : "compact") : undefined}/>:<>
