@@ -28,19 +28,19 @@ test("complete sheet preserves order, exact body, editorial and native coordinat
  assert(sheet.text.includes(body));assert(sheet.text.includes("Координаты остановки (широта, долгота): "+r.points[1].coordinates.lat+", "+r.points[1].coordinates.lng));
  assert(sheet.text.includes("Время на остановке: 10 минут"));assert(sheet.text.includes("Примечание редакции:\nРедакционное уточнение"));
  assert(sheet.text.includes("Источник примечания: https://example.invalid/source"));assert(sheet.text.includes("не проверенная пешеходная навигация"));
- assert(!sheet.text.includes("Печать в паспорте путешественника -"));assert(!sheet.text.includes("routeLine"));
+ assert(!sheet.text.includes("Печать в Паспорте путешественника -"));assert(!sheet.text.includes("routeLine"));
 });
 test("stamps only from existing exact published R1 partner projection and withdrawn conditions disappear",()=>{
  const r=route([
  point(1,{id:"6b2e334454dca2abc31bfbd7",title:"Дом-музей Волконских",coordinates:{lat:52.2876492,lng:104.3048253},whatToNotice:"На месте музей."}),
  point(2,{id:"6b2e334454dca2abc31bfbd9",title:"Дом-музей Трубецких",coordinates:{lat:52.2889011,lng:104.3019807}}),
  ],{id:"2",slug:"sekrety-karla-marksa-chast-1"});
- const conditions="Печать Дома Волконских\nУсловия получения печати: прийти в музей и поставить печать на кассе.";
+ const conditions="Печать Дома Волконских\nУсловия получения печати: прийти в музей и поставить печать на кассе. Условия в паспорте путешественника.";
  const catalog=[{id:"3",name:"Дом Волконских",status:"published",address:"Иркутск, пер. Волконского, 10",stampConditions:conditions}];
  const matched=attachR1PassportStamps(r,catalog);assert(matched.points[0].passportStamp);
- const sheet=buildRouteOfflineSheet(matched,true);assert(sheet?.text.includes(conditions));assert(sheet?.text.includes("Печать в паспорте путешественника - Дом Волконских"));
+ const sheet=buildRouteOfflineSheet(matched,true);assert(sheet?.text.includes(conditions));assert(sheet?.text.includes("Печать в Паспорте путешественника - Дом Волконских")); assert(!sheet?.text.includes("Печать в паспорте путешественника -"));
  const withdrawn=attachR1PassportStamps(matched,[{...catalog[0],status:"hidden"}]);const next=buildRouteOfflineSheet(withdrawn,true);
- assert(next&&!next.text.includes(conditions));assert(!next.text.includes("Печать в паспорте путешественника -"));
+ assert(next&&!next.text.includes(conditions));assert(!next.text.includes("Печать в Паспорте путешественника -"));
 });
 test("published native authority and explicit free self-guided complete data are mandatory",()=>{
  const r=route([point(1),point(2)]);

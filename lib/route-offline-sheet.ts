@@ -73,7 +73,7 @@ function stopText(point: RoutePoint): string {
     parts.push("Примечание редакции:\n" + point.editorialNote);
     if (point.editorialNoteSource) parts.push("Источник примечания: " + point.editorialNoteSource);
   }
-  if (point.passportStamp) parts.push("Печать в паспорте путешественника - " +
+  if (point.passportStamp) parts.push("Печать в Паспорте путешественника - " +
     point.passportStamp.partnerName + ":\n" + point.passportStamp.stampConditions);
   return parts.join("\n\n");
 }

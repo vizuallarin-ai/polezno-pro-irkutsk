@@ -295,9 +295,9 @@ export function RouteDetailClient({
         </div>
       </section>
 
-      <section id="route-points" tabIndex={explorerPilot?-1:undefined} className={"border-b border-border"+(explorerPilot?" scroll-mt-24":"")}>
+      <section aria-labelledby="route-points" className="border-b border-border">
         <div className="mx-auto max-w-7xl px-6 lg:px-8 py-8 lg:py-12">
-          <h2 className="type-section-title mb-6"><ManagedText field="walks_routedetailcli_01" /></h2>
+          <h2 id="route-points" tabIndex={explorerPilot?-1:undefined} className="type-section-title mb-6 scroll-mt-24 w-fit max-w-full"><ManagedText field="walks_routedetailcli_01" /></h2>
           {offlineSheet && <div className="mb-4"><OfflineRouteDownload sheet={offlineSheet}/></div>}
           {explorerPilot?<R1RouteExplorer route={route} selfGuidedPassage={passagePlacement.integrated ? (passagePlacement.showIntegratedHeading ? "heading" : "compact") : undefined}/>:<>
             {route.points.length > 0 && (
