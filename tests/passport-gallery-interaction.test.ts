@@ -69,3 +69,11 @@ test("zoom levels use real buttons, fitted original aspect and bounded pointer o
  assert.match(s,/onClose=\{\(\)=>\{resetView\(\)/);
  assert.match(s,/opener.current\?\.focus\(\)/);
 });
+
+test("gallery selection dots use their native button value and reset through one event handler",()=>{
+ const s=readFileSync(new URL("../components/passport/passport-gallery.tsx",import.meta.url),"utf8");
+ assert.match(s,/const choose=\(next:number\)=>\{resetView\(\);setIndex\(next\);\};/u);
+ assert.match(s,/const chooseFromControl=\(e:MouseEvent<HTMLButtonElement>\)=>\{const next=Number\(e\.currentTarget\.value\);if\(Number\.isInteger\(next\)&&next>=0&&next<items\.length\)choose\(next\);\};/u);
+ assert.match(s,/items\.map\(\(_,i\)=><button type="button"[^>]*aria-current=\{i===selected\?"true":undefined\} value=\{i\} onClick=\{chooseFromControl\}/u);
+ assert.doesNotMatch(s,/onClick=\{\(\)=>choose\(i\)\}/u);
+});

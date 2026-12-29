@@ -41,6 +41,7 @@ export function PassportGallery({items,naturalProductFrames=false,heroOnly=false
  const useOriginal=!heroOnly&&naturalProductFrames&&/^\/api\/media\/file\/[^/?#]+$/u.test(active.url);
  const resetView=()=>{setZoom(1);cancelCenter();start.current=null;drag.current=null;};
  const choose=(next:number)=>{resetView();setIndex(next);};
+ const chooseFromControl=(e:MouseEvent<HTMLButtonElement>)=>{const next=Number(e.currentTarget.value);if(Number.isInteger(next)&&next>=0&&next<items.length)choose(next);};
  const step=(delta:number)=>{resetView();setIndex(i=>(i%items.length+delta+items.length)%items.length);};
  const begin=(e:TouchEvent)=>{start.current=e.touches.length===1?pointerPoint(e.touches[0]):null;if(e.touches.length!==1)suppressOpen.current=true;};
  const finish=(e:TouchEvent)=>{const prior=start.current;start.current=null;if(!prior||e.changedTouches.length!==1)return;const point=pointerPoint(e.changedTouches[0]);if(galleryMoved(prior,point))suppressOpen.current=true;const direction=gallerySwipe(prior,point);if(direction)step(direction);};
@@ -62,7 +63,7 @@ export function PassportGallery({items,naturalProductFrames=false,heroOnly=false
  };
  const controls=(modal=false)=><div className="flex items-center justify-between gap-1 py-2" role="group" aria-label={modal?"Навигация по оригиналам":"Навигация по галерее"}>
    <button type="button" aria-label="Предыдущее изображение" disabled={items.length<2} onClick={()=>step(-1)} className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-border disabled:opacity-40"><ChevronLeft aria-hidden="true"/></button>
-   <div className="flex min-w-0 flex-wrap justify-center" role="group" aria-label="Выбор изображения">{items.map((_,i)=><button type="button" key={i} aria-label={`Изображение ${i+1}`} aria-current={i===selected?"true":undefined} onClick={()=>choose(i)} className="grid h-11 w-11 shrink-0 place-items-center"><span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${i===selected?"bg-baikal":"bg-muted-foreground/50"}`}/></button>)}</div>
+   <div className="flex min-w-0 flex-wrap justify-center" role="group" aria-label="Выбор изображения">{items.map((_,i)=><button type="button" key={i} aria-label={`Изображение ${i+1}`} aria-current={i===selected?"true":undefined} value={i} onClick={chooseFromControl} className="grid h-11 w-11 shrink-0 place-items-center"><span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${i===selected?"bg-baikal":"bg-muted-foreground/50"}`}/></button>)}</div>
    <button type="button" aria-label="Следующее изображение" disabled={items.length<2} onClick={()=>step(1)} className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-border disabled:opacity-40"><ChevronRight aria-hidden="true"/></button>
   </div>;
  const openLightbox=()=>{resetView();setViewerOpen(true);dialog.current?.showModal();close.current?.focus();};
