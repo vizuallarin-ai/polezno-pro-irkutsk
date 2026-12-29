@@ -18,6 +18,12 @@ export function splitStampConditions(value: string): { titles:string[]; conditio
   if(labels.length<1||labels.length>4||!labels.every(line=>line.length<=100))return {titles:[],conditions:value.trim(),structured:false};
   return {titles:labels,conditions:lines.slice(boundary).join("\n").trim(),structured:true};
 }
+/** Display only: strip an exact redundant label in a structured compact card.
+ * Sentences, unstructured text and the full-detail/source value remain intact. */
+export function compactStampConditionText(part: ReturnType<typeof splitStampConditions>): string {
+  if (!part.structured) return part.conditions;
+  return part.conditions.replace(/^(?:Условия получения печати|Условия получения печатей):(?:[ \t]+|\n)(?=\S)/u, "");
+}
 export function shortStampTitles(value: string): string[] { return splitStampConditions(value).titles; }
 
 /** A verified owner presentation alias, never a changed native name. */

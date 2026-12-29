@@ -3,11 +3,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { MapPin, Stamp } from "lucide-react";
 import { NavigatorIconLinks } from "@/components/visual/navigator-icon-links";
+import { EditorialCard, EditorialCardAction } from "@/components/visual/editorial-card";
 import { navigatorPointLinks } from "@/lib/navigator-point-links";
 import type { PassportPartner } from "./passport-experience";
 import styles from "./passport-actions.module.css";
 import compact from "./passport-partner.module.css";
-import { partnerDetailHref, splitStampConditions, passportPartnerPresentation, passportStampCountLabel } from "@/lib/passport-partner-presentation";
+import { partnerDetailHref, splitStampConditions, compactStampConditionText, passportPartnerPresentation, passportStampCountLabel } from "@/lib/passport-partner-presentation";
 
 function safeContactUrl(value: string) {
   if (value.startsWith("/") && !value.startsWith("//")) return value;
@@ -27,43 +28,43 @@ function partnerDirections(p: PassportPartner) {
 }
 export function PassportPartnerCard({ partner: p, preview }: { partner: PassportPartner; preview: boolean }) {
   const href = partnerDetailHref(p.id);
-  if (preview || p.demo || p.status !== "published" || !href) return <PassportPartnerDetails partner={p} preview={preview} />;
+  if (preview || p.demo || p.status !== "published" || !href) return preview ? <PassportPartnerDetails partner={p} preview /> : null;
   const directions = partnerDirections(p);
-  const {titles,conditions,structured}=splitStampConditions(p.stampConditions);
+  const parts=splitStampConditions(p.stampConditions);
+  const {titles,structured}=parts;
+  const conditions=compactStampConditionText(parts);
   const presentation=passportPartnerPresentation(p);
   const stampCount=passportStampCountLabel(titles.length);
   const pendingBenefit = /уточня|не подтверж|разрабатыва/iu.test(p.benefitConditions);
-  return <article id={`stamp-${p.id}`} className={`${styles.partnerCard} ${compact.compactCard}`} data-partner-catalog-card>
-    <div className={styles.partnerHeading}>
-      {p.logo && <Image src={p.logo} alt="" width={52} height={52} className={styles.partnerLogo} />}
-      <div className="min-w-0">
-        {p.categoryName && <p className={styles.partnerCategory}>{p.categoryName}</p>}
-        <h3 className="type-editorial [overflow-wrap:anywhere]">{presentation.title}</h3>{presentation.byline&&<p className={styles.partnerHint}>{presentation.byline}</p>}
-        {p.description.trim() && p.description.trim().length <= 120 && <p className={styles.partnerCopy}>{p.description}</p>}
-      </div>
-    </div>
-    <dl className={compact.facts}>
-      <div className={compact.fact}>
-        <dt><Stamp size={16} aria-hidden="true" /><span className="sr-only">Печати в паспорте</span></dt>
-        <dd>
-          {stampCount && <p className={compact.stampCount}>{stampCount}</p>}
-          {titles.length > 0 ? <ul className={compact.stamps}>{titles.map((title, i) => <li key={i}>{title}</li>)}</ul> : <p>Название печати уточняется</p>}
-        </dd>
-      </div>
-      <div className={compact.conditionFact}><dt>{structured||!conditions?"Условия получения":"Сведения о получении"}</dt><dd className="whitespace-pre-line">{conditions||"Условия получения уточняются"}</dd></div>
-      <div className={compact.fact}>
-        <dt><MapPin size={16} aria-hidden="true" /><span className="sr-only">Местоположение</span></dt>
-        <dd>
-          <p>{p.address || p.stampLocation || "Местоположение уточняется"}</p>
-          {p.openingHours && <p className={styles.partnerHint}>{p.openingHours}</p>}
-          {directions && <NavigatorIconLinks yandex={directions.yandex} gis={directions.gis} label={p.name} className={styles.partnerNavigators} />}
-        </dd>
-      </div>
-    </dl>
-    {p.benefits.trim()&&p.benefits.trim().length<=100&&!/^(?:[-–—]|Уточняется)$/iu.test(p.benefits.trim())&&<p className={compact.benefit}>{p.benefits}{pendingBenefit&&<span className={styles.partnerHint}> · Условия уточняются</span>}</p>}
-    <div className={compact.actions}>{presentation.contactHref&&<Link className="sh-button sh-button--secondary" href={presentation.contactHref}>Связаться с Алёной</Link>}
-    <Link href={href} prefetch={false} aria-label={`Подробнее: ${p.name}`} className={`sh-button sh-button--secondary ${compact.more}`}>Подробнее</Link></div>
-  </article>;
+  return <EditorialCard kind="partner" id={`stamp-${p.id}`} partnerCatalogCard className={compact.compactCard}
+    label="Партнёр паспорта" meta={p.categoryName?<span>{p.categoryName}</span>:undefined}
+    title={p.logo?<span className={compact.titleLine}><Image src={p.logo} alt="" width={52} height={52} className={styles.partnerLogo} /><span>{presentation.title}</span></span>:presentation.title}
+    subtitle={presentation.byline||undefined}
+    summary={p.description.trim()&&p.description.trim().length<=120?p.description:undefined}
+    facts={<>
+      <dl className={compact.facts}>
+        <div className={compact.fact}>
+          <dt><Stamp size={16} aria-hidden="true" /><span className="sr-only">Печати в паспорте</span></dt>
+          <dd>
+            {stampCount && <p className={compact.stampCount}>{stampCount}</p>}
+            {titles.length > 0 ? <ul className={compact.stamps}>{titles.map((title, i) => <li key={i}>{title}</li>)}</ul> : <p>Название печати уточняется</p>}
+          </dd>
+        </div>
+        <div className={compact.conditionFact}><dt>{structured||!conditions?"Условия получения":"Сведения о получении"}</dt><dd className="whitespace-pre-line">{conditions||"Условия получения уточняются"}</dd></div>
+        <div className={compact.fact}>
+          <dt><MapPin size={16} aria-hidden="true" /><span className="sr-only">Местоположение</span></dt>
+          <dd>
+            <p>{p.address || p.stampLocation || "Местоположение уточняется"}</p>
+            {p.openingHours && <p className={styles.partnerHint}>{p.openingHours}</p>}
+            {directions && <NavigatorIconLinks yandex={directions.yandex} gis={directions.gis} label={p.name} className={styles.partnerNavigators} />}
+          </dd>
+        </div>
+      </dl>
+      {p.benefits.trim()&&p.benefits.trim().length<=100&&!/^(?:[-–—]|Уточняется)$/iu.test(p.benefits.trim())&&<p className={compact.benefit}>{p.benefits}{pendingBenefit&&<span className={styles.partnerHint}> · Условия уточняются</span>}</p>}
+    </>}
+    actions={<>{presentation.contactHref&&<EditorialCardAction href={presentation.contactHref}>Связаться с Алёной</EditorialCardAction>}
+      <EditorialCardAction href={href} prefetch={false} primary ariaLabel={`Подробнее: ${p.name}`}>Подробнее</EditorialCardAction></>}
+  />;
 }
 export function PassportPartnerDetails({ partner: p, preview = false, detail = false }: { partner: PassportPartner; preview?: boolean; detail?: boolean }) {
   const directions = partnerDirections(p);
