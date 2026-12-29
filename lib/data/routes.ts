@@ -75,6 +75,8 @@ export interface Route {
   pointsCount: number;
   /** Only the public native adapter may affirm complete, explicit atlas input. */
   atlasSourceComplete?: boolean;
+  /** Explicit free, published, complete native source; never infer from DTO defaults. */
+  offlineSourceComplete?: boolean;
   difficulty: RouteDifficulty;
   tags: string[];
   filters: RouteFilterId[];

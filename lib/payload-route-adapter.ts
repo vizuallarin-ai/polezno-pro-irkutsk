@@ -51,6 +51,7 @@ type RouteDoc = {
   pointsCount?: number;
   /** Provenance of the already public-filtered raw rows, before DTO defaults. */
   atlasSourceComplete?: boolean;
+  offlineSourceComplete?: boolean;
   routePoints?: RoutePointDoc[];
   geoLine?: { type?: string; coordinates?: [number, number][] };
   routeGeometry?: RouteGeometryFields | null;
@@ -187,6 +188,7 @@ export function payloadRouteToRoute(doc: RouteDoc): Route {
     distance: distanceKm,
     pointsCount: doc.pointsCount ?? publishedPoints.length,
     atlasSourceComplete: doc.atlasSourceComplete === true,
+    offlineSourceComplete: doc.offlineSourceComplete === true,
     difficulty: doc.difficulty ?? "medium",
     tags: normalizeTags(doc.tags),
     filters: computeRouteFilters(doc),
@@ -373,6 +375,7 @@ export function payloadRouteToRouteDocument(input: object): RouteDoc {
     coverUrl: stringValue(raw.coverUrl),
     pointsCount: numberValue(raw.pointsCount),
     atlasSourceComplete,
+    offlineSourceComplete: atlasSourceComplete && raw.type === "free" && raw.status === "published",
     routePoints,
     geoLine: (() => {
       const line = normalizeLineString(raw.geoLine);

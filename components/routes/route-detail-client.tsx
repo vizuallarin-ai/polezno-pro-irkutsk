@@ -3,6 +3,8 @@ import { ManagedText } from "@/components/cms/managed-text";
 
 import {SaveControl} from "@/components/traveler/save-control";
 import { ShareButton } from "@/components/ui/share-button";
+import { OfflineRouteDownload } from "@/components/routes/offline-route-download";
+import { buildRouteOfflineSheet } from "@/lib/route-offline-sheet";
 import { CatalogBackLink } from "@/components/routes/catalog-back-link";
 import Link from "next/link";
 import {
@@ -168,6 +170,7 @@ export function RouteDetailClient({
     : "#lead-form";
   const explorerPilot=hasRouteAtlasExplorer(route);
   const passagePlacement = r1PassagePlacement(route);
+  const offlineSheet = buildRouteOfflineSheet(route, savePublicRoute);
   const scrollToPoints = () => {
     document.getElementById("route-points")?.scrollIntoView({ behavior: "smooth" });
   };
@@ -261,6 +264,7 @@ export function RouteDetailClient({
             ? <div className="mb-4"><SaveControl target={{kind:"route",id:String(route.id)}} myLabel="Мои сохранённые" extraAction={<ShareButton kind="route" slug={route.slug} title={route.title} />}/></div>
             : <><SaveControl target={{kind:"route",id:String(route.id)}} />
               <div className="mb-4"><ShareButton kind="route" slug={route.slug} title={route.title} /></div></>)}
+          {offlineSheet && <div className="mb-4"><OfflineRouteDownload sheet={offlineSheet}/></div>}
           <div className="flex flex-col sm:flex-row gap-3">
             {route.isGuidedAvailable !== false && (
               guideHref.startsWith("#") ? (

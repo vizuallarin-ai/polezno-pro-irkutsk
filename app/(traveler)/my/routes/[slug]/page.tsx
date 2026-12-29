@@ -9,6 +9,8 @@ import {RoutePointsList} from "@/components/routes/route-points-list";
 import {LandmarkScheme} from "@/components/routes/landmark-scheme";
 import {SaveControl} from "@/components/traveler/save-control";
 import {ShareButton} from "@/components/ui/share-button";
+import {OfflineRouteDownload} from "@/components/routes/offline-route-download";
+import {buildRouteOfflineSheet} from "@/lib/route-offline-sheet";
 import {formatWalkingDuration,formatRouteDistance} from "@/lib/route-geometry/format";
 import {routeContactHref} from "@/lib/cta-constants";
 import {routeToExperience} from "@/lib/experiences";
@@ -29,6 +31,7 @@ export default async function TravelerRouteDetail({params}:{params:Promise<{slug
    {!selfGuided&&<p role="status">Самостоятельный формат пока недоступен.</p>}
    <p className="type-meta">{[route.geometry?.durationMinutesMin?formatWalkingDuration(route.geometry.durationMinutesMin,route.geometry.durationMinutesMax):route.duration>0?formatWalkingDuration(route.duration,route.duration):"",route.geometry?.distanceMeters?formatRouteDistance(route.geometry.distanceMeters):route.distance>0?route.distance+" км":"",route.points.length?"Остановки: "+route.points.length:""].filter(Boolean).join(" · ")}</p>
    <SaveControl target={{kind:"route",id:String(route.id)}} myLabel="Мои сохранённые" extraAction={<ShareButton kind="route" slug={route.slug} title={route.title}/>}/>
+   <OfflineRouteDownload sheet={buildRouteOfflineSheet(route,true)}/>
    {route.fullDescription&&route.fullDescription!==route.description&&<p className={styles.body}>{route.fullDescription}</p>}
    {route.points.length>0?<section id="route-points" tabIndex={-1} className="scroll-mt-24" aria-label="Остановки маршрута"><h2 className="type-section-title mb-4">Остановки маршрута</h2>{hasExplorer?<R1RouteExplorer route={route} travelerMode selfGuidedPassage="compact"/>:<>{selfGuided&&<LandmarkScheme points={route.points} mapUnavailable/>}<RoutePointsList points={route.points}/></>}</section>:<p role="status">Остановки маршрута пока не опубликованы.</p>}
    {experience.isGuidedAvailable&&<div>{route.bookingDescription&&<p className="type-body mb-3">{route.bookingDescription}</p>}<Link className="sh-button sh-button--secondary" href={routeContactHref(route.slug,"route-detail")}>{route.bookingCta||"Запросить прогулку с Алёной"} на сайте</Link></div>}
