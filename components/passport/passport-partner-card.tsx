@@ -37,14 +37,14 @@ export function PassportPartnerCard({ partner: p, preview }: { partner: Passport
   const stampCount=passportStampCountLabel(titles.length);
   const pendingBenefit = /уточня|не подтверж|разрабатыва/iu.test(p.benefitConditions);
   return <EditorialCard kind="partner" id={`stamp-${p.id}`} partnerCatalogCard className={compact.compactCard}
-    label="Партнёр паспорта" meta={p.categoryName?<span>{p.categoryName}</span>:undefined}
+    label="Партнёр Паспорта" meta={p.categoryName?<span>{p.categoryName}</span>:undefined}
     title={p.logo?<span className={compact.titleLine}><Image src={p.logo} alt="" width={52} height={52} className={styles.partnerLogo} /><span>{presentation.title}</span></span>:presentation.title}
     subtitle={presentation.byline||undefined}
     summary={p.description.trim()&&p.description.trim().length<=120?p.description:undefined}
     facts={<>
       <dl className={compact.facts}>
         <div className={compact.fact}>
-          <dt><Stamp size={16} aria-hidden="true" /><span className="sr-only">Печати в паспорте</span></dt>
+          <dt><Stamp size={16} aria-hidden="true" /><span className="sr-only">Печати в Паспорте</span></dt>
           <dd>
             {stampCount && <p className={compact.stampCount}>{stampCount}</p>}
             {titles.length > 0 ? <ul className={compact.stamps}>{titles.map((title, i) => <li key={i}>{title}</li>)}</ul> : <p>Название печати уточняется</p>}
@@ -96,12 +96,12 @@ export function PassportPartnerDetails({ partner: p, preview = false, detail = f
         </dd>
       </div>
       <div className={styles.partnerFact}>
-        <dt><Stamp size={16} aria-hidden="true" /> Печати в паспорте</dt>
+        <dt><Stamp size={16} aria-hidden="true" /> Печати в Паспорте</dt>
         <dd className={styles.partnerStamp}>
           {p.stampImage && <Image src={p.stampImage} alt={`Печать «${p.name}»`} width={56} height={56} className={styles.partnerStampImage} />}
           <div className="min-w-0">
             {stampCount&&<p className={compact.stampCount}>{stampCount}</p>}{titles.length?<ul className={compact.stamps}>{titles.map((title,i)=><li key={i}>{title}</li>)}</ul>:<p>Название печати уточняется</p>}
-            <p className={styles.partnerHint}>{p.adult && p.child ? "Обе версии паспорта" : p.adult ? "Общий паспорт" : p.child ? "Детский паспорт" : "Версия паспорта уточняется"}</p>
+            <p className={styles.partnerHint}>{p.adult && p.child ? "Обе версии Паспорта" : p.adult ? "Общий Паспорт" : p.child ? "Детский Паспорт" : "Версия Паспорта уточняется"}</p>
           </div>
         </dd>
       </div>
@@ -110,7 +110,7 @@ export function PassportPartnerDetails({ partner: p, preview = false, detail = f
         <dd className="whitespace-pre-line">{conditions||"Условия получения уточняются"}</dd>
       </div>
       <div className={styles.partnerFact}>
-        <dt>Преимущества по паспорту</dt>
+        <dt>Преимущества по Паспорту</dt>
         <dd>
           {pendingBenefit && benefits && benefits !== "–" && benefits !== "-" && <p className={styles.partnerPending}>Условия уточняются</p>}
           <p className="whitespace-pre-line">{benefits || "Уточняется"}</p>

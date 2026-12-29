@@ -36,7 +36,7 @@ const render=(p:PassportPartner)=>text(EditorialCard(shell(p)));
 test("only published canonical partner cards enter the shared shell and preserve native fragment anchors",()=>{
  const p=fixture(),props=shell(p),html=render(p);
  assert.equal(props.kind,"partner");assert.equal(props.id,"stamp-9");assert.equal(props.partnerCatalogCard,true);assert.equal(props.dataKey,undefined);
- for(const marker of ['id="stamp-9"','data-editorial-card="true"','data-partner-catalog-card="true"','data-card-kind="partner"','data-card-layout="text"','homeCard','textCard','homeTitle','homeActions','Партнёр паспорта','Музей','Точное описание','Точные условия.','href="/passport/partners/9"','data-card-action="primary"'])assert.ok(html.includes(marker),marker);
+ for(const marker of ['id="stamp-9"','data-editorial-card="true"','data-partner-catalog-card="true"','data-card-kind="partner"','data-card-layout="text"','homeCard','textCard','homeTitle','homeActions','Партнёр Паспорта','Музей','Точное описание','Точные условия.','href="/passport/partners/9"','data-card-action="primary"'])assert.ok(html.includes(marker),marker);
  assert.equal((html.match(/<article\b/gu)||[]).length,1);assert.doesNotMatch(html,/data-fresh-key|data-home-media|<figure|Условия получения печати:/u);
  assert.equal((html.match(/<dt>/gu)||[]).length,3);assert.equal((html.match(/<dd\b/gu)||[]).length,3);
  for(const invalid of [{...p,status:"draft"},{...p,status:"hidden"},{...p,status:"archived"},{...p,demo:true},{...p,id:"012"}])assert.equal(PassportPartnerCard({partner:invalid,preview:false}),null);
@@ -99,4 +99,14 @@ test("shared shell is scoped to catalog; existing native layout, filter and anch
  assert.match(shared,/\.homeActions a\{min-height:44px/u);assert.match(shared,/\.homeCard\{/u);assert.match(shared,/\.textCard\s*\{/u);
  assert.match(card,/data-partner-detail=\{detail \|\| undefined\}/u);assert.match(read("components/passport/partner-hash-recovery.ts"),/article\[data-partner-catalog-card\]/u);
  assert.match(read("lib/home-freshness/policy.ts"),/export type FreshKind = "event" \| "article" \| "press" \| "route" \| "photo-day";/u);
+});
+
+test("partner public display labels capitalise the Passport project without transforming source conditions",()=>{
+ const source=readFileSync(new URL("../components/passport/passport-partner-card.tsx",import.meta.url),"utf8");
+ assert.doesNotMatch(source,/паспорт[а-яё]*/u);
+ const p=fixture({stampConditions:"Печать\nУсловия получения печати: При предъявлении паспорта."});
+ const original=p.stampConditions;
+ assert(render(p).includes("При предъявлении паспорта."));
+ assert.equal(p.stampConditions,original);
+ assert(render(p).includes("Партнёр Паспорта"));
 });
