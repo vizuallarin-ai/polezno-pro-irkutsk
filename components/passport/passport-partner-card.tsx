@@ -40,7 +40,7 @@ export function PassportPartnerCard({ partner: p, preview, headingLevel = 3 }: {
     label="Партнёр Паспорта" meta={p.categoryName?<span>{p.categoryName}</span>:undefined}
     title={p.logo?<span className={compact.titleLine}><Image src={p.logo} alt="" width={52} height={52} className={styles.partnerLogo} /><span>{presentation.title}</span></span>:presentation.title}
     subtitle={presentation.byline||undefined}
-    summary={p.description.trim()&&p.description.trim().length<=120?p.description:undefined}
+    summary={p.description.trim()&&p.description.trim().length<=120?<span className={compact.multilineCopy}>{p.description}</span>:undefined}
     facts={<>
       <dl className={compact.facts}>
         <div className={compact.fact}>
@@ -50,7 +50,7 @@ export function PassportPartnerCard({ partner: p, preview, headingLevel = 3 }: {
             {titles.length > 0 ? <ul className={compact.stamps}>{titles.map((title, i) => <li key={i}>{title}</li>)}</ul> : <p>Название печати уточняется</p>}
           </dd>
         </div>
-        <div className={compact.conditionFact}><dt>{structured||!conditions?"Условия получения":"Сведения о получении"}</dt><dd className="whitespace-pre-line">{conditions||"Условия получения уточняются"}</dd></div>
+        <div className={compact.conditionFact}><dt>{structured||!conditions?"Условия получения":"Сведения о получении"}</dt><dd className={compact.multilineCopy}>{conditions||"Условия получения уточняются"}</dd></div>
         <div className={compact.fact}>
           <dt><MapPin size={16} aria-hidden="true" /><span className="sr-only">Местоположение</span></dt>
           <dd>
@@ -60,7 +60,7 @@ export function PassportPartnerCard({ partner: p, preview, headingLevel = 3 }: {
           </dd>
         </div>
       </dl>
-      {p.benefits.trim()&&p.benefits.trim().length<=100&&!/^(?:[-–—]|Уточняется)$/iu.test(p.benefits.trim())&&<p className={compact.benefit}>{p.benefits}{pendingBenefit&&<span className={styles.partnerHint}> · Условия уточняются</span>}</p>}
+      {p.benefits.trim()&&p.benefits.trim().length<=100&&!/^(?:[-–—]|Уточняется)$/iu.test(p.benefits.trim())&&<p className={`${compact.benefit} ${compact.multilineCopy}`}>{p.benefits}{pendingBenefit&&<span className={styles.partnerHint}> · Условия уточняются</span>}</p>}
     </>}
     actions={<>{presentation.contactHref&&<EditorialCardAction href={presentation.contactHref}>Связаться с Алёной</EditorialCardAction>}
       <EditorialCardAction href={href} prefetch={false} primary ariaLabel={`Подробнее: ${p.name}`}>Подробнее</EditorialCardAction></>}
@@ -84,7 +84,7 @@ export function PassportPartnerDetails({ partner: p, preview = false, detail = f
         {preview && (p.demo || p.status !== "published") && <p className={styles.partnerCategory}>{p.demo ? "Демонстрация" : "Черновик"}</p>}
         {detail ? <h1 className={`type-editorial ${compact.detailHeading}`}>{presentation.title}</h1> : <h3 className="type-editorial [overflow-wrap:anywhere]">{presentation.title}</h3>}
         {presentation.byline && <p className={styles.partnerHint}>{presentation.byline}</p>}
-        {p.description && <p className={styles.partnerCopy}>{p.description}</p>}
+        {p.description && <p className={`${styles.partnerCopy} ${compact.multilineCopy}`}>{p.description}</p>}
       </div>
     </div>
     <dl className={styles.partnerFacts}>
@@ -109,14 +109,14 @@ export function PassportPartnerDetails({ partner: p, preview = false, detail = f
       </div>
       <div className={styles.partnerFact}>
         <dt>{structured?"Условия получения":"Сведения о получении"}</dt>
-        <dd className="whitespace-pre-line">{conditions||"Условия получения уточняются"}</dd>
+        <dd className={compact.multilineCopy}>{conditions||"Условия получения уточняются"}</dd>
       </div>
       <div className={styles.partnerFact}>
         <dt>Преимущества по Паспорту</dt>
         <dd>
           {pendingBenefit && benefits && benefits !== "–" && benefits !== "-" && <p className={styles.partnerPending}>Условия уточняются</p>}
-          <p className="whitespace-pre-line">{benefits || "Уточняется"}</p>
-          {p.benefitConditions && <p className={styles.partnerHint}>{p.benefitConditions}</p>}
+          <p className={compact.multilineCopy}>{benefits || "Уточняется"}</p>
+          {p.benefitConditions && <p className={`${styles.partnerHint} ${compact.multilineCopy}`}>{p.benefitConditions}</p>}
         </dd>
       </div>
     </dl>

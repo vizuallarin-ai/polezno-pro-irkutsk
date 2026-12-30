@@ -5,6 +5,9 @@ import "./register-css-module-stub.mjs";
 import {renderToStaticMarkup} from "react-dom/server";
 import {readFileSync} from "node:fs";
 import {projectPublishedPartner} from "../lib/partner-public-projection";
+import {formatPublicTextFields} from "../lib/typography/russian";
+import {attachR1PassportStamps,passportStampHref} from "../lib/route-passport-stamps";
+import type {Route} from "../lib/data/routes";
 import {compactStampConditionText,splitStampConditions,shortStampTitles} from "../lib/passport-partner-presentation";
 import type {PassportPartner} from "../components/passport/passport-experience";
 Object.assign(globalThis,{React});
@@ -130,4 +133,43 @@ test("partner public display labels capitalise the Passport project without tran
  assert(render(p).includes("При предъявлении паспорта."));
  assert.equal(p.stampConditions,original);
  assert(render(p).includes("Партнёр Паспорта"));
+});
+
+// Partner textareas remain plain text; LF/CRLF and intentional blank lines
+// survive projection, typography and both presentation variants.
+test("partner textarea line breaks and paragraph gaps stay visible in compact and detailed cards",()=>{
+ const p=fixture({
+  description:"Первая строка описания\n\nВторая строка описания",
+  stampConditions:"Печать\r\nУсловия получения печати: Первое условие\r\n\r\nВторое условие\r\n<b>Текст</b>",
+  benefits:"Первая скидка\n\nВторое преимущество",
+  benefitConditions:"Первое правило\r\n\r\nВторое правило"
+ });
+ const original={...p};
+ const prepared=formatPublicTextFields(p),card=render(prepared),detail=text(PassportPartnerDetails({partner:prepared,detail:true}));
+ for(const html of [card,detail]){
+  assert.ok(html.includes("Первая строка описания\n\nВторая строка описания"));
+  assert.ok(html.includes("Первое условие\n\nВторое условие"));
+  assert.ok(html.includes("Первая скидка\n\nВторое преимущество"));
+  assert.ok(html.includes("&lt;b&gt;Текст&lt;/b&gt;"));assert.doesNotMatch(html,/<b>Текст<\/b>/u);
+  assert.ok((html.match(/class="[^"]*multilineCopy[^"]*"/gu)||[]).length>=3);
+ }
+ assert.ok(detail.includes("Первое правило\r\n\r\nВторое правило"));
+ assert.equal((detail.match(/class="[^"]*multilineCopy[^"]*"/gu)||[]).length,4);
+ assert.deepEqual(p,original);
+ assert.equal(prepared.stampConditions,p.stampConditions);
+ assert.equal(prepared.benefitConditions,p.benefitConditions);
+ const css=readFileSync(new URL("../components/passport/passport-partner.module.css",import.meta.url),"utf8");
+ assert.match(css,/\.multilineCopy\s*\{[^}]*white-space:\s*pre-line;[^}]*overflow-wrap:\s*anywhere;[^}]*min-width:\s*0;/u);
+ const routeRenderer=readFileSync(new URL("../components/routes/r1-route-explorer.tsx",import.meta.url),"utf8");
+ assert.match(routeRenderer,/<p className="whitespace-pre-line">\{point\.passportStamp\.stampConditions\}<\/p>/u);
+ const routeCss=readFileSync(new URL("../components/routes/r1-route-explorer.module.css",import.meta.url),"utf8");
+ assert.match(routeCss,/\.stop\{[^}]*overflow-wrap:anywhere/u);
+});
+test("existing route stamp projection preserves exact multiline conditions and link identity",()=>{
+ const full="Печать Дома Волконских\r\nУсловия получения печати: Первая строка\r\n\r\nВторая строка";
+ const route={id:"2",slug:"sekrety-karla-marksa-chast-1",points:[{id:"6b2e334454dca2abc31bfbd7",title:"Дом-музей Волконских",coordinates:{lat:52.2876492,lng:104.3048253}}]} as Route;
+ const raw={id:"11",name:"Дом Волконских",address:"Иркутск, пер. Волконского, 10",status:"published",stampConditions:full};
+ const projected=attachR1PassportStamps(route,[raw]).points[0].passportStamp;
+ assert(projected);assert.equal(projected.stampConditions,full);assert.equal(passportStampHref(projected),"/passport#stamp-11");
+ assert.equal(raw.stampConditions,full);assert.equal(route.points[0].passportStamp,undefined);
 });
