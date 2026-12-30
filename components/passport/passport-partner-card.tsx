@@ -120,7 +120,7 @@ export function PassportPartnerDetails({ partner: p, preview = false, detail = f
         </dd>
       </div>
     </dl>
-    {p.routeHref && p.routeTitle && <Link className="sh-button sh-button--secondary self-start" href={p.routeHref}>В маршруте «{p.routeTitle}»</Link>}
-    {contact && <a className="sh-button sh-button--secondary self-start" href={contact} target={contact.startsWith("/") ? undefined : "_blank"} rel="noopener noreferrer">{presentation.contactHref?"Связаться с Алёной":"Сайт партнёра"}</a>}
+    {p.routeHref && p.routeTitle && <Link className={`sh-button sh-button--secondary self-start ${compact.detailAction}`} href={p.routeHref}>В маршруте «{p.routeTitle}»</Link>}
+    {contact && <a className={`sh-button sh-button--secondary self-start ${compact.detailAction}`} href={contact} target={contact.startsWith("/") ? undefined : "_blank"} rel="noopener noreferrer">{presentation.contactHref?"Связаться с Алёной":"Сайт партнёра"}</a>}
   </article>;
 }

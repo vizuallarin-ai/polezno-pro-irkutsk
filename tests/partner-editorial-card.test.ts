@@ -173,3 +173,17 @@ test("existing route stamp projection preserves exact multiline conditions and l
  assert(projected);assert.equal(projected.stampConditions,full);assert.equal(passportStampHref(projected),"/passport#stamp-11");
  assert.equal(raw.stampConditions,full);assert.equal(route.points[0].passportStamp,undefined);
 });
+
+
+test("partner detail actions have a scoped reflow constraint without changing links or text",()=>{
+ const p=fixture({url:"https://example.test/partner"});
+ const html=text(PassportPartnerDetails({partner:{...p,routeHref:"/map/synthetic-route",routeTitle:"Synthetic route"},detail:true}));
+ assert.match(html,/href="\/map\/synthetic-route"[^>]*class="[^"]*detailAction|class="[^"]*detailAction[^"]*"[^>]*href="\/map\/synthetic-route"/u);
+ assert.match(html,/href="https:\/\/example\.test\/partner"[^>]*class="[^"]*detailAction|class="[^"]*detailAction[^"]*"[^>]*href="https:\/\/example\.test\/partner"/u);
+ assert.equal((html.match(/detailAction/gu)||[]).length,2);
+ const css=readFileSync(new URL("../components/passport/passport-partner.module.css",import.meta.url),"utf8");
+ assert.match(css,/\.detailAction\.detailAction\s*\{[^}]*display:\s*block;[^}]*max-inline-size:\s*100%;[^}]*min-inline-size:\s*0;[^}]*min-block-size:\s*44px;[^}]*white-space:\s*normal;[^}]*overflow-wrap:\s*anywhere;/u);
+ assert.match(css,/@media \(max-width: 420px\)\s*\{\s*\.detailAction\.detailAction, \.compactCard \[data-card-action\]\s*\{\s*padding-inline:\s*min\(1\.35rem, 5vw\);/u);
+ const scoped=css.slice(css.indexOf(".detailAction.detailAction"));
+ assert.doesNotMatch(scoped,/font-size|line-clamp|text-overflow|overflow:\s*hidden|display:\s*none/u);
+});

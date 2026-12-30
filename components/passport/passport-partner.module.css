@@ -44,3 +44,22 @@
 
 /* Native partner textarea copy: preserve authored lines and paragraph gaps. */
 .multilineCopy { white-space: pre-line; overflow-wrap: anywhere; min-width: 0; }
+
+
+/* Intrinsic detail buttons must not exceed the padded card at increased text size. */
+.detailAction.detailAction {
+  display: block;
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  align-content: center;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 420px) {
+  .detailAction.detailAction, .compactCard [data-card-action] {
+    padding-inline: min(1.35rem, 5vw);
+  }
+}
