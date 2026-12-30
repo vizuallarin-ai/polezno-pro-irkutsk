@@ -70,7 +70,9 @@ export function PassportPartnerDetails({ partner: p, preview = false, detail = f
   const directions = partnerDirections(p);
   const presentation=passportPartnerPresentation(p);
   const contact = presentation.contactHref || safeContactUrl(p.url);
-  const {titles,conditions,structured}=splitStampConditions(p.stampConditions);
+  const parts=splitStampConditions(p.stampConditions);
+  const {titles,structured}=parts;
+  const conditions=compactStampConditionText(parts);
   const stampCount=passportStampCountLabel(titles.length);
   const benefits = p.benefits.trim();
   const pendingBenefit = /уточня|не подтверж|разрабатыва/iu.test(p.benefitConditions);

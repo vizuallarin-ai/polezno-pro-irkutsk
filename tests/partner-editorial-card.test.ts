@@ -43,7 +43,7 @@ test("only published canonical partner cards enter the shared shell and preserve
  for(const preview of [p,{...p,status:"draft"},{...p,demo:true}]){const result=PassportPartnerCard({partner:preview,preview:true});assert.equal(result?.type,PassportPartnerDetails);assert.equal(result?.props.preview,true);}
 });
 
-test("compact text transformation is exact, display-only and never strips a sentence or unstructured value",()=>{
+test("compact and detail condition text is display-only and never strips a sentence or unstructured value",()=>{
  const cases:[string,string][]=[
   ["Печать\nУсловия получения печати: При предъявлении паспорта.","При предъявлении паспорта."],
   ["Первая\nВторая\nУсловия получения печатей:\nИзначальное условие.\nВторая строка.","Изначальное условие.\nВторая строка."],
@@ -54,10 +54,25 @@ test("compact text transformation is exact, display-only and never strips a sent
   ["Условия получения печати: Неструктурированный текст.","Условия получения печати: Неструктурированный текст."],
   ["Авторский текст. Условия получения печати: Не в начале.","Авторский текст. Условия получения печати: Не в начале."]
  ];
- for(const [raw,expected] of cases){const part=splitStampConditions(raw),snapshot={...part,titles:[...part.titles]};assert.equal(compactStampConditionText(part),expected,raw);assert.deepEqual(part,snapshot);}
- const raw=cases[0][0];const p=fixture({stampConditions:raw});const original=p.stampConditions;
+ for(const [raw,expected] of cases){
+  const part=splitStampConditions(raw),snapshot={...part,titles:[...part.titles]};
+  assert.equal(compactStampConditionText(part),expected,raw);assert.deepEqual(part,snapshot);
+  const p=fixture({stampConditions:raw});
+  const detail=text(PassportPartnerDetails({partner:p,detail:true}));
+  assert.ok(detail.includes(expected),raw);
+  if(expected!==part.conditions)assert.ok(!detail.includes(part.conditions),raw);
+  for(const title of part.titles)assert.ok(detail.includes(title),raw);
+  assert.equal(p.stampConditions,raw);
+ }
+ const raw=cases[0][0];const p=fixture({id:3,stampConditions:raw});p.routeHref="/map/test-route#point-12";p.routeTitle="Тестовый маршрут";
+ const original=p.stampConditions;
  assert.match(render(p),/При предъявлении паспорта\./u);assert.equal(p.stampConditions,original);
- assert.match(text(PassportPartnerDetails({partner:p,detail:true})),/Условия получения печати: При предъявлении паспорта\./u);
+ const detail=text(PassportPartnerDetails({partner:p,detail:true}));
+ assert.match(detail,/<dt>Условия получения<\/dt>/u);
+ assert.doesNotMatch(detail,/Условия получения печати: При предъявлении паспорта\./u);
+ assert.match(detail,/При предъявлении паспорта\./u);
+ assert.match(detail,/href="\/map\/test-route#point-12"/u);
+ assert.equal(p.id,"3");assert.equal(p.stampConditions,original);
 });
 
 test("five synthetic partners and six stamp titles retain owner alias, native navigation, exact benefit and promo detail",()=>{
@@ -75,6 +90,12 @@ test("five synthetic partners and six stamp titles retain owner alias, native na
  const areal=render(data[1]);for(const marker of ['https://yandex.ru/maps/-/CXh6NLOt','https://2gis.ru/irkutsk/firm/70000001074553978','Скидка 10% на все украшения.','10:00–18:00','data-navigator-yandex','data-navigator-gis'])assert.ok(areal.includes(marker),marker);
  assert.match(text(PassportPartnerDetails({partner:data[1],detail:true})),/На сайте промокод полезнопроиркутск/u);
  assert.match(render(data[4]),/Осторожно на старой деревянной лестнице\./u);
+ const ownerDetail=text(PassportPartnerDetails({partner:data[0],detail:true}));
+ for(const title of shortStampTitles(data[0].stampConditions))assert.ok(ownerDetail.includes(title));
+ assert.match(ownerDetail,/2 печати/u);
+ const architectDetail=text(PassportPartnerDetails({partner:data[4],detail:true}));
+ assert.match(architectDetail,/Подняться на третий этаж\. Осторожно на старой деревянной лестнице\./u);
+ assert.doesNotMatch(architectDetail,/Условия получения печати: Подняться/u);
  const actions=React.Children.toArray((shell(data[0]).actions as React.ReactElement<{children:React.ReactNode}>).props.children).filter(React.isValidElement) as React.ReactElement<Parameters<typeof EditorialCardAction>[0]>[];
  assert.equal(actions.length,2);assert(actions.every(action=>action.type===EditorialCardAction));
  assert.equal(actions[0].props.href,"/contact#lead-form");assert.equal(actions[1].props.href,"/passport/partners/1");assert.equal(actions[1].props.prefetch,false);assert.equal(actions[1].props.primary,true);
