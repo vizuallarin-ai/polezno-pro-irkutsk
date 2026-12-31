@@ -44,6 +44,8 @@
 
 /* Native partner textarea copy: preserve authored lines and paragraph gaps. */
 .multilineCopy { white-space: pre-line; overflow-wrap: anywhere; min-width: 0; }
+/* Public editorial wrapping otherwise outranks this component-owned field. */
+:global(.sh-public) :global(#main-content) .multilineCopy { overflow-wrap: anywhere; }
 
 
 /* Intrinsic detail buttons must not exceed the padded card at increased text size. */
