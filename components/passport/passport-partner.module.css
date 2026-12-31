@@ -26,12 +26,14 @@
 .detailPage { max-width: 58rem; margin-inline: auto; padding: 2rem 1rem 4rem; display: grid; gap: 1.25rem; }
 .detailHeading { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.2; overflow-wrap: anywhere; }
 
-.directoryPage { max-width: 80rem; margin-inline: auto; padding: 2rem clamp(1rem, 3vw, 2rem) 4rem; display: grid; gap: 1.25rem; }
+.directoryPage { max-width: 80rem; margin-inline: auto; padding: 2rem clamp(1rem, 3vw, 2rem) 4rem; display: grid; grid-template-columns: minmax(0, 1fr); min-inline-size: 0; gap: 1.25rem; }
 .directoryGrid { display: grid; }
+/* Keep the public directory grid and native filters within their own track. */
+.directoryPage > *, .directoryGrid > * { min-inline-size: 0; }
 .directoryGrid .compactCard:target { outline: 3px solid var(--primary, #1c7299); outline-offset: 3px; }
-.directoryFilters { display: grid; gap: .75rem; align-items: end; }
-.directoryFilters label { display: grid; gap: .35rem; min-width: 0; font-size: .875rem; }
-.directoryFilters input, .directoryFilters select { min-height: 44px; width: 100%; padding: .5rem .75rem; border: 1px solid var(--border, #d9e3e7); border-radius: .5rem; background: var(--card, #fff); color: var(--foreground, #17242c); }
+.directoryFilters { display: grid; grid-template-columns: minmax(0, 1fr); min-inline-size: 0; gap: .75rem; align-items: end; }
+.directoryFilters label { display: grid; grid-template-columns: minmax(0, 1fr); gap: .35rem; min-width: 0; font-size: .875rem; }
+.directoryFilters input, .directoryFilters select { min-height: 44px; min-inline-size: 0; max-inline-size: 100%; width: 100%; box-sizing: border-box; padding: .5rem .75rem; border: 1px solid var(--border, #d9e3e7); border-radius: .5rem; background: var(--card, #fff); color: var(--foreground, #17242c); }
 @media (min-width: 768px) { .directoryFilters { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto; } }
 .stampCount { font-weight: 600; margin-bottom: .35rem; font-size: .8125rem; }
 .benefit { font-size: .875rem; line-height: 1.5; color: var(--foreground); overflow-wrap: anywhere; }

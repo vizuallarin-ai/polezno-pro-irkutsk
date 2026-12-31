@@ -150,3 +150,17 @@
   .partnerFact { grid-template-columns: minmax(0, 1fr); gap: .25rem; }
   .partnerFact dt { font-size: .75rem; }
 }
+
+/* Narrow Passport grid tracks must shrink with enlarged text, without changing
+   the existing 640px/1024px responsive column counts or hiding content. */
+@media (max-width: 639px) {
+  :global(.sh-public) :global(#main-content) .atlas > :global(#about),
+  :global(.sh-public) :global(#main-content) .atlas > :global(#how) > div {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+  :global(.sh-public) :global(#main-content) .atlas > :global(#about) > *,
+  :global(.sh-public) :global(#main-content) .atlas > :global(#how) > div > * {
+    min-width: 0;
+  }
+}
