@@ -10,7 +10,7 @@ export function usePassportHeaderEdge(indexRef:RefObject<HTMLDivElement|null>){
   const header=scope?.querySelector<HTMLElement>(":scope > header.sh-site-header");
   if(!index||!scope||!header)return;
   const desktop=window.matchMedia("(min-width: 768px)");
-  let enabled=false,disposed=false,lastHeight:number|null=null;
+  let enabled=false,disposed=false,lastHeight:number|null=null,lastFixedHeight:number|null=null;
   const clear=()=>{
    enabled=false;lastHeight=null;
    scope.removeAttribute("data-passport-header-stack");
@@ -25,9 +25,14 @@ export function usePassportHeaderEdge(indexRef:RefObject<HTMLDivElement|null>){
   };
   const syncHeight=()=>{
    if(disposed)return;
-   if(!desktop.matches){if(enabled)clear();return;}
    // Header's only transform is translation; its border-box height is static.
    const height=passportStackHeaderHeight(header.getBoundingClientRect().height);
+   if(height!==lastFixedHeight){
+    if(height===null)scope.style.removeProperty("--passport-fixed-header-height");
+    else scope.style.setProperty("--passport-fixed-header-height",height+"px");
+    lastFixedHeight=height;
+   }
+   if(!desktop.matches){if(enabled)clear();return;}
    if(height===null){if(enabled)clear();return;}
    if(!enabled){
     scope.setAttribute("data-passport-stack-initial","");
@@ -52,6 +57,6 @@ export function usePassportHeaderEdge(indexRef:RefObject<HTMLDivElement|null>){
   desktop.addEventListener("change",syncHeight);
   window.addEventListener("resize",syncHeight);
   syncHeight();
-  return()=>{disposed=true;mutations.disconnect();resize?.disconnect();header.removeEventListener("focusin",focusChanged);header.removeEventListener("focusout",focusChanged);desktop.removeEventListener("change",syncHeight);window.removeEventListener("resize",syncHeight);clear();};
+  return()=>{disposed=true;mutations.disconnect();resize?.disconnect();header.removeEventListener("focusin",focusChanged);header.removeEventListener("focusout",focusChanged);desktop.removeEventListener("change",syncHeight);window.removeEventListener("resize",syncHeight);scope.style.removeProperty("--passport-fixed-header-height");clear();};
  },[indexRef]);
 }

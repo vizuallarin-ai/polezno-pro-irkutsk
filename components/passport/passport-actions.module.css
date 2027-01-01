@@ -263,3 +263,26 @@
     margin-block-start: .5rem;
   }
 }
+
+/* Only compensate a positive fixed-header deficit on compact Passport. The
+   original atlas pt-20 is 5rem and the existing mobile hero top is 1.25rem. */
+@media (max-width: 767px) {
+  :global(.sh-public) .atlas {
+    padding-top: max(5rem, calc(var(--passport-fixed-header-height, 0px) + 8px - 1.25rem));
+  }
+}
+/* The partnership action has its own available width. Reclaim padding in
+   narrow scaled text capacity; preserve the full label and hit height. */
+.atlas :global([data-passport-partner-entry]) {
+  container: passport-partnership / inline-size;
+}
+@container passport-partnership (width < 12rem) {
+  :global(.sh-public) .atlas :global([data-passport-partner-entry]) > :global(a.sh-button) {
+    padding-inline: 1rem;
+    min-height: 44px;
+    max-inline-size: 100%;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: break-word;
+  }
+}
