@@ -143,23 +143,23 @@ export function ArticleCtaBlock({
       : "Маршруты на сайте ещё наполняются. Заявка поможет согласовать индивидуальную прогулку.";
 
   return (
-    <div className="mt-8 bg-card p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-      <div>
+    <div className="mt-8 bg-card p-[min(1.25rem,20px)] flex min-w-0 flex-col md:flex-row md:flex-wrap items-start md:items-center justify-between gap-6">
+      <div className="min-w-0 max-w-full [overflow-wrap:anywhere] [hyphens:auto] md:flex-[1_1_12rem]">
         <p className="text-sm font-medium mb-1">{text}</p>
         <p className="text-sm text-muted-foreground">{support}</p>
       </div>
-      <div className="flex flex-col sm:flex-row gap-3 shrink-0 w-full md:w-auto">
+      <div className="flex min-w-0 max-w-full flex-col sm:flex-row sm:flex-wrap gap-3 w-full md:w-auto md:flex-[0_1_auto]">
         {hasExperiences && !isDesire ? (
           <Link
             href="/map"
-            className="inline-flex h-10 items-center justify-center gap-2 border border-border px-6 text-sm font-medium hover:bg-muted transition-colors duration-200"
+            className="inline-flex min-h-[44px] min-w-0 max-w-full whitespace-normal [overflow-wrap:anywhere] [hyphens:auto] py-2 items-center justify-center gap-2 border border-border px-[min(1.5rem,6vw,24px)] text-sm font-medium hover:bg-muted transition-colors duration-200"
           >
             Смотреть маршруты
           </Link>
         ) : null}
         <Link
           href={resolved.href}
-          className="inline-flex h-10 items-center justify-center gap-2 bg-foreground text-primary-foreground px-6 text-sm font-medium hover:bg-foreground/90 transition-colors duration-200"
+          className="inline-flex min-h-[44px] min-w-0 max-w-full whitespace-normal [overflow-wrap:anywhere] [hyphens:auto] py-2 items-center justify-center gap-2 bg-foreground text-primary-foreground px-[min(1.5rem,6vw,24px)] text-sm font-medium hover:bg-foreground/90 transition-colors duration-200"
         >
           {resolved.label}
         </Link>

@@ -14,7 +14,7 @@ test("only witnessed narrow Passport grid tracks and children shrink",()=>{
 });
 test("directory parent and native filters shrink; existing responsive tracks remain",()=>{
  assert.match(p,/\.directoryPage\s*\{[^}]*grid-template-columns: minmax\(0, 1fr\); min-inline-size: 0;/u);
- assert.match(p,/\.directoryPage > \*, \.directoryGrid > \* \{ min-inline-size: 0; \}/u);
+ assert.match(p,/\.directoryPage > \*, \.detailPage > \*, \.directoryGrid > \* \{ min-inline-size: 0; \}/u);
  assert.match(p,/\.directoryFilters\s*\{[^}]*grid-template-columns: minmax\(0, 1fr\); min-inline-size: 0;/u);
  assert.match(p,/\.directoryFilters label\s*\{[^}]*grid-template-columns: minmax\(0, 1fr\);[^}]*min-width: 0;/u);
  const control=p.match(/\.directoryFilters input, \.directoryFilters select\s*\{[^}]+\}/u)[0];

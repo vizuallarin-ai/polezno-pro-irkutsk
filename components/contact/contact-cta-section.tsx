@@ -79,7 +79,7 @@ export async function ContactCtaSection({
   return (
     <section
       className={cn(
-        "border-t border-border/70 surface-quiet section-pad",
+        "sh-contact-cta border-t border-border/70 surface-quiet section-pad",
         className
       )}
       data-contact-options={showMessengers || undefined}
@@ -88,11 +88,11 @@ export async function ContactCtaSection({
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <div
           className={cn(
-            "grid gap-12 lg:gap-20",
+            "grid min-w-0 grid-cols-1 gap-12 lg:gap-20",
             showLeadForm ? "lg:grid-cols-2 lg:items-start" : "max-w-2xl"
           )}
         >
-          <div>
+          <div className="min-w-0 [overflow-wrap:anywhere]">
             <p className="type-eyebrow text-muted-foreground mb-5">
               {variant === "business"
                 ? "Для бизнеса"
@@ -138,8 +138,9 @@ export async function ContactCtaSection({
           </div>
 
           {showLeadForm && (
-            <div className="sh-contact-card bg-card/80 p-6 sm:p-8 lg:p-10">
+            <div className="sh-contact-card min-w-0 max-w-full bg-card/80 py-6 px-[min(1.5rem,24px)] sm:py-8 sm:px-[min(2rem,32px)] lg:py-10 lg:px-[min(2.5rem,40px)]">
               <LeadForm
+                className="min-w-0 max-w-full [overflow-wrap:anywhere] [&_input]:min-w-0 [&_select]:min-w-0 [&_textarea]:min-w-0 [&_a]:min-w-0 [&_a]:max-w-full [&_a]:whitespace-normal [&_a]:[overflow-wrap:anywhere] [&_.sh-form-disclosure>button]:min-w-0 [&_.sh-form-disclosure>button]:whitespace-normal [&_.sh-form-disclosure>button]:[overflow-wrap:anywhere] [&_.sh-form-disclosure>button]:px-[min(1rem,16px)] [&_.sh-form-disclosure>button>svg]:shrink-0 [&_[role=checkbox]~div]:min-w-0 [&_label.leading-none]:leading-normal"
                 id={formId || "lead-" + resolvedSourceType}
                 variant="compact"
                 sourceType={resolvedSourceType}

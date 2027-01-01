@@ -65,6 +65,7 @@ export default async function SoftHeritageHomePage() {
             <div className={styles.heroActions}>
               <ActionLink className={styles.primaryButton} href={primaryHref} label="Выбрать экскурсию" />
               <ActionLink className={styles.secondaryButton} href="/explore" label="Исследовать город" variant="secondary" />
+              <ActionLink className={styles.secondaryButton} href="/passport" label="Паспорт путешественника" variant="secondary" />
             </div>
           </div>
           <figure className={styles.heroPhoto}>

@@ -64,6 +64,19 @@ export function HomeTopicSection({
         <h2 id={`${id}-heading`} className="type-section-title text-balance">
           {title}
         </h2>
+        {id === "baikal" && (
+          <>
+            <p className="type-body-sm mt-2">(Листвянка, Тальцы)</p>
+            <div className="type-body mt-4 max-w-2xl">
+              <p id="baikal-options-title" className="font-semibold">Варианты поездки:</p>
+              <ul aria-labelledby="baikal-options-title" className="mt-2 list-disc space-y-2 pl-5 text-pretty">
+                <li>индивидуальная поездка с трансфером (до 3 человек)</li>
+                <li>сопровождение групп и корпоративных партнеров</li>
+                <li>составление индивидуального маршрута для вашей самостоятельной поездки</li>
+              </ul>
+            </div>
+          </>
+        )}
         {description ? (
           <p className="type-lead mt-6 max-w-2xl text-pretty">{description}</p>
         ) : null}

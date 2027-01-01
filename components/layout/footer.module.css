@@ -5,7 +5,7 @@
 .footer .name { display: inline-flex; align-items: center; min-height: 44px; margin: -.55rem 0 0; font: 400 clamp(1.4rem,2.1vw,1.85rem)/1.18 var(--sh-font-editorial); letter-spacing: -.025em; color: #fffefa; }
 .tagline,.intro,.disclaimer,.legal p { margin: 0; color: var(--brand-on-dark-muted); }
 .tagline,.intro { max-width: 39ch; font-size: .875rem; line-height: 1.5; }
-.intro { margin-top: .35rem; }
+.intro { margin-top: .35rem; overflow-wrap: anywhere; }
 .links,.legalLinks { display: flex; flex-wrap: wrap; align-items: center; column-gap: 1.15rem; }
 .footer .links a,.footer .legalLinks a { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; color: var(--brand-on-dark); font-size: .875rem; line-height: 1.4; text-underline-offset: .23em; }
 .footer a:hover { text-decoration: underline; }

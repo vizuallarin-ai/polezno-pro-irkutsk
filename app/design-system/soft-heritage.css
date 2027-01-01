@@ -705,3 +705,15 @@
   white-space:pre-line;overflow-wrap:anywhere;min-width:0;
 }
 .sh-public #main-content :where(h1,h2,h3,h4,h5,h6,.managed-public-copy){word-break:normal}
+
+/* Keep useful content width at enlarged text without shrinking text or controls. */
+@media (max-width: 600px) {
+  .e5-article-shell { width: min(calc(100% - 2 * min(var(--page-gutter), 18px)), calc(var(--page-max) - 7rem)); }
+  .sh-public .sh-template .sh-contact-cta > .max-w-7xl { width: min(calc(100% - 2 * min(var(--page-gutter), 18px)), calc(var(--page-max) - 7rem)); padding-inline: 0; }
+  .sh-public .sh-contact-cta .sh-contact-card { padding-inline: min(1.5rem, 24px); }
+  .sh-public .sh-contact-cta .sh-contact-card :is(input,textarea,select) { padding-inline: min(.75rem, 12px); }
+  .sh-public .sh-contact-cta .sh-form-disclosure > div { padding-inline: min(1rem, 16px); }
+  .sh-public .sh-contact-cta .sh-contact-card form :is(label,p,a) { hyphens: auto; }
+  .sh-public .sh-contact-cta .sh-contact-card form div:has(>[role=checkbox]) { flex-wrap: wrap; gap: min(.75rem, 12px); }
+  .sh-public .sh-contact-cta .sh-contact-card form [role=checkbox] ~ div { flex: 1 1 12rem; min-width: 0; }
+}

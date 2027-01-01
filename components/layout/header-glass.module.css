@@ -172,9 +172,15 @@
   }
 }
 @media(max-width:700px) {
-  :global(.sh-public) header.glass :global(.sh-header-panel) { gap:.5rem; padding-inline:.75rem; }
-  :global(.sh-public) header.glass :global(.sh-header-panel) .utilities { gap:.25rem; }
-  :global(.sh-public) header.glass .myTool { width:44px; padding:0; }
+  :global(.sh-public) header.glass:global(.sh-site-header)[data-scrolled] :global(.sh-header-panel) { gap:.5rem; padding-inline:.75rem; flex-wrap:wrap; height:auto; min-height:var(--sh-header-panel-height); }
+  :global(.sh-public) header.glass :global(.sh-header-brand) { flex:1 1 7rem; min-width:0; }
+  /* A wrapped brand row owns the available width; the old single-row reservation clipped its descriptor. */
+  :global(.sh-public) header.glass :global(.sh-header-brand) { max-width:100%; }
+  :global(.sh-public) header.glass :global(.sh-header-brand) p { max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+  :global(.sh-public) header.glass :global(.sh-header-brand) :global(.sh-wordmark) { white-space:normal; overflow-wrap:anywhere; }
+  :global(.sh-public) header.glass :global(.sh-header-panel) .utilities { gap:.25rem; max-width:100%; flex-wrap:wrap; margin-inline-start:auto; }
+  /* Icon-only utility controls retain their existing 44px target at enlarged text. */
+  :global(.sh-public) header.glass :global(.sh-header-panel) .utilities .tool { width:44px; height:44px; min-width:44px; min-height:44px; padding:0; }
   :global(.sh-public) header.glass .myLabel { display:none; }
 }
 /* The complete managed descriptor must fit above and below the three 44px tools. */
@@ -187,4 +193,38 @@
   }
   :global(.sh-public) header.glass :global(.sh-header-panel) .utilities { gap:.25rem; }
   :global(.sh-public) header.glass :global(.sh-header-brand) { gap:3px; }
+}
+
+/* The wide layout is selected by available length in root-font units, not
+   pixels alone. At enlarged text retain the same accessible drawer. */
+@media (min-width: 1280px) {
+  :global(.sh-public) header.glass:global(.sh-site-header)[data-scrolled] {
+    container: irk-header / inline-size;
+  }
+  @container irk-header (width < 80rem) {
+    :global(.sh-public) header.glass:global(.sh-site-header)[data-scrolled] :global(.sh-header-panel) {
+      height: auto; min-height: var(--sh-header-panel-height); flex-wrap: wrap; gap: .5rem;
+    }
+    :global(.sh-public) header.glass:global(.sh-site-header)[data-scrolled] :global(.sh-header-panel) .compactNavigation,
+    :global(.sh-public) header.glass:global(.sh-site-header)[data-scrolled] :global(.sh-header-panel) .contact { display: none; }
+    :global(.sh-public) header.glass:global(.sh-site-header)[data-scrolled] :global(.sh-header-panel) .menuTrigger { display: flex; }
+    :global(.sh-public) header.glass:global(.sh-site-header)[data-scrolled] :global(.sh-header-brand) {
+      flex: 1 1 7rem; min-width: 0; max-width: 100%;
+    }
+    :global(.sh-public) header.glass:global(.sh-site-header)[data-scrolled] :global(.sh-header-brand) p,
+    :global(.sh-public) header.glass:global(.sh-site-header)[data-scrolled] :global(.sh-header-brand) :global(.sh-wordmark) {
+      max-width: 100%; white-space: normal; overflow-wrap: anywhere;
+    }
+    :global(.sh-public) header.glass:global(.sh-site-header)[data-scrolled] :global(.sh-header-panel) .utilities {
+      gap: .25rem; max-width: 100%; flex-wrap: wrap; margin-inline-start: auto;
+    }
+    :global(.sh-public) header.glass:global(.sh-site-header)[data-scrolled] :global(.sh-header-panel) .utilities .tool {
+      width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0;
+    }
+    :global(.sh-public) header.glass:global(.sh-site-header)[data-scrolled] .myLabel { display: none; }
+  }
+}
+/* Tablet header must contain the entire scaled descriptor, not its nominal row height. */
+@media (min-width: 701px) and (max-width: 1279px) {
+  :global(.sh-public) header.glass:global(.sh-site-header)[data-scrolled] :global(.sh-header-panel) { height: auto; min-height: var(--sh-header-panel-height); }
 }

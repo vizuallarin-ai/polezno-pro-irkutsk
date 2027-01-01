@@ -115,10 +115,29 @@ function NavigationDropdown({ group }: { group: CompactNavigationGroup }) {
     const handleFocus = (event: FocusEvent) => {
       if (ref.current && event.target instanceof Node && !ref.current.contains(event.target)) setOpen(false);
     };
+    // A wide dropdown cannot remain open when the compact menu takes over.
+    const trigger = triggerRef.current;
+    const handleCapacity = () => {
+      if (!open || !trigger || trigger.getClientRects().length) return;
+      const active = document.activeElement;
+      const restoreFocus = active === document.body || Boolean(active && ref.current?.contains(active));
+      setOpen(false);
+      if (restoreFocus) {
+        const header = trigger.closest("header");
+        const menu = header?.querySelector<HTMLElement>('[data-header-action="menu"]');
+        const search = header?.querySelector<HTMLElement>('a[href="/search"]');
+        (menu?.getClientRects().length ? menu : search)?.focus({ preventScroll: true });
+      }
+    };
+    const capacityObserver = open && typeof ResizeObserver !== "undefined" ? new ResizeObserver(handleCapacity) : null;
+    if (trigger) capacityObserver?.observe(trigger);
+    window.addEventListener("resize", handleCapacity);
     document.addEventListener("mousedown", handleClick);
     document.addEventListener("focusin", handleFocus);
     document.addEventListener("keydown", handleKey);
     return () => {
+      capacityObserver?.disconnect();
+      window.removeEventListener("resize", handleCapacity);
       document.removeEventListener("mousedown", handleClick);
       document.removeEventListener("focusin", handleFocus);
       document.removeEventListener("keydown", handleKey);
@@ -198,7 +217,7 @@ export function Header({
       const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
       const y = Math.max(0, Math.min(window.scrollY, max));
       const pinned = isOpen || header.contains(document.activeElement)
-        || Boolean(header.querySelector('[aria-expanded="true"]'));
+        || [...header.querySelectorAll<HTMLElement>('[aria-expanded="true"]')].some(element => element.getClientRects().length > 0);
       state = nextHeaderScroll(state, y, header.offsetHeight, pinned);
       setIsScrolled(y > 24);
       setIsHidden(state.hidden);
@@ -262,7 +281,11 @@ export function Header({
       if (event.target instanceof Node && !panel.contains(event.target)) focusFirst();
     };
     const desktop = window.matchMedia("(min-width: 1280px)");
-    const closeOnDesktop = () => { if (desktop.matches) setIsOpen(false); };
+    // The compact trigger can stay visible on a wide screen with enlarged text.
+    const closeOnDesktop = () => { if (opener && !opener.getClientRects().length) setIsOpen(false); };
+    const capacityObserver = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(closeOnDesktop);
+    if (headerRef.current) capacityObserver?.observe(headerRef.current);
+    if (opener) capacityObserver?.observe(opener);
     document.addEventListener("keydown", handleKeys);
     document.addEventListener("focusin", containFocus);
     desktop.addEventListener("change", closeOnDesktop);
@@ -270,6 +293,7 @@ export function Header({
       document.removeEventListener("keydown", handleKeys);
       document.removeEventListener("focusin", containFocus);
       desktop.removeEventListener("change", closeOnDesktop);
+      capacityObserver?.disconnect();
       if (opener?.getClientRects().length) opener.focus({ preventScroll: true });
       else restoreSearch?.focus({ preventScroll: true });
     };
@@ -311,8 +335,9 @@ export function Header({
               <Link className={cn("e5-header-contact", glass.primary, glass.contact)} href="/contact">Связаться с Алёной</Link>
               <button
                 ref={mobileMenuButtonRef}
+                data-header-action="menu"
                 onClick={() => { if (!isOpen) setMobileGroup(null); setIsOpen(!isOpen); }}
-                className={cn("min-[1280px]:hidden ml-auto flex items-center justify-center w-11 h-11 rounded-[14px_8px_14px_8px] border border-border bg-background text-foreground hover:bg-muted transition-colors", glass.tool)}
+                className={cn("min-[1280px]:hidden ml-auto flex items-center justify-center w-11 h-11 rounded-[14px_8px_14px_8px] border border-border bg-background text-foreground hover:bg-muted transition-colors", glass.tool, glass.menuTrigger)}
                 aria-label={isOpen ? "Закрыть меню" : "Открыть меню"}
                 aria-expanded={isOpen}
                 aria-controls={isOpen ? "site-mobile-menu" : undefined}

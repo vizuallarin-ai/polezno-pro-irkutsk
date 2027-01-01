@@ -23,13 +23,20 @@
 .fact dd { margin: 0; min-width: 0; overflow-wrap: anywhere; font-size: .875rem; line-height: 1.5; }
 .stamps { margin: 0; padding: 0; list-style: none; }
 .stamps li + li { margin-top: .25rem; }
-.detailPage { max-width: 58rem; margin-inline: auto; padding: 2rem 1rem 4rem; display: grid; gap: 1.25rem; }
+.detailPage { max-width: 58rem; margin-inline: auto; padding: 2rem 1rem 4rem; display: grid; grid-template-columns: minmax(0, 1fr); min-inline-size: 0; gap: 1.25rem; }
 .detailHeading { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.2; overflow-wrap: anywhere; }
 
 .directoryPage { max-width: 80rem; margin-inline: auto; padding: 2rem clamp(1rem, 3vw, 2rem) 4rem; display: grid; grid-template-columns: minmax(0, 1fr); min-inline-size: 0; gap: 1.25rem; }
 .directoryGrid { display: grid; }
-/* Keep the public directory grid and native filters within their own track. */
-.directoryPage > *, .directoryGrid > * { min-inline-size: 0; }
+/* Standalone directory/detail grids must not adopt the intrinsic minimum
+   of native controls or their longest translated option at enlarged text. */
+.directoryPage > *, .detailPage > *, .directoryGrid > * { min-inline-size: 0; }
+.directoryPage > :is(h1, p), .detailPage > :is(h1, p) { overflow-wrap: anywhere; }
+.directoryPage :global(.sh-button), .detailPage :global(.sh-button) {
+  min-inline-size: 0; max-inline-size: 100%; min-block-size: 44px;
+  white-space: normal; overflow-wrap: anywhere;
+}
+
 .directoryGrid .compactCard:target { outline: 3px solid var(--primary, #1c7299); outline-offset: 3px; }
 .directoryFilters { display: grid; grid-template-columns: minmax(0, 1fr); min-inline-size: 0; gap: .75rem; align-items: end; }
 .directoryFilters label { display: grid; grid-template-columns: minmax(0, 1fr); gap: .35rem; min-width: 0; font-size: .875rem; }
@@ -49,6 +56,33 @@
 /* Public editorial wrapping otherwise outranks this component-owned field. */
 :global(.sh-public) :global(#main-content) .multilineCopy { overflow-wrap: anywhere; }
 
+
+/* A confirmed existing benefit only; pending/unavailable states stay neutral. */
+.benefitPanel, .detailBenefitPanel {
+  min-inline-size: 0;
+  padding: .65rem .75rem;
+  border: 1px solid var(--border, #d9e3e7);
+  border-inline-start: 3px solid #b88d44;
+  border-radius: .625rem;
+  color: var(--foreground, #17242c);
+  background: var(--card, #fff);
+  background: color-mix(in srgb, var(--card, #fff) 94%, #b88d44);
+  overflow-wrap: anywhere;
+}
+.benefitHeading {
+  margin: 0 0 .25rem;
+  color: var(--foreground, #17242c);
+  font-size: .8125rem;
+  line-height: 1.5;
+  font-weight: 700;
+}
+.benefitPanel .benefit { margin: 0; }
+.detailBenefitPanel { display: grid; gap: .35rem; margin-block: .4rem; }
+.detailBenefitPanel dd { margin: 0; min-inline-size: 0; font-size: .875rem; line-height: 1.55; }
+@media (forced-colors: active) {
+  .benefitPanel, .detailBenefitPanel { background: Canvas; color: CanvasText; border-color: CanvasText; }
+  .benefitHeading { color: CanvasText; }
+}
 
 /* Intrinsic detail buttons must not exceed the padded card at increased text size. */
 .detailAction.detailAction {

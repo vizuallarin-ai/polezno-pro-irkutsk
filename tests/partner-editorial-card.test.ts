@@ -71,7 +71,7 @@ test("compact and detail condition text is display-only and never strips a sente
  const original=p.stampConditions;
  assert.match(render(p),/При предъявлении паспорта\./u);assert.equal(p.stampConditions,original);
  const detail=text(PassportPartnerDetails({partner:p,detail:true}));
- assert.match(detail,/<dt>Условия получения<\/dt>/u);
+ assert.match(detail,/<dt>Условия получения печати<\/dt>/u);
  assert.doesNotMatch(detail,/Условия получения печати: При предъявлении паспорта\./u);
  assert.match(detail,/При предъявлении паспорта\./u);
  assert.match(detail,/href="\/map\/test-route#point-12"/u);
@@ -186,4 +186,202 @@ test("partner detail actions have a scoped reflow constraint without changing li
  assert.match(css,/@media \(max-width: 420px\)\s*\{\s*\.detailAction\.detailAction, \.compactCard \[data-card-action\]\s*\{\s*padding-inline:\s*min\(1\.35rem, 5vw\);/u);
  const scoped=css.slice(css.indexOf(".detailAction.detailAction"));
  assert.doesNotMatch(scoped,/font-size|line-clamp|text-overflow|overflow:\s*hidden|display:\s*none/u);
+});
+
+test("explicit real benefit has one Passport bonus label; pending, dash and unknown remain neutral",()=>{
+ const benefit="Synthetic first bonus line.\n\nSynthetic second line.";
+ const promo="Synthetic benefit condition.\n\nSynthetic promo instructions.";
+ const p=fixture({benefits:benefit,benefitConditions:promo});
+ const original={...p};
+ const card=render(p),detail=text(PassportPartnerDetails({partner:p,detail:true}));
+ for(const html of [card,detail]){
+  assert.equal((html.match(/Бонус по Паспорту/gu)||[]).length,1);
+  assert.ok(html.includes(benefit));assert.match(html,/benefitHeading/u);
+  assert.equal((html.match(/Условия получения печати/gu)||[]).length,1);
+ }
+ assert.match(card,/benefitPanel/u);assert.match(detail,/detailBenefitPanel/u);
+ assert.ok(detail.includes(promo));assert.deepEqual(p,original);
+ for(const neutral of [
+  {benefits:"-",benefitConditions:""},{benefits:"—",benefitConditions:""},{benefits:"",benefitConditions:""},
+  {benefits:"Уточняется",benefitConditions:""},{benefits:"Условия уточняются",benefitConditions:""},
+  {benefits:"Разрабатывается",benefitConditions:""},
+  {benefits:"Synthetic expected benefit",benefitConditions:"Уточняется"}
+ ]){
+  const q=fixture(neutral),snapshot={...q};
+  for(const html of [render(q),text(PassportPartnerDetails({partner:q,detail:true}))]){
+   assert.doesNotMatch(html,/Бонус по Паспорту|benefitPanel|detailBenefitPanel/u);
+  }
+  assert.deepEqual(q,snapshot);
+ }
+ const long=fixture({benefits:"Synthetic ".repeat(20),benefitConditions:""});
+ assert.doesNotMatch(render(long),/Бонус по Паспорту/u);
+ assert.match(text(PassportPartnerDetails({partner:long,detail:true})),/Бонус по Паспорту/u);
+});
+
+test("conditions label is singular and exact, only prior supported duplicated prefix is removed",()=>{
+ const q=fixture({stampConditions:"First synthetic seal\\nSecond synthetic seal\\nУсловия получения печати: First condition.\\n\\nSecond condition.".replace(/\\n/gu,"\n")});
+ const original=q.stampConditions;
+ for(const html of [render(q),text(PassportPartnerDetails({partner:q,detail:true}))]){
+  assert.equal((html.match(/Условия получения печати/gu)||[]).length,1);
+  assert.ok(html.includes("First condition.\n\nSecond condition."));
+  assert.ok(html.includes("First synthetic seal"));assert.ok(html.includes("Second synthetic seal"));
+ }
+ const unknown=fixture({stampConditions:"Unstructured synthetic source; remains intact."});
+ for(const html of [render(unknown),text(PassportPartnerDetails({partner:unknown,detail:true}))]){
+  assert.match(html,/Сведения о получении/u);assert.ok(html.includes(unknown.stampConditions));
+ }
+ assert.equal(q.stampConditions,original);
+});
+
+test("explicit status-only phrases in either existing benefit field stay neutral without rewriting copy",()=>{
+ const statuses=[
+  "Уточняется.","УТОЧНЯЕТСЯ!","Скидка уточняется","Условия получения скидки уточняются.",
+  "Бонус по Паспорту разрабатывается…","Преимущества не предусмотрены","Преимущества по Паспорту не предусмотрены.",
+  "Не подтверждено.","Не подтверждён.","Нет преимуществ.","Скидки не предоставляются.",
+  "Скидка уточняется перед посещением.","Скидка уточняется на кассе.","Бонус отсутствует.",
+  "Скидка пока не подтверждена.","Скидка 10% пока не подтверждена.",
+  "Размер скидки будет уточнён.","Скидка будет уточнена.","Преимущества будут уточнены.",
+  "Бонусы пока не предусмотрены.","Скидка ещё не подтверждена.",
+  "Скидка 7,5 % ещё не подтверждена.","Бонусы пока ещё не предусмотрены."
+ ];
+ const genuine="Скидка 10% на синтетическое украшение.";
+ for(const status of statuses)for(const variant of [
+  {benefits:status,benefitConditions:""},{benefits:genuine,benefitConditions:status}
+ ]){
+  const q=fixture(variant),snapshot={...q};
+  const card=render(q),detail=text(PassportPartnerDetails({partner:q,detail:true}));
+  for(const html of [card,detail]){
+   assert.doesNotMatch(html,/Бонус по Паспорту<\/p>|Бонус по Паспорту<\/dt>|benefitPanel|detailBenefitPanel/u,status);
+  }
+  assert.ok(detail.includes(variant.benefits),status);
+  if(variant.benefitConditions){
+   assert.ok(detail.includes(variant.benefitConditions),status);
+   assert.ok(card.includes(variant.benefitConditions),status);
+   assert.ok(!card.includes(variant.benefits),status);
+  }else assert.ok(card.includes(variant.benefits),status);
+  assert.deepEqual(q,snapshot);
+ }
+ for(const status of ["—.","–!","- …"]){
+  const q=fixture({benefits:status,benefitConditions:""}),snapshot={...q};
+  for(const html of [render(q),text(PassportPartnerDetails({partner:q,detail:true}))]){
+   assert.doesNotMatch(html,/benefitPanel|detailBenefitPanel/u);
+   assert.ok(html.includes(status));
+  }
+  assert.deepEqual(q,snapshot);
+ }
+ const multiline=fixture({benefits:genuine+"\n\nСкидка уточняется.",benefitConditions:""});
+ assert.doesNotMatch(render(multiline),/benefitPanel/u);
+ assert.ok(render(multiline).includes(multiline.benefits));
+ const note=fixture({benefits:genuine,benefitConditions:"Уточняйте график перед посещением.\n\nПреимущества не предусмотрены."});
+ assert.doesNotMatch(text(PassportPartnerDetails({partner:note,detail:true})),/detailBenefitPanel/u);
+ assert.ok(text(PassportPartnerDetails({partner:note,detail:true})).includes(note.benefitConditions));
+});
+
+test("numeric or author-described benefit is not suppressed by words in ordinary prose or a dash in conditions",()=>{
+ for(const data of [
+  {benefits:"Скидка 10% на синтетическое украшение.",benefitConditions:"Уточняйте время посещения на сайте."},
+  {benefits:"Познакомьтесь с историей места.",benefitConditions:"—"},
+  {benefits:"Скидка 10%.",benefitConditions:"—."},
+  {benefits:"Скидка 10%, уточняйте часы работы.",benefitConditions:"Покажите Паспорт."},
+  {benefits:"Уникальная история и разработка авторского сувенира.",benefitConditions:"Условия согласованы."},
+  {benefits:"Скидка 10%.",benefitConditions:"Не подтверждена необходимость отдельной записи."}
+ ]){
+  const q=fixture(data),snapshot={...q};
+  for(const html of [render(q),text(PassportPartnerDetails({partner:q,detail:true}))]){
+   assert.match(html,/Бонус по Паспорту/u);assert.ok(html.includes(data.benefits));
+  }
+  assert.ok(text(PassportPartnerDetails({partner:q,detail:true})).includes(data.benefitConditions));
+  assert.deepEqual(q,snapshot);
+ }
+});
+
+test("explicit conflicting benefit conditions cannot leave a misleading discount alone in compact",()=>{
+ const benefit="Скидка 10%.";
+ for(const status of [
+  "Скидки не предоставляются.", "Размер скидки будет уточнён.",
+  "Преимущества не предусмотрены.\n\n"+("Synthetic long condition. ".repeat(10))
+ ]){
+  const q=fixture({benefits:benefit,benefitConditions:status}),snapshot={...q};
+  const card=render(q),detail=text(PassportPartnerDetails({partner:q,detail:true}));
+  assert.doesNotMatch(card,/Бонус по Паспорту|benefitPanel/u);
+  assert.ok(!card.includes(benefit));
+  if(status.trim().length<=100)assert.ok(card.includes(status));
+  else assert.ok(!card.includes(status));
+  assert.ok(detail.includes(benefit));assert.ok(detail.includes(status));
+  assert.doesNotMatch(detail,/detailBenefitPanel/u);
+  assert.deepEqual(q,snapshot);
+ }
+});
+
+test("the observed ID1 compound clarification is neutral with exact authored condition and detail caution",()=>{
+ const benefit="Скидка 10% на экскурсии по городу";
+ const actual="Условия применения скидки, срок и порядок получения уточняются.";
+ for(const condition of [
+  actual,
+  "УСЛОВИЯ ПРИМЕНЕНИЯ СКИДКИ, СРОК И ПОРЯДОК ПОЛУЧЕНИЯ УТОЧНЯЮТСЯ!",
+  "  Условия  применения скидки,\tсрок и порядок получения уточняются…  ",
+  "Условия применения скидки, срок и порядок получения уточняются..."
+ ]){
+  const q=fixture({id:1,name:"Полезно про Иркутск",benefits:benefit,benefitConditions:condition}),snapshot={...q};
+  const card=render(q),detail=text(PassportPartnerDetails({partner:q,detail:true}));
+  for(const html of [card,detail])assert.doesNotMatch(html,/Бонус по Паспорту|benefitHeading|benefitPanel|detailBenefitPanel/u,condition);
+  assert.ok(card.includes(condition),condition);assert.ok(!card.includes(benefit),condition);
+  assert.ok(detail.includes(benefit),condition);assert.ok(detail.includes(condition),condition);
+  assert.match(detail,/class="[^"]*partnerPending[^"]*">Условия уточняются<\/p>/u,condition);
+  assert.deepEqual(q,snapshot);
+ }
+ const statusOnly=fixture({benefits:actual,benefitConditions:""}),snapshot={...statusOnly};
+ for(const html of [render(statusOnly),text(PassportPartnerDetails({partner:statusOnly,detail:true}))]){
+  assert.doesNotMatch(html,/Бонус по Паспорту|benefitPanel|detailBenefitPanel/u);
+  assert.ok(html.includes(actual));
+ }
+ assert.deepEqual(statusOnly,snapshot);
+});
+
+test("compound clarification rule is anchored, not a heuristic for ordinary visiting or booking prose",()=>{
+ const benefit="Скидка 10% на синтетическую прогулку.";
+ for(const condition of [
+  "Перед посещением уточняйте время и условия применения скидки.",
+  "Необходимость бронирования и время посещения уточняются на сайте.",
+  "Условия применения скидки, срок и порядок получения уточняются у гида; скидка действует.",
+  "При бронировании условия применения скидки, срок и порядок получения уточняются."
+ ]){
+  const q=fixture({benefits:benefit,benefitConditions:condition}),snapshot={...q};
+  for(const html of [render(q),text(PassportPartnerDetails({partner:q,detail:true}))]){
+   assert.match(html,/Бонус по Паспорту/u,condition);assert.ok(html.includes(benefit),condition);
+   assert.doesNotMatch(html,/partnerPending/u,condition);
+  }
+  assert.ok(text(PassportPartnerDetails({partner:q,detail:true})).includes(condition),condition);
+  assert.deepEqual(q,snapshot);
+ }
+});
+
+test("observed HISTORY LF, Areal promo, both museum offers, and architect neutral remain intact",()=>{
+ const historyOffer="Скидка 10% на проживание в отеле HISTORY\nи 5% на ресторан при отеле Le Chef";
+ const real=[
+  {id:6,name:"HISTORY ",address:"Иркутск, ул.\u00a03\u00a0Июля, 26",stampConditions:"Печать HISTORY\nУсловия получения печати: предъявить Паспорт на ресепшене",benefits:historyOffer,benefitConditions:""},
+  {id:2,name:"Ареал",benefits:"При предъявлении Паспорта или покупке на сайте скидка 10% на все украшения.",benefitConditions:"На сайте нужно использовать промокод полезнопроиркутск (строчными буквами, слитно, без точек)."},
+  {id:3,name:"Дом Волконских",benefits:"Знакомство с историей данного места",benefitConditions:""},
+  {id:4,name:"Дом Трубецких",benefits:"Знакомство с историей данного места",benefitConditions:""}
+ ];
+ for(const item of real){
+  const q=fixture(item),snapshot={...q},card=render(q),detail=text(PassportPartnerDetails({partner:q,detail:true}));
+  for(const html of [card,detail]){
+   assert.match(html,/Бонус по Паспорту/u,item.name);assert.ok(html.includes(item.benefits),item.name);
+   assert.doesNotMatch(html,/partnerPending/u,item.name);
+  }
+  if(item.benefitConditions)assert.ok(detail.includes(item.benefitConditions));
+  if(item.id===6){
+   assert.ok(card.includes(historyOffer));assert.ok(detail.includes(historyOffer));
+   assert.ok(card.includes("HISTORY "));assert.ok(detail.includes("HISTORY "));
+   assert.ok(card.includes("ул.\u00a03\u00a0Июля, 26"));assert.ok(detail.includes("ул.\u00a03\u00a0Июля, 26"));
+  }
+  assert.deepEqual(q,snapshot);
+ }
+ const architectCondition="Информация о преимуществах уточняется.";
+ const p=fixture({id:5,name:"Дом архитектора",benefits:"–",benefitConditions:architectCondition}),snapshot={...p};
+ const card=render(p),detail=text(PassportPartnerDetails({partner:p,detail:true}));
+ for(const html of [card,detail])assert.doesNotMatch(html,/Бонус по Паспорту|benefitHeading|benefitPanel|detailBenefitPanel|partnerPending/u);
+ assert.ok(!card.includes(architectCondition));assert.ok(detail.includes(architectCondition));assert.ok(detail.includes(">–<"));
+ assert.deepEqual(p,snapshot);
 });

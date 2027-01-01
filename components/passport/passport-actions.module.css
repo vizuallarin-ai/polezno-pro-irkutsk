@@ -151,6 +151,77 @@
   .partnerFact dt { font-size: .75rem; }
 }
 
+/* Passport-only reflow: explicit shrinkable tracks at narrow / enlarged text,
+   with the original responsive column counts retained at their breakpoints. */
+:global(.sh-public) :global(#main-content) .atlas > :is(:global(#inside), :global(#how), :global(#buy)) > div {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+:global(.sh-public) :global(#main-content) .atlas > :is(:global(#inside), :global(#how), :global(#buy)) > div > * {
+  min-width: 0;
+}
+@media (min-width: 640px) {
+  :global(.sh-public) :global(#main-content) .atlas > :global(#how) > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 768px) {
+  :global(.sh-public) :global(#main-content) .atlas > :global(#buy) > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  :global(.sh-public) :global(#main-content) .atlas > :global(#how) > div {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+:global(.sh-public) :global(#main-content) .atlas > :is(:global(#inside), :global(#how), :global(#buy), :global(#versions), :global(#partners)) :is(h2, h3, h4, p) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Two edition tabs when their text-sized tracks fit; otherwise a single
+   column. Relative minimum follows text enlargement, not a viewport guess. */
+:global(.sh-public) :global(#main-content) .atlas :global(.passport-version-tabs) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  min-width: 0;
+}
+:global(.sh-public) :global(#main-content) .atlas :global(.passport-version-tabs) > button {
+  min-width: 0;
+  max-width: 100%;
+  min-height: max(44px, 2.75rem);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+:global(.sh-public) :global(#main-content) .atlas :global(.passport-version-story) {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+:global(.sh-public) :global(#main-content) .atlas :global(.passport-version-story) > div {
+  min-width: 0;
+}
+@media (min-width: 768px) {
+  :global(.sh-public) :global(#main-content) .atlas :global(.passport-version-story) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* Outrank the shared #main-content text rule only for Passport CTAs. */
+:global(.sh-public) :global(#main-content) .atlas :global(.sh-button) {
+  min-width: 0;
+  max-width: 100%;
+  min-height: max(44px, var(--sh-control-min-height, 44px));
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.guideActions, .actions { min-width: 0; }
+.guideActions > :global(.sh-button) { width: 100%; }
+.partnerFilterActions {
+  flex-wrap: wrap;
+  gap: .5rem;
+  min-width: 0;
+}
+.partnerFilterActions > span { min-width: 0; overflow-wrap: anywhere; }
+
 /* Narrow Passport grid tracks must shrink with enlarged text, without changing
    the existing 640px/1024px responsive column counts or hiding content. */
 @media (max-width: 639px) {

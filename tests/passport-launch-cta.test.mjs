@@ -8,7 +8,7 @@ const map = readFileSync(new URL("../app/(site)/map/page.tsx", import.meta.url),
 const routeCatalog = readFileSync(new URL("../components/routes/routes-page-client.tsx", import.meta.url), "utf8");
 const experiences = readFileSync(new URL("../lib/data/experiences.ts", import.meta.url), "utf8");
 
-test("passport opening gives buyers and stamp collectors direct anchors without adding mobile actions", () => {
+test("passport opening preserves purchase and stamp anchors and adds a direct independent-route action", () => {
   const heroActions = view.match(/<div className="passport-hero-actions[^\"]*">([^]*?)<\/div>/)?.[1];
   assert.ok(heroActions);
   assert.deepEqual([...heroActions.matchAll(/<a href="(#[a-z]+)" className="(sh-button sh-button--(?:primary|secondary))">([^<]+)<\/a>/g)].map(match => match.slice(1)), [
@@ -16,6 +16,8 @@ test("passport opening gives buyers and stamp collectors direct anchors without 
     ["#partners", "sh-button sh-button--secondary", "Где поставить печать"],
   ]);
   assert.equal((heroActions.match(/<a\b/g) || []).length, 2);
+  assert.match(heroActions, /href="#partners"[^]*?<\/a><Link href="\/map\?filter=self-guided" className="sh-button sh-button--secondary">Выбрать маршрут<\/Link>/);
+  assert.equal((heroActions.match(/<Link\b/g) || []).length, 1);
   assert.match(view, /<nav aria-label="Разделы Паспорта"[^]*?href="#versions">Выбрать Паспорт<\/a>/);
   assert.match(view, /<section id="versions"/);
   assert.match(view, /<section id="partners"/);
