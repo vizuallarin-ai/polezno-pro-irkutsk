@@ -5,7 +5,7 @@ const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
 const view=read("components/passport/passport-experience.tsx"),css=read("components/passport/passport-actions.module.css");
 test("single fallback badge is separate from constrained art and never in product hero",()=>{
  assert.equal((view.match(/data-passport-fallback-badge/g)||[]).length,1);
- assert.match(view, /productHero \? <div data-passport-product-hero=""[\s\S]*?<PassportGallery items=\{\[productHero\]\} naturalProductFrames heroOnly\/>[\s\S]*?<\/div> : <div className=\{styles.fallbackHeroFrame\} data-passport-fallback-frame>/);
+ assert.match(view, /productHero \? <div data-passport-product-hero=\{productHero \? "" : undefined\}[\s\S]*?<PassportGallery items=\{\[productHero\]\} naturalProductFrames heroOnly\/>[\s\S]*?<\/div> : <div className=\{styles.fallbackHeroFrame\} data-passport-fallback-frame>/);
  assert.match(view, /className="passport-hero-image relative overflow-hidden bg-muted aspect-\[4\/3\] sm:aspect-\[5\/4\] lg:aspect-\[5\/4\]"[\s\S]*?<\/div>\s*<span data-passport-fallback-badge/);
 });
 test("actual frame capacity chooses flow caption without changing photo aspect or type",()=>{

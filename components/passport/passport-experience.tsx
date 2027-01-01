@@ -109,7 +109,7 @@ export function PassportExperience({ data, initialVersion, socials = [], socialD
           <div className="passport-hero-actions mt-9 flex flex-wrap gap-x-4 gap-y-4"><a href="#buy" className="sh-button sh-button--primary">Где купить Паспорт</a><a href="#partners" className="sh-button sh-button--secondary">Где поставить печать</a><Link href="/map?filter=self-guided" className="sh-button sh-button--secondary">Выбрать маршрут</Link></div>
           <PassportPartnershipEntry />
         </div>
-        {productHero ? <div data-passport-product-hero="" style={{aspectRatio:passportAssetAspectRatio(productHero)}} className="passport-hero-image relative overflow-hidden bg-muted aspect-video">
+        {productHero ? <div data-passport-product-hero={productHero ? "" : undefined} style={{aspectRatio:passportAssetAspectRatio(productHero)}} className="passport-hero-image relative overflow-hidden bg-muted aspect-video">
           <PassportGallery items={[productHero]} naturalProductFrames heroOnly/>
         </div> : <div className={styles.fallbackHeroFrame} data-passport-fallback-frame>
           <div className="passport-hero-image relative overflow-hidden bg-muted aspect-[4/3] sm:aspect-[5/4] lg:aspect-[5/4]">
