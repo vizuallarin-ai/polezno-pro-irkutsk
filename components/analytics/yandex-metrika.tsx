@@ -1,12 +1,12 @@
 "use client";
 import { campaignForVisit, CAMPAIGN_CHANGE } from "@/lib/lead-campaign";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { createPortal, flushSync } from "react-dom";
 import { useActionFormInViewport } from "@/components/layout/use-action-form-viewport";
 import styles from "./consent-banner.module.css";
-import { deferAutomaticConsentPrompt, isAutomaticConsentPromptDeferred, shouldDeferOnConsentInteraction, shouldShowConsentDock, type ConsentChoice } from "./consent-prompt-policy";
+import { deferAutomaticConsentPrompt, isAutomaticConsentPromptDeferred, shouldDeferForCoveredForm, shouldDeferOnConsentInteraction, shouldShowConsentDock, type ConsentChoice } from "./consent-prompt-policy";
 import { analyticsPageUrl, hasAnalyticsConsent, CONSENT_KEY, METRIKA_ID, trackAnalyticsEvent } from "@/lib/analytics-events";
 
 type Counter = ((id: number, method: string, ...args: unknown[]) => void) & { a?: unknown[][]; l?: number };
@@ -44,6 +44,7 @@ export function YandexMetrikaHead() {
   const [manualOpen, setManualOpen] = useState(false);
   const [autoDeferred, setAutoDeferred] = useState(false);
   const deferredRef = useRef(false);
+  const committedDeferredRef = useRef(false);
   const choiceRef = useRef<ConsentChoice | null>(null);
   const initialized = useRef(false);
   const lastHit = useRef("");
@@ -74,18 +75,28 @@ export function YandexMetrikaHead() {
     return () => window.removeEventListener("storage", changed);
   }, []);
 
-  useEffect(() => { deferredRef.current = autoDeferred; }, [autoDeferred]);
+  useEffect(() => { committedDeferredRef.current = autoDeferred; }, [autoDeferred]);
+
+  const defer = useCallback((synchronous = false) => {
+    if (deferredRef.current) {
+      // A field/form may have scheduled the latch just before a real input.
+      // Flush the still-pending state once; no repeated work after commit.
+      if (synchronous && !committedDeferredRef.current) flushSync(() => setAutoDeferred(true));
+      return;
+    }
+    deferAutomaticConsentPrompt(document);
+    deferredRef.current = true;
+    // Flush this one-time UI-only latch in native capture listeners,
+    // never from effects or a programmatic focus callback.
+    if (synchronous) flushSync(() => setAutoDeferred(true));
+    else setAutoDeferred(true);
+  }, []);
 
   useEffect(() => {
-    const defer = (synchronous = false) => {
-      deferAutomaticConsentPrompt(document);
-      if (deferredRef.current) return;
-      // A discrete real interaction must finish before an automatic portal
-      // can mount. Flush this one-time UI-only latch in the native capture
-      // listener, never from an effect or a programmatic focus callback.
-      if (synchronous) flushSync(() => setAutoDeferred(true));
-      else setAutoDeferred(true);
-    };
+    if (shouldDeferForCoveredForm(choice, formCovered)) defer();
+  }, [choice, formCovered, defer]);
+
+  useEffect(() => {
     const check = () => {
       const active = document.activeElement;
       if (active instanceof HTMLElement &&
@@ -98,7 +109,7 @@ export function YandexMetrikaHead() {
         setManualOpen(false);
       }
     };
-    const beforeInteraction = (event: PointerEvent | KeyboardEvent) => {
+    const beforeInteraction = (event: PointerEvent | KeyboardEvent | WheelEvent) => {
       if (shouldDeferOnConsentInteraction(choiceRef.current, dockRef.current !== null, event.isTrusted)) {
         defer(true);
       }
@@ -109,12 +120,14 @@ export function YandexMetrikaHead() {
     document.addEventListener("focusin", check, true);
     document.addEventListener("pointerdown", beforeInteraction, true);
     document.addEventListener("keydown", beforeInteraction, true);
+    document.addEventListener("wheel", beforeInteraction, { capture: true, passive: true });
     return () => {
       document.removeEventListener("focusin", check, true);
       document.removeEventListener("pointerdown", beforeInteraction, true);
       document.removeEventListener("keydown", beforeInteraction, true);
+      document.removeEventListener("wheel", beforeInteraction, true);
     };
-  }, []);
+  }, [defer]);
 
   useEffect(() => {
     if (!showDock || !dockRef.current) return;

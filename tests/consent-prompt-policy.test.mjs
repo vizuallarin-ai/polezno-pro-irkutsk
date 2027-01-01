@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import {
   deferAutomaticConsentPrompt,
   isAutomaticConsentPromptDeferred,
+  shouldDeferForCoveredForm,
   shouldDeferOnConsentInteraction,
   shouldShowConsentDock,
 } from "../components/analytics/consent-prompt-policy.ts";
@@ -30,7 +31,7 @@ test("R7 external filter focus defers for this Document and cannot reopen on blu
   assert.equal(shouldShowConsentDock({ ...auto, autoDeferred: isAutomaticConsentPromptDeferred(nextDocument) }), true);
 });
 
-test("real pointer or keyboard start while automatic dock absent latches pending and not-yet-read consent", () => {
+test("real pointer, keyboard or wheel start while automatic dock absent latches pending and not-yet-read consent", () => {
   for (const choice of ["pending", null]) {
     assert.equal(shouldDeferOnConsentInteraction(choice, false, true), true);
     assert.equal(shouldDeferOnConsentInteraction(choice, true, true), false);
@@ -39,6 +40,20 @@ test("real pointer or keyboard start while automatic dock absent latches pending
   for (const choice of ["yes", "no", "unavailable"]) {
     assert.equal(shouldDeferOnConsentInteraction(choice, false, true), false);
   }
+});
+
+test("transient form coverage latches only pending/unread consent and does not remount on wheel away", () => {
+  const page = {};
+  for (const choice of ["pending", null]) {
+    assert.equal(shouldDeferForCoveredForm(choice, true), true);
+    assert.equal(shouldDeferForCoveredForm(choice, false), false);
+  }
+  for (const choice of ["yes", "no", "unavailable"]) {
+    assert.equal(shouldDeferForCoveredForm(choice, true), false);
+  }
+  if (shouldDeferForCoveredForm("pending", true)) deferAutomaticConsentPrompt(page);
+  assert.equal(shouldShowConsentDock({ ...auto, formCovered: false, autoDeferred: isAutomaticConsentPromptDeferred(page) }), false);
+  assert.equal(shouldShowConsentDock({ ...auto, formCovered: true, autoDeferred: true, manualOpen: true }), true);
 });
 
 test("explicit settings remain available after deferral for pending and previously saved genuine choices", () => {
@@ -63,7 +78,11 @@ test("source uses capture-phase engagement latch without blur/timer or synthetic
   assert.match(source, /if \(synchronous\) flushSync\(\(\) => setAutoDeferred\(true\)\)/);
   assert.doesNotMatch(source, /addEventListener\("focusout"|setAutoDeferred\(false\)/);
   assert.match(source, /isAutomaticConsentPromptDeferred\(document\)/);
-  assert.match(source, /deferredRef\.current = autoDeferred; \}, \[autoDeferred\]\)/);
+  assert.match(source, /committedDeferredRef\.current = autoDeferred; \}, \[autoDeferred\]\)/);
+  assert.match(source, /deferredRef\.current = true;[\s\S]*?if \(synchronous\) flushSync/);
+  assert.match(source, /if \(shouldDeferForCoveredForm\(choice, formCovered\)\) defer\(\)/);
+  assert.match(source, /document\.addEventListener\("wheel", beforeInteraction, \{ capture: true, passive: true \}\)/);
+  assert.match(source, /document\.removeEventListener\("wheel", beforeInteraction, true\)/);
 });
 
 test("deferral never writes analytics consent; only explicit save and existing consent gate can initialize", () => {
@@ -83,5 +102,6 @@ test("source caps dock height, keeps internal scroll and permits stacked choices
   assert.match(css, /grid-template-columns: repeat\(auto-fit, minmax\(min\(100%, 7\.5rem\), 1fr\)\)/);
   assert.match(css, /@media \(max-width: 360px\)[\s\S]*?\.actions \{ grid-template-columns: minmax\(0,1fr\); \}/);
   assert.match(css, /min-height: 44px/);
+  assert.doesNotMatch(css, /animation:\s*arrive|@keyframes\s+arrive|opacity:\s*0;/);
   assert.match(source, /href="\/privacy"/);
 });

@@ -39,7 +39,6 @@
   color: var(--brand-ink);
   font: 400 .875rem/1.5 var(--font-golos, "Golos Text"), Arial, sans-serif;
   box-shadow: var(--elevation-popover, 0 3px 8px rgb(var(--brand-shadow-rgb) / .18), 0 12px 30px rgb(var(--brand-shadow-rgb) / .2));
-  animation: arrive 300ms cubic-bezier(.22,.61,.36,1) both;
 }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .dock {
@@ -48,7 +47,6 @@
     backdrop-filter: blur(22px) saturate(1.3);
   }
 }
-@keyframes arrive { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 .copy { flex: 1 1 16rem; min-width: 0; max-width: 100%; overflow-wrap: break-word; hyphens: auto; }
 .heading {
   margin: 0 0 3px;
@@ -92,7 +90,7 @@
   .actions { grid-template-columns: minmax(0,1fr); }
   .choice { padding-inline: 9px; }
 }
-@media (prefers-reduced-motion: reduce) { .dock { animation: none; } .choice { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .choice { transition: none; } }
 @media (forced-colors: active) {
   .dock { border: 1px solid CanvasText; background: Canvas; color: CanvasText; box-shadow: none; }
   .description { color: CanvasText; }

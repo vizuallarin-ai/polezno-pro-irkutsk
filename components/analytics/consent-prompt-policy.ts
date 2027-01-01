@@ -11,6 +11,13 @@ export function isAutomaticConsentPromptDeferred(document: Document): boolean {
   return deferredDocuments.has(document);
 }
 
+export function shouldDeferForCoveredForm(
+  choice: ConsentChoice | null,
+  formCovered: boolean,
+): boolean {
+  return formCovered && (choice === null || choice === "pending");
+}
+
 export function shouldDeferOnConsentInteraction(
   choice: ConsentChoice | null,
   dockPresent: boolean,
