@@ -235,3 +235,31 @@
     min-width: 0;
   }
 }
+
+/* Fallback art keeps its approved frame. The single caption moves into normal
+   flow only when the frame cannot accommodate the scaled text. */
+.fallbackHeroFrame {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+  container: passport-fallback / inline-size;
+}
+.fallbackHeroBadge {
+  position: absolute;
+  inset-inline-start: .75rem;
+  inset-block-start: .75rem;
+  max-inline-size: calc(100% - 1.5rem);
+  box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--sh-ink) 12%, transparent);
+  border-radius: var(--sh-radius-control-a);
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+@container passport-fallback (width < 12rem) {
+  .fallbackHeroBadge {
+    position: static;
+    display: block;
+    max-inline-size: 100%;
+    margin-block-start: .5rem;
+  }
+}
