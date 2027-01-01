@@ -20,11 +20,16 @@
   bottom: max(16px, env(safe-area-inset-bottom));
   width: auto;
   max-width: 800px;
-  max-height: calc(100dvh - 32px);
+  box-sizing: border-box;
+  max-height: 45vh;
+  max-height: min(45dvh, calc(100dvh - 32px));
   margin-inline: auto;
   overflow: auto;
-  display: grid;
-  grid-template-columns: minmax(0,1fr) auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
   align-items: center;
   gap: 16px 24px;
   padding: 18px 20px;
@@ -44,20 +49,20 @@
   }
 }
 @keyframes arrive { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-.copy { min-width: 0; }
+.copy { flex: 1 1 16rem; min-width: 0; max-width: 100%; overflow-wrap: break-word; hyphens: auto; }
 .heading {
   margin: 0 0 3px;
   font: 600 .9375rem/1.45 var(--font-golos, "Golos Text"), Arial, sans-serif;
 }
 .description { margin: 0; color: var(--brand-muted-strong); }
 .privacy { color: var(--brand-deep); text-decoration: underline; text-underline-offset: .18em; }
-.actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.actions { flex: 0 1 auto; min-width: 0; max-width: 100%; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
 .choice {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  min-width: 120px;
+  min-width: 0;
   padding: 9px 13px;
   border: 1px solid var(--brand-line);
   border-radius: 12px;
@@ -65,6 +70,8 @@
   color: var(--brand-primary);
   font: 600 .875rem/1.35 var(--font-golos, "Golos Text"), Arial, sans-serif;
   text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
   box-shadow: var(--elevation-control, 0 2px 6px rgb(var(--brand-shadow-rgb) / .18));
   cursor: pointer;
   transition: background-color 160ms ease, box-shadow 160ms ease;
@@ -77,11 +84,12 @@
   outline-offset: 3px;
 }
 @media (max-width: 700px) {
-  .dock { grid-template-columns: minmax(0,1fr); gap: 12px; padding: 15px 16px; }
-  .choice { min-width: 0; }
+  .dock { display: grid; grid-template-columns: minmax(0,1fr); gap: 12px; padding: 15px 16px; }
+  .actions { grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr)); }
 }
 @media (max-width: 360px) {
   .dock { inset-inline: 12px; bottom: max(12px, env(safe-area-inset-bottom)); gap: 10px; padding: 14px; }
+  .actions { grid-template-columns: minmax(0,1fr); }
   .choice { padding-inline: 9px; }
 }
 @media (prefers-reduced-motion: reduce) { .dock { animation: none; } .choice { transition: none; } }

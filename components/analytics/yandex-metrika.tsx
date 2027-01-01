@@ -3,9 +3,10 @@ import { campaignForVisit, CAMPAIGN_CHANGE } from "@/lib/lead-campaign";
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import { useActionFormInViewport } from "@/components/layout/use-action-form-viewport";
 import styles from "./consent-banner.module.css";
+import { deferAutomaticConsentPrompt, isAutomaticConsentPromptDeferred, shouldDeferOnConsentInteraction, shouldShowConsentDock, type ConsentChoice } from "./consent-prompt-policy";
 import { analyticsPageUrl, hasAnalyticsConsent, CONSENT_KEY, METRIKA_ID, trackAnalyticsEvent } from "@/lib/analytics-events";
 
 type Counter = ((id: number, method: string, ...args: unknown[]) => void) & { a?: unknown[][]; l?: number };
@@ -29,8 +30,6 @@ function initialize(w: CounterWindow) {
   w.__irkportalFlushMetrikaQueue?.();
 }
 
-type ConsentChoice = "pending" | "yes" | "no" | "unavailable";
-
 function readChoice(): ConsentChoice {
   try {
     const stored = localStorage.getItem(CONSENT_KEY);
@@ -43,7 +42,9 @@ export function YandexMetrikaHead() {
   const [choice, setChoice] = useState<ConsentChoice | null>(null);
   const [dismissed, setDismissed] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
-  const [editingField, setEditingField] = useState(false);
+  const [autoDeferred, setAutoDeferred] = useState(false);
+  const deferredRef = useRef(false);
+  const choiceRef = useRef<ConsentChoice | null>(null);
   const initialized = useRef(false);
   const lastHit = useRef("");
   const referrer = useRef("");
@@ -51,9 +52,9 @@ export function YandexMetrikaHead() {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const formCovered = useActionFormInViewport(path);
   const enabled = METRIKA_ID > 0 && choice !== null && choice !== "unavailable";
-  // A visitor concentrating on a request form is never forced to clear
-  // a consent banner. They may still open the settings explicitly later.
-  const showDock = enabled && !editingField && (manualOpen || (choice === "pending" && !dismissed && !formCovered));
+  // Automatic consent is optional and must not interrupt a visitor's action.
+  // The explicit footer setting remains available after document-local deferral.
+  const showDock = shouldShowConsentDock({ enabled, choice, manualOpen, dismissed, formCovered, autoDeferred });
 
   useEffect(() => {
     const sync = () => {
@@ -64,6 +65,7 @@ export function YandexMetrikaHead() {
         location.reload();
         return;
       }
+      choiceRef.current = next;
       setChoice(next);
     };
     sync();
@@ -72,22 +74,47 @@ export function YandexMetrikaHead() {
     return () => window.removeEventListener("storage", changed);
   }, []);
 
+  useEffect(() => { deferredRef.current = autoDeferred; }, [autoDeferred]);
+
   useEffect(() => {
+    const defer = (synchronous = false) => {
+      deferAutomaticConsentPrompt(document);
+      if (deferredRef.current) return;
+      // A discrete real interaction must finish before an automatic portal
+      // can mount. Flush this one-time UI-only latch in the native capture
+      // listener, never from an effect or a programmatic focus callback.
+      if (synchronous) flushSync(() => setAutoDeferred(true));
+      else setAutoDeferred(true);
+    };
     const check = () => {
       const active = document.activeElement;
-      setEditingField(active instanceof HTMLElement &&
+      if (active instanceof HTMLElement &&
         !dockRef.current?.contains(active) &&
-        active.matches("input:not([type=hidden]), textarea, select, [contenteditable=true]"));
+        active.matches("input:not([type=hidden]), textarea, select, [contenteditable=true]")) {
+        // Editing is an engagement signal, not an analytics choice. Do not
+        // reopen the automatic prompt when the field loses focus. If a
+        // manually opened panel was left for an external field, close it.
+        defer();
+        setManualOpen(false);
+      }
     };
+    const beforeInteraction = (event: PointerEvent | KeyboardEvent) => {
+      if (shouldDeferOnConsentInteraction(choiceRef.current, dockRef.current !== null, event.isTrusted)) {
+        defer(true);
+      }
+    };
+    // A client navigation may remount the footer but it is still the same Document.
+    if (isAutomaticConsentPromptDeferred(document)) defer();
     check();
-    const afterBlur = () => requestAnimationFrame(check);
-    document.addEventListener("focusin", check);
-    document.addEventListener("focusout", afterBlur);
+    document.addEventListener("focusin", check, true);
+    document.addEventListener("pointerdown", beforeInteraction, true);
+    document.addEventListener("keydown", beforeInteraction, true);
     return () => {
-      document.removeEventListener("focusin", check);
-      document.removeEventListener("focusout", afterBlur);
+      document.removeEventListener("focusin", check, true);
+      document.removeEventListener("pointerdown", beforeInteraction, true);
+      document.removeEventListener("keydown", beforeInteraction, true);
     };
-  }, [path]);
+  }, []);
 
   useEffect(() => {
     if (!showDock || !dockRef.current) return;
@@ -163,6 +190,7 @@ export function YandexMetrikaHead() {
   function save(next: "yes" | "no") {
     try { localStorage.setItem(CONSENT_KEY, next); }
     catch {
+      choiceRef.current = "unavailable";
       setChoice("unavailable");
       closeDock();
       return;
@@ -172,6 +200,7 @@ export function YandexMetrikaHead() {
       window.dispatchEvent(new Event(CAMPAIGN_CHANGE));
       if (choice === "yes") { location.reload(); return; }
     }
+    choiceRef.current = next;
     setChoice(next);
     closeDock();
   }
