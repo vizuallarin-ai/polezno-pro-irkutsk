@@ -220,7 +220,7 @@
 .sh-public .passport-atlas > .passport-hero { width: min(100% - 2rem, 88rem); padding-block: clamp(2.5rem, 5vw, 4.5rem); }
 .sh-public .passport-atlas .passport-hero h1 { max-width: 100%; font-size: clamp(2.85rem, 3.8vw, 3.75rem); line-height: 1.02; }
 .sh-public .passport-atlas .passport-hero .type-lead { max-width: 38rem; line-height: 1.65; }
-.sh-public .passport-atlas .passport-hero-image { min-height: 22rem; border: 1px solid rgb(255 255 255 / .76); border-radius: var(--sh-radius-card-a); }
+.sh-public .passport-atlas .passport-hero-image { min-height: 0; min-width: 0; width: 100%; max-width: 100%; border: 1px solid rgb(255 255 255 / .76); border-radius: var(--sh-radius-card-a); }
 /* In the two-column hero, constrain the aspect-ratio box to its grid track. */
 @media (min-width: 1024px) {
   .sh-public .passport-atlas .passport-hero-image { min-height: 0; min-width: 0; width: 100%; }
